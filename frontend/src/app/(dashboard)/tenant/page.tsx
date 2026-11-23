@@ -1,0 +1,98 @@
+"use client";
+
+/**
+ * Rentillect — Tenant Workspace Overview (Phase 1 / Module 1)
+ *
+ * Displays the tenant's identity readiness, activity counters, and quick access
+ * to complete CNIC details or unlock dual-role Landlord mode.
+ */
+
+import Link from "next/link";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { useAuthStore } from "@/stores/useAuthStore";
+
+export default function TenantDashboardPage() {
+  const profile = useAuthStore((s) => s.profile);
+  const summary = useAuthStore((s) => s.summary);
+
+  const profileReady = Boolean(
+    profile?.cnic && profile?.phone && profile?.permanent_address
+  );
+
+  return (
+    <div className="space-y-8">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D5DED8] pb-5">
+        <div className="space-y-1">
+          <h1 className="font-heading text-2xl font-semibold text-[#13201B]">
+            Tenant workspace
+          </h1>
+          <p className="text-sm text-[#4C5E56]">
+            Welcome back, {profile?.full_name || "Tenant"}. Track your tenancy
+            applications, verified CNIC status, and active lease records.
+          </p>
+        </div>
+        <Link
+          href="/properties"
+          className="rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+        >
+          Browse listings
+        </Link>
+      </header>
+
+      {!profileReady ? (
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#B45309]/35 bg-[#fffbeb] p-5">
+          <div className="flex items-start gap-3">
+            <AlertTriangle
+              className="h-5 w-5 text-[#B45309] mt-0.5 shrink-0"
+              aria-hidden="true"
+            />
+            <div className="space-y-0.5">
+              <h2 className="font-heading text-sm font-semibold text-[#78350f]">
+                Complete your Pakistani identity profile
+              </h2>
+              <p className="text-sm text-[#92400e]">
+                Add your 13-digit CNIC, father or husband’s name, and permanent
+                address to speed up tenant verification.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/profile"
+            className="rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+          >
+            Complete profile
+          </Link>
+        </section>
+      ) : (
+        <section className="flex items-center gap-2.5 rounded-lg border border-[#0F3D2E]/25 bg-[#edf4f0] px-4 py-3 text-sm text-[#0F3D2E]">
+          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            Identity profile complete (CNIC{" "}
+            <span className="tabular-nums font-medium">{profile?.cnic}</span>).
+          </span>
+        </section>
+      )}
+
+      <section className="grid gap-px bg-[#D5DED8] border border-[#D5DED8] rounded-lg overflow-hidden sm:grid-cols-3">
+        <div className="bg-white p-5 space-y-1">
+          <p className="text-xs text-[#4C5E56]">Submitted applications</p>
+          <p className="font-heading text-2xl font-semibold tabular-nums text-[#13201B]">
+            {summary.applications_count}
+          </p>
+        </div>
+        <div className="bg-white p-5 space-y-1">
+          <p className="text-xs text-[#4C5E56]">Active leases</p>
+          <p className="font-heading text-2xl font-semibold tabular-nums text-[#13201B]">
+            {summary.active_leases_count}
+          </p>
+        </div>
+        <div className="bg-white p-5 space-y-1">
+          <p className="text-xs text-[#4C5E56]">Open disputes</p>
+          <p className="font-heading text-2xl font-semibold tabular-nums text-[#13201B]">
+            {summary.open_disputes_count}
+          </p>
+        </div>
+      </section>
+    </div>
+  );
+}

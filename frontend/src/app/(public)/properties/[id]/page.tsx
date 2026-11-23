@@ -1,0 +1,363 @@
+"use client";
+
+/**
+ * Rentillect — Public Property Detail Dossier (Phase 2 / Module 2)
+ *
+ * Full Pakistani property sheet featuring an interactive gallery lightbox,
+ * auto-routed statutory jurisdiction banner, utility meter & amenity specs,
+ * read-only MapLibre GL location map, and sticky rental terms with "Apply for Tenancy".
+ */
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import {
+  ArrowLeft,
+  Check,
+  Flame,
+  Loader2,
+  MapPin,
+  Phone,
+  User,
+  Zap,
+} from "lucide-react";
+
+import { MapPinPicker } from "@/components/map/MapPinPicker";
+import { JurisdictionSeal } from "@/components/properties/JurisdictionSeal";
+import { PropertyGalleryLightbox } from "@/components/properties/PropertyGalleryLightbox";
+import { PublicHeader } from "@/components/shell/PublicHeader";
+import { fetchPropertyById, formatPKR } from "@/lib/api";
+import {
+  formatAreaSize,
+  getAmenityLabel,
+  getMeterLabel,
+  getOccupancyLabel,
+  getPropertyTypeLabel,
+} from "@/lib/propertyMeta";
+import { createClient } from "@/lib/supabase/client";
+import type { PropertyDetail } from "@/types";
+
+export default function PropertyDetailPage() {
+  const params = useParams<{ id: string }>();
+  const router = useRouter();
+  const propertyId = params?.id;
+
+  const [property, setProperty] = useState<PropertyDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [applyNotice, setApplyNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!propertyId) return;
+    let active = true;
+
+    fetchPropertyById(propertyId)
+      .then((data) => {
+        if (active) setProperty(data);
+      })
+      .catch((err) => {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : "Could not load this property."
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [propertyId]);
+
+  async function handleApplyClick() {
+    if (!property) return;
+    const {
+      data: { session },
+    } = await createClient().auth.getSession();
+
+    if (!session) {
+      router.push(`/login?next=${encodeURIComponent(`/properties/${property.id}`)}`);
+      return;
+    }
+
+    if (session.user.id === property.owner_id) {
+      setApplyNotice("This listing belongs to your own landlord account.");
+      return;
+    }
+
+    setApplyNotice(
+      "Tenancy application & CNIC verification workflow activates in Phase 3 (Module 3). Your identity profile is ready to apply."
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#F7F8F6] text-[#13201B] flex flex-col">
+      <PublicHeader />
+
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-7 sm:px-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#4C5E56]">
+          <Link
+            href="/properties"
+            className="inline-flex items-center gap-1.5 font-medium text-[#4C5E56] hover:text-[#0F3D2E]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            All listings
+          </Link>
+          {property && (
+            <span>
+              {property.city_name} / {property.area_name}
+            </span>
+          )}
+        </div>
+
+        {loading ? (
+          <div className="flex items-center gap-2.5 rounded-lg border border-[#D5DED8] bg-white p-10 text-sm text-[#4C5E56]">
+            <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
+            <span>Loading property dossier...</span>
+          </div>
+        ) : error || !property ? (
+          <div className="rounded-lg border border-[#D5DED8] bg-white p-8 space-y-3">
+            <h1 className="font-heading text-lg font-semibold text-[#13201B]">
+              Listing unavailable
+            </h1>
+            <p className="text-sm text-[#4C5E56]">
+              {error || "This property could not be found."}
+            </p>
+            <Link
+              href="/properties"
+              className="inline-block rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+            >
+              Browse available properties
+            </Link>
+          </div>
+        ) : (
+          <>
+            <PropertyGalleryLightbox
+              title={property.title}
+              images={property.images}
+            />
+
+            <div className="grid gap-8 lg:grid-cols-12 items-start">
+              {/* Left Column: Architectural Property Dossier */}
+              <div className="lg:col-span-8 space-y-6">
+                <section className="space-y-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded border border-[#D5DED8] bg-white px-2.5 py-0.5 text-xs font-medium text-[#13201B]">
+                      {getPropertyTypeLabel(property.property_type)}
+                    </span>
+                    <JurisdictionSeal jurisdiction={property.jurisdiction} />
+                  </div>
+
+                  <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-[#13201B] leading-tight">
+                    {property.title}
+                  </h1>
+
+                  <p className="flex items-center gap-1.5 text-sm text-[#4C5E56]">
+                    <MapPin className="h-4 w-4 shrink-0 text-[#0F3D2E]" aria-hidden="true" />
+                    <span>
+                      {[property.street_address, property.area_name, property.city_name]
+                        .filter(Boolean)
+                        .join(", ")}
+                    </span>
+                  </p>
+                </section>
+
+                <JurisdictionSeal
+                  jurisdiction={property.jurisdiction}
+                  variant="panel"
+                />
+
+                {/* Core Pakistani Spec Grid */}
+                <section className="grid gap-px rounded-lg border border-[#D5DED8] bg-[#D5DED8] overflow-hidden sm:grid-cols-4">
+                  <div className="bg-white p-4 space-y-1">
+                    <p className="text-xs text-[#4C5E56]">Area size</p>
+                    <p className="font-heading text-base font-semibold text-[#13201B]">
+                      {formatAreaSize(property.area_size, property.area_unit)}
+                    </p>
+                  </div>
+                  <div className="bg-white p-4 space-y-1">
+                    <p className="text-xs text-[#4C5E56]">Layout</p>
+                    <p className="font-heading text-base font-semibold tabular-nums text-[#13201B]">
+                      {property.bedrooms} bed, {property.bathrooms} bath
+                    </p>
+                  </div>
+                  <div className="bg-white p-4 space-y-1">
+                    <p className="text-xs text-[#4C5E56]">Occupancy</p>
+                    <p className="font-heading text-base font-semibold text-[#13201B]">
+                      {getOccupancyLabel(property.occupancy_preference)}
+                    </p>
+                  </div>
+                  <div className="bg-white p-4 space-y-1">
+                    <p className="text-xs text-[#4C5E56]">Furnishing</p>
+                    <p className="font-heading text-base font-semibold text-[#13201B]">
+                      {property.is_furnished ? "Furnished" : "Unfurnished"}
+                    </p>
+                  </div>
+                </section>
+
+                {/* Utility Meters */}
+                <section className="rounded-lg border border-[#D5DED8] bg-white p-5 space-y-3">
+                  <h2 className="font-heading text-base font-semibold text-[#13201B]">
+                    Utility meters
+                  </h2>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="flex items-center gap-3 rounded-md border border-[#E6ECE8] bg-[#F7F8F6] px-4 py-3">
+                      <Zap className="h-4 w-4 text-[#0F3D2E] shrink-0" aria-hidden="true" />
+                      <div>
+                        <p className="text-xs text-[#4C5E56]">Electricity meter</p>
+                        <p className="text-sm font-medium text-[#13201B]">
+                          {getMeterLabel(property.electricity_meter)}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 rounded-md border border-[#E6ECE8] bg-[#F7F8F6] px-4 py-3">
+                      <Flame className="h-4 w-4 text-[#B45309] shrink-0" aria-hidden="true" />
+                      <div>
+                        <p className="text-xs text-[#4C5E56]">Gas connection</p>
+                        <p className="text-sm font-medium text-[#13201B]">
+                          {getMeterLabel(property.gas_meter)}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Amenities */}
+                {property.amenities.length > 0 && (
+                  <section className="rounded-lg border border-[#D5DED8] bg-white p-5 space-y-3">
+                    <h2 className="font-heading text-base font-semibold text-[#13201B]">
+                      Amenities
+                    </h2>
+                    <ul className="grid gap-2 sm:grid-cols-2">
+                      {property.amenities.map((slug) => (
+                        <li
+                          key={slug}
+                          className="flex items-center gap-2 text-sm text-[#2d3e36]"
+                        >
+                          <Check className="h-4 w-4 text-[#0F3D2E] shrink-0" aria-hidden="true" />
+                          <span>{getAmenityLabel(slug)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+
+                {/* Description */}
+                {property.description && (
+                  <section className="rounded-lg border border-[#D5DED8] bg-white p-5 space-y-2.5">
+                    <h2 className="font-heading text-base font-semibold text-[#13201B]">
+                      Property notes
+                    </h2>
+                    <p className="max-w-[68ch] whitespace-pre-line text-sm leading-relaxed text-[#3e5048]">
+                      {property.description}
+                    </p>
+                  </section>
+                )}
+
+                {/* Embedded MapLibre GL Location */}
+                {property.latitude != null && property.longitude != null && (
+                  <section className="rounded-lg border border-[#D5DED8] bg-white p-5 space-y-3">
+                    <h2 className="font-heading text-base font-semibold text-[#13201B]">
+                      Location on map
+                    </h2>
+                    <MapPinPicker
+                      latitude={property.latitude}
+                      longitude={property.longitude}
+                      focusLat={property.latitude}
+                      focusLng={property.longitude}
+                      focusZoom={14.5}
+                      readOnly
+                      heightClassName="h-72"
+                    />
+                  </section>
+                )}
+              </div>
+
+              {/* Right Column: Sticky Financial Term Sheet */}
+              <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+                <div className="rounded-lg border border-[#D5DED8] bg-white p-6 space-y-5">
+                  <div className="space-y-1 border-b border-[#E6ECE8] pb-4">
+                    <p className="text-xs text-[#4C5E56]">Monthly rent</p>
+                    <p className="font-heading text-3xl font-semibold tabular-nums text-[#0F3D2E]">
+                      {formatPKR(property.rent_amount)}
+                    </p>
+                    {property.available_from && (
+                      <p className="text-xs text-[#4C5E56]">
+                        Available from {property.available_from}
+                      </p>
+                    )}
+                  </div>
+
+                  <dl className="space-y-2.5 text-sm">
+                    <div className="flex items-center justify-between">
+                      <dt className="text-[#4C5E56]">
+                        Security deposit ({property.security_deposit_months} mo)
+                      </dt>
+                      <dd className="font-medium tabular-nums text-[#13201B]">
+                        {formatPKR(
+                          property.rent_amount * property.security_deposit_months
+                        )}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <dt className="text-[#4C5E56]">
+                        Advance rent ({property.advance_rent_months} mo)
+                      </dt>
+                      <dd className="font-medium tabular-nums text-[#13201B]">
+                        {formatPKR(
+                          property.rent_amount * property.advance_rent_months
+                        )}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <dt className="text-[#4C5E56]">Society maintenance fee</dt>
+                      <dd className="font-medium tabular-nums text-[#13201B]">
+                        {property.society_maintenance_fee > 0
+                          ? `${formatPKR(property.society_maintenance_fee)} / mo`
+                          : "Included / None"}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <button
+                    type="button"
+                    onClick={handleApplyClick}
+                    className="w-full rounded-md bg-[#0F3D2E] px-4 py-3 text-sm font-medium text-white hover:bg-[#1F5C48]"
+                  >
+                    Apply for Tenancy
+                  </button>
+
+                  {applyNotice && (
+                    <p className="rounded-md border border-[#0F3D2E]/25 bg-[#edf4f0] px-3.5 py-2.5 text-xs leading-relaxed text-[#0F3D2E]">
+                      {applyNotice}
+                    </p>
+                  )}
+
+                  {property.owner && (
+                    <div className="border-t border-[#E6ECE8] pt-4 space-y-2">
+                      <p className="text-xs font-medium text-[#4C5E56]">
+                        Listed by landlord
+                      </p>
+                      <div className="flex items-center gap-2 text-sm font-medium text-[#13201B]">
+                        <User className="h-4 w-4 text-[#4C5E56]" aria-hidden="true" />
+                        <span>{property.owner.full_name}</span>
+                      </div>
+                      {property.owner.phone && (
+                        <div className="flex items-center gap-2 text-xs tabular-nums text-[#4C5E56]">
+                          <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{property.owner.phone}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </aside>
+            </div>
+          </>
+        )}
+      </main>
+    </div>
+  );
+}

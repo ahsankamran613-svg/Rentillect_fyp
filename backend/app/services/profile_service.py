@@ -1,0 +1,215 @@
+"""
+Rentillect — Profile & Dual-Role Service (Phase 1 / Module 1)
+
+Handles Supabase persistence for `profiles` and `user_roles`, auto-provisioning
+profile rows on first authenticated request, validating secondary role grants
+(strictly blocking `admin` self-assignment), and computing dashboard counts.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import HTTPException, status
+from supabase import Client
+
+from app.models.profile import (
+    DashboardSummary,
+    ProfileOut,
+    ProfileUpdateRequest,
+    UserRole,
+)
+
+SELF_GRANTABLE_ROLES: frozenset[str] = frozenset({"landlord", "tenant"})
+
+
+def _safe_count(sb: Client, table_name: str, filters: dict[str, Any] | None = None) -> int:
+    """Execute a lightweight HEAD count query, returning 0 on missing/empty results."""
+    try:
+        query = sb.table(table_name).select("id", count="exact", head=True)
+        if filters:
+            for col, val in filters.items():
+                query = query.eq(col, val)
+        response = query.execute()
+        return int(response.count or 0)
+    except Exception:
+        return 0
+
+
+def get_user_roles(sb: Client, user_id: str) -> list[UserRole]:
+    """Fetch all granted roles for a user from `user_roles`."""
+    response = (
+        sb.table("user_roles")
+        .select("role")
+        .eq("user_id", user_id)
+        .execute()
+    )
+    rows = response.data or []
+    roles: list[UserRole] = []
+    for row in rows:
+        role = row.get("role")
+        if role in ("landlord", "tenant", "admin") and role not in roles:
+            roles.append(role)
+    return roles
+
+
+def get_or_create_profile_and_roles(
+    sb: Client,
+    *,
+    user_id: str,
+    email: str | None = None,
+    full_name: str | None = None,
+    initial_role: str | None = None,
+) -> tuple[ProfileOut, list[UserRole]]:
+    """Fetch the user's profile and roles, auto-creating the profile on first login.
+
+    If Supabase Auth created a new user with `user_metadata.initial_role` set to
+    `'landlord'` or `'tenant'`, that initial role is seeded once. `'admin'` is
+    never auto-provisioned from client-controlled signup metadata.
+    """
+    profile_res = (
+        sb.table("profiles")
+        .select("*")
+        .eq("id", user_id)
+        .limit(1)
+        .execute()
+    )
+    rows = profile_res.data or []
+
+    if rows:
+        profile_row = rows[0]
+    else:
+        fallback_name = (full_name or "").strip()
+        if not fallback_name and email:
+            fallback_name = email.split("@", 1)[0].replace(".", " ").title()
+        if not fallback_name:
+            fallback_name = "Rentillect User"
+
+        inserted = (
+            sb.table("profiles")
+            .insert({"id": user_id, "full_name": fallback_name[:150]})
+            .execute()
+        )
+        profile_row = (inserted.data or [{"id": user_id, "full_name": fallback_name}])[0]
+
+    roles = get_user_roles(sb, user_id)
+
+    # Seed initial non-admin role on first login if signup metadata supplied one
+    normalized_initial = (initial_role or "").strip().lower()
+    if not roles and normalized_initial in SELF_GRANTABLE_ROLES:
+        sb.table("user_roles").upsert(
+            {"user_id": user_id, "role": normalized_initial},
+            on_conflict="user_id,role",
+        ).execute()
+        roles = [normalized_initial]  # type: ignore[list-item]
+
+    return ProfileOut.model_validate(profile_row), roles
+
+
+def get_dashboard_summary(sb: Client, user_id: str, roles: list[UserRole]) -> DashboardSummary:
+    """Compute lightweight summary counts for the user's active roles."""
+    properties_count = (
+        _safe_count(sb, "properties", {"owner_id": user_id})
+        if "landlord" in roles
+        else 0
+    )
+    applications_count = (
+        _safe_count(sb, "applications", {"applicant_id": user_id})
+        if "tenant" in roles
+        else 0
+    )
+
+    landlord_leases = (
+        _safe_count(sb, "leases", {"landlord_id": user_id, "status": "active"})
+        if "landlord" in roles
+        else 0
+    )
+    tenant_leases = (
+        _safe_count(sb, "leases", {"tenant_id": user_id, "status": "active"})
+        if "tenant" in roles
+        else 0
+    )
+
+    if "admin" in roles:
+        open_disputes_count = _safe_count(sb, "disputes", {"status": "open"})
+    else:
+        open_disputes_count = _safe_count(sb, "disputes", {"raised_by": user_id, "status": "open"})
+
+    return DashboardSummary(
+        properties_count=properties_count,
+        applications_count=applications_count,
+        active_leases_count=landlord_leases + tenant_leases,
+        open_disputes_count=open_disputes_count,
+    )
+
+
+def update_profile(sb: Client, user_id: str, payload: ProfileUpdateRequest) -> ProfileOut:
+    """Persist validated Pakistani profile and optional banking fields."""
+    update_data = payload.model_dump(exclude_unset=True)
+    if not update_data:
+        existing = (
+            sb.table("profiles")
+            .select("*")
+            .eq("id", user_id)
+            .limit(1)
+            .execute()
+        )
+        if not existing.data:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Profile not found.")
+        return ProfileOut.model_validate(existing.data[0])
+
+    try:
+        response = (
+            sb.table("profiles")
+            .update(update_data)
+            .eq("id", user_id)
+            .execute()
+        )
+    except Exception as exc:
+        msg = str(exc).lower()
+        if "duplicate" in msg or "unique" in msg or "23505" in msg:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This CNIC is already registered to another account.",
+            ) from exc
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to update profile.",
+        ) from exc
+
+    if not response.data:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Profile not found.")
+
+    return ProfileOut.model_validate(response.data[0])
+
+
+def grant_secondary_role(
+    sb: Client,
+    user_id: str,
+    current_roles: list[UserRole],
+    requested_role: str,
+) -> list[UserRole]:
+    """Grant the caller's second role (`landlord` or `tenant`).
+
+    Security invariant: `admin` self-grant is strictly forbidden (HTTP 403).
+    """
+    normalized = requested_role.strip().lower()
+    if normalized == "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin role cannot be self-granted.",
+        )
+
+    if normalized not in SELF_GRANTABLE_ROLES:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Role must be either 'landlord' or 'tenant'.",
+        )
+
+    if normalized not in current_roles:
+        sb.table("user_roles").upsert(
+            {"user_id": user_id, "role": normalized},
+            on_conflict="user_id,role",
+        ).execute()
+
+    return get_user_roles(sb, user_id)

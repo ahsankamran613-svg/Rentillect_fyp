@@ -1,0 +1,452 @@
+"use client";
+
+/**
+ * Rentillect — 4-Step Landlord Property Wizard (Phase 2 / Module 2)
+ *
+ * Guides landlords through a sequential 4-step listing flow validated by Zod:
+ *   1. Type & Pakistani Specs
+ *   2. Location & Map Pin (auto-detects Pakistani legal jurisdiction)
+ *   3. Rent & Terms
+ *   4. Cloudinary Photos
+ * Supports both creating new listings and editing existing ones.
+ */
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useForm, type Resolver } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Check, Loader2 } from "lucide-react";
+
+import { CloudinaryPhotoManager } from "@/components/properties/CloudinaryPhotoManager";
+import {
+  StepLocation,
+  StepSpecs,
+  StepTerms,
+} from "@/components/properties/PropertyWizardSteps";
+import {
+  createProperty,
+  fetchAreasByCity,
+  fetchCities,
+  updateProperty,
+} from "@/lib/api";
+import { createClient } from "@/lib/supabase/client";
+import {
+  propertyWizardSchema,
+  type PropertyWizardValues,
+} from "@/lib/validators";
+import type { Area, City, PropertyDetail, PropertyImage } from "@/types";
+
+const WIZARD_STEPS = [
+  { id: 1, title: "Type & Pakistani specs" },
+  { id: 2, title: "Location & map pin" },
+  { id: 3, title: "Rent & terms" },
+  { id: 4, title: "Photos" },
+] as const;
+
+const STEP_FIELDS: Record<1 | 2 | 3, (keyof PropertyWizardValues)[]> = {
+  1: [
+    "title",
+    "description",
+    "property_type",
+    "area_size",
+    "area_unit",
+    "bedrooms",
+    "bathrooms",
+    "occupancy_preference",
+    "electricity_meter",
+    "gas_meter",
+  ],
+  2: ["city_id", "area_id", "street_address", "latitude", "longitude"],
+  3: [
+    "rent_amount",
+    "security_deposit_months",
+    "advance_rent_months",
+    "society_maintenance_fee",
+    "available_from",
+    "status",
+  ],
+};
+
+interface PropertyWizardProps {
+  initialProperty?: PropertyDetail;
+}
+
+export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
+  const router = useRouter();
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [savedPropertyId, setSavedPropertyId] = useState<string | null>(
+    initialProperty?.id ?? null
+  );
+  const [images, setImages] = useState<PropertyImage[]>(
+    initialProperty?.images ?? []
+  );
+  const [accessToken, setAccessToken] = useState<string>("");
+  const [cities, setCities] = useState<City[]>([]);
+  const [areas, setAreas] = useState<Area[]>([]);
+  const [loadingAreas, setLoadingAreas] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const isEditMode = Boolean(savedPropertyId);
+
+  const {
+    register,
+    watch,
+    setValue,
+    trigger,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<PropertyWizardValues>({
+    resolver: zodResolver(propertyWizardSchema) as Resolver<PropertyWizardValues>,
+    defaultValues: initialProperty
+      ? {
+          title: initialProperty.title,
+          description: initialProperty.description ?? "",
+          property_type: initialProperty.property_type,
+          area_size: initialProperty.area_size,
+          area_unit: initialProperty.area_unit,
+          bedrooms: initialProperty.bedrooms,
+          bathrooms: initialProperty.bathrooms,
+          is_furnished: initialProperty.is_furnished,
+          occupancy_preference: initialProperty.occupancy_preference,
+          electricity_meter: initialProperty.electricity_meter,
+          gas_meter: initialProperty.gas_meter,
+          city_id: initialProperty.city_id,
+          area_id: initialProperty.area_id,
+          street_address: initialProperty.street_address ?? "",
+          latitude: initialProperty.latitude,
+          longitude: initialProperty.longitude,
+          rent_amount: initialProperty.rent_amount,
+          security_deposit_months: initialProperty.security_deposit_months,
+          advance_rent_months: initialProperty.advance_rent_months,
+          society_maintenance_fee: initialProperty.society_maintenance_fee,
+          amenities: initialProperty.amenities ?? [],
+          available_from: initialProperty.available_from ?? "",
+          status: initialProperty.status === "draft" ? "draft" : "active",
+        }
+      : {
+          title: "",
+          description: "",
+          property_type: "upper_portion",
+          area_size: 10,
+          area_unit: "marla",
+          bedrooms: 3,
+          bathrooms: 3,
+          is_furnished: false,
+          occupancy_preference: "family_only",
+          electricity_meter: "separate",
+          gas_meter: "separate",
+          city_id: 0,
+          area_id: 0,
+          street_address: "",
+          latitude: null,
+          longitude: null,
+          rent_amount: 85000,
+          security_deposit_months: 2,
+          advance_rent_months: 1,
+          society_maintenance_fee: 0,
+          amenities: [],
+          available_from: "",
+          status: "active",
+        },
+  });
+
+  useEffect(() => {
+    let active = true;
+    createClient()
+      .auth.getSession()
+      .then(({ data }) => {
+        if (active && data.session?.access_token) {
+          setAccessToken(data.session.access_token);
+        }
+      });
+
+    fetchCities()
+      .then((list) => {
+        if (active) setCities(list);
+      })
+      .catch((err) => {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : "Could not load Pakistani cities."
+          );
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Load initial city's areas when editing an existing listing
+  useEffect(() => {
+    if (!initialProperty?.city_id) return;
+    let active = true;
+    setLoadingAreas(true);
+    fetchAreasByCity(initialProperty.city_id)
+      .then((list) => {
+        if (active) setAreas(list);
+      })
+      .finally(() => {
+        if (active) setLoadingAreas(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [initialProperty?.city_id]);
+
+  async function handleCityChange(nextCityId: number) {
+    setValue("city_id", nextCityId, { shouldValidate: true });
+    setValue("area_id", 0);
+    setAreas([]);
+    const city = cities.find((c) => c.id === nextCityId);
+    if (city) {
+      setValue("latitude", city.center_lat);
+      setValue("longitude", city.center_lng);
+    }
+    if (!nextCityId) return;
+
+    setLoadingAreas(true);
+    try {
+      const list = await fetchAreasByCity(nextCityId);
+      setAreas(list);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load areas.");
+    } finally {
+      setLoadingAreas(false);
+    }
+  }
+
+  function handleAreaChange(nextAreaId: number) {
+    setValue("area_id", nextAreaId, { shouldValidate: true });
+    const area = areas.find((a) => a.id === nextAreaId);
+    if (area?.center_lat != null && area?.center_lng != null) {
+      setValue("latitude", area.center_lat);
+      setValue("longitude", area.center_lng);
+    }
+  }
+
+  async function goNext() {
+    setError(null);
+    if (step === 1 || step === 2) {
+      const valid = await trigger(STEP_FIELDS[step]);
+      if (valid) setStep((step + 1) as 2 | 3);
+    }
+  }
+
+  async function persistListing(values: PropertyWizardValues) {
+    setError(null);
+    setSaveNotice(null);
+    setSaving(true);
+    try {
+      const {
+        data: { session },
+      } = await createClient().auth.getSession();
+      const token = session?.access_token || accessToken;
+      if (!token) {
+        throw new Error("Your session expired. Sign in again to save this listing.");
+      }
+      setAccessToken(token);
+
+      const payload = {
+        ...values,
+        description: values.description || null,
+        street_address: values.street_address || null,
+        available_from: values.available_from || null,
+      };
+
+      const result = savedPropertyId
+        ? await updateProperty(token, savedPropertyId, payload)
+        : await createProperty(token, payload);
+
+      setSavedPropertyId(result.id);
+      setImages(result.images);
+      setSaveNotice(
+        savedPropertyId
+          ? "Changes saved. You can update photos below or return to inventory."
+          : "Listing saved. Add property photos below to finish."
+      );
+      setStep(4);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Unable to save property listing."
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Sequential 4-step progress strip */}
+      <nav aria-label="Property listing steps">
+        <ol className="grid gap-2 sm:grid-cols-4">
+          {WIZARD_STEPS.map((item) => {
+            const isCurrent = step === item.id;
+            const isDone = step > item.id || (item.id < 4 && isEditMode);
+            const canClick = item.id < 4 ? isEditMode || item.id <= step : isEditMode;
+
+            return (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  disabled={!canClick}
+                  onClick={() => canClick && setStep(item.id)}
+                  className={`flex w-full items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-left transition-colors ${
+                    isCurrent
+                      ? "border-[#0F3D2E] bg-[#0F3D2E] text-white"
+                      : isDone
+                        ? "border-[#0F3D2E]/30 bg-white text-[#13201B] hover:bg-[#edf4f0]"
+                        : "border-[#D5DED8] bg-white text-[#7a8f85] cursor-not-allowed"
+                  }`}
+                >
+                  <span
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums ${
+                      isCurrent
+                        ? "bg-white text-[#0F3D2E]"
+                        : isDone
+                          ? "bg-[#edf4f0] text-[#0F3D2E]"
+                          : "bg-[#eef2ef] text-[#7a8f85]"
+                    }`}
+                  >
+                    {isDone && !isCurrent ? (
+                      <Check className="h-3 w-3" aria-hidden="true" />
+                    ) : (
+                      item.id
+                    )}
+                  </span>
+                  <span className="text-xs font-medium truncate">{item.title}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
+      {error && (
+        <div
+          role="alert"
+          className="rounded-lg border border-[#dc2626]/30 bg-[#fef2f2] px-4 py-3 text-sm text-[#991b1b]"
+        >
+          {error}
+        </div>
+      )}
+
+      {saveNotice && (
+        <div className="rounded-lg border border-[#0F3D2E]/25 bg-[#edf4f0] px-4 py-3 text-sm text-[#0F3D2E]">
+          {saveNotice}
+        </div>
+      )}
+
+      <form
+        onSubmit={handleSubmit(persistListing)}
+        className="rounded-lg border border-[#D5DED8] bg-white p-6 sm:p-7 space-y-6"
+      >
+        {step === 1 && (
+          <StepSpecs
+            register={register}
+            errors={errors}
+            watch={watch}
+            setValue={setValue}
+          />
+        )}
+
+        {step === 2 && (
+          <StepLocation
+            register={register}
+            errors={errors}
+            watch={watch}
+            setValue={setValue}
+            cities={cities}
+            areas={areas}
+            loadingAreas={loadingAreas}
+            onCityChange={handleCityChange}
+            onAreaChange={handleAreaChange}
+          />
+        )}
+
+        {step === 3 && (
+          <StepTerms
+            register={register}
+            errors={errors}
+            watch={watch}
+            setValue={setValue}
+          />
+        )}
+
+        {step === 4 && savedPropertyId && (
+          <CloudinaryPhotoManager
+            propertyId={savedPropertyId}
+            token={accessToken}
+            images={images}
+            onImagesChange={setImages}
+          />
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E6ECE8] pt-5">
+          <div>
+            {step > 1 ? (
+              <button
+                type="button"
+                onClick={() => setStep((step - 1) as 1 | 2 | 3)}
+                className="rounded-md border border-[#CBD6CF] bg-white px-4 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+              >
+                Back
+              </button>
+            ) : (
+              <Link
+                href="/landlord/properties"
+                className="rounded-md border border-[#CBD6CF] bg-white px-4 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+              >
+                Cancel
+              </Link>
+            )}
+          </div>
+
+          <div className="flex items-center gap-3">
+            {step < 3 && (
+              <button
+                type="button"
+                onClick={goNext}
+                className="rounded-md bg-[#0F3D2E] px-5 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+              >
+                Continue
+              </button>
+            )}
+
+            {step === 3 && (
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex items-center gap-2 rounded-md bg-[#0F3D2E] px-5 py-2 text-sm font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+              >
+                {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                {isEditMode ? "Save changes & manage photos" : "Save listing & add photos"}
+              </button>
+            )}
+
+            {step === 4 && savedPropertyId && (
+              <>
+                <Link
+                  href={`/properties/${savedPropertyId}`}
+                  className="rounded-md border border-[#CBD6CF] bg-white px-4 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+                >
+                  View public listing
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => router.push("/landlord/properties")}
+                  className="rounded-md bg-[#0F3D2E] px-5 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+                >
+                  Done
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+}

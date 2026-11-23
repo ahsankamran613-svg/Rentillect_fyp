@@ -156,7 +156,7 @@ All automated tests must be **data-driven / parameterized** rather than duplicat
   Every phase adds a parameterized test suite covering valid inputs, boundary values, edge cases, and failure/authorization paths:
   * **M1 (`test_profiles_and_auth.py`):** `@pytest.mark.parametrize` over valid/invalid Pakistani CNICs, `+92` phones, PK IBANs, role-grant attempts (confirming `admin` self-grant fails with `403`), and suspended-account rejection.
   * **M2 (`test_properties.py`):** `@pytest.mark.parametrize` over all 6 Pakistani jurisdictions (confirming Cantt areas auto-tag `cantonment` regardless of client payload), property filters, and `occupied` property delete blocks.
-  * **M3 (`test_screening_and_verification.py`):** `@pytest.mark.parametrize` over Fit Score bracket combinations (`<=0.30`, `0.35`, `0.45`, `0.60`, occupancy mismatch, missing guarantors), OpenCV blur/glare boundary thresholds, expired CNIC rejection, and RapidFuzz `verified`/`flagged`/`rejected` verdict cutoffs (`>=85`, `60–84`, `<60`).
+  * **M3 (`test_screening_and_verification.py`):** `@pytest.mark.parametrize` over Advisory Fit Score brackets (`<=0.30`, `0.35`, `0.45`, `0.55`, `0.70`, soft occupancy mismatch, missing guarantors, pending vs verified vs expired CNIC, confirming zero auto-rejections), OpenCV blur/glare boundary thresholds, expired CNIC rejection, and RapidFuzz `verified`/`flagged`/`rejected` verdict cutoffs (`>=85`, `60–84`, `<60`).
   * **M4 (`test_leases_and_compliance.py`):** `@pytest.mark.parametrize` over all 6 jurisdictions verifying exact checklist steps & statutory deadlines (`15d` Punjab, `2d` Sindh, `30d` ICT, `1d` KP, Cantonment, Balochistan), `>=12`-month Registration Act warning, and exact 11-month `relativedelta` rent row generation (including leap years & month-end dates).
   * **M5 (`test_lease_ai.py`):** `@pytest.mark.parametrize` over `pii_scrubber` redaction cases (CNIC with/without dashes, `+92`/landline phones, IBANs, names, street numbers) AND over the **10-Contract Adversarial Benchmark Suite** across all 6 jurisdictions.
   * **M6 (`test_payments_and_maintenance.py`):** `@pytest.mark.parametrize` over Security Deposit Settlement edge cases (zero deductions, partial deductions, deductions exceeding deposit clamped at `0`), rent receipt state transitions, and Maintenance Agent vendor-ranking + responsibility-to-deduction sync.
@@ -268,15 +268,20 @@ All automated tests must be **data-driven / parameterized** rather than duplicat
 
 #### Exact Business Algorithms (No Ambiguity)
 
-1. **Multi-Factor Pakistani Fit Score (0–100) — `application_service.py`:**
-   - **Affordability (40 pts):** `ratio = property.rent_amount / application.monthly_income`
-     - `ratio <= 0.30` → `40` | `<= 0.40` → `30` | `<= 0.50` → `18` | `> 0.50` → `5`
-   - **Occupancy Preference Fit (20 pts):**
-     - `property.occupancy_preference == 'any'` OR matches `application.occupancy_type` → `20`; mismatch → `0`
-   - **Income & 2-Guarantor Completeness (20 pts):**
-     - Valid `income_source` + `employer_or_institution` (`10 pts`) + 2 guarantors with valid 13-digit CNICs (`10 pts`; 1 guarantor = `5 pts`)
-   - **Identity Verification Bonus (20 pts — updated live by Module 4!):**
-     - `cnic_front` + `cnic_back` both `verified` → `20` | `flagged` → `10` | `pending`/`rejected` → `0`
+1. **Advisory Low-Potency Pakistani Fit Score (0–100) — `application_service.py`:**
+   - **Design Principle (Low Potency / Zero Gatekeeping):** Because Pakistani landlords often receive only 1–2 applications over long vacancy windows, the score is **strictly advisory**—it never auto-rejects an applicant or blocks **"Accept & Draft 11-Month Lease"**. It acts as a tie-breaker sort when multiple applicants exist and displays neutral factual readiness pills (`CNIC Verified`, `Rent-to-Income %`, `2 Witnesses Ready`) ahead of the muted numeric score (`Strong Match` / `Good Match` / `Review Recommended`).
+   - **Affordability (35 pts — Calibrated to PBS HIES 2024–25 [~25.72% national / ~28.6% urban housing+utilities share], UN-Habitat SDG 11.1.1 & HUD [30% cost-burden / 50% severe burden], and State Bank of Pakistan DBR Regulations [40% consumer / 50% conservative bank / 65% housing finance ceiling]):** `ratio = property.rent_amount / application.monthly_income` (if `monthly_income == 0`, defaults to lowest soft band `12`)
+     - `ratio <= 0.30` → `35` *(UN-Habitat / PBS HIES comfort band)*
+     - `<= 0.40` → `30` *(Within SBP 40% Consumer Finance DBR cap)*
+     - `<= 0.50` → `24` *(Within SBP 50% conservative housing cap / HUD severe burden line)*
+     - `<= 0.65` → `18` *(Within SBP 65% Housing Finance regulatory ceiling)*
+     - `> 0.65` → `12` *(Soft floor with advisory note to confirm household/sponsor income — never 0)*
+   - **Identity Verification Readiness (25 pts — NADRA Smart CNIC & Provincial Temporary Residents / Security Acts, live-updated by Module 4):**
+     - `cnic_front` + `cnic_back` both `verified` → `25` | `flagged` (needs visual check) → `15` | `pending` (not uploaded yet) → `12` *(neutral starting point)* | `rejected` / expired CNIC → `0` *(the only hard legal warning, since Police Registration requires a valid CNIC)*
+   - **Lease-Ready Info & 2-Witness Completeness (20 pts — PRPA 2009 Sec. 6 & KP Rented Buildings Security Act 2014):**
+     - Valid `income_source` + `employer_or_institution` (`10 pts`) + 2 guarantors/witnesses with valid 13-digit CNICs (`10 pts`; 1 guarantor = `6 pts`)
+   - **Listing Occupancy Alignment (20 pts — Landlord Preference):**
+     - `property.occupancy_preference == 'any'` OR matches `application.occupancy_type` → `20`; different preference → `10` *(soft mismatch note instead of `0`, so single applicants aren't harshly penalized)*
 
 2. **Module 4 Verification Pipeline — `quality_gate.py` + `verification_service.py`:**
    - **Step 1 — OpenCV Quality Gate (`opencv-python-headless`):**
@@ -298,7 +303,7 @@ All automated tests must be **data-driven / parameterized** rather than duplicat
        - If `is_cnic_expired == True` OR `cnic_exact == 0` OR `name_ratio < 60` → `status = 'rejected'`
        - Else if `name_ratio >= 85` AND `cnic_exact == 100` → `status = 'verified'`
        - Else → `status = 'flagged'` (needs landlord manual check)
-     - **Side-effect:** Automatically recalculates `applications.match_score` and moves `applications.status` from `submitted` → `verifying_docs` → `shortlisted` (if verified).
+     - **Side-effect:** Automatically recalculates `applications.match_score` (and `score_breakdown`) and moves `applications.status` from `submitted` → `verifying_docs` → `shortlisted` (if verified). Never auto-rejects the application itself; if a document is `rejected`, the tenant can re-upload and the landlord retains full manual override/accept control.
 
 #### Backend Endpoints
 | Endpoint | Auth | Behavior |
@@ -315,11 +320,11 @@ All automated tests must be **data-driven / parameterized** rather than duplicat
 * `ApplicationModal` (on `/properties/[id]`): Pakistani fields (*Occupancy Type, Household Size, Income Source [Salaried/Business/Freelancer/Student-Sponsored], Monthly Income PKR, 2 Guarantors with CNICs*) → redirects immediately to Document Upload step.
 * `VerificationUploader`: Drag-and-drop for **CNIC Front**, **CNIC Back**, and **Income Proof** with instant blur/glare warning banner if OpenCV rejects an image.
 * `/tenant/applications`: Visual pipeline progress bar (`Submitted → Verifying Docs → Shortlisted → Accepted`).
-* `/landlord/applications`: Ranked applicant cards with Fit Score breakdown + **Side-by-Side Verification Drawer** highlighting field mismatches in green/red + manual override + **"Accept & Draft 11-Month Lease"** button.
+* `/landlord/applications`: Applicant cards prioritizing **factual readiness chips** (`CNIC Verified`, `Rent-to-Income %` with PBS/SBP context, `2 Witnesses Ready`) with a muted **Advisory Match** badge (used only as a tie-breaker sort when multiple applications exist) + **Side-by-Side Verification Drawer** highlighting field mismatches in green/red + manual override + always-enabled **"Accept & Draft 11-Month Lease"** button.
 
 #### Milestone M3 Gate
 - [ ] Self-dealing blocked when dual-role user tries applying to own property.
-- [ ] Blurry or flash-glared CNIC photo fails OpenCV gate with clear reason; clean Smart CNIC extracts fields accurately, flags expired cards, cross-checks via RapidFuzz, and dynamically bumps the applicant's Fit Score by +20 points.
+- [ ] Blurry or flash-glared CNIC photo fails OpenCV gate with clear reason; clean Smart CNIC extracts fields accurately, flags expired cards, cross-checks via RapidFuzz, and dynamically updates the applicant's Advisory Fit Score (`pending` 12 → `verified` 25 pts) without ever blocking landlord acceptance.
 
 ---
 

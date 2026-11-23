@@ -1,0 +1,468 @@
+"""
+Rentillect — Property & Location Service (Phase 2 / Module 2)
+
+Implements Supabase persistence for Pakistani cities, areas, properties, and
+Cloudinary listing images. Enforces key Module 2 business invariants:
+  1. Server-side jurisdiction derivation from `areas.jurisdiction` (so Cantt
+     areas always tag `cantonment` regardless of client payload).
+  2. Strict ownership checks on updates, delisting, and photo management.
+  3. Soft-delisting (`status='delisted'`) blocked when `status='occupied'`.
+  4. Best-effort Cloudinary asset destruction alongside DB deletion.
+"""
+
+from __future__ import annotations
+
+import math
+from typing import Any
+
+import cloudinary
+import cloudinary.uploader
+from fastapi import HTTPException, status
+from supabase import Client
+
+from app.config import get_settings
+from app.models.property import (
+    AreaOut,
+    CityOut,
+    PropertyCreateRequest,
+    PropertyDetailOut,
+    PropertyImageCreate,
+    PropertyImageOut,
+    PropertyListResponse,
+    PropertyOwnerSummary,
+    PropertySummaryOut,
+    PropertyUpdateRequest,
+)
+
+
+def list_cities(sb: Client) -> list[CityOut]:
+    """Return all seeded Pakistani cities ordered alphabetically."""
+    response = sb.table("cities").select("*").order("name").execute()
+    return [CityOut.model_validate(row) for row in (response.data or [])]
+
+
+def list_areas_by_city(sb: Client, city_id: int) -> list[AreaOut]:
+    """Return all areas/sectors for a city along with their legal jurisdictions."""
+    city_res = sb.table("cities").select("id").eq("id", city_id).limit(1).execute()
+    if not city_res.data:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="City not found.",
+        )
+
+    areas_res = (
+        sb.table("areas")
+        .select("*")
+        .eq("city_id", city_id)
+        .order("name")
+        .execute()
+    )
+    return [AreaOut.model_validate(row) for row in (areas_res.data or [])]
+
+
+def _fetch_area_for_jurisdiction(
+    sb: Client,
+    *,
+    area_id: int,
+    expected_city_id: int | None = None,
+) -> dict[str, Any]:
+    """Resolve an `areas` row and verify it belongs to `expected_city_id` if given.
+
+    This is the single source of truth for `properties.jurisdiction` so Cantonment
+    and Provincial rent statutes are never misrouted by client requests.
+    """
+    res = sb.table("areas").select("*").eq("id", area_id).limit(1).execute()
+    rows = res.data or []
+    if not rows:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Selected area does not exist.",
+        )
+
+    area = rows[0]
+    if expected_city_id is not None and int(area["city_id"]) != int(expected_city_id):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Selected area does not belong to the chosen city.",
+        )
+    return area
+
+
+def _lookup_maps(
+    sb: Client,
+    property_rows: list[dict[str, Any]],
+) -> tuple[dict[int, str], dict[int, str], dict[str, list[dict[str, Any]]]]:
+    """Batch-fetch city names, area names, and property images to avoid N+1 queries."""
+    if not property_rows:
+        return {}, {}, {}
+
+    city_ids = sorted({int(r["city_id"]) for r in property_rows if r.get("city_id") is not None})
+    area_ids = sorted({int(r["area_id"]) for r in property_rows if r.get("area_id") is not None})
+    prop_ids = [str(r["id"]) for r in property_rows if r.get("id")]
+
+    city_map: dict[int, str] = {}
+    if city_ids:
+        c_res = sb.table("cities").select("id,name").in_("id", city_ids).execute()
+        city_map = {int(c["id"]): str(c["name"]) for c in (c_res.data or [])}
+
+    area_map: dict[int, str] = {}
+    if area_ids:
+        a_res = sb.table("areas").select("id,name").in_("id", area_ids).execute()
+        area_map = {int(a["id"]): str(a["name"]) for a in (a_res.data or [])}
+
+    images_map: dict[str, list[dict[str, Any]]] = {}
+    if prop_ids:
+        img_res = (
+            sb.table("property_images")
+            .select("*")
+            .in_("property_id", prop_ids)
+            .order("is_cover", desc=True)
+            .order("display_order")
+            .execute()
+        )
+        for img in img_res.data or []:
+            pid = str(img["property_id"])
+            images_map.setdefault(pid, []).append(img)
+
+    return city_map, area_map, images_map
+
+
+def _hydrate_summary(
+    row: dict[str, Any],
+    city_map: dict[int, str],
+    area_map: dict[int, str],
+    images_map: dict[str, list[dict[str, Any]]],
+) -> PropertySummaryOut:
+    """Combine a raw `properties` row with joined city/area names and cover photo."""
+    pid = str(row["id"])
+    imgs = images_map.get(pid, [])
+    cover = next((i["cloudinary_url"] for i in imgs if i.get("is_cover")), None)
+    if cover is None and imgs:
+        cover = imgs[0].get("cloudinary_url")
+
+    enriched = {
+        **row,
+        "city_name": city_map.get(int(row["city_id"])),
+        "area_name": area_map.get(int(row["area_id"])),
+        "cover_image_url": cover,
+        "images_count": len(imgs),
+        "amenities": row.get("amenities") or [],
+    }
+    return PropertySummaryOut.model_validate(enriched)
+
+
+def search_properties(
+    sb: Client,
+    *,
+    city_id: int | None = None,
+    area_id: int | None = None,
+    jurisdiction: str | None = None,
+    property_type: str | None = None,
+    occupancy_preference: str | None = None,
+    electricity_meter: str | None = None,
+    min_rent: float | None = None,
+    max_rent: float | None = None,
+    bedrooms: int | None = None,
+    is_furnished: bool | None = None,
+    page: int = 1,
+    page_size: int = 12,
+) -> PropertyListResponse:
+    """Paginated public discovery search over `status='active'` properties."""
+    query = sb.table("properties").select("*", count="exact").eq("status", "active")
+
+    if city_id is not None:
+        query = query.eq("city_id", city_id)
+    if area_id is not None:
+        query = query.eq("area_id", area_id)
+    if jurisdiction is not None:
+        query = query.eq("jurisdiction", jurisdiction)
+    if property_type is not None:
+        query = query.eq("property_type", property_type)
+    if occupancy_preference is not None:
+        query = query.eq("occupancy_preference", occupancy_preference)
+    if electricity_meter is not None:
+        query = query.eq("electricity_meter", electricity_meter)
+    if min_rent is not None:
+        query = query.gte("rent_amount", min_rent)
+    if max_rent is not None:
+        query = query.lte("rent_amount", max_rent)
+    if bedrooms is not None:
+        query = query.gte("bedrooms", bedrooms)
+    if is_furnished is not None:
+        query = query.eq("is_furnished", is_furnished)
+
+    start = (page - 1) * page_size
+    end = start + page_size - 1
+    res = query.order("created_at", desc=True).range(start, end).execute()
+
+    rows = res.data or []
+    total = int(res.count if res.count is not None else len(rows))
+    city_map, area_map, images_map = _lookup_maps(sb, rows)
+    items = [_hydrate_summary(r, city_map, area_map, images_map) for r in rows]
+    total_pages = max(1, math.ceil(total / page_size)) if total > 0 else 1
+
+    return PropertyListResponse(
+        items=items,
+        total=total,
+        page=page,
+        page_size=page_size,
+        total_pages=total_pages,
+    )
+
+
+def list_my_properties(sb: Client, owner_id: str) -> list[PropertySummaryOut]:
+    """Return every property owned by the current landlord across all statuses."""
+    res = (
+        sb.table("properties")
+        .select("*")
+        .eq("owner_id", owner_id)
+        .order("created_at", desc=True)
+        .execute()
+    )
+    rows = res.data or []
+    city_map, area_map, images_map = _lookup_maps(sb, rows)
+    return [_hydrate_summary(r, city_map, area_map, images_map) for r in rows]
+
+
+def get_property_detail(sb: Client, property_id: str) -> PropertyDetailOut:
+    """Return full property details, ordered gallery images, and owner contact info."""
+    res = sb.table("properties").select("*").eq("id", property_id).limit(1).execute()
+    rows = res.data or []
+    if not rows:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Property not found.",
+        )
+
+    row = rows[0]
+    city_map, area_map, images_map = _lookup_maps(sb, [row])
+    summary = _hydrate_summary(row, city_map, area_map, images_map)
+    imgs = [PropertyImageOut.model_validate(i) for i in images_map.get(str(row["id"]), [])]
+
+    owner_summary: PropertyOwnerSummary | None = None
+    owner_res = (
+        sb.table("profiles")
+        .select("id,full_name,phone")
+        .eq("id", row["owner_id"])
+        .limit(1)
+        .execute()
+    )
+    if owner_res.data:
+        owner_summary = PropertyOwnerSummary.model_validate(owner_res.data[0])
+
+    return PropertyDetailOut(
+        **summary.model_dump(),
+        images=imgs,
+        owner=owner_summary,
+    )
+
+
+def create_property(
+    sb: Client,
+    owner_id: str,
+    payload: PropertyCreateRequest,
+) -> PropertyDetailOut:
+    """Create a property listing with server-derived Pakistani legal jurisdiction."""
+    area = _fetch_area_for_jurisdiction(
+        sb,
+        area_id=payload.area_id,
+        expected_city_id=payload.city_id,
+    )
+
+    data = payload.model_dump(mode="json")
+    data["owner_id"] = owner_id
+    # Authoritative server-side rule: always mirror areas.jurisdiction
+    data["jurisdiction"] = area["jurisdiction"]
+    if data.get("latitude") is None and area.get("center_lat") is not None:
+        data["latitude"] = area["center_lat"]
+    if data.get("longitude") is None and area.get("center_lng") is not None:
+        data["longitude"] = area["center_lng"]
+
+    inserted = sb.table("properties").insert(data).execute()
+    if not inserted.data:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to create property listing.",
+        )
+
+    return get_property_detail(sb, str(inserted.data[0]["id"]))
+
+
+def _get_owned_property_row(sb: Client, property_id: str, owner_id: str) -> dict[str, Any]:
+    """Fetch a property row and assert the caller is its owner (404/403)."""
+    res = sb.table("properties").select("*").eq("id", property_id).limit(1).execute()
+    rows = res.data or []
+    if not rows:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Property not found.",
+        )
+    row = rows[0]
+    if str(row["owner_id"]) != str(owner_id):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only modify your own property listings.",
+        )
+    return row
+
+
+def update_property(
+    sb: Client,
+    property_id: str,
+    owner_id: str,
+    payload: PropertyUpdateRequest,
+) -> PropertyDetailOut:
+    """Update an owned property, automatically re-syncing `jurisdiction` if `area_id` changes."""
+    existing = _get_owned_property_row(sb, property_id, owner_id)
+    update_data = payload.model_dump(exclude_unset=True, mode="json")
+
+    if not update_data:
+        return get_property_detail(sb, property_id)
+
+    # Occupied properties cannot be manually flipped back to draft/delisted via edit
+    if existing.get("status") == "occupied" and update_data.get("status") in ("draft", "delisted"):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cannot change status of an occupied property with an active lease.",
+        )
+
+    target_city_id = update_data.get("city_id", existing["city_id"])
+    target_area_id = update_data.get("area_id", existing["area_id"])
+    if "area_id" in update_data or "city_id" in update_data:
+        area = _fetch_area_for_jurisdiction(
+            sb,
+            area_id=int(target_area_id),
+            expected_city_id=int(target_city_id),
+        )
+        update_data["jurisdiction"] = area["jurisdiction"]
+
+    sb.table("properties").update(update_data).eq("id", property_id).execute()
+    return get_property_detail(sb, property_id)
+
+
+def delist_property(sb: Client, property_id: str, owner_id: str) -> PropertySummaryOut:
+    """Soft-delist a property (`status='delisted'`). Blocks if `status='occupied'`."""
+    existing = _get_owned_property_row(sb, property_id, owner_id)
+    if existing.get("status") == "occupied":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Occupied properties cannot be delisted while a lease is active.",
+        )
+
+    updated = (
+        sb.table("properties")
+        .update({"status": "delisted"})
+        .eq("id", property_id)
+        .execute()
+    )
+    row = (updated.data or [{**existing, "status": "delisted"}])[0]
+    city_map, area_map, images_map = _lookup_maps(sb, [row])
+    return _hydrate_summary(row, city_map, area_map, images_map)
+
+
+def add_property_image(
+    sb: Client,
+    property_id: str,
+    owner_id: str,
+    payload: PropertyImageCreate,
+) -> PropertyImageOut:
+    """Attach a Cloudinary photo to an owned property (first image defaults `is_cover=True`)."""
+    _get_owned_property_row(sb, property_id, owner_id)
+
+    existing_imgs = (
+        sb.table("property_images")
+        .select("id,is_cover")
+        .eq("property_id", property_id)
+        .execute()
+    ).data or []
+
+    # First uploaded image defaults to cover unless explicitly set to False
+    is_cover = payload.is_cover if payload.is_cover is not None else (len(existing_imgs) == 0)
+
+    if is_cover and existing_imgs:
+        sb.table("property_images").update({"is_cover": False}).eq("property_id", property_id).execute()
+
+    record = {
+        "property_id": property_id,
+        "cloudinary_url": payload.cloudinary_url,
+        "cloudinary_public_id": payload.cloudinary_public_id,
+        "is_cover": is_cover,
+        "display_order": payload.display_order if payload.display_order else len(existing_imgs),
+    }
+    inserted = sb.table("property_images").insert(record).execute()
+    if not inserted.data:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to save property image.",
+        )
+    return PropertyImageOut.model_validate(inserted.data[0])
+
+
+def _destroy_cloudinary_asset(public_id: str) -> None:
+    """Delete an image from Cloudinary when credentials are configured."""
+    settings = get_settings()
+    if not (
+        settings.cloudinary_cloud_name
+        and settings.cloudinary_api_key
+        and settings.cloudinary_api_secret
+        and "<cloud-name>" not in settings.cloudinary_cloud_name
+    ):
+        return
+
+    cloudinary.config(
+        cloud_name=settings.cloudinary_cloud_name,
+        api_key=settings.cloudinary_api_key,
+        api_secret=settings.cloudinary_api_secret,
+        secure=True,
+    )
+    cloudinary.uploader.destroy(public_id, invalidate=True)
+
+
+def delete_property_image(
+    sb: Client,
+    property_id: str,
+    img_id: str,
+    owner_id: str,
+) -> dict[str, Any]:
+    """Delete a property photo from both Cloudinary and `property_images`."""
+    _get_owned_property_row(sb, property_id, owner_id)
+
+    img_res = (
+        sb.table("property_images")
+        .select("*")
+        .eq("id", img_id)
+        .eq("property_id", property_id)
+        .limit(1)
+        .execute()
+    )
+    if not img_res.data:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Property image not found.",
+        )
+
+    img = img_res.data[0]
+    try:
+        _destroy_cloudinary_asset(str(img["cloudinary_public_id"]))
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Failed to delete image from Cloudinary storage.",
+        ) from exc
+
+    sb.table("property_images").delete().eq("id", img_id).eq("property_id", property_id).execute()
+
+    # Promote next remaining photo to cover if we just removed the cover image
+    if img.get("is_cover"):
+        remaining = (
+            sb.table("property_images")
+            .select("id")
+            .eq("property_id", property_id)
+            .order("display_order")
+            .limit(1)
+            .execute()
+        ).data or []
+        if remaining:
+            sb.table("property_images").update({"is_cover": True}).eq("id", remaining[0]["id"]).execute()
+
+    return {"deleted": True, "id": img_id}

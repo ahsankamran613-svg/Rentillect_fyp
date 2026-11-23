@@ -1,0 +1,96 @@
+"use client";
+
+/**
+ * Rentillect — Edit Property Page (Phase 2 / Module 2)
+ *
+ * Loads an existing landlord listing and mounts the 4-step PropertyWizard in
+ * edit mode, verifying the signed-in landlord owns the property.
+ */
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { ArrowLeft, Loader2 } from "lucide-react";
+
+import { PropertyWizard } from "@/components/properties/PropertyWizard";
+import { fetchPropertyById } from "@/lib/api";
+import { useAuthStore } from "@/stores/useAuthStore";
+import type { PropertyDetail } from "@/types";
+
+export default function EditPropertyPage() {
+  const params = useParams<{ id: string }>();
+  const propertyId = params?.id;
+  const profile = useAuthStore((s) => s.profile);
+
+  const [property, setProperty] = useState<PropertyDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!propertyId) return;
+    let active = true;
+
+    fetchPropertyById(propertyId)
+      .then((data) => {
+        if (!active) return;
+        if (profile?.id && data.owner_id !== profile.id) {
+          setError("You can only edit property listings that belong to your account.");
+        } else {
+          setProperty(data);
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : "Unable to load this property."
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [propertyId, profile?.id]);
+
+  return (
+    <div className="space-y-6">
+      <header className="border-b border-[#D5DED8] pb-5 space-y-2">
+        <Link
+          href="/landlord/properties"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4C5E56] hover:text-[#0F3D2E]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          Back to your properties
+        </Link>
+        <h1 className="font-heading text-2xl font-semibold text-[#13201B]">
+          Edit property listing
+        </h1>
+        <p className="text-sm text-[#4C5E56]">
+          Changing the sector or locality automatically re-syncs the applicable Pakistani rent statute.
+        </p>
+      </header>
+
+      {loading ? (
+        <div className="flex items-center gap-2.5 py-12 text-sm text-[#4C5E56]">
+          <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
+          <span>Loading property details...</span>
+        </div>
+      ) : error || !property ? (
+        <div className="rounded-lg border border-[#dc2626]/30 bg-white p-6 space-y-3">
+          <p className="text-sm text-[#991b1b]">{error || "Property not found."}</p>
+          <Link
+            href="/landlord/properties"
+            className="inline-block rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+          >
+            Return to properties
+          </Link>
+        </div>
+      ) : (
+        <PropertyWizard initialProperty={property} />
+      )}
+    </div>
+  );
+}
