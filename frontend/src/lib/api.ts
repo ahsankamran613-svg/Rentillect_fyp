@@ -7,9 +7,17 @@
  */
 
 import type {
+  ApplicationCreatePayload,
+  ApplicationStatusUpdatePayload,
   Area,
   City,
+  ComplianceStep,
   GrantRoleResponse,
+  LeaseCreatePayload,
+  LeaseDetail,
+  LeaseSummary,
+  NoticeGeneratePayload,
+  NoticeGenerateResponse,
   Profile,
   ProfileMeResponse,
   ProfileUpdatePayload,
@@ -20,6 +28,13 @@ import type {
   PropertyPayload,
   PropertySearchFilters,
   PropertySummary,
+  SignedLeaseUploadResponse,
+  TenancyApplication,
+  TenantVerification,
+  VaultDocCategory,
+  VaultDocument,
+  VerificationDocType,
+  VerificationOverridePayload,
 } from "@/types";
 
 export const API_BASE_URL =
@@ -36,12 +51,27 @@ export interface HealthStatus {
 export class ApiError extends Error {
   status: number;
   reason?: string;
+  qualityIssues?: string[];
+  blurScore?: number;
+  glareScore?: number;
 
-  constructor(message: string, status: number, reason?: string) {
+  constructor(
+    message: string,
+    status: number,
+    reason?: string,
+    qualityMeta?: {
+      qualityIssues?: string[];
+      blurScore?: number;
+      glareScore?: number;
+    }
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.reason = reason;
+    this.qualityIssues = qualityMeta?.qualityIssues;
+    this.blurScore = qualityMeta?.blurScore;
+    this.glareScore = qualityMeta?.glareScore;
   }
 }
 
@@ -52,7 +82,9 @@ async function apiRequest<T>(
   const { token, headers, ...rest } = options;
   const mergedHeaders = new Headers(headers);
   mergedHeaders.set("Accept", "application/json");
-  if (rest.body && !mergedHeaders.has("Content-Type")) {
+  const isFormData =
+    typeof FormData !== "undefined" && rest.body instanceof FormData;
+  if (rest.body && !isFormData && !mergedHeaders.has("Content-Type")) {
     mergedHeaders.set("Content-Type", "application/json");
   }
   if (token) {
@@ -68,15 +100,52 @@ async function apiRequest<T>(
   if (!res.ok) {
     let message = `Request failed with HTTP ${res.status}`;
     let reason: string | undefined;
+    let qualityMeta:
+      | { qualityIssues?: string[]; blurScore?: number; glareScore?: number }
+      | undefined;
     try {
       const data = (await res.json()) as {
-        detail?: string | Array<{ msg?: string }>;
+        detail?:
+          | string
+          | Array<{ msg?: string }>
+          | {
+              message?: string;
+              quality_issues?: string[];
+              blur_score?: number;
+              glare_score?: number;
+            };
         reason?: string;
       };
       if (typeof data.detail === "string") {
         message = data.detail;
       } else if (Array.isArray(data.detail) && data.detail[0]?.msg) {
         message = data.detail[0].msg;
+      } else if (
+        data.detail &&
+        typeof data.detail === "object" &&
+        !Array.isArray(data.detail)
+      ) {
+        if (typeof data.detail.message === "string") {
+          message = data.detail.message;
+        } else if (
+          Array.isArray(data.detail.quality_issues) &&
+          data.detail.quality_issues[0]
+        ) {
+          message = data.detail.quality_issues[0];
+        }
+        qualityMeta = {
+          qualityIssues: Array.isArray(data.detail.quality_issues)
+            ? data.detail.quality_issues
+            : undefined,
+          blurScore:
+            typeof data.detail.blur_score === "number"
+              ? data.detail.blur_score
+              : undefined,
+          glareScore:
+            typeof data.detail.glare_score === "number"
+              ? data.detail.glare_score
+              : undefined,
+        };
       }
       if (typeof data.reason === "string") {
         reason = data.reason;
@@ -84,7 +153,7 @@ async function apiRequest<T>(
     } catch {
       // Fall back to generic HTTP status message
     }
-    throw new ApiError(message, res.status, reason);
+    throw new ApiError(message, res.status, reason, qualityMeta);
   }
 
   return (await res.json()) as T;
@@ -222,6 +291,251 @@ export async function deletePropertyImage(
 ): Promise<{ deleted: boolean; id: string }> {
   return apiRequest<{ deleted: boolean; id: string }>(
     `/properties/${encodeURIComponent(propertyId)}/images/${encodeURIComponent(imgId)}`,
+    {
+      method: "DELETE",
+      token,
+    }
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Phase 3: Applicant Screening & AI CNIC Verification (Modules 3 & 4)
+// ---------------------------------------------------------------------------
+export async function submitApplication(
+  token: string,
+  payload: ApplicationCreatePayload
+): Promise<TenancyApplication> {
+  return apiRequest<TenancyApplication>("/applications", {
+    method: "POST",
+    token,
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchMyApplications(
+  token: string
+): Promise<TenancyApplication[]> {
+  return apiRequest<TenancyApplication[]>("/applications/mine", {
+    method: "GET",
+    token,
+  });
+}
+
+export async function fetchLandlordApplications(
+  token: string,
+  propertyId?: string
+): Promise<TenancyApplication[]> {
+  const qs = propertyId
+    ? `?property_id=${encodeURIComponent(propertyId)}`
+    : "";
+  return apiRequest<TenancyApplication[]>(`/landlord/applications${qs}`, {
+    method: "GET",
+    token,
+  });
+}
+
+export async function updateApplicationStatus(
+  token: string,
+  applicationId: string,
+  payload: ApplicationStatusUpdatePayload
+): Promise<TenancyApplication> {
+  return apiRequest<TenancyApplication>(
+    `/applications/${encodeURIComponent(applicationId)}/status`,
+    {
+      method: "PATCH",
+      token,
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export async function uploadVerificationDocument(
+  token: string,
+  applicationId: string,
+  documentType: VerificationDocType,
+  file: File
+): Promise<TenantVerification> {
+  const form = new FormData();
+  form.append("document_type", documentType);
+  form.append("file", file);
+
+  return apiRequest<TenantVerification>(
+    `/applications/${encodeURIComponent(applicationId)}/verifications`,
+    {
+      method: "POST",
+      token,
+      body: form,
+    }
+  );
+}
+
+export async function fetchApplicationVerifications(
+  token: string,
+  applicationId: string
+): Promise<TenantVerification[]> {
+  return apiRequest<TenantVerification[]>(
+    `/applications/${encodeURIComponent(applicationId)}/verifications`,
+    {
+      method: "GET",
+      token,
+    }
+  );
+}
+
+export async function overrideVerification(
+  token: string,
+  verificationId: string,
+  payload: VerificationOverridePayload
+): Promise<TenantVerification> {
+  return apiRequest<TenantVerification>(
+    `/verifications/${encodeURIComponent(verificationId)}/override`,
+    {
+      method: "PATCH",
+      token,
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Phase 4: Flexible-Term Lease & Dynamic Compliance Vault (Module 5)
+// ---------------------------------------------------------------------------
+export async function createLease(
+  token: string,
+  payload: LeaseCreatePayload
+): Promise<LeaseDetail> {
+  return apiRequest<LeaseDetail>("/leases", {
+    method: "POST",
+    token,
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchLeases(
+  token: string,
+  role?: "landlord" | "tenant"
+): Promise<LeaseSummary[]> {
+  const qs = role ? `?role=${encodeURIComponent(role)}` : "";
+  return apiRequest<LeaseSummary[]>(`/leases${qs}`, {
+    method: "GET",
+    token,
+  });
+}
+
+export async function fetchLeaseDetail(
+  token: string,
+  leaseId: string
+): Promise<LeaseDetail> {
+  return apiRequest<LeaseDetail>(`/leases/${encodeURIComponent(leaseId)}`, {
+    method: "GET",
+    token,
+  });
+}
+
+export async function uploadSignedLease(
+  token: string,
+  leaseId: string,
+  file: File
+): Promise<SignedLeaseUploadResponse> {
+  const form = new FormData();
+  form.append("file", file);
+  return apiRequest<SignedLeaseUploadResponse>(
+    `/leases/${encodeURIComponent(leaseId)}/upload-signed`,
+    {
+      method: "POST",
+      token,
+      body: form,
+    }
+  );
+}
+
+export async function generateLeaseNotice(
+  token: string,
+  leaseId: string,
+  payload: NoticeGeneratePayload
+): Promise<NoticeGenerateResponse> {
+  return apiRequest<NoticeGenerateResponse>(
+    `/leases/${encodeURIComponent(leaseId)}/notices`,
+    {
+      method: "POST",
+      token,
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export async function updateComplianceStep(
+  token: string,
+  stepId: string,
+  options: { is_completed: boolean; file?: File | null; proof_document_id?: string | null }
+): Promise<ComplianceStep> {
+  if (options.file) {
+    const form = new FormData();
+    form.append("is_completed", String(options.is_completed));
+    form.append("file", options.file);
+    return apiRequest<ComplianceStep>(
+      `/compliance/${encodeURIComponent(stepId)}`,
+      {
+        method: "PATCH",
+        token,
+        body: form,
+      }
+    );
+  }
+  return apiRequest<ComplianceStep>(
+    `/compliance/${encodeURIComponent(stepId)}`,
+    {
+      method: "PATCH",
+      token,
+      body: JSON.stringify({
+        is_completed: options.is_completed,
+        proof_document_id: options.proof_document_id ?? null,
+      }),
+    }
+  );
+}
+
+export async function fetchLeaseVault(
+  token: string,
+  leaseId: string
+): Promise<VaultDocument[]> {
+  return apiRequest<VaultDocument[]>(
+    `/leases/${encodeURIComponent(leaseId)}/vault`,
+    {
+      method: "GET",
+      token,
+    }
+  );
+}
+
+export async function uploadLeaseVaultDocument(
+  token: string,
+  leaseId: string,
+  category: VaultDocCategory,
+  title: string,
+  file: File
+): Promise<VaultDocument> {
+  const form = new FormData();
+  form.append("category", category);
+  form.append("title", title);
+  form.append("file", file);
+  return apiRequest<VaultDocument>(
+    `/leases/${encodeURIComponent(leaseId)}/vault`,
+    {
+      method: "POST",
+      token,
+      body: form,
+    }
+  );
+}
+
+export async function deleteLeaseVaultDocument(
+  token: string,
+  leaseId: string,
+  docId: string
+): Promise<{ deleted: boolean; id: string }> {
+  return apiRequest<{ deleted: boolean; id: string }>(
+    `/leases/${encodeURIComponent(leaseId)}/vault/${encodeURIComponent(docId)}`,
     {
       method: "DELETE",
       token,

@@ -1,0 +1,792 @@
+"use client";
+
+/**
+ * Rentillect — Agreement Folio & Private Vault Tab (Phase 4 / Module 5)
+ *
+ * Asymmetric 7/5 layout pairing the Executed Lease Folio (draft PDF download,
+ * signed E-Stamp upload & activation, formal Pakistani notice generator, and
+ * parties/witnesses ledger) with the Private Document Vault.
+ */
+
+import { useRef, useState } from "react";
+import {
+  CheckCircle2,
+  Download,
+  ExternalLink,
+  FileCheck2,
+  FilePlus2,
+  FileText,
+  Loader2,
+  Lock,
+  Trash2,
+  Upload,
+} from "lucide-react";
+
+import {
+  ApiError,
+  deleteLeaseVaultDocument,
+  formatPKR,
+  generateLeaseNotice,
+  uploadLeaseVaultDocument,
+  uploadSignedLease,
+} from "@/lib/api";
+import {
+  formatLeaseDate,
+  getVaultCategoryLabel,
+  NOTICE_TYPE_OPTIONS,
+  VAULT_CATEGORY_OPTIONS,
+} from "@/lib/leaseMeta";
+import { createClient } from "@/lib/supabase/client";
+import type {
+  LeaseDetail,
+  NoticeType,
+  VaultDocCategory,
+} from "@/types";
+
+interface LeaseAgreementVaultTabProps {
+  lease: LeaseDetail;
+  currentUserId: string;
+  isLandlord: boolean;
+  onRefresh: () => Promise<void>;
+  onBanner: (message: string) => void;
+}
+
+export function LeaseAgreementVaultTab({
+  lease,
+  currentUserId,
+  isLandlord,
+  onRefresh,
+  onBanner,
+}: LeaseAgreementVaultTabProps) {
+  const signedInputRef = useRef<HTMLInputElement | null>(null);
+  const vaultFileRef = useRef<HTMLInputElement | null>(null);
+
+  const [uploadingSigned, setUploadingSigned] = useState(false);
+  const [signedError, setSignedError] = useState<string | null>(null);
+
+  // Official Notices generator state
+  const [noticeType, setNoticeType] = useState<NoticeType>(
+    "police_registration_sheet"
+  );
+  const [effectiveDate, setEffectiveDate] = useState<string>(lease.end_date);
+  const [noticeReason, setNoticeReason] = useState<string>("");
+  const [renewalMonths, setRenewalMonths] = useState<string>(
+    String(lease.duration_months || 11)
+  );
+  const [renewalIncrement, setRenewalIncrement] = useState<string>(
+    String(lease.annual_increment_pct ?? 10)
+  );
+  const [noticeNotes, setNoticeNotes] = useState<string>("");
+  const [generatingNotice, setGeneratingNotice] = useState(false);
+  const [noticeError, setNoticeError] = useState<string | null>(null);
+
+  // Private Vault uploader state
+  const [showVaultUpload, setShowVaultUpload] = useState(false);
+  const [vaultCategory, setVaultCategory] =
+    useState<VaultDocCategory>("police_verification_receipt");
+  const [vaultTitle, setVaultTitle] = useState<string>("");
+  const [vaultFile, setVaultFile] = useState<File | null>(null);
+  const [uploadingVault, setUploadingVault] = useState(false);
+  const [vaultError, setVaultError] = useState<string | null>(null);
+  const [deletingDocId, setDeletingDocId] = useState<string | null>(null);
+
+  const proposedRenewalRent = Math.round(
+    lease.monthly_rent * (1 + (Number(renewalIncrement) || 0) / 100)
+  );
+
+  async function getToken(): Promise<string> {
+    const {
+      data: { session },
+    } = await createClient().auth.getSession();
+    if (!session?.access_token) {
+      throw new Error("Session expired. Sign in again to continue.");
+    }
+    return session.access_token;
+  }
+
+  async function handleSignedFileChange(file: File | null) {
+    if (!file) return;
+    setUploadingSigned(true);
+    setSignedError(null);
+    try {
+      const token = await getToken();
+      const result = await uploadSignedLease(token, lease.id, file);
+      await onRefresh();
+      onBanner(
+        `Signed E-Stamp lease activated. Property marked occupied and ${result.rent_payments_generated} monthly rent rows scheduled.`
+      );
+    } catch (err) {
+      setSignedError(
+        err instanceof ApiError || err instanceof Error
+          ? err.message
+          : "Could not upload signed lease PDF."
+      );
+    } finally {
+      setUploadingSigned(false);
+      if (signedInputRef.current) signedInputRef.current.value = "";
+    }
+  }
+
+  async function handleGenerateNotice(e: React.FormEvent) {
+    e.preventDefault();
+    setGeneratingNotice(true);
+    setNoticeError(null);
+    try {
+      const token = await getToken();
+      const res = await generateLeaseNotice(token, lease.id, {
+        notice_type: noticeType,
+        effective_date:
+          noticeType === "notice_to_vacate" ? effectiveDate || null : null,
+        reason: noticeType === "notice_to_vacate" ? noticeReason || null : null,
+        renewal_months:
+          noticeType === "renewal_offer"
+            ? Number.parseInt(renewalMonths, 10) || lease.duration_months
+            : null,
+        proposed_increment_pct:
+          noticeType === "renewal_offer"
+            ? Number(renewalIncrement)
+            : null,
+        custom_notes: noticeNotes || null,
+      });
+      setNoticeReason("");
+      setNoticeNotes("");
+      await onRefresh();
+      onBanner(
+        `${res.document.title} generated, saved to your private vault, and shared to the lease chat record.`
+      );
+    } catch (err) {
+      setNoticeError(
+        err instanceof ApiError || err instanceof Error
+          ? err.message
+          : "Could not generate official notice PDF."
+      );
+    } finally {
+      setGeneratingNotice(false);
+    }
+  }
+
+  async function handleVaultUpload(e: React.FormEvent) {
+    e.preventDefault();
+    if (!vaultFile || !vaultTitle.trim()) {
+      setVaultError("Add a document title and choose a PDF or image file.");
+      return;
+    }
+    setUploadingVault(true);
+    setVaultError(null);
+    try {
+      const token = await getToken();
+      await uploadLeaseVaultDocument(
+        token,
+        lease.id,
+        vaultCategory,
+        vaultTitle.trim(),
+        vaultFile
+      );
+      setVaultTitle("");
+      setVaultFile(null);
+      if (vaultFileRef.current) vaultFileRef.current.value = "";
+      setShowVaultUpload(false);
+      await onRefresh();
+      onBanner("Document archived in the private lease vault.");
+    } catch (err) {
+      setVaultError(
+        err instanceof ApiError || err instanceof Error
+          ? err.message
+          : "Could not upload document to vault."
+      );
+    } finally {
+      setUploadingVault(false);
+    }
+  }
+
+  async function handleVaultDelete(docId: string, title: string) {
+    setDeletingDocId(docId);
+    setVaultError(null);
+    try {
+      const token = await getToken();
+      await deleteLeaseVaultDocument(token, lease.id, docId);
+      await onRefresh();
+      onBanner(`Removed "${title}" from the private vault.`);
+    } catch (err) {
+      setVaultError(
+        err instanceof ApiError || err instanceof Error
+          ? err.message
+          : "Could not delete vault document."
+      );
+    } finally {
+      setDeletingDocId(null);
+    }
+  }
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-12 items-start">
+      {/* Left 7 Columns: Executed Lease Folio + Official Notices + Parties Ledger */}
+      <div className="lg:col-span-7 space-y-6">
+        {/* Executed Lease Documents */}
+        <section className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
+          <div className="border-b border-[#D5DED8] bg-[#F7F8F6] px-5 py-3.5 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="font-heading text-sm font-semibold text-[#13201B]">
+                Lease execution documents
+              </h2>
+              <p className="text-xs text-[#4C5E56]">
+                Print the pre-filled lease draft on stamp paper, sign with two
+                witnesses, then upload the executed PDF to activate tenancy.
+              </p>
+            </div>
+          </div>
+
+          <div className="divide-y divide-[#E6ECE8]">
+            {/* Row 1: Dynamic-Term Draft PDF */}
+            <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+              <div className="flex items-start gap-3 min-w-0">
+                <FileText
+                  className="h-5 w-5 shrink-0 text-[#0F3D2E] mt-0.5"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-[#13201B]">
+                    {lease.duration_months}-Month Lease Draft (Auto-filled)
+                  </p>
+                  <p className="text-xs text-[#4C5E56]">
+                    Includes verified CNIC particulars, landlord payout IBAN,
+                    governing statute clause, and two witness blocks.
+                  </p>
+                </div>
+              </div>
+              {lease.draft_pdf_url ? (
+                <a
+                  href={lease.draft_pdf_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#0F3D2E] bg-white px-3.5 py-2 text-xs font-medium text-[#0F3D2E] hover:bg-[#EDF4F0]"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  Download draft PDF
+                </a>
+              ) : (
+                <span className="text-xs text-[#4C5E56]">Draft unavailable</span>
+              )}
+            </div>
+
+            {/* Row 2: Signed E-Stamp Lease Activation */}
+            <div className="px-5 py-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-start gap-3 min-w-0">
+                  <FileCheck2
+                    className={`h-5 w-5 shrink-0 mt-0.5 ${
+                      lease.signed_pdf_url
+                        ? "text-[#0F3D2E]"
+                        : "text-[#B45309]"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-[#13201B]">
+                      Signed E-Stamp Lease Agreement
+                    </p>
+                    <p className="text-xs text-[#4C5E56]">
+                      {lease.signed_at
+                        ? `Activated on ${formatLeaseDate(lease.signed_at)} with ${lease.payments_count} monthly rent rows scheduled.`
+                        : isLandlord
+                          ? `Uploading the signed PDF activates the lease, marks the property occupied, and creates ${lease.duration_months} monthly rent rows.`
+                          : "Awaiting landlord upload of the signed E-Stamp lease PDF."}
+                    </p>
+                  </div>
+                </div>
+
+                {lease.signed_pdf_url && (
+                  <a
+                    href={lease.signed_pdf_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#0F3D2E] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1F5C48]"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    View signed lease
+                  </a>
+                )}
+              </div>
+
+              {isLandlord &&
+                lease.status !== "terminated" &&
+                lease.status !== "expired" && (
+                  <div className="rounded-md border border-dashed border-[#0F3D2E]/35 bg-[#F7F8F6] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div className="text-xs text-[#3e5048]">
+                      {lease.signed_pdf_url
+                        ? "Need to replace the executed copy? Upload a revised signed PDF."
+                        : "Ready to activate? Upload the scanned or digital signed E-Stamp PDF (max 15 MB)."}
+                    </div>
+                    <input
+                      ref={signedInputRef}
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      className="hidden"
+                      onChange={(e) =>
+                        void handleSignedFileChange(
+                          e.target.files?.[0] ?? null
+                        )
+                      }
+                    />
+                    <button
+                      type="button"
+                      disabled={uploadingSigned}
+                      onClick={() => signedInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 rounded-md bg-[#0F3D2E] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+                    >
+                      {uploadingSigned ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Upload className="h-3.5 w-3.5" />
+                      )}
+                      {uploadingSigned
+                        ? "Activating lease..."
+                        : lease.signed_pdf_url
+                          ? "Replace signed PDF"
+                          : "Upload signed lease"}
+                    </button>
+                  </div>
+                )}
+
+              {signedError && (
+                <div
+                  role="alert"
+                  className="rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-3.5 py-2 text-xs text-[#991B1B]"
+                >
+                  {signedError}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Official Legal Notices & Registration Packets */}
+        <section className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
+          <div className="border-b border-[#D5DED8] bg-[#F7F8F6] px-5 py-3.5">
+            <h2 className="font-heading text-sm font-semibold text-[#13201B]">
+              Official notices and filing packets
+            </h2>
+            <p className="text-xs text-[#4C5E56]">
+              Generate print-ready Pakistani tenancy documents. Every generated
+              PDF is archived in your vault and logged in lease messages.
+            </p>
+          </div>
+
+          <form onSubmit={handleGenerateNotice} className="p-5 space-y-4">
+            <div className="grid gap-2 sm:grid-cols-3">
+              {NOTICE_TYPE_OPTIONS.map((opt) => {
+                const selected = noticeType === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setNoticeType(opt.value)}
+                    className={`rounded-md border px-3 py-2.5 text-left transition-colors ${
+                      selected
+                        ? "border-[#0F3D2E] bg-[#EDF4F0] text-[#0F3D2E]"
+                        : "border-[#D5DED8] bg-white text-[#13201B] hover:bg-[#F7F8F6]"
+                    }`}
+                  >
+                    <p className="text-xs font-semibold leading-snug">
+                      {opt.label}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="text-xs text-[#4C5E56] leading-relaxed max-w-[68ch]">
+              {
+                NOTICE_TYPE_OPTIONS.find((o) => o.value === noticeType)
+                  ?.description
+              }
+            </p>
+
+            {noticeType === "notice_to_vacate" && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <label
+                    htmlFor="vacate-date"
+                    className="block text-xs font-medium text-[#13201B]"
+                  >
+                    Requested handover date
+                  </label>
+                  <input
+                    id="vacate-date"
+                    type="date"
+                    value={effectiveDate}
+                    onChange={(e) => setEffectiveDate(e.target.value)}
+                    className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label
+                    htmlFor="vacate-reason"
+                    className="block text-xs font-medium text-[#13201B]"
+                  >
+                    Reason (optional)
+                  </label>
+                  <input
+                    id="vacate-reason"
+                    type="text"
+                    placeholder="e.g., End of term or personal residence"
+                    value={noticeReason}
+                    onChange={(e) => setNoticeReason(e.target.value)}
+                    className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                  />
+                </div>
+              </div>
+            )}
+
+            {noticeType === "renewal_offer" && (
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="space-y-1">
+                  <label
+                    htmlFor="renewal-months"
+                    className="block text-xs font-medium text-[#13201B]"
+                  >
+                    Renewal term (months)
+                  </label>
+                  <input
+                    id="renewal-months"
+                    type="number"
+                    min={1}
+                    max={60}
+                    value={renewalMonths}
+                    onChange={(e) => setRenewalMonths(e.target.value)}
+                    className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 text-xs tabular-nums text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label
+                    htmlFor="renewal-inc"
+                    className="block text-xs font-medium text-[#13201B]"
+                  >
+                    Rent escalation (%)
+                  </label>
+                  <input
+                    id="renewal-inc"
+                    type="number"
+                    min={0}
+                    max={50}
+                    step="0.5"
+                    value={renewalIncrement}
+                    onChange={(e) => setRenewalIncrement(e.target.value)}
+                    className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 text-xs tabular-nums text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                  />
+                </div>
+                <div className="rounded-md border border-[#D5DED8] bg-[#F7F8F6] px-3 py-1.5">
+                  <p className="text-[11px] text-[#4C5E56]">Proposed rent</p>
+                  <p className="text-xs font-semibold tabular-nums text-[#0F3D2E]">
+                    {formatPKR(proposedRenewalRent)}/mo
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-1">
+              <label
+                htmlFor="notice-notes"
+                className="block text-xs font-medium text-[#13201B]"
+              >
+                Additional notes (optional)
+              </label>
+              <input
+                id="notice-notes"
+                type="text"
+                placeholder="Any specific filing or handover instructions"
+                value={noticeNotes}
+                onChange={(e) => setNoticeNotes(e.target.value)}
+                className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+              />
+            </div>
+
+            {noticeError && (
+              <div
+                role="alert"
+                className="rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-3 py-2 text-xs text-[#991B1B]"
+              >
+                {noticeError}
+              </div>
+            )}
+
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={generatingNotice}
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+              >
+                {generatingNotice ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <FilePlus2 className="h-3.5 w-3.5" />
+                )}
+                {generatingNotice ? "Generating PDF..." : "Generate PDF packet"}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        {/* Parties & Two Witnesses Ledger */}
+        <section className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
+          <div className="border-b border-[#D5DED8] bg-[#F7F8F6] px-5 py-3">
+            <h2 className="font-heading text-sm font-semibold text-[#13201B]">
+              Contracting parties and witnesses
+            </h2>
+          </div>
+
+          <div className="grid gap-px bg-[#D5DED8] sm:grid-cols-2">
+            <div className="bg-white p-4 space-y-1">
+              <p className="text-xs font-medium text-[#4C5E56]">Landlord</p>
+              <p className="text-sm font-semibold text-[#13201B]">
+                {lease.landlord?.full_name || "Landlord"}
+              </p>
+              {lease.landlord?.father_or_husband_name && (
+                <p className="text-xs text-[#4C5E56]">
+                  S/O, D/O, W/O {lease.landlord.father_or_husband_name}
+                </p>
+              )}
+              <p className="text-xs tabular-nums text-[#3e5048]">
+                CNIC: {lease.landlord?.cnic || "Not added"}
+              </p>
+              {lease.landlord?.iban && (
+                <p className="text-xs tabular-nums text-[#3e5048]">
+                  {lease.landlord.bank_name || "Bank"}: {lease.landlord.iban}
+                </p>
+              )}
+            </div>
+
+            <div className="bg-white p-4 space-y-1">
+              <p className="text-xs font-medium text-[#4C5E56]">Tenant</p>
+              <p className="text-sm font-semibold text-[#13201B]">
+                {lease.tenant?.full_name || "Tenant"}
+              </p>
+              {lease.tenant?.father_or_husband_name && (
+                <p className="text-xs text-[#4C5E56]">
+                  S/O, D/O, W/O {lease.tenant.father_or_husband_name}
+                </p>
+              )}
+              <p className="text-xs tabular-nums text-[#3e5048]">
+                CNIC: {lease.tenant?.cnic || "Not added"}
+              </p>
+              {lease.tenant?.phone && (
+                <p className="text-xs tabular-nums text-[#3e5048]">
+                  Phone: {lease.tenant.phone}
+                </p>
+              )}
+            </div>
+
+            {lease.guarantors.map((w, idx) => (
+              <div key={`${w.cnic}-${idx}`} className="bg-white p-4 space-y-1">
+                <p className="text-xs font-medium text-[#4C5E56]">
+                  Witness {idx + 1} ({w.relation})
+                </p>
+                <p className="text-sm font-medium text-[#13201B]">{w.name}</p>
+                <p className="text-xs tabular-nums text-[#3e5048]">
+                  CNIC: {w.cnic}
+                </p>
+                <p className="text-xs tabular-nums text-[#4C5E56]">
+                  {w.phone}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* Right 5 Columns: Private Document Vault */}
+      <aside className="lg:col-span-5 rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
+        <div className="border-b border-[#D5DED8] bg-[#F7F8F6] px-5 py-3.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Lock className="h-4 w-4 text-[#0F3D2E]" aria-hidden="true" />
+            <div>
+              <h2 className="font-heading text-sm font-semibold text-[#13201B]">
+                Private document vault
+              </h2>
+              <p className="text-[11px] text-[#4C5E56]">
+                Short-lived signed links shared only with lease parties
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowVaultUpload((prev) => !prev);
+              setVaultError(null);
+            }}
+            className="rounded-md border border-[#CBD6CF] bg-white px-2.5 py-1.5 text-xs font-medium text-[#13201B] hover:bg-[#EDF4F0]"
+          >
+            {showVaultUpload ? "Close" : "Upload file"}
+          </button>
+        </div>
+
+        {showVaultUpload && (
+          <form
+            onSubmit={handleVaultUpload}
+            className="border-b border-[#D5DED8] bg-[#F7F8F6]/70 p-4 space-y-3"
+          >
+            <div className="space-y-1">
+              <label
+                htmlFor="vault-category"
+                className="block text-xs font-medium text-[#13201B]"
+              >
+                Category
+              </label>
+              <select
+                id="vault-category"
+                value={vaultCategory}
+                onChange={(e) =>
+                  setVaultCategory(e.target.value as VaultDocCategory)
+                }
+                className="w-full rounded-md border border-[#CBD6CF] bg-white px-2.5 py-1.5 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+              >
+                {VAULT_CATEGORY_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor="vault-title"
+                className="block text-xs font-medium text-[#13201B]"
+              >
+                Document title
+              </label>
+              <input
+                id="vault-title"
+                type="text"
+                required
+                placeholder="e.g., Khidmat Markaz Police Receipt"
+                value={vaultTitle}
+                onChange={(e) => setVaultTitle(e.target.value)}
+                className="w-full rounded-md border border-[#CBD6CF] bg-white px-2.5 py-1.5 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor="vault-file"
+                className="block text-xs font-medium text-[#13201B]"
+              >
+                PDF or image (max 15 MB)
+              </label>
+              <input
+                id="vault-file"
+                ref={vaultFileRef}
+                type="file"
+                accept=".pdf,.png,.jpg,.jpeg,.webp"
+                onChange={(e) => setVaultFile(e.target.files?.[0] ?? null)}
+                className="block w-full text-xs text-[#4C5E56] file:mr-3 file:rounded file:border file:border-[#CBD6CF] file:bg-white file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-[#13201B]"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={uploadingVault}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-[#0F3D2E] px-3 py-2 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+            >
+              {uploadingVault ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Upload className="h-3.5 w-3.5" />
+              )}
+              {uploadingVault ? "Uploading..." : "Save to vault"}
+            </button>
+          </form>
+        )}
+
+        {vaultError && (
+          <div
+            role="alert"
+            className="mx-4 mt-3 rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-3 py-2 text-xs text-[#991B1B]"
+          >
+            {vaultError}
+          </div>
+        )}
+
+        {lease.vault_documents.length === 0 ? (
+          <div className="p-6 text-center space-y-2">
+            <p className="text-sm font-medium text-[#13201B]">
+              No vault records yet
+            </p>
+            <p className="text-xs text-[#4C5E56]">
+              Upload stamp receipts, police verification slips, or utility meter
+              photos to keep an auditable tenancy record.
+            </p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-[#E6ECE8]">
+            {lease.vault_documents.map((doc) => {
+              const canDelete =
+                isLandlord || doc.uploaded_by === currentUserId;
+              const isBusy = deletingDocId === doc.id;
+
+              return (
+                <li
+                  key={doc.id}
+                  className="px-5 py-3.5 flex items-start justify-between gap-3"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <p className="text-xs font-semibold text-[#13201B] truncate">
+                      {doc.title}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#4C5E56]">
+                      <span className="rounded border border-[#D5DED8] bg-[#F7F8F6] px-1.5 py-0.5 text-[#2c5244]">
+                        {getVaultCategoryLabel(doc.category)}
+                      </span>
+                      {doc.created_at && (
+                        <span>{formatLeaseDate(doc.created_at)}</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {doc.signed_url && (
+                      <a
+                        href={doc.signed_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded border border-[#CBD6CF] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0F3D2E] hover:bg-[#EDF4F0]"
+                      >
+                        Open
+                      </a>
+                    )}
+                    {canDelete && (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => void handleVaultDelete(doc.id, doc.title)}
+                        className="rounded p-1.5 text-[#4C5E56] hover:bg-[#FEF2F2] hover:text-[#991B1B] disabled:opacity-50"
+                        title="Remove from vault"
+                        aria-label={`Delete ${doc.title}`}
+                      >
+                        {isBusy ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        <div className="border-t border-[#E6ECE8] bg-[#F7F8F6] px-5 py-3 flex items-center gap-2 text-[11px] text-[#4C5E56]">
+          <CheckCircle2 className="h-3.5 w-3.5 text-[#0F3D2E] shrink-0" />
+          <span>
+            {lease.vault_documents.length} private record
+            {lease.vault_documents.length === 1 ? "" : "s"} stored in encrypted
+            bucket.
+          </span>
+        </div>
+      </aside>
+    </div>
+  );
+}

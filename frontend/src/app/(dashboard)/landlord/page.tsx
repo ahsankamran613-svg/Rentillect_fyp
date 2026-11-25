@@ -28,10 +28,16 @@ export default function LandlordDashboardPage() {
           </h1>
           <p className="text-sm text-[#4C5E56]">
             Welcome back, {profile?.full_name || "Landlord"}. Manage your
-            properties, tenant screening, and 11-month Kiraya Nama compliance.
+            properties, tenant screening, and flexible-term lease compliance.
           </p>
         </div>
         <div className="flex items-center gap-2.5">
+          <Link
+            href="/landlord/applications"
+            className="rounded-md border border-[#CBD6CF] bg-white px-3.5 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+          >
+            Review applicants
+          </Link>
           <Link
             href="/landlord/properties"
             className="rounded-md border border-[#CBD6CF] bg-white px-3.5 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6]"
@@ -60,7 +66,7 @@ export default function LandlordDashboardPage() {
               </h2>
               <p className="text-sm text-[#92400e]">
                 Add your NADRA CNIC, permanent address, and payout IBAN so
-                Kiraya Nama drafts auto-fill accurately.
+                lease drafts auto-fill accurately.
               </p>
             </div>
           </div>

@@ -1,0 +1,38 @@
+{
+  "total_corpus_chunks": 248,
+  "total_query_section_pairs": 1983,
+  "bi_encoder_train_pairs": 1586,
+  "bi_encoder_val_pairs": 397,
+  "val_ratio": 0.2002,
+  "reranker_train_examples": 6344,
+  "reranker_val_examples": 1588,
+  "train_by_jurisdiction": {
+    "balochistan": 211,
+    "cantonment": 192,
+    "federal": 275,
+    "islamabad": 179,
+    "kpk": 217,
+    "punjab": 300,
+    "sindh": 212
+  },
+  "val_by_jurisdiction": {
+    "balochistan": 52,
+    "cantonment": 48,
+    "federal": 69,
+    "islamabad": 45,
+    "kpk": 55,
+    "punjab": 76,
+    "sindh": 52
+  },
+  "train_by_style": {
+    "clause_audit": 397,
+    "english_qa": 595,
+    "roman_urdu": 594
+  },
+  "val_by_style": {
+    "clause_audit": 99,
+    "english_qa": 149,
+    "roman_urdu": 149
+  },
+  "zero_query_leakage_verified": true
+}

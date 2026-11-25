@@ -24,7 +24,7 @@ const ibmPlexSans = IBM_Plex_Sans({
 export const metadata: Metadata = {
   title: "Rentillect — Pakistani Rental Lifecycle & Legal Compliance",
   description:
-    "AI-powered Pakistani property rental, CNIC verification, 11-month Kiraya Nama compliance, and lease intelligence platform.",
+    "AI-powered Pakistani property rental, CNIC verification, flexible-term lease compliance, and lease intelligence platform.",
 };
 
 export default function RootLayout({

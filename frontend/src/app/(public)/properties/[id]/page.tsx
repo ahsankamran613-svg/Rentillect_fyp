@@ -22,11 +22,12 @@ import {
   Zap,
 } from "lucide-react";
 
+import { ApplicationModal } from "@/components/applications/ApplicationModal";
 import { MapPinPicker } from "@/components/map/MapPinPicker";
 import { JurisdictionSeal } from "@/components/properties/JurisdictionSeal";
 import { PropertyGalleryLightbox } from "@/components/properties/PropertyGalleryLightbox";
 import { PublicHeader } from "@/components/shell/PublicHeader";
-import { fetchPropertyById, formatPKR } from "@/lib/api";
+import { fetchMyProfile, fetchPropertyById, formatPKR } from "@/lib/api";
 import {
   formatAreaSize,
   getAmenityLabel,
@@ -35,7 +36,7 @@ import {
   getPropertyTypeLabel,
 } from "@/lib/propertyMeta";
 import { createClient } from "@/lib/supabase/client";
-import type { PropertyDetail } from "@/types";
+import type { PropertyDetail, UserRole } from "@/types";
 
 export default function PropertyDetailPage() {
   const params = useParams<{ id: string }>();
@@ -46,6 +47,9 @@ export default function PropertyDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [applyNotice, setApplyNotice] = useState<string | null>(null);
+  const [applyOpen, setApplyOpen] = useState(false);
+  const [checkingAuth, setCheckingAuth] = useState(false);
+  const [userRoles, setUserRoles] = useState<UserRole[]>([]);
 
   useEffect(() => {
     if (!propertyId) return;
@@ -73,23 +77,40 @@ export default function PropertyDetailPage() {
 
   async function handleApplyClick() {
     if (!property) return;
-    const {
-      data: { session },
-    } = await createClient().auth.getSession();
+    setApplyNotice(null);
+    setCheckingAuth(true);
 
-    if (!session) {
-      router.push(`/login?next=${encodeURIComponent(`/properties/${property.id}`)}`);
-      return;
+    try {
+      const {
+        data: { session },
+      } = await createClient().auth.getSession();
+
+      if (!session?.access_token) {
+        router.push(
+          `/login?next=${encodeURIComponent(`/properties/${property.id}`)}`
+        );
+        return;
+      }
+
+      if (session.user.id === property.owner_id) {
+        setApplyNotice(
+          "This listing belongs to your own landlord account. Owners cannot apply to their own property."
+        );
+        return;
+      }
+
+      const me = await fetchMyProfile(session.access_token);
+      setUserRoles(me.roles);
+      setApplyOpen(true);
+    } catch (err) {
+      setApplyNotice(
+        err instanceof Error
+          ? err.message
+          : "Could not verify your account session."
+      );
+    } finally {
+      setCheckingAuth(false);
     }
-
-    if (session.user.id === property.owner_id) {
-      setApplyNotice("This listing belongs to your own landlord account.");
-      return;
-    }
-
-    setApplyNotice(
-      "Tenancy application & CNIC verification workflow activates in Phase 3 (Module 3). Your identity profile is ready to apply."
-    );
   }
 
   return (
@@ -323,10 +344,14 @@ export default function PropertyDetailPage() {
 
                   <button
                     type="button"
+                    disabled={checkingAuth}
                     onClick={handleApplyClick}
-                    className="w-full rounded-md bg-[#0F3D2E] px-4 py-3 text-sm font-medium text-white hover:bg-[#1F5C48]"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-3 text-sm font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
                   >
-                    Apply for Tenancy
+                    {checkingAuth && (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    )}
+                    Apply for tenancy
                   </button>
 
                   {applyNotice && (
@@ -358,6 +383,16 @@ export default function PropertyDetailPage() {
           </>
         )}
       </main>
+
+      {property && (
+        <ApplicationModal
+          property={property}
+          open={applyOpen}
+          userRoles={userRoles}
+          onClose={() => setApplyOpen(false)}
+          onRoleGranted={(roles) => setUserRoles(roles)}
+        />
+      )}
     </div>
   );
 }

@@ -1,0 +1,164 @@
+{
+  "description": "Authoritative Pakistani Residential Tenancy Legal Corpus Manifest for Rentillect Phase 5 (Module 6)",
+  "total_statute_pdfs": 18,
+  "total_precedent_holdings": 10,
+  "benchmark_templates": 1,
+  "statutes": [
+    {
+      "file": "Punjab_Rented_Premises_Act_2009.pdf",
+      "jurisdiction": "punjab",
+      "statute_name": "Punjab Rented Premises Act, 2009",
+      "scope": "full_act",
+      "source_url": "http://punjablaws.gov.pk/lawspdf/498.pdf",
+      "role": "Primary Punjab residential tenancy statute (Act VII of 2009)"
+    },
+    {
+      "file": "Punjab_Information_of_Temporary_Residents_Act_2015.pdf",
+      "jurisdiction": "punjab",
+      "statute_name": "Punjab Information of Temporary Residents Act, 2015",
+      "scope": "full_act",
+      "source_url": "http://punjablaws.gov.pk/lawspdf/2591.pdf",
+      "role": "Punjab mandatory tenant police verification (15-day rule)"
+    },
+    {
+      "file": "Sindh_Rented_Premises_Ordinance_1979.pdf",
+      "jurisdiction": "sindh",
+      "statute_name": "Sindh Rented Premises Ordinance, 1979",
+      "scope": "full_act",
+      "source_url": "Official amended Sindh Law Department PDF",
+      "role": "Primary Sindh tenancy statute (Ordinance XVII of 1979, amended)"
+    },
+    {
+      "file": "Sindh_Information_of_Temporary_Residents_Act_2015.pdf",
+      "jurisdiction": "sindh",
+      "statute_name": "Sindh Information of Temporary Residents Act, 2015",
+      "scope": "full_act",
+      "source_url": "https://www.pas.gov.pk/uploads/acts/Sindh%20Act%20No.XXI%20of%202015.pdf",
+      "role": "Sindh mandatory tenant police verification (48-hour TRUST rule)"
+    },
+    {
+      "file": "Islamabad_Rent_Restriction_Ordinance_2001.pdf",
+      "jurisdiction": "islamabad",
+      "statute_name": "Islamabad Rent Restriction Ordinance, 2001 (as amended by Act XLVII of 2021)",
+      "scope": "full_act",
+      "source_url": "https://pakistancode.gov.pk/english/UY2FqaJw1-apaUY2Fqa-apaUY2Npa5tr-sg-jjjjjjjjjjjjj",
+      "role": "Primary ICT tenancy statute including consolidated 2021 Amendments (Sec. 5 30-day registration & Sec. 16A Mediation Council)"
+    },
+    {
+      "file": "West_Pakistan_Urban_Rent_Restriction_Ordinance_1959.pdf",
+      "jurisdiction": "kpk",
+      "statute_name": "West Pakistan Urban Rent Restriction Ordinance, 1959 (KP)",
+      "scope": "full_act",
+      "source_url": "Official KP Law Department PDF",
+      "role": "Primary KP urban tenancy statute (W.P. Ordinance VI of 1959)"
+    },
+    {
+      "file": "KPK_Rented_Buildings_Security_Act_2014.pdf",
+      "jurisdiction": "kpk",
+      "statute_name": "Khyber Pakhtunkhwa Restriction of Rented Buildings (Security) Act, 2014",
+      "scope": "full_act",
+      "source_url": "Official KP Assembly PDF",
+      "role": "KP mandatory tenant police verification & security act"
+    },
+    {
+      "file": "Balochistan_Urban_Rent_Restriction_Ordinance_1959.pdf",
+      "jurisdiction": "balochistan",
+      "statute_name": "Balochistan Urban Rent Restriction Ordinance, 1959",
+      "scope": "full_act",
+      "source_url": "Official Balochistan Code PDF",
+      "role": "Primary Balochistan urban tenancy statute"
+    },
+    {
+      "file": "Balochistan_Rented_Buildings_Security_Act_2015.pdf",
+      "jurisdiction": "balochistan",
+      "statute_name": "Balochistan Restrictions of Rented Buildings (Security) Act, 2015",
+      "scope": "full_act",
+      "source_url": "https://balochistancode.gob.pk/lawdir/404fb117-5e1b-4040-a6a6-2b88c2369f3a.pdf",
+      "role": "Balochistan mandatory tenant police/Levies verification (Act X of 2015)"
+    },
+    {
+      "file": "Cantonments_Rent_Restriction_Act_1963.pdf",
+      "jurisdiction": "cantonment",
+      "statute_name": "Cantonments Rent Restriction Act, 1963",
+      "scope": "full_act",
+      "source_url": "https://pakistancode.gov.pk/english/UY2FqaJw1-apaUY2Fqa-cJmd-sg-jjjjjjjjjjjjj",
+      "role": "Primary statute for all Cantonment & Cantt-board DHA areas across Pakistan (Act XI of 1963)"
+    },
+    {
+      "file": "Transfer_of_Property_Act_1882.pdf",
+      "jurisdiction": "federal",
+      "statute_name": "Transfer of Property Act, 1882",
+      "scope": "targeted_sections",
+      "target_sections": ["105", "106", "107", "108", "109", "110", "111", "112", "113", "114", "115", "116"],
+      "source_url": "https://pakistancode.gov.pk/english/UY2FqaJw1-apaUY2Fqa-bpk%3D-sg-jjjjjjjjjjjjj",
+      "role": "Chapter V — Leases of Immovable Property (Secs. 105-116)"
+    },
+    {
+      "file": "Registration_Act_1908.pdf",
+      "jurisdiction": "federal",
+      "statute_name": "Registration Act, 1908",
+      "scope": "targeted_sections",
+      "target_sections": ["17", "18", "49"],
+      "source_url": "https://pakistancode.gov.pk/english/UY2FqaJw1-apaUY2Fqa-apeU-sg-jjjjjjjjjjjjj",
+      "role": "Compulsory registration of leases >= 12 months (Secs. 17, 18, 49)"
+    },
+    {
+      "file": "Stamp_Act_1899.pdf",
+      "jurisdiction": "federal",
+      "statute_name": "Stamp Act, 1899",
+      "scope": "targeted_sections",
+      "target_sections": ["17", "29", "33", "35"],
+      "source_url": "https://pakistancode.gov.pk/english/UY2FqaJw1-apaUY2Fqa-cpg%3D-sg-jjjjjjjjjjjjj",
+      "role": "Stamp duty liability (Sec. 29 lessee pays unless agreed) & inadmissibility of unstamped lease deeds (Sec. 35)"
+    },
+    {
+      "file": "Illegal_Dispossession_Act_2005.pdf",
+      "jurisdiction": "federal",
+      "statute_name": "Illegal Dispossession Act, 2005",
+      "scope": "targeted_sections",
+      "target_sections": ["2", "3", "4", "7", "8"],
+      "source_url": "https://pakistancode.gov.pk/english/UY2FqaJw1-apaUY2Fqa-apaUY2Npa5do-sg-jjjjjjjjjjjjj",
+      "role": "Criminal remedy against forcible dispossession of lawful occupier/tenant without due process"
+    },
+    {
+      "file": "Specific_Relief_Act_1877.pdf",
+      "jurisdiction": "federal",
+      "statute_name": "Specific Relief Act, 1877",
+      "scope": "targeted_sections",
+      "target_sections": ["8", "9"],
+      "source_url": "https://pakistancode.gov.pk/english/UY2FqaJw1-apaUY2Fqa-bJ4%3D-sg-jjjjjjjjjjjjj",
+      "role": "Summary civil suit within 6 months to restore possession after unlawful dispossession (Sec. 9)"
+    },
+    {
+      "file": "Contract_Act_1872.pdf",
+      "jurisdiction": "federal",
+      "statute_name": "Contract Act, 1872",
+      "scope": "targeted_sections",
+      "target_sections": ["23", "73", "74"],
+      "source_url": "https://pakistancode.gov.pk/english/UY2FqaJw1-apaUY2Fqa-a50%3D-sg-jjjjjjjjjjjjj",
+      "role": "Unlawful contract terms (Sec. 23) & reasonable compensation cap against excessive security-deposit forfeiture / late-fee penalties (Secs. 73-74)"
+    },
+    {
+      "file": "Qanun_e_Shahadat_Order_1984.pdf",
+      "jurisdiction": "federal",
+      "statute_name": "Qanun-e-Shahadat Order, 1984",
+      "scope": "targeted_sections",
+      "target_sections": ["115"],
+      "source_url": "https://pakistancode.gov.pk/english/UY2FqaJw1-apaUY2Fqa-apaUY2Npa5plaw%3D%3D-sg-jjjjjjjjjjjjj",
+      "role": "Estoppel of tenant from denying landlord's title (Article 115)"
+    },
+    {
+      "file": "Electronic_Transactions_Ordinance_2002.pdf",
+      "jurisdiction": "federal",
+      "statute_name": "Electronic Transactions Ordinance, 2002",
+      "scope": "targeted_sections",
+      "target_sections": ["3", "7", "31"],
+      "source_url": "https://pakistancode.gov.pk/english/UY2FqaJw1-apaUY2Fqa-apaUY2Fta5Y%3D-sg-jjjjjjjjjjjjj",
+      "role": "Exclusion of immovable property conveyances/leases from purely electronic signatures (Sec. 31(1)(e))"
+    }
+  ],
+  "precedents_file": "supreme_court_tenancy_precedents.json",
+  "non_statutory_templates": [
+    "Standard_Pakistani_Tenancy_Agreement.pdf"
+  ]
+}

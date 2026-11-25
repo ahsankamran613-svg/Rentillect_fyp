@@ -207,6 +207,77 @@ export type LoginFormValues = z.infer<typeof loginSchema>;
 export type ProfileFormValues = z.infer<typeof profileUpdateSchema>;
 export type PropertyWizardValues = z.infer<typeof propertyWizardSchema>;
 
+// ---------------------------------------------------------------------------
+// Phase 3: Applicant Screening & 2-Guarantor Validation (Module 3)
+// ---------------------------------------------------------------------------
+export const guarantorSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Enter guarantor full name")
+    .max(150, "Name must be 150 characters or fewer"),
+  cnic: cnicSchema,
+  phone: phoneSchema,
+  relation: z
+    .string()
+    .trim()
+    .min(2, "Specify relation (e.g. Brother, Colleague)")
+    .max(80, "Relation must be 80 characters or fewer"),
+});
+
+export const applicationFormSchema = z
+  .object({
+    occupancy_type: z.enum(["family", "bachelors", "students", "individual"]),
+    household_size: z.coerce
+      .number()
+      .int("Enter a whole number")
+      .min(1, "At least 1 occupant is required")
+      .max(30, "Household size cannot exceed 30"),
+    income_source: z.enum([
+      "salaried",
+      "business",
+      "freelancer",
+      "student_sponsored",
+    ]),
+    occupation: optionalText(150),
+    employer_or_institution: z
+      .string()
+      .trim()
+      .min(2, "Enter employer, business name, or university")
+      .max(150, "Must be 150 characters or fewer"),
+    monthly_income: z.coerce
+      .number()
+      .min(0, "Monthly income cannot be negative")
+      .max(1_000_000_000, "Monthly income exceeds limit"),
+    move_in_date: z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Select a valid move-in date"),
+    intended_months: z.coerce
+      .number()
+      .int()
+      .min(1, "Minimum tenancy duration is 1 month")
+      .max(60, "Maximum tenancy duration is 60 months"),
+    guarantors: z
+      .array(guarantorSchema)
+      .length(2, "Two adult guarantors with valid CNICs are required"),
+    additional_notes: optionalText(1000),
+  })
+  .superRefine((val, ctx) => {
+    if (
+      val.guarantors.length === 2 &&
+      val.guarantors[0].cnic === val.guarantors[1].cnic
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["guarantors", 1, "cnic"],
+        message: "Second guarantor must have a different CNIC from the first",
+      });
+    }
+  });
+
+export type ApplicationFormValues = z.infer<typeof applicationFormSchema>;
+
 /**
  * Return True when a pathname requires an authenticated Supabase session.
  */

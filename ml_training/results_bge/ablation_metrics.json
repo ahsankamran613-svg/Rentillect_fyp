@@ -1,0 +1,814 @@
+{
+  "1_tfidf_baseline": {
+    "overall": {
+      "MRR@5": 0.4477,
+      "NDCG@5": 0.49,
+      "Recall@1": 0.3476,
+      "Recall@2": 0.461,
+      "Recall@3": 0.5365,
+      "Recall@5": 0.6171,
+      "Recall@10": 0.7003
+    },
+    "rank_distribution": {
+      "rank_1": 34.76,
+      "rank_2_3": 18.89,
+      "rank_4_5": 8.06,
+      "missed_gt5": 38.29
+    },
+    "by_style": {
+      "clause_audit": {
+        "MRR@5": 0.3981,
+        "NDCG@5": 0.4447,
+        "Recall@1": 0.2929,
+        "Recall@2": 0.404,
+        "Recall@3": 0.4848,
+        "Recall@5": 0.5859,
+        "Recall@10": 0.6465
+      },
+      "english_qa": {
+        "MRR@5": 0.5131,
+        "NDCG@5": 0.5559,
+        "Recall@1": 0.4094,
+        "Recall@2": 0.5302,
+        "Recall@3": 0.6107,
+        "Recall@5": 0.6846,
+        "Recall@10": 0.7383
+      },
+      "roman_urdu": {
+        "MRR@5": 0.4153,
+        "NDCG@5": 0.4541,
+        "Recall@1": 0.3221,
+        "Recall@2": 0.4295,
+        "Recall@3": 0.4966,
+        "Recall@5": 0.5705,
+        "Recall@10": 0.698
+      }
+    },
+    "by_jurisdiction": {
+      "balochistan": {
+        "MRR@5": 0.3968,
+        "NDCG@5": 0.4561,
+        "Recall@1": 0.25,
+        "Recall@2": 0.4423,
+        "Recall@3": 0.5192,
+        "Recall@5": 0.6346,
+        "Recall@10": 0.8077
+      },
+      "cantonment": {
+        "MRR@5": 0.4549,
+        "NDCG@5": 0.4983,
+        "Recall@1": 0.3333,
+        "Recall@2": 0.4792,
+        "Recall@3": 0.625,
+        "Recall@5": 0.625,
+        "Recall@10": 0.7292
+      },
+      "federal": {
+        "MRR@5": 0.4763,
+        "NDCG@5": 0.5054,
+        "Recall@1": 0.4203,
+        "Recall@2": 0.4493,
+        "Recall@3": 0.5217,
+        "Recall@5": 0.5942,
+        "Recall@10": 0.6232
+      },
+      "islamabad": {
+        "MRR@5": 0.4181,
+        "NDCG@5": 0.4466,
+        "Recall@1": 0.3556,
+        "Recall@2": 0.4222,
+        "Recall@3": 0.4667,
+        "Recall@5": 0.5333,
+        "Recall@10": 0.6667
+      },
+      "kpk": {
+        "MRR@5": 0.2906,
+        "NDCG@5": 0.3408,
+        "Recall@1": 0.1636,
+        "Recall@2": 0.3273,
+        "Recall@3": 0.4,
+        "Recall@5": 0.4909,
+        "Recall@10": 0.5455
+      },
+      "punjab": {
+        "MRR@5": 0.5901,
+        "NDCG@5": 0.6263,
+        "Recall@1": 0.5132,
+        "Recall@2": 0.5921,
+        "Recall@3": 0.6316,
+        "Recall@5": 0.7368,
+        "Recall@10": 0.8026
+      },
+      "sindh": {
+        "MRR@5": 0.4378,
+        "NDCG@5": 0.4917,
+        "Recall@1": 0.3077,
+        "Recall@2": 0.4615,
+        "Recall@3": 0.5577,
+        "Recall@5": 0.6538,
+        "Recall@10": 0.7115
+      }
+    },
+    "by_category": {
+      "dispute_resolution": {
+        "MRR@5": 0.4208,
+        "NDCG@5": 0.4583,
+        "Recall@1": 0.3357,
+        "Recall@2": 0.4143,
+        "Recall@3": 0.5143,
+        "Recall@5": 0.5714,
+        "Recall@10": 0.6643
+      },
+      "eviction": {
+        "MRR@5": 0.4202,
+        "NDCG@5": 0.448,
+        "Recall@1": 0.3617,
+        "Recall@2": 0.4043,
+        "Recall@3": 0.4681,
+        "Recall@5": 0.5319,
+        "Recall@10": 0.5957
+      },
+      "maintenance": {
+        "MRR@5": 0.3833,
+        "NDCG@5": 0.4321,
+        "Recall@1": 0.2632,
+        "Recall@2": 0.4211,
+        "Recall@3": 0.4737,
+        "Recall@5": 0.5789,
+        "Recall@10": 0.6842
+      },
+      "police_verification": {
+        "MRR@5": 0.5234,
+        "NDCG@5": 0.5755,
+        "Recall@1": 0.3902,
+        "Recall@2": 0.5732,
+        "Recall@3": 0.6341,
+        "Recall@5": 0.7317,
+        "Recall@10": 0.8049
+      },
+      "registration_stamp": {
+        "MRR@5": 0.5155,
+        "NDCG@5": 0.5587,
+        "Recall@1": 0.4286,
+        "Recall@2": 0.4762,
+        "Recall@3": 0.619,
+        "Recall@5": 0.6905,
+        "Recall@10": 0.7619
+      },
+      "rent_increase": {
+        "MRR@5": 0.3462,
+        "NDCG@5": 0.4049,
+        "Recall@1": 0.1935,
+        "Recall@2": 0.4194,
+        "Recall@3": 0.4516,
+        "Recall@5": 0.5806,
+        "Recall@10": 0.7742
+      },
+      "rent_receipts": {
+        "MRR@5": 0.7222,
+        "NDCG@5": 0.7915,
+        "Recall@1": 0.5556,
+        "Recall@2": 0.7778,
+        "Recall@3": 0.7778,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0
+      },
+      "security_deposit": {
+        "MRR@5": 0.4342,
+        "NDCG@5": 0.4575,
+        "Recall@1": 0.3684,
+        "Recall@2": 0.4737,
+        "Recall@3": 0.4737,
+        "Recall@5": 0.5263,
+        "Recall@10": 0.5263
+      },
+      "subletting": {
+        "MRR@5": 0.4167,
+        "NDCG@5": 0.4769,
+        "Recall@1": 0.3333,
+        "Recall@2": 0.3333,
+        "Recall@3": 0.3333,
+        "Recall@5": 0.6667,
+        "Recall@10": 0.6667
+      },
+      "utilities": {
+        "MRR@5": 0.1,
+        "NDCG@5": 0.1262,
+        "Recall@1": 0.0,
+        "Recall@2": 0.2,
+        "Recall@3": 0.2,
+        "Recall@5": 0.2,
+        "Recall@10": 0.2
+      }
+    }
+  },
+  "2_zero_shot_e5": {
+    "overall": {
+      "MRR@5": 0.4143,
+      "NDCG@5": 0.4531,
+      "Recall@1": 0.3149,
+      "Recall@2": 0.4458,
+      "Recall@3": 0.5038,
+      "Recall@5": 0.5693,
+      "Recall@10": 0.6725
+    },
+    "rank_distribution": {
+      "rank_1": 31.49,
+      "rank_2_3": 18.89,
+      "rank_4_5": 6.55,
+      "missed_gt5": 43.07
+    },
+    "by_style": {
+      "clause_audit": {
+        "MRR@5": 0.3306,
+        "NDCG@5": 0.3694,
+        "Recall@1": 0.2323,
+        "Recall@2": 0.3535,
+        "Recall@3": 0.4242,
+        "Recall@5": 0.4848,
+        "Recall@10": 0.6162
+      },
+      "english_qa": {
+        "MRR@5": 0.6082,
+        "NDCG@5": 0.6509,
+        "Recall@1": 0.4966,
+        "Recall@2": 0.651,
+        "Recall@3": 0.7047,
+        "Recall@5": 0.7785,
+        "Recall@10": 0.8591
+      },
+      "roman_urdu": {
+        "MRR@5": 0.276,
+        "NDCG@5": 0.311,
+        "Recall@1": 0.1879,
+        "Recall@2": 0.302,
+        "Recall@3": 0.3557,
+        "Recall@5": 0.4161,
+        "Recall@10": 0.5235
+      }
+    },
+    "by_jurisdiction": {
+      "balochistan": {
+        "MRR@5": 0.4141,
+        "NDCG@5": 0.4752,
+        "Recall@1": 0.2308,
+        "Recall@2": 0.5192,
+        "Recall@3": 0.5962,
+        "Recall@5": 0.6538,
+        "Recall@10": 0.7115
+      },
+      "cantonment": {
+        "MRR@5": 0.3913,
+        "NDCG@5": 0.4388,
+        "Recall@1": 0.2917,
+        "Recall@2": 0.375,
+        "Recall@3": 0.4583,
+        "Recall@5": 0.5833,
+        "Recall@10": 0.7083
+      },
+      "federal": {
+        "MRR@5": 0.3524,
+        "NDCG@5": 0.3729,
+        "Recall@1": 0.3043,
+        "Recall@2": 0.3623,
+        "Recall@3": 0.3913,
+        "Recall@5": 0.4348,
+        "Recall@10": 0.4928
+      },
+      "islamabad": {
+        "MRR@5": 0.5785,
+        "NDCG@5": 0.6062,
+        "Recall@1": 0.5111,
+        "Recall@2": 0.5778,
+        "Recall@3": 0.6667,
+        "Recall@5": 0.6889,
+        "Recall@10": 0.7333
+      },
+      "kpk": {
+        "MRR@5": 0.2727,
+        "NDCG@5": 0.3268,
+        "Recall@1": 0.1455,
+        "Recall@2": 0.3091,
+        "Recall@3": 0.3636,
+        "Recall@5": 0.4909,
+        "Recall@10": 0.6
+      },
+      "punjab": {
+        "MRR@5": 0.4579,
+        "NDCG@5": 0.4915,
+        "Recall@1": 0.3684,
+        "Recall@2": 0.5,
+        "Recall@3": 0.5395,
+        "Recall@5": 0.5921,
+        "Recall@10": 0.7632
+      },
+      "sindh": {
+        "MRR@5": 0.4615,
+        "NDCG@5": 0.4957,
+        "Recall@1": 0.3654,
+        "Recall@2": 0.5,
+        "Recall@3": 0.5577,
+        "Recall@5": 0.5962,
+        "Recall@10": 0.7308
+      }
+    },
+    "by_category": {
+      "dispute_resolution": {
+        "MRR@5": 0.4143,
+        "NDCG@5": 0.4395,
+        "Recall@1": 0.35,
+        "Recall@2": 0.4286,
+        "Recall@3": 0.4714,
+        "Recall@5": 0.5143,
+        "Recall@10": 0.6071
+      },
+      "eviction": {
+        "MRR@5": 0.356,
+        "NDCG@5": 0.3731,
+        "Recall@1": 0.3191,
+        "Recall@2": 0.3617,
+        "Recall@3": 0.383,
+        "Recall@5": 0.4255,
+        "Recall@10": 0.5106
+      },
+      "maintenance": {
+        "MRR@5": 0.4175,
+        "NDCG@5": 0.4696,
+        "Recall@1": 0.3158,
+        "Recall@2": 0.4211,
+        "Recall@3": 0.4737,
+        "Recall@5": 0.6316,
+        "Recall@10": 0.6842
+      },
+      "police_verification": {
+        "MRR@5": 0.5061,
+        "NDCG@5": 0.572,
+        "Recall@1": 0.3293,
+        "Recall@2": 0.5854,
+        "Recall@3": 0.6585,
+        "Recall@5": 0.7683,
+        "Recall@10": 0.8537
+      },
+      "registration_stamp": {
+        "MRR@5": 0.448,
+        "NDCG@5": 0.4785,
+        "Recall@1": 0.381,
+        "Recall@2": 0.4524,
+        "Recall@3": 0.5,
+        "Recall@5": 0.5714,
+        "Recall@10": 0.6905
+      },
+      "rent_increase": {
+        "MRR@5": 0.3194,
+        "NDCG@5": 0.3771,
+        "Recall@1": 0.1613,
+        "Recall@2": 0.3871,
+        "Recall@3": 0.4839,
+        "Recall@5": 0.5484,
+        "Recall@10": 0.7097
+      },
+      "rent_receipts": {
+        "MRR@5": 0.3704,
+        "NDCG@5": 0.418,
+        "Recall@1": 0.2222,
+        "Recall@2": 0.4444,
+        "Recall@3": 0.5556,
+        "Recall@5": 0.5556,
+        "Recall@10": 0.7778
+      },
+      "security_deposit": {
+        "MRR@5": 0.3114,
+        "NDCG@5": 0.3522,
+        "Recall@1": 0.2105,
+        "Recall@2": 0.3158,
+        "Recall@3": 0.4211,
+        "Recall@5": 0.4737,
+        "Recall@10": 0.5789
+      },
+      "subletting": {
+        "MRR@5": 0.3333,
+        "NDCG@5": 0.3333,
+        "Recall@1": 0.3333,
+        "Recall@2": 0.3333,
+        "Recall@3": 0.3333,
+        "Recall@5": 0.3333,
+        "Recall@10": 1.0
+      },
+      "utilities": {
+        "MRR@5": 0.2667,
+        "NDCG@5": 0.3524,
+        "Recall@1": 0.0,
+        "Recall@2": 0.4,
+        "Recall@3": 0.6,
+        "Recall@5": 0.6,
+        "Recall@10": 0.6
+      }
+    }
+  },
+  "3_finetuned_bi_encoder": {
+    "overall": {
+      "MRR@5": 0.7327,
+      "NDCG@5": 0.7756,
+      "Recall@1": 0.6121,
+      "Recall@2": 0.7834,
+      "Recall@3": 0.8615,
+      "Recall@5": 0.9018,
+      "Recall@10": 0.9521
+    },
+    "rank_distribution": {
+      "rank_1": 61.21,
+      "rank_2_3": 24.94,
+      "rank_4_5": 4.03,
+      "missed_gt5": 9.82
+    },
+    "by_style": {
+      "clause_audit": {
+        "MRR@5": 0.6702,
+        "NDCG@5": 0.7232,
+        "Recall@1": 0.5152,
+        "Recall@2": 0.7576,
+        "Recall@3": 0.8182,
+        "Recall@5": 0.8788,
+        "Recall@10": 0.9293
+      },
+      "english_qa": {
+        "MRR@5": 0.8641,
+        "NDCG@5": 0.8903,
+        "Recall@1": 0.7852,
+        "Recall@2": 0.8993,
+        "Recall@3": 0.9597,
+        "Recall@5": 0.9664,
+        "Recall@10": 0.9866
+      },
+      "roman_urdu": {
+        "MRR@5": 0.6428,
+        "NDCG@5": 0.6956,
+        "Recall@1": 0.5034,
+        "Recall@2": 0.6846,
+        "Recall@3": 0.7919,
+        "Recall@5": 0.8523,
+        "Recall@10": 0.9329
+      }
+    },
+    "by_jurisdiction": {
+      "balochistan": {
+        "MRR@5": 0.6048,
+        "NDCG@5": 0.6718,
+        "Recall@1": 0.3846,
+        "Recall@2": 0.7692,
+        "Recall@3": 0.8269,
+        "Recall@5": 0.8654,
+        "Recall@10": 0.9615
+      },
+      "cantonment": {
+        "MRR@5": 0.7538,
+        "NDCG@5": 0.7995,
+        "Recall@1": 0.6458,
+        "Recall@2": 0.7708,
+        "Recall@3": 0.8542,
+        "Recall@5": 0.9375,
+        "Recall@10": 0.9792
+      },
+      "federal": {
+        "MRR@5": 0.7082,
+        "NDCG@5": 0.7529,
+        "Recall@1": 0.5797,
+        "Recall@2": 0.7681,
+        "Recall@3": 0.8406,
+        "Recall@5": 0.8841,
+        "Recall@10": 0.8986
+      },
+      "islamabad": {
+        "MRR@5": 0.7963,
+        "NDCG@5": 0.814,
+        "Recall@1": 0.7556,
+        "Recall@2": 0.7778,
+        "Recall@3": 0.8667,
+        "Recall@5": 0.8667,
+        "Recall@10": 0.9111
+      },
+      "kpk": {
+        "MRR@5": 0.67,
+        "NDCG@5": 0.7346,
+        "Recall@1": 0.5091,
+        "Recall@2": 0.6909,
+        "Recall@3": 0.8545,
+        "Recall@5": 0.9273,
+        "Recall@10": 0.9636
+      },
+      "punjab": {
+        "MRR@5": 0.8311,
+        "NDCG@5": 0.8575,
+        "Recall@1": 0.75,
+        "Recall@2": 0.8816,
+        "Recall@3": 0.9079,
+        "Recall@5": 0.9342,
+        "Recall@10": 0.9737
+      },
+      "sindh": {
+        "MRR@5": 0.741,
+        "NDCG@5": 0.7776,
+        "Recall@1": 0.6346,
+        "Recall@2": 0.7885,
+        "Recall@3": 0.8654,
+        "Recall@5": 0.8846,
+        "Recall@10": 0.9808
+      }
+    },
+    "by_category": {
+      "dispute_resolution": {
+        "MRR@5": 0.739,
+        "NDCG@5": 0.7778,
+        "Recall@1": 0.6357,
+        "Recall@2": 0.7714,
+        "Recall@3": 0.85,
+        "Recall@5": 0.8929,
+        "Recall@10": 0.9357
+      },
+      "eviction": {
+        "MRR@5": 0.5911,
+        "NDCG@5": 0.6354,
+        "Recall@1": 0.4681,
+        "Recall@2": 0.6383,
+        "Recall@3": 0.7234,
+        "Recall@5": 0.766,
+        "Recall@10": 0.8936
+      },
+      "maintenance": {
+        "MRR@5": 0.6754,
+        "NDCG@5": 0.7308,
+        "Recall@1": 0.5263,
+        "Recall@2": 0.7368,
+        "Recall@3": 0.7895,
+        "Recall@5": 0.8947,
+        "Recall@10": 0.9474
+      },
+      "police_verification": {
+        "MRR@5": 0.7604,
+        "NDCG@5": 0.8087,
+        "Recall@1": 0.622,
+        "Recall@2": 0.8293,
+        "Recall@3": 0.9024,
+        "Recall@5": 0.9512,
+        "Recall@10": 0.9878
+      },
+      "registration_stamp": {
+        "MRR@5": 0.873,
+        "NDCG@5": 0.8997,
+        "Recall@1": 0.7857,
+        "Recall@2": 0.9286,
+        "Recall@3": 0.9762,
+        "Recall@5": 0.9762,
+        "Recall@10": 1.0
+      },
+      "rent_increase": {
+        "MRR@5": 0.6812,
+        "NDCG@5": 0.7291,
+        "Recall@1": 0.5484,
+        "Recall@2": 0.7419,
+        "Recall@3": 0.8065,
+        "Recall@5": 0.871,
+        "Recall@10": 0.9677
+      },
+      "rent_receipts": {
+        "MRR@5": 0.8148,
+        "NDCG@5": 0.8624,
+        "Recall@1": 0.6667,
+        "Recall@2": 0.8889,
+        "Recall@3": 1.0,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0
+      },
+      "security_deposit": {
+        "MRR@5": 0.807,
+        "NDCG@5": 0.8434,
+        "Recall@1": 0.6842,
+        "Recall@2": 0.8947,
+        "Recall@3": 0.9474,
+        "Recall@5": 0.9474,
+        "Recall@10": 0.9474
+      },
+      "subletting": {
+        "MRR@5": 0.6111,
+        "NDCG@5": 0.7103,
+        "Recall@1": 0.3333,
+        "Recall@2": 0.6667,
+        "Recall@3": 1.0,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0
+      },
+      "utilities": {
+        "MRR@5": 0.4333,
+        "NDCG@5": 0.5262,
+        "Recall@1": 0.2,
+        "Recall@2": 0.4,
+        "Recall@3": 0.8,
+        "Recall@5": 0.8,
+        "Recall@10": 0.8
+      }
+    }
+  },
+  "4_two_stage_reranked": {
+    "overall": {
+      "MRR@5": 0.7681,
+      "NDCG@5": 0.8108,
+      "Recall@1": 0.6499,
+      "Recall@2": 0.8212,
+      "Recall@3": 0.8816,
+      "Recall@5": 0.937,
+      "Recall@10": 0.9698
+    },
+    "rank_distribution": {
+      "rank_1": 64.99,
+      "rank_2_3": 23.17,
+      "rank_4_5": 5.54,
+      "missed_gt5": 6.3
+    },
+    "by_style": {
+      "clause_audit": {
+        "MRR@5": 0.6886,
+        "NDCG@5": 0.7412,
+        "Recall@1": 0.5556,
+        "Recall@2": 0.7273,
+        "Recall@3": 0.8081,
+        "Recall@5": 0.899,
+        "Recall@10": 0.9697
+      },
+      "english_qa": {
+        "MRR@5": 0.8621,
+        "NDCG@5": 0.8937,
+        "Recall@1": 0.7718,
+        "Recall@2": 0.8993,
+        "Recall@3": 0.9597,
+        "Recall@5": 0.9866,
+        "Recall@10": 0.9866
+      },
+      "roman_urdu": {
+        "MRR@5": 0.7271,
+        "NDCG@5": 0.7741,
+        "Recall@1": 0.5906,
+        "Recall@2": 0.8054,
+        "Recall@3": 0.8523,
+        "Recall@5": 0.9128,
+        "Recall@10": 0.953
+      }
+    },
+    "by_jurisdiction": {
+      "balochistan": {
+        "MRR@5": 0.5846,
+        "NDCG@5": 0.6803,
+        "Recall@1": 0.3077,
+        "Recall@2": 0.7308,
+        "Recall@3": 0.8462,
+        "Recall@5": 0.9615,
+        "Recall@10": 1.0
+      },
+      "cantonment": {
+        "MRR@5": 0.7576,
+        "NDCG@5": 0.8034,
+        "Recall@1": 0.625,
+        "Recall@2": 0.8125,
+        "Recall@3": 0.9167,
+        "Recall@5": 0.9375,
+        "Recall@10": 0.9792
+      },
+      "federal": {
+        "MRR@5": 0.7341,
+        "NDCG@5": 0.7718,
+        "Recall@1": 0.6377,
+        "Recall@2": 0.7536,
+        "Recall@3": 0.8406,
+        "Recall@5": 0.8841,
+        "Recall@10": 0.913
+      },
+      "islamabad": {
+        "MRR@5": 0.8463,
+        "NDCG@5": 0.8627,
+        "Recall@1": 0.8,
+        "Recall@2": 0.8667,
+        "Recall@3": 0.8889,
+        "Recall@5": 0.9111,
+        "Recall@10": 0.9556
+      },
+      "kpk": {
+        "MRR@5": 0.7624,
+        "NDCG@5": 0.8127,
+        "Recall@1": 0.6364,
+        "Recall@2": 0.8,
+        "Recall@3": 0.8727,
+        "Recall@5": 0.9636,
+        "Recall@10": 1.0
+      },
+      "punjab": {
+        "MRR@5": 0.905,
+        "NDCG@5": 0.919,
+        "Recall@1": 0.8684,
+        "Recall@2": 0.9211,
+        "Recall@3": 0.9342,
+        "Recall@5": 0.9605,
+        "Recall@10": 0.9868
+      },
+      "sindh": {
+        "MRR@5": 0.7449,
+        "NDCG@5": 0.7949,
+        "Recall@1": 0.5962,
+        "Recall@2": 0.8462,
+        "Recall@3": 0.8654,
+        "Recall@5": 0.9423,
+        "Recall@10": 0.9615
+      }
+    },
+    "by_category": {
+      "dispute_resolution": {
+        "MRR@5": 0.7965,
+        "NDCG@5": 0.8281,
+        "Recall@1": 0.7071,
+        "Recall@2": 0.8429,
+        "Recall@3": 0.8786,
+        "Recall@5": 0.9214,
+        "Recall@10": 0.9786
+      },
+      "eviction": {
+        "MRR@5": 0.6096,
+        "NDCG@5": 0.6648,
+        "Recall@1": 0.4681,
+        "Recall@2": 0.6596,
+        "Recall@3": 0.7234,
+        "Recall@5": 0.8298,
+        "Recall@10": 0.8723
+      },
+      "maintenance": {
+        "MRR@5": 0.6509,
+        "NDCG@5": 0.7111,
+        "Recall@1": 0.5263,
+        "Recall@2": 0.6316,
+        "Recall@3": 0.7368,
+        "Recall@5": 0.8947,
+        "Recall@10": 0.9474
+      },
+      "police_verification": {
+        "MRR@5": 0.8175,
+        "NDCG@5": 0.8581,
+        "Recall@1": 0.6829,
+        "Recall@2": 0.9268,
+        "Recall@3": 0.939,
+        "Recall@5": 0.9756,
+        "Recall@10": 1.0
+      },
+      "registration_stamp": {
+        "MRR@5": 0.8976,
+        "NDCG@5": 0.9233,
+        "Recall@1": 0.8333,
+        "Recall@2": 0.9048,
+        "Recall@3": 0.9762,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0
+      },
+      "rent_increase": {
+        "MRR@5": 0.6796,
+        "NDCG@5": 0.7607,
+        "Recall@1": 0.4516,
+        "Recall@2": 0.7742,
+        "Recall@3": 0.9355,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0
+      },
+      "rent_receipts": {
+        "MRR@5": 0.8889,
+        "NDCG@5": 0.918,
+        "Recall@1": 0.7778,
+        "Recall@2": 1.0,
+        "Recall@3": 1.0,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0
+      },
+      "security_deposit": {
+        "MRR@5": 0.7851,
+        "NDCG@5": 0.8259,
+        "Recall@1": 0.6842,
+        "Recall@2": 0.7895,
+        "Recall@3": 0.8947,
+        "Recall@5": 0.9474,
+        "Recall@10": 0.9474
+      },
+      "subletting": {
+        "MRR@5": 0.7333,
+        "NDCG@5": 0.7956,
+        "Recall@1": 0.6667,
+        "Recall@2": 0.6667,
+        "Recall@3": 0.6667,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0
+      },
+      "utilities": {
+        "MRR@5": 0.3,
+        "NDCG@5": 0.4262,
+        "Recall@1": 0.0,
+        "Recall@2": 0.2,
+        "Recall@3": 0.8,
+        "Recall@5": 0.8,
+        "Recall@10": 0.8
+      }
+    }
+  }
+}

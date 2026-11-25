@@ -14,7 +14,17 @@ from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.dependencies import SuspendedAccountError
-from app.routers import admin, health, profiles, properties
+from app.routers import (
+    admin,
+    applications,
+    compliance,
+    health,
+    lease_ai,
+    leases,
+    profiles,
+    properties,
+    verifications,
+)
 
 
 def create_app() -> FastAPI:
@@ -50,6 +60,13 @@ def create_app() -> FastAPI:
     application.include_router(profiles.router, prefix="/api/v1")
     application.include_router(properties.locations_router, prefix="/api/v1")
     application.include_router(properties.router, prefix="/api/v1")
+    application.include_router(applications.router, prefix="/api/v1")
+    application.include_router(applications.landlord_router, prefix="/api/v1")
+    application.include_router(verifications.applications_verif_router, prefix="/api/v1")
+    application.include_router(verifications.router, prefix="/api/v1")
+    application.include_router(leases.router, prefix="/api/v1")
+    application.include_router(lease_ai.router, prefix="/api/v1")
+    application.include_router(compliance.router, prefix="/api/v1")
     application.include_router(admin.router, prefix="/api/v1")
     return application
 

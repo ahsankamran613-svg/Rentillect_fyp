@@ -39,8 +39,8 @@ interface NavItem {
 const LANDLORD_NAV: NavItem[] = [
   { label: "Overview", href: "/landlord", icon: LayoutDashboard },
   { label: "Properties", href: "/landlord/properties", icon: Building2 },
-  { label: "Applications", href: "/landlord/applications", icon: UserCheck, soon: true },
-  { label: "Leases & Vault", href: "/landlord/leases", icon: FileText, soon: true },
+  { label: "Applications", href: "/landlord/applications", icon: UserCheck },
+  { label: "Leases & Vault", href: "/landlord/leases", icon: FileText },
   { label: "Messages", href: "/landlord/chat", icon: MessageSquare, soon: true },
   { label: "Profile & Bank", href: "/profile", icon: UserCircle },
 ];
@@ -48,8 +48,8 @@ const LANDLORD_NAV: NavItem[] = [
 const TENANT_NAV: NavItem[] = [
   { label: "Overview", href: "/tenant", icon: Home },
   { label: "Browse Listings", href: "/properties", icon: Building2 },
-  { label: "My Applications", href: "/tenant/applications", icon: UserCheck, soon: true },
-  { label: "My Lease", href: "/tenant/lease", icon: FileText, soon: true },
+  { label: "My Applications", href: "/tenant/applications", icon: UserCheck },
+  { label: "My Lease", href: "/tenant/lease", icon: FileText },
   { label: "Messages", href: "/tenant/chat", icon: MessageSquare, soon: true },
   { label: "Profile & CNIC", href: "/profile", icon: UserCircle },
 ];

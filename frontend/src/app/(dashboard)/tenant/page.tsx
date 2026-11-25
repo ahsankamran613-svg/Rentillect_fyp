@@ -31,12 +31,20 @@ export default function TenantDashboardPage() {
             applications, verified CNIC status, and active lease records.
           </p>
         </div>
-        <Link
-          href="/properties"
-          className="rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
-        >
-          Browse listings
-        </Link>
+        <div className="flex items-center gap-2.5">
+          <Link
+            href="/tenant/applications"
+            className="rounded-md border border-[#CBD6CF] bg-white px-3.5 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+          >
+            My applications
+          </Link>
+          <Link
+            href="/properties"
+            className="rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+          >
+            Browse listings
+          </Link>
+        </div>
       </header>
 
       {!profileReady ? (

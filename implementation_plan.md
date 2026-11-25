@@ -157,7 +157,7 @@ All automated tests must be **data-driven / parameterized** rather than duplicat
   * **M1 (`test_profiles_and_auth.py`):** `@pytest.mark.parametrize` over valid/invalid Pakistani CNICs, `+92` phones, PK IBANs, role-grant attempts (confirming `admin` self-grant fails with `403`), and suspended-account rejection.
   * **M2 (`test_properties.py`):** `@pytest.mark.parametrize` over all 6 Pakistani jurisdictions (confirming Cantt areas auto-tag `cantonment` regardless of client payload), property filters, and `occupied` property delete blocks.
   * **M3 (`test_screening_and_verification.py`):** `@pytest.mark.parametrize` over Advisory Fit Score brackets (`<=0.30`, `0.35`, `0.45`, `0.55`, `0.70`, soft occupancy mismatch, missing guarantors, pending vs verified vs expired CNIC, confirming zero auto-rejections), OpenCV blur/glare boundary thresholds, expired CNIC rejection, and RapidFuzz `verified`/`flagged`/`rejected` verdict cutoffs (`>=85`, `60–84`, `<60`).
-  * **M4 (`test_leases_and_compliance.py`):** `@pytest.mark.parametrize` over all 6 jurisdictions verifying exact checklist steps & statutory deadlines (`15d` Punjab, `2d` Sindh, `30d` ICT, `1d` KP, Cantonment, Balochistan), `>=12`-month Registration Act warning, and exact 11-month `relativedelta` rent row generation (including leap years & month-end dates).
+  * **M4 (`test_leases_and_compliance.py`):** `@pytest.mark.parametrize` over all 6 jurisdictions verifying exact checklist steps & statutory deadlines (`15d` Punjab, `2d` Sindh, `30d` ICT, `1d` KP, Cantonment, Balochistan), `>=12`-month Registration Act warning, and exact dynamic N-month `relativedelta` rent row generation (e.g., 3-, 6-, 11-, and 12-month leases including leap years & month-end dates).
   * **M5 (`test_lease_ai.py`):** `@pytest.mark.parametrize` over `pii_scrubber` redaction cases (CNIC with/without dashes, `+92`/landline phones, IBANs, names, street numbers) AND over the **10-Contract Adversarial Benchmark Suite** across all 6 jurisdictions.
   * **M6 (`test_payments_and_maintenance.py`):** `@pytest.mark.parametrize` over Security Deposit Settlement edge cases (zero deductions, partial deductions, deductions exceeding deposit clamped at `0`), rent receipt state transitions, and Maintenance Agent vendor-ranking + responsibility-to-deduction sync.
   * **M7 (`test_chat_and_admin.py`):** `@pytest.mark.parametrize` over chat room participant authorization (blocking non-participants & self-chat), full-text search queries, dispute escalation access, and Admin RBAC enforcement (`landlord`/`tenant` → `403`, `admin` → `200`).
@@ -328,10 +328,10 @@ All automated tests must be **data-driven / parameterized** rather than duplicat
 
 ---
 
-### Phase 4 — Milestone M4: 11-Month Lease & Dynamic Compliance Vault *(Module 5)*
+### Phase 4 — Milestone M4: Flexible-Term Lease & Dynamic Compliance Vault *(Module 5)*
 
 #### Exact Jurisdiction Compliance Checklist Seed Map (`compliance_service.py`)
-When a lease is drafted, the backend automatically inserts `compliance_checklists` rows matching `lease.jurisdiction`:
+When a lease is drafted (defaulting to `application.intended_months` / 11 months, supporting any term from 1 to 60 months), the backend automatically inserts `compliance_checklists` rows matching `lease.jurisdiction` (all provincial/cantonment rent & police registration rules still apply to short-term `< 11`-month tenancies):
 
 | Jurisdiction | Auto-Seeded Mandatory Steps (`step_key` → Legal Reference & Deadline) |
 |---|---|
@@ -342,19 +342,19 @@ When a lease is drafted, the backend automatically inserts `compliance_checklist
 | **`balochistan`** | 1. `stamp_paper` (*Balochistan Stamp Paper Execution*)<br>2. `witness_signatures` (*2 Adult Witnesses with CNICs*)<br>3. `police_intimation` (*Local Police Station Tenant Intimation*)<br>4. `move_in_meters` (*Record Initial QESCO & SSGC Meter Readings*) |
 | **`cantonment`** | 1. `stamp_paper` (*Stamp Paper under Cantonments Rent Restriction Act, 1963*)<br>2. `witness_signatures` (*2 Adult Witnesses with CNICs*)<br>3. `cantt_board_intimation` (*Cantonment Board / Rent Controller Record Filing*)<br>4. `police_verification` (*Local Cantt Police Station Verification*)<br>5. `move_in_meters` (*Record Initial Utility Meter Readings*) |
 
-*(Plus an automatic warning step `sub_registrar_registration` if `lease_duration >= 12 months`, citing **Registration Act, 1908 Sec. 17**!)*
+*(Plus an automatic warning step `sub_registrar_registration` if `duration_months >= 12`, citing **Registration Act, 1908 Sec. 17**! Terms `< 12` months—including 3-, 6-, 9-, and 11-month leases—remain exempt from Sub-Registrar registration while keeping provincial rent/police checklists active.)*
 
 #### ReportLab PDF Generator (`pdf_generator.py` — 4 Auto-Filled Templates)
-1. **11-Month *Kiraya Nama* Draft:** Auto-populates Landlord & Tenant full names, father's names (from M4 OCR!), CNICs, permanent addresses, Landlord Bank/IBAN (PRPA Sec. 6), exact property specs & meter setup (M2), rent/security/advance/10% increment, **jurisdiction-specific Governing Law clause**, and **2 Witness signature blocks pre-filled from M3 guarantors**.
+1. **Dynamic-Term *Kiraya Nama* Draft (default 11 months, supports 1–60 months):** Auto-populates dynamic term title (e.g., *"6-Month"* or *"11-Month Kiraya Nama"*), Landlord & Tenant full names, father's names (from M4 OCR!), CNICs, permanent addresses, Landlord Bank/IBAN (PRPA Sec. 6), exact property specs & meter setup (M2), rent/security/advance/escalation clause (fixed for `< 12`-month terms; `annual_increment_pct` applies on renewal or `>= 12`-month terms), adjustable `notice_period_days` (default 30 days, capped cleanly for short 1–2 month stays), **jurisdiction-specific Governing Law clause**, and **2 Witness signature blocks pre-filled from M3 guarantors**.
 2. **Police Tenant Registration Data Sheet:** Clean printable packet ready for Khidmat Markaz / Police Station / TRUST portal.
-3. **30-Day Notice to Vacate:** Legal notice citing lease dates, handover protocol, and security deposit refund expectation.
-4. **Lease Renewal & 10% Rent Escalation Offer:** Auto-calculates new PKR monthly rent for the next 11-month term.
+3. **Notice to Vacate:** Legal notice citing lease dates, agreed `notice_period_days`, handover protocol, and security deposit refund expectation.
+4. **Lease Renewal & Rent Escalation Offer:** Auto-calculates new PKR monthly rent for the next agreed renewal term (defaulting to the prior lease duration or 11 months).
 
 #### Backend Endpoints
 | Endpoint | Auth | Behavior |
 |---|---|---|
-| `POST /api/v1/leases` | Landlord | Converts accepted application → creates `draft` 11-month lease (using `relativedelta(months=11)`), auto-rejects competing open apps, seeds jurisdiction `compliance_checklists`, creates `chat_rooms` row, generates *Kiraya Nama* draft PDF in `leases` bucket. |
-| `POST /api/v1/leases/{id}/upload-signed` | Landlord | Uploads signed E-Stamp PDF → sets `lease.status='active'`, `property.status='occupied'`, generates **all monthly `rent_payments` rows cleanly via `relativedelta`**, saves copy to `vault_documents`, and triggers M6 AI ingestion (background task). |
+| `POST /api/v1/leases` | Landlord | Converts accepted application → creates `draft` lease for `duration_months` (defaults to `application.intended_months` / 11, computed via `relativedelta(months=duration_months)`), auto-rejects competing open apps, seeds jurisdiction `compliance_checklists` (plus Registration Act Sec. 17 warning if `>= 12` months), creates `chat_rooms` row, generates dynamic *Kiraya Nama* draft PDF in `leases` bucket. |
+| `POST /api/v1/leases/{id}/upload-signed` | Landlord | Uploads signed E-Stamp PDF → sets `lease.status='active'`, `property.status='occupied'`, generates **all `N` monthly `rent_payments` rows matching the lease duration cleanly via `relativedelta`**, saves copy to `vault_documents`, and triggers M6 AI ingestion (background task). |
 | `GET /api/v1/leases` & `GET /api/v1/leases/{id}` | Landlord / Tenant | Lists or retrieves lease with property, parties, checklist, vault docs, and signed PDF download URL. |
 | `POST /api/v1/leases/{id}/notices` | Landlord / Tenant | Generates selected notice PDF via `ReportLab`, stores in `vault_documents`, posts `notice_card` into M9 Chat. |
 | `PATCH /api/v1/compliance/{step_id}` | Landlord / Tenant | Marks checklist item complete + optional proof file upload into `vault_documents`. |
@@ -364,9 +364,9 @@ When a lease is drafted, the backend automatically inserts `compliance_checklist
 * `/landlord/leases`, `/landlord/leases/[id]`, `/tenant/lease` — Unified **Lease Workspace** with tabs: **1. Agreement & Vault**, **2. Jurisdiction Compliance Checklist**, **3. Smart Lease AI (M5)**, **4. Rent & Handover (M6)**, **5. Maintenance (M6)**.
 
 #### Milestone M4 Gate
-- [ ] Accepting an applicant generates a pre-filled 11-Month *Kiraya Nama* PDF with verified CNICs, father's names, Landlord IBAN, 2 witnesses, and the exact governing statute for that property's jurisdiction.
-- [ ] Compliance checklist dynamically changes between Punjab, Sindh, Islamabad, KP, and Cantonment leases.
-- [ ] Uploading signed PDF activates the lease, marks property `occupied`, and generates exactly 11 accurate monthly `rent_payments` rows.
+- [ ] Accepting an applicant generates a pre-filled dynamic-term *Kiraya Nama* PDF (e.g., 6-month or 11-month) with verified CNICs, father's names, Landlord IBAN, 2 witnesses, and the exact governing statute for that property's jurisdiction.
+- [ ] Compliance checklist dynamically changes between Punjab, Sindh, Islamabad, KP, and Cantonment leases (and adds the Registration Act Sec. 17 warning step when duration is `>= 12` months).
+- [ ] Uploading signed PDF activates the lease, marks property `occupied`, and generates the exact `N` accurate monthly `rent_payments` rows matching the lease duration (e.g., 6 rows for a 6-month lease, 11 rows for an 11-month lease).
 
 ---
 
@@ -433,11 +433,11 @@ Test `POST /ai/audit` against **10 labeled ground-truth Pakistani leases** (2 Pu
 #### Module 7: Rent Ledger, Handover & Security Settlement (`routers/payments.py`, `services/payment_service.py`)
 | Endpoint | Auth | Behavior |
 |---|---|---|
-| `GET /api/v1/leases/{id}/payments` | Landlord / Tenant | Full 11-month rent ledger with status, slip signed URL, and receipt PDF signed URL. |
+| `GET /api/v1/leases/{id}/payments` | Landlord / Tenant | Full monthly rent ledger matching the lease term with status, slip signed URL, and receipt PDF signed URL. |
 | `POST /api/v1/payments/{id}/submit-proof` | Tenant | Uploads IBFT / Raast / EasyPaisa / Crossed Cheque slip (`payment_method`, `transaction_ref`, file) to private `vault` bucket → `status='pending_verification'` → posts `payment_card` to M9 Chat. |
 | `POST /api/v1/payments/{id}/verify` | Landlord | Marks `paid` (or rejects back to `unpaid` with note) → `ReportLab` auto-generates **Official Statutory Rent Receipt PDF** into `vault_documents` → posts verified receipt `payment_card` to M9 Chat. |
 | `POST /api/v1/leases/{id}/handovers` | Landlord / Tenant | Records `move_in` or `move_out` Electricity & Gas meter readings + photos (`utility_handovers`); other party clicks **Confirm** (`confirmed_by`, `confirmed_at`). |
-| `POST /api/v1/leases/{id}/renew` | Landlord | Creates chained 11-month renewal (`parent_lease_id = old_lease.id`) applying `annual_increment_pct` (default 10%). |
+| `POST /api/v1/leases/{id}/renew` | Landlord | Creates chained renewal (`parent_lease_id = old_lease.id`) for the landlord-selected duration (defaulting to prior term or 11 months) applying `annual_increment_pct` (default 10%). |
 | `POST /api/v1/leases/{id}/settlement` | Landlord | Auto-computes `security_settlements`:<br>`unpaid_rent` = SUM of unpaid `rent_payments`<br>`utility_dues` = `move_out.pending_utility_dues`<br>`maintenance_deduction` = SUM of `maintenance_tickets.actual_cost` WHERE `deduct_from_security = TRUE AND status = 'completed'`<br>`net_refundable = MAX(0, held_deposit - unpaid_rent - utility_dues - maintenance_deduction - other_deductions)`<br>Generates downloadable **Security Settlement Statement PDF** (`ReportLab`). |
 | `PATCH /api/v1/settlements/{id}/respond` | Tenant / Landlord | Tenant accepts proposed settlement (`accepted`) or escalates to Admin Dispute; Landlord marks `settled`. |
 
