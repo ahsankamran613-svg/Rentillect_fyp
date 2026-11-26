@@ -261,9 +261,9 @@ export function LeaseWorkspace({
         </div>
       )}
 
-      {/* Architectural 5-Tab Navigation Bar */}
+      {/* Architectural 5-Tab Navigation Bar (scrollable on 375px mobile) */}
       <div
-        className="flex flex-wrap gap-1 border-b border-[#D5DED8]"
+        className="flex gap-1 overflow-x-auto border-b border-[#D5DED8] pb-px"
         role="tablist"
         aria-label="Lease workspace sections"
       >
@@ -277,7 +277,7 @@ export function LeaseWorkspace({
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(tab.key)}
-              className={`-mb-px inline-flex items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-medium transition-colors ${
+              className={`-mb-px inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-xs font-medium transition-colors ${
                 active
                   ? "border-[#0F3D2E] text-[#0F3D2E]"
                   : "border-transparent text-[#4C5E56] hover:text-[#13201B]"

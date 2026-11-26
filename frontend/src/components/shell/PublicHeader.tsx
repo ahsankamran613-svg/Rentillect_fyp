@@ -47,16 +47,17 @@ export function PublicHeader() {
             </span>
           </Link>
 
-          <nav className="hidden sm:flex items-center gap-1" aria-label="Public navigation">
+          <nav className="flex items-center gap-1" aria-label="Public navigation">
             <Link
               href="/properties"
-              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+              className={`rounded-md px-2.5 py-1.5 text-xs sm:px-3 sm:text-sm font-medium transition-colors ${
                 isListings
                   ? "bg-[#edf4f0] text-[#0F3D2E]"
                   : "text-[#4C5E56] hover:bg-[#F7F8F6] hover:text-[#13201B]"
               }`}
             >
-              Browse listings
+              <span className="sm:hidden">Listings</span>
+              <span className="hidden sm:inline">Browse listings</span>
             </Link>
           </nav>
         </div>

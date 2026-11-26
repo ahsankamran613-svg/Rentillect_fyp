@@ -1,11 +1,13 @@
 "use client";
 
 /**
- * Rentillect — Shared Login Page (Phase 1 / Module 1)
+ * Rentillect — Shared Login Page with 1-Click Live Demo Panel (Phase 1 + 8C)
  *
  * Authenticates Landlord, Tenant, and Admin accounts via Supabase Auth,
  * resolves roles through FastAPI `GET /api/v1/profiles/me`, and routes each
- * user to their role-appropriate workspace.
+ * user to their role-appropriate workspace. Includes a compact 1-click
+ * "Explore Live Demo" card for Demo Landlord, Demo Tenant, and Demo Dual-Role
+ * while strictly keeping Admin manual-login only.
  */
 
 import { Suspense, useState } from "react";
@@ -13,10 +15,11 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle, ArrowRight, Loader2, Shield, Sparkles } from "lucide-react";
 
 import { AuthLedgerPanel } from "@/components/shell/AuthLedgerPanel";
 import { ApiError, fetchMyProfile } from "@/lib/api";
+import { DEMO_ACCOUNTS, type DemoAccountSpec } from "@/lib/demoAccounts";
 import { createClient } from "@/lib/supabase/client";
 import {
   canAccessPath,
@@ -31,6 +34,7 @@ function LoginFormContent() {
   const searchParams = useSearchParams();
   const hydrateFromMe = useAuthStore((s) => s.hydrateFromMe);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [activeDemoId, setActiveDemoId] = useState<string | null>(null);
 
   const {
     register,
@@ -41,13 +45,13 @@ function LoginFormContent() {
     defaultValues: { email: "", password: "" },
   });
 
-  const onSubmit = async (values: LoginFormValues) => {
+  const signInWithCredentials = async (email: string, password: string) => {
     setServerError(null);
     try {
       const supabase = createClient();
       const { data, error } = await supabase.auth.signInWithPassword({
-        email: values.email,
-        password: values.password,
+        email,
+        password,
       });
 
       if (error || !data.session) {
@@ -74,17 +78,34 @@ function LoginFormContent() {
       } else if (err instanceof Error) {
         setServerError(err.message);
       } else {
-        setServerError("Unable to sign in right now. Check your connection and try again.");
+        setServerError(
+          "Unable to sign in right now. Check your connection and try again."
+        );
       }
     }
   };
+
+  const onSubmit = async (values: LoginFormValues) => {
+    await signInWithCredentials(values.email, values.password);
+  };
+
+  const handleDemoSignIn = async (demo: DemoAccountSpec) => {
+    setActiveDemoId(demo.id);
+    try {
+      await signInWithCredentials(demo.email, demo.password);
+    } finally {
+      setActiveDemoId(null);
+    }
+  };
+
+  const isBusy = isSubmitting || activeDemoId !== null;
 
   return (
     <div className="min-h-screen flex bg-[#F7F8F6] text-[#13201B]">
       <AuthLedgerPanel />
 
-      <main className="flex-1 flex items-center justify-center px-6 py-12 sm:px-12">
-        <div className="w-full max-w-[420px] space-y-8">
+      <main className="flex-1 flex items-center justify-center px-5 py-10 sm:px-12">
+        <div className="w-full max-w-[440px] space-y-6">
           <div className="space-y-2">
             <Link
               href="/"
@@ -163,7 +184,7 @@ function LoginFormContent() {
 
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isBusy}
               className="flex w-full items-center justify-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1F5C48] disabled:opacity-60"
             >
               {isSubmitting && (
@@ -172,6 +193,75 @@ function LoginFormContent() {
               {isSubmitting ? "Signing in" : "Sign in"}
             </button>
           </form>
+
+          {/* Compact 1-Click Explore Live Demo Panel (Non-Admin Personas Only) */}
+          <section
+            id="demo"
+            aria-label="Explore Live Demo accounts"
+            className="rounded-lg border border-[#CBD6CF] bg-white p-5 space-y-3.5"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-0.5">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F3D2E]">
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Explore Live Demo</span>
+                </div>
+                <p className="text-xs text-[#4C5E56]">
+                  Sign in with one click to inspect seeded listings, Smart Lease
+                  AI, receipts, and realtime chat.
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              {DEMO_ACCOUNTS.map((demo) => {
+                const isLoadingThis = activeDemoId === demo.id;
+                return (
+                  <button
+                    key={demo.id}
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => handleDemoSignIn(demo)}
+                    className="group flex w-full items-center justify-between gap-3 rounded-md border border-[#D5DED8] bg-[#F7F8F6] px-3.5 py-2.5 text-left transition-colors hover:border-[#0F3D2E] hover:bg-[#EDF4F0] disabled:opacity-60"
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold text-[#13201B]">
+                          {demo.label}
+                        </span>
+                        <span className="rounded bg-white border border-[#D5DED8] px-1.5 py-0.5 text-[10px] font-medium text-[#0F3D2E]">
+                          {demo.badge}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#4C5E56] leading-snug">
+                        {demo.summary}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-[#0F3D2E]">
+                      {isLoadingThis ? (
+                        <Loader2
+                          className="h-4 w-4 animate-spin"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <ArrowRight
+                          className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="flex items-center gap-1.5 text-[11px] text-[#647870] pt-0.5">
+              <Shield className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>
+                Platform Administrators sign in manually using the form above.
+              </span>
+            </p>
+          </section>
 
           <p className="text-sm text-[#4C5E56]">
             New to Rentillect?{" "}

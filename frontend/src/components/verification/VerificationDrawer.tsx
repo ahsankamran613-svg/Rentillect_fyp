@@ -298,6 +298,7 @@ export function VerificationDrawer({
 
                   <div className="bg-[#13201B] flex items-center justify-center min-h-[260px] max-h-[380px] overflow-hidden">
                     {currentDoc.signed_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={currentDoc.signed_url}
                         alt={VERIFICATION_DOC_META[activeDoc].title}
