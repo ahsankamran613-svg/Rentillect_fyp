@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import {
+  formatClauseHeading,
   formatSimilarityPct,
   SEMANTIC_SEARCH_TOPICS,
   tokenizeRedactedText,
@@ -83,24 +84,24 @@ export function ClauseInspectorPanel({
         <div className="flex items-start justify-between gap-2">
           <div className="space-y-0.5">
             <h2 className="font-heading text-sm font-semibold text-[#13201B]">
-              Anonymized clause inspector
+              Search Agreement Sections
             </h2>
             <p className="text-xs text-[#4C5E56]">
-              Personal CNICs, phones, and IBANs are scrubbed before AI reads this
-              agreement.
+              Personal CNICs, phones, and bank details are hidden before AI
+              reads this agreement.
             </p>
           </div>
           {ingested && (
             <span className="inline-flex shrink-0 items-center gap-1 rounded border border-[#0F3D2E]/25 bg-[#EDF4F0] px-2 py-0.5 text-[11px] font-medium tabular-nums text-[#0F3D2E]">
               <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-              {clauses.length} clauses
+              {clauses.length} sections
             </span>
           )}
         </div>
 
         {/* Semantic Clause Highlighter Search Bar */}
         <form onSubmit={handleSubmit} className="flex items-center gap-1.5">
-          <div className="relative flex-1">
+          <div className="relative flex-1 min-w-0">
             <Search
               className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#4C5E56]"
               aria-hidden="true"
@@ -110,8 +111,8 @@ export function ClauseInspectorPanel({
               value={draftQuery}
               onChange={(e) => setDraftQuery(e.target.value)}
               disabled={!hasSourcePdf || searching}
-              placeholder="Search clauses by meaning (e.g., bijli, security, notice)"
-              aria-label="Search lease clauses semantically"
+              placeholder="Search (e.g., bijli, security, notice)"
+              aria-label="Search agreement sections"
               className="w-full rounded-md border border-[#CBD6CF] bg-white py-1.5 pl-8 pr-7 text-xs text-[#13201B] placeholder:text-[#6b7d75] focus:border-[#0F3D2E] focus:outline-none disabled:opacity-60"
             />
             {(draftQuery || isSearchMode) && (
@@ -249,12 +250,9 @@ export function ClauseInspectorPanel({
                     >
                       Clause {clause.clause_index}
                     </span>
-                    {clause.clause_heading && (
+                    {formatClauseHeading(clause.clause_heading) && (
                       <span className="truncate text-xs font-medium text-[#13201B]">
-                        {clause.clause_heading.replace(
-                          /^Clause\s+\d+\s*[:.\-–—]\s*/i,
-                          ""
-                        )}
+                        {formatClauseHeading(clause.clause_heading)}
                       </span>
                     )}
                   </div>

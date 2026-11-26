@@ -19,7 +19,10 @@ import {
   ShieldAlert,
 } from "lucide-react";
 
-import { BILINGUAL_QA_STARTERS } from "@/lib/leaseAiMeta";
+import {
+  BILINGUAL_QA_STARTERS,
+  formatStatuteSection,
+} from "@/lib/leaseAiMeta";
 import type { LeaseQAMessage, QACitation } from "@/types";
 
 interface LeaseQAPanelProps {
@@ -72,13 +75,14 @@ export function LeaseQAPanel({
     }
 
     if (citation.statute_name || citation.section_number) {
+      const normalizedSection = formatStatuteSection(citation.section_number);
       return (
         <span
           key={`law-${idx}`}
           className="inline-flex items-center gap-1 rounded border border-[#B45309]/35 bg-[#FFFBEB] px-2 py-0.5 text-[11px] font-medium text-[#92400E]"
         >
           <Scale className="h-3 w-3" aria-hidden="true" />
-          {[citation.statute_name, citation.section_number]
+          {[citation.statute_name, normalizedSection]
             .filter(Boolean)
             .join(" · ")}
         </span>

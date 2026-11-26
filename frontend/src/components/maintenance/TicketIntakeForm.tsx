@@ -169,12 +169,12 @@ export function TicketIntakeForm({
           {busy ? (
             <>
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Checking lease, statute &amp; technicians...
+              Checking agreement, rent law &amp; local technicians...
             </>
           ) : (
             <>
               <Send className="h-3.5 w-3.5" aria-hidden="true" />
-              Run AI triage &amp; send to landlord
+              Check responsibility &amp; send to landlord
             </>
           )}
         </button>

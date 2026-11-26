@@ -149,6 +149,74 @@ def _hydrate_disputes(sb: Client, rows: list[dict[str, Any]]) -> list[DisputeOut
     return result
 
 
+def _has_dispute_relationship(
+    sb: Client,
+    *,
+    caller_id: str,
+    against_user_id: str,
+    property_id: str | None = None,
+) -> bool:
+    """Verify `caller_id` and `against_user_id` share a lease, room, application, or reported listing."""
+    if property_id:
+        p_rows = (
+            sb.table("properties")
+            .select("id,owner_id")
+            .eq("id", property_id)
+            .limit(1)
+            .execute()
+        ).data or []
+        if p_rows and str(p_rows[0].get("owner_id")) == str(against_user_id):
+            return True
+
+    for landlord_col, tenant_col in (
+        (caller_id, against_user_id),
+        (against_user_id, caller_id),
+    ):
+        l_rows = (
+            sb.table("leases")
+            .select("id")
+            .eq("landlord_id", landlord_col)
+            .eq("tenant_id", tenant_col)
+            .limit(1)
+            .execute()
+        ).data or []
+        if l_rows:
+            return True
+        r_rows = (
+            sb.table("chat_rooms")
+            .select("id")
+            .eq("landlord_id", landlord_col)
+            .eq("tenant_id", tenant_col)
+            .limit(1)
+            .execute()
+        ).data or []
+        if r_rows:
+            return True
+
+    # Check if either party applied to a property owned by the other
+    for owner_uid, applicant_uid in (
+        (caller_id, against_user_id),
+        (against_user_id, caller_id),
+    ):
+        owned = (
+            sb.table("properties").select("id").eq("owner_id", owner_uid).execute()
+        ).data or []
+        owned_ids = [str(p["id"]) for p in owned]
+        if owned_ids:
+            apps = (
+                sb.table("applications")
+                .select("id")
+                .eq("applicant_id", applicant_uid)
+                .in_("property_id", owned_ids)
+                .limit(1)
+                .execute()
+            ).data or []
+            if apps:
+                return True
+
+    return False
+
+
 # ---------------------------------------------------------------------------
 # 1. User Disputes (Landlord / Tenant)
 # ---------------------------------------------------------------------------
@@ -199,12 +267,43 @@ def create_dispute(
                 sb.table("leases").select("*").eq("id", room["lease_id"]).limit(1).execute()
             ).data or []
             if l_rows:
-                lease = l_rows[0]
+                candidate_lease = l_rows[0]
+                if (
+                    str(candidate_lease.get("property_id")) == str(room["property_id"])
+                    and str(candidate_lease.get("landlord_id")) == str(room["landlord_id"])
+                    and str(candidate_lease.get("tenant_id")) == str(room["tenant_id"])
+                ):
+                    lease = candidate_lease
     else:
         if not against_user_id:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                 detail="Provide a `lease_id`, `room_id`, or `against_user_id` to escalate a dispute.",
+            )
+        target_profile = (
+            sb.table("profiles")
+            .select("id")
+            .eq("id", against_user_id)
+            .limit(1)
+            .execute()
+        ).data or []
+        if not target_profile:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Target user for this dispute does not exist.",
+            )
+        if not _has_dispute_relationship(
+            sb,
+            caller_id=caller_id,
+            against_user_id=str(against_user_id),
+            property_id=property_id,
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=(
+                    "Disputes can only be filed against a user linked to your lease, "
+                    "chat room, tenancy application, or a reported property listing."
+                ),
             )
 
     if str(against_user_id) == str(caller_id):
@@ -467,11 +566,60 @@ def update_user_account_status(
     }
     sb.table("profiles").update(updates).eq("id", target_user_id).execute()
 
-    users = list_admin_users(sb)
-    for u in users:
-        if u.id == str(target_user_id):
-            return u
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
+    merged = {**rows[0], **updates}
+    uid = str(target_user_id)
+    roles = sorted(
+        {
+            str(r["role"])
+            for r in (
+                sb.table("user_roles").select("role").eq("user_id", uid).execute().data or []
+            )
+            if r.get("role")
+        }
+    )
+    props_count = len(
+        sb.table("properties").select("id").eq("owner_id", uid).execute().data or []
+    )
+    landlord_active = (
+        sb.table("leases")
+        .select("id")
+        .eq("landlord_id", uid)
+        .eq("status", "active")
+        .execute()
+        .data
+        or []
+    )
+    tenant_active = (
+        sb.table("leases")
+        .select("id")
+        .eq("tenant_id", uid)
+        .eq("status", "active")
+        .execute()
+        .data
+        or []
+    )
+    active_lease_ids = {str(r["id"]) for r in [*landlord_active, *tenant_active]}
+    raised_disputes = (
+        sb.table("disputes").select("id").eq("raised_by", uid).execute().data or []
+    )
+    against_disputes = (
+        sb.table("disputes").select("id").eq("against_user_id", uid).execute().data or []
+    )
+    dispute_ids = {str(r["id"]) for r in [*raised_disputes, *against_disputes]}
+
+    return AdminUserOut(
+        id=uid,
+        full_name=str(merged.get("full_name") or "Rentillect User"),
+        cnic=merged.get("cnic"),
+        phone=merged.get("phone"),
+        account_status=merged.get("account_status") or "active",
+        suspension_reason=merged.get("suspension_reason"),
+        roles=roles,
+        properties_count=props_count,
+        active_leases_count=len(active_lease_ids),
+        disputes_count=len(dispute_ids),
+        created_at=str(merged["created_at"]) if merged.get("created_at") else None,
+    )
 
 
 def list_admin_properties(
@@ -533,10 +681,51 @@ def delist_admin_property(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Property not found.")
 
     sb.table("properties").update({"status": "delisted"}).eq("id", property_id).execute()
-    for p in list_admin_properties(sb):
-        if p.id == str(property_id):
-            return p
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Property not found.")
+    prop = {**rows[0], "status": "delisted"}
+
+    city_name = None
+    if prop.get("city_id") is not None:
+        c_rows = (
+            sb.table("cities").select("name").eq("id", prop["city_id"]).limit(1).execute().data
+            or []
+        )
+        if c_rows:
+            city_name = str(c_rows[0]["name"])
+    area_name = None
+    if prop.get("area_id") is not None:
+        a_rows = (
+            sb.table("areas").select("name").eq("id", prop["area_id"]).limit(1).execute().data
+            or []
+        )
+        if a_rows:
+            area_name = str(a_rows[0]["name"])
+    owner_name = None
+    if prop.get("owner_id"):
+        o_rows = (
+            sb.table("profiles")
+            .select("full_name")
+            .eq("id", prop["owner_id"])
+            .limit(1)
+            .execute()
+            .data
+            or []
+        )
+        if o_rows:
+            owner_name = str(o_rows[0].get("full_name") or "Landlord")
+
+    return AdminPropertyOut(
+        id=str(prop["id"]),
+        owner_id=str(prop["owner_id"]),
+        owner_name=owner_name,
+        title=str(prop["title"]),
+        property_type=str(prop["property_type"]),
+        status="delisted",
+        city_name=city_name,
+        area_name=area_name,
+        jurisdiction=str(prop["jurisdiction"]),
+        rent_amount=float(prop["rent_amount"]),
+        created_at=str(prop["created_at"]) if prop.get("created_at") else None,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -556,8 +745,16 @@ def _hydrate_vendors(sb: Client, rows: list[dict[str, Any]]) -> list[AdminVendor
             city_id=int(r["city_id"]),
             city_name=cities.get(int(r["city_id"])),
             service_areas=[str(a) for a in (r.get("service_areas") or [])],
-            visit_fee_pkr=float(r.get("visit_fee_pkr") or 1000),
-            rating=float(r.get("rating") or 4.5),
+            visit_fee_pkr=(
+                float(r["visit_fee_pkr"])
+                if r.get("visit_fee_pkr") is not None
+                else 1000.0
+            ),
+            rating=(
+                float(r["rating"])
+                if r.get("rating") is not None
+                else 4.5
+            ),
             is_available=bool(r.get("is_available", True)),
             created_at=str(r["created_at"]) if r.get("created_at") else None,
         )
@@ -643,7 +840,16 @@ def delete_admin_vendor(sb: Client, *, vendor_id: str) -> dict[str, Any]:
     existing = sb.table("vendors").select("id").eq("id", vendor_id).limit(1).execute().data or []
     if not existing:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vendor not found.")
-    sb.table("vendors").delete().eq("id", vendor_id).execute()
+    try:
+        sb.table("vendors").delete().eq("id", vendor_id).execute()
+    except Exception as exc:
+        msg = str(exc).lower()
+        if "23503" in msg or "foreign key" in msg or "violates" in msg:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Cannot delete this technician while referenced by maintenance tickets. Mark them unavailable instead.",
+            ) from exc
+        raise
     return {"deleted": True, "id": vendor_id}
 
 
@@ -651,6 +857,11 @@ def delete_admin_vendor(sb: Client, *, vendor_id: str) -> dict[str, Any]:
 # 5. Admin Master Data Catalog — Rental Law Provisions (Auto-Embed via Modal)
 # ---------------------------------------------------------------------------
 def _hydrate_law(row: dict[str, Any]) -> AdminLawOut:
+    has_emb = (
+        bool(row["has_embedding"])
+        if "has_embedding" in row and row["has_embedding"] is not None
+        else bool(row.get("embedding"))
+    )
     return AdminLawOut(
         id=int(row["id"]),
         jurisdiction=row["jurisdiction"],
@@ -660,7 +871,7 @@ def _hydrate_law(row: dict[str, Any]) -> AdminLawOut:
         category=row["category"],
         content=str(row["content"]),
         is_precedent=bool(row.get("is_precedent", False)),
-        has_embedding=bool(row.get("embedding")),
+        has_embedding=has_emb,
     )
 
 
@@ -671,14 +882,30 @@ def list_admin_laws(
     category: str | None = None,
     search: str | None = None,
 ) -> list[AdminLawOut]:
-    query = sb.table("rental_law_provisions").select(
-        "id,jurisdiction,statute_name,section_number,title,category,content,is_precedent,embedding"
-    )
-    if jurisdiction and jurisdiction != "all":
-        query = query.eq("jurisdiction", jurisdiction)
-    if category and category != "all":
-        query = query.eq("category", category)
-    rows = query.order("id", desc=True).execute().data or []
+    rows: list[dict[str, Any]] | None = None
+    try:
+        summary_query = sb.table("rental_law_provisions_summary").select(
+            "id,jurisdiction,statute_name,section_number,title,category,content,is_precedent,has_embedding"
+        )
+        if jurisdiction and jurisdiction != "all":
+            summary_query = summary_query.eq("jurisdiction", jurisdiction)
+        if category and category != "all":
+            summary_query = summary_query.eq("category", category)
+        summary_rows = summary_query.order("id", desc=True).execute().data or []
+        if summary_rows:
+            rows = summary_rows
+    except Exception:
+        rows = None
+
+    if rows is None:
+        query = sb.table("rental_law_provisions").select(
+            "id,jurisdiction,statute_name,section_number,title,category,content,is_precedent,embedding"
+        )
+        if jurisdiction and jurisdiction != "all":
+            query = query.eq("jurisdiction", jurisdiction)
+        if category and category != "all":
+            query = query.eq("category", category)
+        rows = query.order("id", desc=True).execute().data or []
 
     needle = (search or "").strip().lower()
     filtered = [

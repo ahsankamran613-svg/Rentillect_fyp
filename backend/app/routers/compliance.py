@@ -9,6 +9,7 @@ the private lease vault.
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, status
+from pydantic import ValidationError
 
 from app.db import get_supabase_admin
 from app.dependencies import get_current_user
@@ -66,8 +67,20 @@ async def patch_compliance_step(
             proof_filename = getattr(upload, "filename", None) or "proof.pdf"
             proof_content_type = getattr(upload, "content_type", None)
     else:
-        body = await request.json()
-        parsed = ComplianceStepUpdateRequest.model_validate(body)
+        try:
+            body = await request.json()
+        except (ValueError, UnicodeDecodeError) as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid JSON payload.",
+            ) from exc
+        try:
+            parsed = ComplianceStepUpdateRequest.model_validate(body)
+        except ValidationError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail=exc.errors(),
+            ) from exc
         is_completed = parsed.is_completed
         proof_document_id = parsed.proof_document_id
 

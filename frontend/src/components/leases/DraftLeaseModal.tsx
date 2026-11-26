@@ -198,7 +198,7 @@ export function DraftLeaseModal({
                 htmlFor="lease-start"
                 className="block text-xs font-medium text-[#13201B]"
               >
-                Commencement date
+                Start date
               </label>
               <input
                 id="lease-start"
@@ -272,7 +272,7 @@ export function DraftLeaseModal({
                 htmlFor="lease-increment"
                 className="block text-xs font-medium text-[#13201B]"
               >
-                Annual renewal increment (%)
+                Yearly rent increase (%)
               </label>
               <input
                 id="lease-increment"
@@ -332,11 +332,12 @@ export function DraftLeaseModal({
             </p>
             <p>
               Accepts {application.applicant?.full_name || "this applicant"},
-              declines competing open applications on this property, pre-fills
-              both witnesses and verified CNIC details into a{" "}
+              declines other open applications on this property, fills in both
+              witnesses and verified CNIC details into{" "}
+              {[8, 11, 18].includes(durationMonths) ? "an" : "a"}{" "}
               {durationMonths}-month Lease PDF (
-              {formatPKR(Number(monthlyRent) || 0)}/mo), and seeds the statutory
-              compliance checklist.
+              {formatPKR(Number(monthlyRent) || 0)} / month), and creates the
+              legal checklist automatically.
             </p>
           </div>
 

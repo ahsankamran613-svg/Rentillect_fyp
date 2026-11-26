@@ -27,11 +27,13 @@ from app.models.chat import (
     ChatSearchResponse,
     EvidenceExportResponse,
 )
+from app.services.file_validation import PDF_AND_IMAGE_MIMES, validate_uploaded_file
 from app.services.lease_service import _fetch_party_profile, _fetch_property_summary
 from app.services.pdf_generator import generate_dispute_evidence_pdf
 from app.services.vault_service import (
     VAULT_BUCKET,
     create_signed_storage_url,
+    create_signed_storage_urls,
     ensure_lease_chat_room,
     post_lease_chat_event,
 )
@@ -90,14 +92,52 @@ def _profile_name_map(sb: Client, user_ids: set[str]) -> dict[str, dict[str, Any
     return {str(r["id"]): r for r in rows}
 
 
+def _verify_lease_belongs_to_room(
+    sb: Client,
+    lease_id: str,
+    *,
+    property_id: str,
+    landlord_id: str,
+    tenant_id: str,
+) -> dict[str, Any]:
+    """Ensure `lease_id` exists and matches the exact `(property_id, landlord_id, tenant_id)`."""
+    l_rows = sb.table("leases").select("*").eq("id", lease_id).limit(1).execute().data or []
+    if not l_rows:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Specified lease was not found.",
+        )
+    lease = l_rows[0]
+    if (
+        str(lease.get("property_id")) != str(property_id)
+        or str(lease.get("landlord_id")) != str(landlord_id)
+        or str(lease.get("tenant_id")) != str(tenant_id)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Specified lease does not match this property and tenancy parties.",
+        )
+    return lease
+
+
 def _hydrate_message(
     sb: Client,
     row: dict[str, Any],
     profiles_map: dict[str, dict[str, Any]],
+    *,
+    signed_urls: dict[str, str] | None = None,
 ) -> ChatMessageOut:
     sender_id = str(row["sender_id"])
     sender = profiles_map.get(sender_id) or {}
     att_path = row.get("attachment_path")
+    att_url: str | None = None
+    if att_path:
+        path_str = str(att_path)
+        att_url = (
+            signed_urls.get(path_str)
+            if signed_urls is not None
+            else create_signed_storage_url(sb, CHAT_ATTACHMENTS_BUCKET, path_str)
+        )
     return ChatMessageOut(
         id=str(row["id"]),
         room_id=str(row["room_id"]),
@@ -107,105 +147,154 @@ def _hydrate_message(
         content=row.get("content"),
         action_payload=row.get("action_payload"),
         attachment_path=str(att_path) if att_path else None,
-        attachment_url=create_signed_storage_url(sb, CHAT_ATTACHMENTS_BUCKET, str(att_path))
-        if att_path
-        else None,
+        attachment_url=att_url,
         attachment_tag=row.get("attachment_tag"),
         is_read=bool(row.get("is_read", False)),
         created_at=str(row["created_at"]) if row.get("created_at") else None,
     )
 
 
-def _hydrate_room(sb: Client, room: dict[str, Any], caller_id: str) -> ChatRoomOut:
-    room_id = str(room["id"])
-    landlord_id = str(room["landlord_id"])
-    tenant_id = str(room["tenant_id"])
+def _hydrate_rooms_batch(
+    sb: Client,
+    room_rows: list[dict[str, Any]],
+    caller_id: str,
+) -> list[ChatRoomOut]:
+    """Batch-hydrate chat rooms in constant queries to avoid N+1 DB storms."""
+    if not room_rows:
+        return []
 
-    caller_is_landlord = str(caller_id) == landlord_id
-    counterparty_id = tenant_id if caller_is_landlord else landlord_id
-    counterparty_role: str = "tenant" if caller_is_landlord else "landlord"
-    cp_profile = _fetch_party_profile(sb, counterparty_id)
+    room_ids = [str(r["id"]) for r in room_rows]
+    prop_ids = list({str(r["property_id"]) for r in room_rows if r.get("property_id")})
+    lease_ids = list({str(r["lease_id"]) for r in room_rows if r.get("lease_id")})
+    cp_ids: set[str] = set()
+    for r in room_rows:
+        landlord_id = str(r["landlord_id"])
+        tenant_id = str(r["tenant_id"])
+        cp_ids.add(tenant_id if str(caller_id) == landlord_id else landlord_id)
 
-    prop_title: str | None = None
-    prop_area: str | None = None
-    prop_city: str | None = None
-    jurisdiction: str | None = None
-    try:
-        prop_raw, prop_summary = _fetch_property_summary(sb, str(room["property_id"]))
-        prop_title = prop_summary.title
-        prop_area = prop_summary.area_name
-        prop_city = prop_summary.city_name
-        jurisdiction = str(prop_raw.get("jurisdiction")) if prop_raw.get("jurisdiction") else None
-    except HTTPException:
-        pass
+    profiles_map = _profile_name_map(sb, cp_ids)
 
-    lease_id = str(room["lease_id"]) if room.get("lease_id") else None
-    lease_status: str | None = None
-    if lease_id:
+    props_map: dict[str, dict[str, Any]] = {}
+    city_ids: set[int] = set()
+    area_ids: set[int] = set()
+    if prop_ids:
+        p_rows = (
+            sb.table("properties")
+            .select("id,title,city_id,area_id,jurisdiction")
+            .in_("id", prop_ids)
+            .execute()
+        ).data or []
+        for p in p_rows:
+            props_map[str(p["id"])] = p
+            if p.get("city_id") is not None:
+                city_ids.add(int(p["city_id"]))
+            if p.get("area_id") is not None:
+                area_ids.add(int(p["area_id"]))
+
+    city_map: dict[int, str] = {}
+    if city_ids:
+        c_rows = sb.table("cities").select("id,name").in_("id", sorted(city_ids)).execute().data or []
+        city_map = {int(c["id"]): str(c["name"]) for c in c_rows}
+
+    area_map: dict[int, str] = {}
+    if area_ids:
+        a_rows = sb.table("areas").select("id,name").in_("id", sorted(area_ids)).execute().data or []
+        area_map = {int(a["id"]): str(a["name"]) for a in a_rows}
+
+    leases_map: dict[str, dict[str, Any]] = {}
+    if lease_ids:
         l_rows = (
             sb.table("leases")
             .select("id,status,jurisdiction")
-            .eq("id", lease_id)
-            .limit(1)
+            .in_("id", lease_ids)
             .execute()
         ).data or []
-        if l_rows:
-            lease_status = str(l_rows[0].get("status") or "")
-            if not jurisdiction and l_rows[0].get("jurisdiction"):
-                jurisdiction = str(l_rows[0]["jurisdiction"])
+        leases_map = {str(l["id"]): l for l in l_rows}
 
-    msgs = (
+    msgs_by_room: dict[str, list[dict[str, Any]]] = {}
+    all_msgs = (
         sb.table("chat_messages")
-        .select("id,sender_id,message_type,content,attachment_tag,is_read,created_at")
-        .eq("room_id", room_id)
+        .select("id,room_id,sender_id,message_type,content,attachment_tag,is_read,created_at")
+        .in_("room_id", room_ids)
         .order("created_at", desc=True)
-        .limit(100)
         .execute()
     ).data or []
+    for m in all_msgs:
+        msgs_by_room.setdefault(str(m["room_id"]), []).append(m)
 
-    last_preview: str | None = None
-    last_type = None
-    last_ts = str(room["last_message_at"]) if room.get("last_message_at") else None
-    if msgs:
-        latest = msgs[0]
-        last_type = latest.get("message_type") or "text"
-        raw_content = (latest.get("content") or "").strip()
-        if raw_content:
-            last_preview = raw_content[:140]
-        elif latest.get("attachment_tag"):
-            last_preview = f"Attachment: {str(latest['attachment_tag']).replace('_', ' ')}"
-        if not last_ts and latest.get("created_at"):
-            last_ts = str(latest["created_at"])
+    hydrated: list[ChatRoomOut] = []
+    for room in room_rows:
+        room_id = str(room["id"])
+        landlord_id = str(room["landlord_id"])
+        tenant_id = str(room["tenant_id"])
+        caller_is_landlord = str(caller_id) == landlord_id
+        counterparty_id = tenant_id if caller_is_landlord else landlord_id
+        counterparty_role: str = "tenant" if caller_is_landlord else "landlord"
+        cp_profile = profiles_map.get(counterparty_id) or {}
 
-    unread_count = sum(
-        1
-        for m in msgs
-        if str(m.get("sender_id")) != str(caller_id) and not bool(m.get("is_read", False))
-    )
+        prop = props_map.get(str(room["property_id"])) or {}
+        prop_title = str(prop["title"]) if prop.get("title") else None
+        prop_city = city_map.get(int(prop["city_id"])) if prop.get("city_id") is not None else None
+        prop_area = area_map.get(int(prop["area_id"])) if prop.get("area_id") is not None else None
+        jurisdiction = str(prop["jurisdiction"]) if prop.get("jurisdiction") else None
 
-    return ChatRoomOut(
-        id=room_id,
-        property_id=str(room["property_id"]),
-        property_title=prop_title,
-        property_area=prop_area,
-        property_city=prop_city,
-        jurisdiction=jurisdiction,
-        lease_id=lease_id,
-        lease_status=lease_status,
-        landlord_id=landlord_id,
-        tenant_id=tenant_id,
-        counterparty=ChatParticipantSummary(
-            id=counterparty_id,
-            full_name=str(cp_profile.get("full_name") or "Rentillect User"),
-            phone=cp_profile.get("phone"),
-            role=counterparty_role,  # type: ignore[arg-type]
-        ),
-        last_message_at=last_ts,
-        last_message_preview=last_preview,
-        last_message_type=last_type,
-        unread_count=unread_count,
-        created_at=str(room["created_at"]) if room.get("created_at") else None,
-    )
+        lease_id = str(room["lease_id"]) if room.get("lease_id") else None
+        lease_row = leases_map.get(lease_id) if lease_id else None
+        lease_status = str(lease_row.get("status") or "") if lease_row else None
+        if not jurisdiction and lease_row and lease_row.get("jurisdiction"):
+            jurisdiction = str(lease_row["jurisdiction"])
+
+        msgs = msgs_by_room.get(room_id, [])
+        last_preview: str | None = None
+        last_type = None
+        last_ts = str(room["last_message_at"]) if room.get("last_message_at") else None
+        if msgs:
+            latest = msgs[0]
+            last_type = latest.get("message_type") or "text"
+            raw_content = (latest.get("content") or "").strip()
+            if raw_content:
+                last_preview = raw_content[:140]
+            elif latest.get("attachment_tag"):
+                last_preview = f"Attachment: {str(latest['attachment_tag']).replace('_', ' ')}"
+            if not last_ts and latest.get("created_at"):
+                last_ts = str(latest["created_at"])
+
+        unread_count = sum(
+            1
+            for m in msgs
+            if str(m.get("sender_id")) != str(caller_id) and not bool(m.get("is_read", False))
+        )
+
+        hydrated.append(
+            ChatRoomOut(
+                id=room_id,
+                property_id=str(room["property_id"]),
+                property_title=prop_title,
+                property_area=prop_area,
+                property_city=prop_city,
+                jurisdiction=jurisdiction,
+                lease_id=lease_id,
+                lease_status=lease_status,
+                landlord_id=landlord_id,
+                tenant_id=tenant_id,
+                counterparty=ChatParticipantSummary(
+                    id=counterparty_id,
+                    full_name=str(cp_profile.get("full_name") or "Rentillect User"),
+                    phone=cp_profile.get("phone"),
+                    role=counterparty_role,  # type: ignore[arg-type]
+                ),
+                last_message_at=last_ts,
+                last_message_preview=last_preview,
+                last_message_type=last_type,
+                unread_count=unread_count,
+                created_at=str(room["created_at"]) if room.get("created_at") else None,
+            )
+        )
+    return hydrated
+
+
+def _hydrate_room(sb: Client, room: dict[str, Any], caller_id: str) -> ChatRoomOut:
+    return _hydrate_rooms_batch(sb, [room], caller_id)[0]
 
 
 # ---------------------------------------------------------------------------
@@ -224,7 +313,7 @@ def list_chat_rooms(sb: Client, *, caller_id: str) -> list[ChatRoomOut]:
     for row in [*as_landlord, *as_tenant]:
         dedup[str(row["id"])] = row
 
-    rooms = [_hydrate_room(sb, r, caller_id) for r in dedup.values()]
+    rooms = _hydrate_rooms_batch(sb, list(dedup.values()), caller_id)
     rooms.sort(
         key=lambda r: r.last_message_at or r.created_at or "",
         reverse=True,
@@ -269,7 +358,15 @@ def get_or_create_chat_room(
     validate_room_parties(landlord_id, tenant_id)
 
     lease_id = payload.lease_id
-    if not lease_id:
+    if lease_id:
+        _verify_lease_belongs_to_room(
+            sb,
+            str(lease_id),
+            property_id=str(payload.property_id),
+            landlord_id=landlord_id,
+            tenant_id=tenant_id,
+        )
+    else:
         # Auto-link an existing lease between these two parties on this property if present
         l_rows = (
             sb.table("leases")
@@ -369,7 +466,15 @@ def list_room_messages(
 
     sender_ids = {str(r["sender_id"]) for r in page_rows}
     profiles_map = _profile_name_map(sb, sender_ids)
-    messages = [_hydrate_message(sb, r, profiles_map) for r in page_rows]
+    signed_urls = create_signed_storage_urls(
+        sb,
+        CHAT_ATTACHMENTS_BUCKET,
+        [str(r["attachment_path"]) for r in page_rows if r.get("attachment_path")],
+    )
+    messages = [
+        _hydrate_message(sb, r, profiles_map, signed_urls=signed_urls)
+        for r in page_rows
+    ]
 
     return ChatMessagesResponse(
         room_id=room_id,
@@ -403,20 +508,15 @@ def send_room_message(
     attachment_path: str | None = None
     resolved_tag: str | None = None
     if has_file and attachment_file is not None:
-        file_bytes, filename, content_type = attachment_file
-        if len(file_bytes) > MAX_ATTACHMENT_BYTES:
-            raise HTTPException(
-                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                detail="Chat attachment exceeds the 10 MB size limit.",
-            )
-        ext = Path(filename or "attachment.jpg").suffix.lower()
-        if ext not in ALLOWED_ATTACHMENT_EXTENSIONS:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                detail="Unsupported attachment format. Upload PDF, PNG, JPG, or WebP.",
-            )
+        file_bytes, filename, _content_type = attachment_file
+        mime, ext = validate_uploaded_file(
+            file_bytes,
+            filename=filename,
+            allowed_mimes=PDF_AND_IMAGE_MIMES,
+            max_bytes=MAX_ATTACHMENT_BYTES,
+            label="Chat attachment",
+        )
         resolved_tag = attachment_tag if attachment_tag in VALID_ATTACHMENT_TAGS else "document"
-        mime = content_type or ("application/pdf" if ext == ".pdf" else "image/jpeg")
         attachment_path = f"{room_id}/{resolved_tag}_{uuid.uuid4().hex[:10]}{ext}"
         sb.storage.from_(CHAT_ATTACHMENTS_BUCKET).upload(
             path=attachment_path,
@@ -476,7 +576,12 @@ def search_room_messages(
 
     sender_ids = {str(r["sender_id"]) for r in rows}
     profiles_map = _profile_name_map(sb, sender_ids)
-    matches = [_hydrate_message(sb, r, profiles_map) for r in rows]
+    signed_urls = create_signed_storage_urls(
+        sb,
+        CHAT_ATTACHMENTS_BUCKET,
+        [str(r["attachment_path"]) for r in rows if r.get("attachment_path")],
+    )
+    matches = [_hydrate_message(sb, r, profiles_map, signed_urls=signed_urls) for r in rows]
     return ChatSearchResponse(
         room_id=room_id,
         query=clean_q,
@@ -506,9 +611,13 @@ def export_room_evidence_pdf(
     lease: dict[str, Any] | None = None
     lease_id = str(room["lease_id"]) if room.get("lease_id") else None
     if lease_id:
-        l_rows = sb.table("leases").select("*").eq("id", lease_id).limit(1).execute().data or []
-        if l_rows:
-            lease = l_rows[0]
+        lease = _verify_lease_belongs_to_room(
+            sb,
+            lease_id,
+            property_id=str(room["property_id"]),
+            landlord_id=str(room["landlord_id"]),
+            tenant_id=str(room["tenant_id"]),
+        )
     else:
         l_rows = (
             sb.table("leases")

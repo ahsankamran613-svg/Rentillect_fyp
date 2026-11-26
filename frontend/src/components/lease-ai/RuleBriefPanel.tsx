@@ -41,11 +41,11 @@ export function RuleBriefPanel({
       <section className="rounded-lg border border-[#D5DED8] bg-white p-6 space-y-4">
         <div className="space-y-1.5">
           <h3 className="font-heading text-base font-semibold text-[#13201B]">
-            Generate 3-pillar rule brief
+            Generate Quick Agreement Summary
           </h3>
           <p className="text-sm text-[#4C5E56] max-w-[66ch] leading-relaxed">
-            Summarizes your anonymized agreement into plain-English financial
-            obligations, tenure and exit terms, and property restrictions under{" "}
+            Summarizes your agreement into simple points covering rent &amp;
+            bills, duration &amp; moving out, and house rules under{" "}
             <strong className="font-medium text-[#13201B]">{statuteName}</strong>.
           </p>
         </div>
@@ -80,20 +80,20 @@ export function RuleBriefPanel({
 
   const pillars = [
     {
-      title: "Financial obligations",
-      subtitle: "Rent, security deposit, advance, increments, and utility split",
+      title: "Rent, Deposit & Bills",
+      subtitle: "Monthly rent, security deposit, yearly increase, and utilities",
       icon: Banknote,
       items: summary.financials,
     },
     {
-      title: "Tenure and exit terms",
-      subtitle: "Lease duration, notice period, renewals, and deposit refund",
+      title: "Duration & Moving Out",
+      subtitle: "Lease length, notice period, renewals, and deposit refund",
       icon: CalendarClock,
       items: summary.tenure_and_exit,
     },
     {
-      title: "Restrictions and repairs",
-      subtitle: "Occupancy rules, subletting limits, and landlord vs tenant upkeep",
+      title: "House Rules & Repairs",
+      subtitle: "Property use, subletting limits, and landlord vs tenant repairs",
       icon: ShieldAlert,
       items: summary.restrictions_and_repairs,
     },
@@ -114,10 +114,10 @@ export function RuleBriefPanel({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D5DED8] bg-[#F7F8F6] px-5 py-3.5">
           <div>
             <h3 className="font-heading text-sm font-semibold text-[#13201B]">
-              3-pillar lease rule brief
+              Quick Agreement Summary
             </h3>
             <p className="text-xs text-[#4C5E56]">
-              Grounded strictly in the anonymized clauses of this agreement.
+              Key terms from your agreement in plain English.
             </p>
           </div>
           <button

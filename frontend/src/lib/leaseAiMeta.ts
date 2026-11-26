@@ -25,7 +25,7 @@ export const AUDIT_OVERALL_META: Record<
   }
 > = {
   compliant: {
-    label: "Statutorily aligned",
+    label: "Follows local rent law",
     badgeClass: "border-[#0F3D2E]/30 bg-[#EDF4F0] text-[#0F3D2E]",
     barClass: "bg-[#0F3D2E]",
     scoreClass: "text-[#0F3D2E]",
@@ -53,7 +53,7 @@ export const FINDING_STATUS_META: Record<
   }
 > = {
   violation: {
-    label: "Statutory violation",
+    label: "Law conflict",
     badgeClass: "border-[#991B1B]/35 bg-[#FEF2F2] text-[#991B1B]",
     borderAccentClass: "border-l-[#991B1B]",
   },
@@ -141,6 +141,42 @@ export function summarizeFindings(findings: AuditFinding[]): {
     else compliant += 1;
   }
   return { violations, warnings, compliant };
+}
+
+/**
+ * Normalize statutory section citations so bare numbers like "6" render as "Section 6".
+ */
+export function formatStatuteSection(
+  section: string | null | undefined
+): string | null {
+  const cleaned = section?.trim();
+  if (!cleaned) return null;
+  if (/^\d+[A-Za-z0-9\-()]*$/.test(cleaned)) {
+    return `Section ${cleaned}`;
+  }
+  return cleaned;
+}
+
+const PLAIN_CLAUSE_HEADINGS: Array<[RegExp, string]> = [
+  [/demised\s+premises/i, "Property Details"],
+  [/financial\s+schedule|escalation\s+terms/i, "Rent & Yearly Increase"],
+  [/covenants/i, "Rules & Responsibilities"],
+  [/preamble/i, "Parties & Date"],
+];
+
+/**
+ * Turn dense legal PDF headings into plain Pakistani English section labels.
+ */
+export function formatClauseHeading(
+  heading: string | null | undefined
+): string | null {
+  if (!heading) return null;
+  const stripped = heading.replace(/^Clause\s+\d+\s*[:.\-–—]\s*/i, "").trim();
+  if (!stripped) return null;
+  for (const [pattern, replacement] of PLAIN_CLAUSE_HEADINGS) {
+    if (pattern.test(stripped)) return replacement;
+  }
+  return stripped;
 }
 
 /**

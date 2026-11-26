@@ -75,7 +75,7 @@ export const VERIFICATION_DOC_META: Record<
     title: "Income proof (optional)",
     subtitle: "Recent salary slip, 3-month bank statement, or sponsor proof",
     requiredForCnic: false,
-    tips: "Crop out unrelated pages; keep account holder name and monthly inflow legible.",
+    tips: "Upload only the relevant page; make sure your name and monthly salary/deposits are clearly readable.",
   },
 };
 
@@ -176,39 +176,39 @@ export function describeRentToIncome(
   if (ratio <= 0.3) {
     return {
       percent,
-      label: `${percent}% of income`,
-      context: "PBS HIES / UN-Habitat 30% comfort band",
+      label: `Rent is ${percent}% of your monthly income`,
+      context: "comfortable range",
       tone: "positive",
     };
   }
   if (ratio <= 0.4) {
     return {
       percent,
-      label: `${percent}% of income`,
-      context: "Within SBP 40% Consumer Finance DBR cap",
+      label: `Rent is ${percent}% of your monthly income`,
+      context: "safe range (under 40%)",
       tone: "positive",
     };
   }
   if (ratio <= 0.5) {
     return {
       percent,
-      label: `${percent}% of income`,
-      context: "Within SBP 50% conservative housing cap",
+      label: `Rent is ${percent}% of your monthly income`,
+      context: "moderate range (40%–50%)",
       tone: "neutral",
     };
   }
   if (ratio <= 0.65) {
     return {
       percent,
-      label: `${percent}% of income`,
-      context: "Within SBP 65% Housing Finance ceiling",
+      label: `Rent is ${percent}% of your monthly income`,
+      context: "higher range (50%–65%)",
       tone: "caution",
     };
   }
   return {
     percent,
-    label: `${percent}% of income`,
-    context: "Above SBP 65% ceiling; verify household or sponsor income",
+    label: `Rent is ${percent}% of your monthly income`,
+    context: "above 65% — confirm household or sponsor support",
     tone: "caution",
   };
 }

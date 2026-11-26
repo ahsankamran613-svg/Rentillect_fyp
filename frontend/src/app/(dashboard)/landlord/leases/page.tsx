@@ -88,11 +88,11 @@ export default function LandlordLeasesPage() {
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D5DED8] pb-5">
         <div className="space-y-1">
           <h1 className="font-heading text-2xl font-semibold text-[#13201B]">
-            Leases and compliance vault
+            Agreements &amp; Docs
           </h1>
           <p className="text-sm text-[#4C5E56]">
-            Draft flexible-term leases, track jurisdiction-specific Rent
-            Controller and Police filings, and activate signed E-Stamp copies.
+            Draft rental agreements, track police &amp; local legal steps, and
+            upload signed E-Stamp copies.
           </p>
         </div>
         <Link
@@ -220,7 +220,7 @@ export default function LandlordLeasesPage() {
                       {formatLeaseDate(lease.end_date)})
                     </span>
                     <span className="font-medium tabular-nums text-[#13201B]">
-                      {formatPKR(lease.monthly_rent)}/mo
+                      {formatPKR(lease.monthly_rent)} / month
                     </span>
                   </div>
                 </div>

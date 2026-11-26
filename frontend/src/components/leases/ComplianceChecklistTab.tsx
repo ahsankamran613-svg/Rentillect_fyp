@@ -143,11 +143,11 @@ export function ComplianceChecklistTab({
         <div className="border-b border-[#D5DED8] bg-[#F7F8F6] px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-heading text-sm font-semibold text-[#13201B]">
-              Statutory execution sequence
+              Legal steps to complete
             </h2>
             <p className="text-xs text-[#4C5E56]">
               Complete each step in order and attach official receipts or meter
-              photos directly into the private vault.
+              photos directly to your private vault.
             </p>
           </div>
           <span className="text-xs font-medium tabular-nums text-[#0F3D2E]">

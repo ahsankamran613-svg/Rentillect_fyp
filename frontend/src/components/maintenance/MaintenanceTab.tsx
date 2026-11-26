@@ -20,6 +20,7 @@ import {
   formatPKR,
 } from "@/lib/api";
 import {
+  formatEstimatedCostRange,
   MAINTENANCE_CATEGORY_META,
   RESPONSIBILITY_META,
   TICKET_STATUS_META,
@@ -109,7 +110,7 @@ export function MaintenanceTab({
     setSelectedId(created.id);
     setIntakeOpen(false);
     onBanner(
-      `Repair ticket triaged (${created.responsibility ?? "reviewed"} liability) and sent to the landlord for approval.`
+      "Repair request checked and sent to the landlord for approval."
     );
   }
 
@@ -146,9 +147,18 @@ export function MaintenanceTab({
 
   if (loadError) {
     return (
-      <section className="rounded-lg border border-[#B91C1C]/30 bg-[#FEF2F2] p-5 flex items-start gap-2.5 text-sm text-[#991B1B]">
-        <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-        <span>{loadError}</span>
+      <section className="rounded-lg border border-[#B91C1C]/30 bg-[#FEF2F2] p-5 flex flex-wrap items-center justify-between gap-3 text-sm text-[#991B1B]">
+        <div className="flex items-start gap-2.5">
+          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{loadError}</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => void loadData()}
+          className="rounded-md border border-[#B91C1C]/40 bg-white px-3 py-1.5 text-xs font-medium text-[#991B1B] hover:bg-[#FEE2E2]"
+        >
+          Retry
+        </button>
       </section>
     );
   }
@@ -301,9 +311,10 @@ export function MaintenanceTab({
                         <span className="text-[11px] font-semibold tabular-nums text-[#13201B]">
                           {t.actual_cost !== null
                             ? formatPKR(t.actual_cost)
-                            : t.estimated_cost_min !== null
-                              ? `Est. ${formatPKR(t.estimated_cost_min)}+`
-                              : ""}
+                            : formatEstimatedCostRange(
+                                t.estimated_cost_min,
+                                t.estimated_cost_max
+                              )}
                         </span>
                       </div>
                     </button>

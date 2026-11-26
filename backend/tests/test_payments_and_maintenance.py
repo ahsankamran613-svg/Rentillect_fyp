@@ -637,7 +637,7 @@ def test_rent_proof_verify_generates_statutory_receipt_and_reject_flow(phase6_en
         f"/api/v1/payments/{env.pay_2_id}/submit-proof",
         headers=env.tenant_headers,
         data={"payment_method": "raast", "transaction_ref": "RAAST-WRONG-01"},
-        files={"file": ("raast_feb.png", b"\x89PNGfake-png", "image/png")},
+        files={"file": ("raast_feb.png", b"\x89PNG\r\n\x1a\nfake-png", "image/png")},
     )
     assert r_submit_2.status_code == 200
 
@@ -964,7 +964,7 @@ def test_maintenance_agent_roman_urdu_triage_and_security_settlement_sync(
     assert len(env.db.tables["disputes"]) == 1
     assert env.db.tables["disputes"][0]["evidence_pdf_path"] == pdf_doc["storage_path"]
 
-    # Tenant later accepts -> Landlord marks settled
+    # Tenant later accepts -> Landlord cannot settle while dispute is still open (409)
     r_acc = env.client.patch(
         f"/api/v1/settlements/{settlement['id']}/respond",
         headers=env.tenant_headers,
@@ -973,6 +973,15 @@ def test_maintenance_agent_roman_urdu_triage_and_security_settlement_sync(
     assert r_acc.status_code == 200
     assert r_acc.json()["status"] == "accepted"
 
+    r_blocked = env.client.patch(
+        f"/api/v1/settlements/{settlement['id']}/respond",
+        headers=env.landlord_headers,
+        json={"action": "settle"},
+    )
+    assert r_blocked.status_code == 409
+
+    # Once Admin mediation resolves the dispute, Landlord can finalize settlement
+    env.db.tables["disputes"][0]["status"] = "resolved"
     r_done = env.client.patch(
         f"/api/v1/settlements/{settlement['id']}/respond",
         headers=env.landlord_headers,
@@ -1002,3 +1011,66 @@ def test_maintenance_agent_returns_503_when_modal_unavailable(
     )
     assert resp.status_code == 503
     assert "unavailable" in resp.json()["detail"].lower()
+
+
+def test_mid_lease_settlement_excludes_future_rent_and_pending_verification(phase6_env) -> None:
+    """Future scheduled rent months & pending_verification slips must NOT be deducted mid-lease."""
+    env = phase6_env
+    # Replace rent_payments with: 1 paid past, 1 pending_verification today/past, 2 future unpaid
+    env.db.tables["rent_payments"][:] = [
+        {
+            "id": str(uuid.uuid4()),
+            "lease_id": env.lease_id,
+            "period_month": 9,
+            "period_year": 2026,
+            "due_date": "2026-09-05",
+            "amount": 115_000,
+            "status": "paid",
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "lease_id": env.lease_id,
+            "period_month": 10,
+            "period_year": 2026,
+            "due_date": "2026-10-05",
+            "amount": 115_000,
+            "status": "pending_verification",
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "lease_id": env.lease_id,
+            "period_month": 1,
+            "period_year": 2099,
+            "due_date": "2099-01-05",
+            "amount": 115_000,
+            "status": "unpaid",
+        },
+    ]
+
+    r_prev = env.client.get(
+        f"/api/v1/leases/{env.lease_id}/settlement", headers=env.tenant_headers
+    )
+    assert r_prev.status_code == 200
+    prev = r_prev.json()
+    assert prev["unpaid_rent_deduction"] == 0
+    assert prev["unpaid_periods_count"] == 0
+    assert prev["net_refundable_preview"] == 230_000
+
+
+def test_inclusive_lease_renewal_starts_next_day_without_overlap(phase6_env) -> None:
+    """Renewing 2026-09-01..2027-07-31 must start on 2027-08-01 (no overlapping end date)."""
+    env = phase6_env
+    lease = next(l for l in env.db.tables["leases"] if l["id"] == env.lease_id)
+    lease["start_date"] = "2026-09-01"
+    lease["end_date"] = "2027-07-31"
+
+    r_renew = env.client.post(
+        f"/api/v1/leases/{env.lease_id}/renew",
+        headers=env.landlord_headers,
+        json={"duration_months": 11, "annual_increment_pct": 10.0},
+    )
+    assert r_renew.status_code == 201
+    new_lease = r_renew.json()
+    assert new_lease["start_date"] == "2027-08-01"
+    assert new_lease["end_date"] == "2028-06-30"
+    assert new_lease["duration_months"] == 11

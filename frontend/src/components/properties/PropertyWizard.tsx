@@ -38,10 +38,10 @@ import {
 import type { Area, City, PropertyDetail, PropertyImage } from "@/types";
 
 const WIZARD_STEPS = [
-  { id: 1, title: "Type & Pakistani specs" },
+  { id: 1, title: "Property type & details" },
   { id: 2, title: "Location & map pin" },
   { id: 3, title: "Rent & terms" },
-  { id: 4, title: "Photos" },
+  { id: 4, title: "Photos & publish" },
 ] as const;
 
 const STEP_FIELDS: Record<1 | 2 | 3, (keyof PropertyWizardValues)[]> = {
@@ -86,6 +86,12 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
   const [areas, setAreas] = useState<Area[]>([]);
   const [loadingAreas, setLoadingAreas] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [currentStatus, setCurrentStatus] = useState<"draft" | "active">(
+    initialProperty?.status === "active" || initialProperty?.status === "occupied"
+      ? "active"
+      : "draft"
+  );
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -149,7 +155,7 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
           society_maintenance_fee: 0,
           amenities: [],
           available_from: "",
-          status: "active",
+          status: "draft",
         },
   });
 
@@ -252,6 +258,7 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
 
       const payload = {
         ...values,
+        status: savedPropertyId ? values.status : ("draft" as const),
         description: values.description || null,
         street_address: values.street_address || null,
         available_from: values.available_from || null,
@@ -262,11 +269,12 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
         : await createProperty(token, payload);
 
       setSavedPropertyId(result.id);
+      setCurrentStatus(result.status === "draft" ? "draft" : "active");
       setImages(result.images);
       setSaveNotice(
         savedPropertyId
-          ? "Changes saved. You can update photos below or return to inventory."
-          : "Listing saved. Add property photos below to finish."
+          ? "Changes saved. You can update photos below or return to your properties."
+          : "Draft saved privately. Upload property photos below, then publish when ready."
       );
       setStep(4);
     } catch (err) {
@@ -275,6 +283,30 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
       );
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handlePublishListing() {
+    if (!savedPropertyId) return;
+    setError(null);
+    setPublishing(true);
+    try {
+      const {
+        data: { session },
+      } = await createClient().auth.getSession();
+      const token = session?.access_token || accessToken;
+      if (!token) {
+        throw new Error("Your session expired. Sign in again to publish.");
+      }
+      await updateProperty(token, savedPropertyId, { status: "active" });
+      setCurrentStatus("active");
+      router.push("/landlord/properties");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Unable to publish listing."
+      );
+    } finally {
+      setPublishing(false);
     }
   }
 
@@ -373,6 +405,7 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
             errors={errors}
             watch={watch}
             setValue={setValue}
+            isEditMode={isEditMode}
           />
         )}
 
@@ -423,25 +456,51 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
                 className="inline-flex items-center gap-2 rounded-md bg-[#0F3D2E] px-5 py-2 text-sm font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                {isEditMode ? "Save changes & manage photos" : "Save listing & add photos"}
+                {isEditMode ? "Save changes & manage photos" : "Save draft & add photos"}
               </button>
             )}
 
             {step === 4 && savedPropertyId && (
               <>
-                <Link
-                  href={`/properties/${savedPropertyId}`}
-                  className="rounded-md border border-[#CBD6CF] bg-white px-4 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6]"
-                >
-                  View public listing
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => router.push("/landlord/properties")}
-                  className="rounded-md bg-[#0F3D2E] px-5 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
-                >
-                  Done
-                </button>
+                {currentStatus === "draft" ? (
+                  <>
+                    <button
+                      type="button"
+                      disabled={publishing}
+                      onClick={() => router.push("/landlord/properties")}
+                      className="rounded-md border border-[#CBD6CF] bg-white px-4 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6] disabled:opacity-60"
+                    >
+                      Keep as draft
+                    </button>
+                    <button
+                      type="button"
+                      disabled={publishing}
+                      onClick={() => void handlePublishListing()}
+                      className="inline-flex items-center gap-2 rounded-md bg-[#0F3D2E] px-5 py-2 text-sm font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+                    >
+                      {publishing && (
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      )}
+                      {publishing ? "Publishing..." : "Publish listing"}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href={`/properties/${savedPropertyId}`}
+                      className="rounded-md border border-[#CBD6CF] bg-white px-4 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+                    >
+                      View public listing
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => router.push("/landlord/properties")}
+                      className="rounded-md bg-[#0F3D2E] px-5 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+                    >
+                      Done
+                    </button>
+                  </>
+                )}
               </>
             )}
           </div>

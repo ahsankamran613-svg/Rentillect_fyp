@@ -12,7 +12,9 @@ import {
   countRedactedTokens,
   extractClauseIndex,
   FINDING_STATUS_META,
+  formatClauseHeading,
   formatSimilarityPct,
+  formatStatuteSection,
   SEMANTIC_SEARCH_TOPICS,
   summarizeFindings,
   tokenizeRedactedText,
@@ -128,5 +130,16 @@ describe("Phase 5C Smart Lease AI helpers", () => {
     for (const topic of SEMANTIC_SEARCH_TOPICS) {
       expect(topic.label.toLowerCase()).not.toContain("kiraya");
     }
+  });
+
+  it("normalizes statutory section numbers and maps dense legal headings", () => {
+    expect(formatStatuteSection("6")).toBe("Section 6");
+    expect(formatStatuteSection("Section 6")).toBe("Section 6");
+    expect(formatStatuteSection("")).toBeNull();
+    expect(formatClauseHeading("Clause 1: Demised Premises")).toBe("Property Details");
+    expect(formatClauseHeading("Clause 2: Financial Schedule & Escalation Terms")).toBe(
+      "Rent & Yearly Increase"
+    );
+    expect(formatClauseHeading("Clause 3: Covenants")).toBe("Rules & Responsibilities");
   });
 });

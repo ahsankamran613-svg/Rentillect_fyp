@@ -6,7 +6,12 @@
  * deadline formatting, and Registration Act Sec. 17 helpers.
  */
 
-import type { LeaseStatus, NoticeType, VaultDocCategory } from "@/types";
+import type {
+  LegalJurisdiction,
+  LeaseStatus,
+  NoticeType,
+  VaultDocCategory,
+} from "@/types";
 
 export const LEASE_STATUS_META: Record<
   LeaseStatus,
@@ -63,7 +68,7 @@ export const NOTICE_TYPE_OPTIONS: Array<{
     value: "police_registration_sheet",
     label: "Police registration data sheet",
     description:
-      "Printable tenant, landlord, and two-witness packet formatted for Khidmat Markaz, Police Station, or Sindh TRUST portal.",
+      "Printable tenant, landlord, and two-witness packet formatted for your local police station or tenant registration office.",
   },
   {
     value: "notice_to_vacate",
@@ -78,6 +83,30 @@ export const NOTICE_TYPE_OPTIONS: Array<{
       "Formal renewal letter calculating revised PKR monthly rent for the next tenancy term.",
   },
 ];
+
+const POLICE_FILING_BY_JURISDICTION: Partial<Record<LegalJurisdiction, string>> = {
+  punjab: "Punjab Police Khidmat Markaz or local police station",
+  sindh: "Sindh Police TRUST portal or local police station",
+  islamabad: "ICT Police Khidmat Markaz (Islamabad) or local police station",
+  kpk: "KP Police Citizen Portal or local police station",
+  balochistan: "local Police Station in Balochistan",
+  cantonment: "Cantonment Police Station and Cantonment Board office",
+};
+
+export function getNoticeTypeDescription(
+  noticeType: NoticeType,
+  jurisdiction?: LegalJurisdiction | null
+): string {
+  if (noticeType === "police_registration_sheet" && jurisdiction) {
+    const authority = POLICE_FILING_BY_JURISDICTION[jurisdiction];
+    if (authority) {
+      return `Printable tenant, landlord, and two-witness packet formatted for ${authority}.`;
+    }
+  }
+  return (
+    NOTICE_TYPE_OPTIONS.find((opt) => opt.value === noticeType)?.description ?? ""
+  );
+}
 
 export function getLeaseStatusLabel(status: LeaseStatus): string {
   return LEASE_STATUS_META[status]?.label ?? status;

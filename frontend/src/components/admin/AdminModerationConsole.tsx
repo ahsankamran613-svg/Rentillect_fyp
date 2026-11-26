@@ -41,6 +41,7 @@ export function AdminModerationConsole() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [properties, setProperties] = useState<AdminProperty[]>([]);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
   const [loading, setLoading] = useState(true);
@@ -52,6 +53,11 @@ export function AdminModerationConsole() {
   const [suspendReason, setSuspendReason] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
 
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   const getToken = useCallback(async (): Promise<string | null> => {
     const supabase = createClient();
     const {
@@ -60,39 +66,55 @@ export function AdminModerationConsole() {
     return session?.access_token ?? null;
   }, []);
 
-  const loadRegister = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const token = await getToken();
-      if (!token) return;
-      if (tab === "users") {
-        const rows = await fetchAdminUsers(token, {
-          search: search.trim() || undefined,
-          account_status: statusFilter,
-        });
-        setUsers(rows);
-      } else {
-        const rows = await fetchAdminProperties(token, {
-          search: search.trim() || undefined,
-          status: statusFilter,
-        });
-        setProperties(rows);
-      }
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Could not load moderation register."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [getToken, search, statusFilter, tab]);
-
   useEffect(() => {
-    loadRegister();
-  }, [loadRegister]);
+    const controller = new AbortController();
+    let active = true;
+
+    async function loadRegister() {
+      setLoading(true);
+      setError(null);
+      try {
+        const token = await getToken();
+        if (!active || controller.signal.aborted) return;
+        if (!token) {
+          setError("Your session has expired. Please sign in again.");
+          return;
+        }
+        if (tab === "users") {
+          const rows = await fetchAdminUsers(token, {
+            search: debouncedSearch.trim() || undefined,
+            account_status: statusFilter,
+            signal: controller.signal,
+          });
+          if (active && !controller.signal.aborted) setUsers(rows);
+        } else {
+          const rows = await fetchAdminProperties(token, {
+            search: debouncedSearch.trim() || undefined,
+            status: statusFilter,
+            signal: controller.signal,
+          });
+          if (active && !controller.signal.aborted) setProperties(rows);
+        }
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+        if (active) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Could not load moderation register."
+          );
+        }
+      } finally {
+        if (active && !controller.signal.aborted) setLoading(false);
+      }
+    }
+
+    void loadRegister();
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [debouncedSearch, getToken, statusFilter, tab]);
 
   async function handleSuspendConfirm(user: AdminUser) {
     if (suspendReason.trim().length < 5) {
@@ -106,13 +128,18 @@ export function AdminModerationConsole() {
     setBanner(null);
     try {
       const token = await getToken();
-      if (!token) return;
+      if (!token) {
+        setError("Your session has expired. Please sign in again.");
+        return;
+      }
       const updated = await updateAdminUserStatus(token, user.id, {
         account_status: "suspended",
         suspension_reason: suspendReason.trim(),
       });
       setUsers((prev) =>
-        prev.map((u) => (u.id === updated.id ? updated : u))
+        statusFilter === "all" || updated.account_status === statusFilter
+          ? prev.map((u) => (u.id === updated.id ? updated : u))
+          : prev.filter((u) => u.id !== updated.id)
       );
       setSuspendingUserId(null);
       setSuspendReason("");
@@ -132,12 +159,17 @@ export function AdminModerationConsole() {
     setBanner(null);
     try {
       const token = await getToken();
-      if (!token) return;
+      if (!token) {
+        setError("Your session has expired. Please sign in again.");
+        return;
+      }
       const updated = await updateAdminUserStatus(token, user.id, {
         account_status: "active",
       });
       setUsers((prev) =>
-        prev.map((u) => (u.id === updated.id ? updated : u))
+        statusFilter === "all" || updated.account_status === statusFilter
+          ? prev.map((u) => (u.id === updated.id ? updated : u))
+          : prev.filter((u) => u.id !== updated.id)
       );
       setBanner(`Account reinstated for ${updated.full_name}.`);
     } catch (err) {
@@ -155,14 +187,19 @@ export function AdminModerationConsole() {
     setBanner(null);
     try {
       const token = await getToken();
-      if (!token) return;
+      if (!token) {
+        setError("Your session has expired. Please sign in again.");
+        return;
+      }
       const updated = await delistAdminProperty(
         token,
         prop.id,
         "Delisted by platform administrator"
       );
       setProperties((prev) =>
-        prev.map((p) => (p.id === updated.id ? updated : p))
+        statusFilter === "all" || updated.status === statusFilter
+          ? prev.map((p) => (p.id === updated.id ? updated : p))
+          : prev.filter((p) => p.id !== updated.id)
       );
       setBanner(`Listing "${updated.title}" has been delisted.`);
     } catch (err) {

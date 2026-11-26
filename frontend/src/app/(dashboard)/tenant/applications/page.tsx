@@ -259,6 +259,7 @@ export default function TenantApplicationsPage() {
                       <div className="text-left sm:text-right">
                         <p className="font-heading text-lg font-semibold tabular-nums text-[#0F3D2E]">
                           {formatPKR(app.property.rent_amount)}
+                          <span className="text-xs font-normal text-[#4C5E56]"> / month</span>
                         </p>
                         <p className="text-xs text-[#4C5E56] tabular-nums">
                           {rti.label} ({getIncomeSourceLabel(app.income_source)})
@@ -283,10 +284,14 @@ export default function TenantApplicationsPage() {
                         }`}
                       >
                         <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                        {app.score_breakdown?.verification_label ||
-                          (verifiedCount === 2
-                            ? "CNIC Verified"
-                            : `CNIC ${verifiedCount}/2 sides verified`)}
+                        {verifiedCount === 2
+                          ? "CNIC Verified (2/2 sides)"
+                          : verifiedCount === 1
+                            ? "CNIC 1/2 sides verified"
+                            : app.score_breakdown?.verification_label &&
+                                app.score_breakdown.verification_label !== "CNIC Verified"
+                              ? app.score_breakdown.verification_label
+                              : "CNIC photos pending upload"}
                       </span>
                       <span className="rounded border border-[#D5DED8] bg-[#F7F8F6] px-2.5 py-1 text-[#4C5E56]">
                         {app.guarantors.length} witnesses attached

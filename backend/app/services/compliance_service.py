@@ -19,6 +19,7 @@ from fastapi import HTTPException, status
 from supabase import Client
 
 from app.models.compliance import ComplianceProofSummary, ComplianceStepOut
+from app.services.file_validation import PDF_AND_IMAGE_MIMES, validate_uploaded_file
 
 VAULT_BUCKET = "vault"
 SIGNED_URL_TTL_SECONDS = 300
@@ -208,6 +209,28 @@ SUB_REGISTRAR_STEP = ComplianceStepTemplate(
     is_mandatory=True,
 )
 
+# Canonical execution order across all 6 Pakistani jurisdictions so Postgres MVCC
+# updates never scramble the displayed compliance checklist sequence.
+STEP_EXECUTION_ORDER: dict[str, int] = {
+    "estamp_challan_32a": 0,
+    "stamp_paper": 0,
+    "estamp_kp": 0,
+    "witness_signatures": 1,
+    "two_cnic_references": 1,
+    "rent_registrar_filing": 2,
+    "srpo_attestation": 2,
+    "ict_rent_controller": 2,
+    "cantt_board_intimation": 2,
+    "punjab_police_app": 3,
+    "sindh_trust_portal": 3,
+    "ict_police_verification": 3,
+    "kp_police_24h": 3,
+    "police_intimation": 3,
+    "police_verification": 3,
+    "move_in_meters": 4,
+    "sub_registrar_registration": 5,
+}
+
 
 def build_compliance_steps(
     jurisdiction: str,
@@ -314,8 +337,17 @@ def hydrate_compliance_steps(
         for d in fetched:
             docs_map[str(d["id"])] = d
 
+    ordered_rows = sorted(
+        step_rows,
+        key=lambda r: (
+            STEP_EXECUTION_ORDER.get(str(r.get("step_key") or ""), 50),
+            str(r.get("created_at") or ""),
+            str(r.get("id") or ""),
+        ),
+    )
+
     hydrated: list[ComplianceStepOut] = []
-    for row in step_rows:
+    for row in ordered_rows:
         proof_summary: ComplianceProofSummary | None = None
         pid = row.get("proof_document_id")
         if pid and str(pid) in docs_map:
@@ -392,22 +424,12 @@ def update_compliance_step(
 
     # Optional inline proof upload saved directly into the private `vault` bucket
     if proof_file_bytes is not None:
-        if len(proof_file_bytes) == 0:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Uploaded proof file is empty.",
-            )
-        if len(proof_file_bytes) > MAX_PROOF_BYTES:
-            raise HTTPException(
-                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                detail="Proof file exceeds the 15 MB limit.",
-            )
-
-        ext = Path(proof_filename or "proof.pdf").suffix.lower()
-        if ext not in (".pdf", ".png", ".jpg", ".jpeg", ".webp"):
-            ext = ".pdf"
-        content_type = proof_content_type or (
-            "application/pdf" if ext == ".pdf" else "image/jpeg"
+        content_type, ext = validate_uploaded_file(
+            proof_file_bytes,
+            filename=proof_filename,
+            allowed_mimes=PDF_AND_IMAGE_MIMES,
+            max_bytes=MAX_PROOF_BYTES,
+            label="Proof file",
         )
         storage_path = f"{lease_id}/compliance_{step['step_key']}_{uuid.uuid4().hex[:8]}{ext}"
 

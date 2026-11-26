@@ -258,6 +258,21 @@ def _render_pdf(story: list[Any], title: str) -> bytes:
     return buf.getvalue()
 
 
+def _format_premises_location(prop: dict[str, Any]) -> str:
+    """Join street address, area, and city without duplicating sector/area names."""
+    street = str(prop.get("street_address") or "").strip()
+    area = str(prop.get("area_name") or "").strip()
+    city = str(prop.get("city_name") or "").strip()
+    parts: list[str] = []
+    if street:
+        parts.append(street)
+    if area and area.lower() not in street.lower():
+        parts.append(area)
+    if city and city.lower() not in f"{street} {area}".lower():
+        parts.append(city)
+    return ", ".join(parts)
+
+
 def _law_meta(jurisdiction: str) -> dict[str, str]:
     key = (jurisdiction or "islamabad").strip().lower()
     return GOVERNING_LAW_META.get(key, GOVERNING_LAW_META["islamabad"])
@@ -341,7 +356,7 @@ def generate_lease_draft_pdf(
         _kv_table(
             [
                 ("Landlord (First Party)", _safe(landlord.get("full_name"))),
-                ("S/O, D/O, W/O", _safe(landlord.get("father_or_husband_name"))),
+                ("Father / Husband Name", _safe(landlord.get("father_or_husband_name"))),
                 ("Landlord CNIC", _safe(landlord.get("cnic"))),
                 ("Landlord Phone & Address", f"{_safe(landlord.get('phone'))} — {_safe(landlord.get('permanent_address'))}"),
                 (
@@ -349,7 +364,7 @@ def generate_lease_draft_pdf(
                     f"{_safe(landlord.get('bank_name'), 'Not Provided')} | IBAN: {_safe(landlord.get('iban'), 'Not Provided')}",
                 ),
                 ("Tenant (Second Party)", _safe(tenant.get("full_name"))),
-                ("S/O, D/O, W/O", _safe(tenant.get("father_or_husband_name"))),
+                ("Father / Husband Name", _safe(tenant.get("father_or_husband_name"))),
                 ("Tenant CNIC", _safe(tenant.get("cnic"))),
                 ("Tenant Phone & Address", f"{_safe(tenant.get('phone'))} — {_safe(tenant.get('permanent_address'))}"),
             ],
@@ -359,9 +374,7 @@ def generate_lease_draft_pdf(
 
     # Section 2: Demised Premises & Utility Meters
     story.append(Paragraph("2. Demised Premises & Utility Meters", styles["section"]))
-    prop_location = ", ".join(
-        p for p in [prop.get("street_address"), prop.get("area_name"), prop.get("city_name")] if p
-    )
+    prop_location = _format_premises_location(prop)
     area_spec = (
         f"{prop.get('area_size')} {str(prop.get('area_unit') or 'marla').replace('_', ' ').title()}"
         if prop.get("area_size")
@@ -497,9 +510,7 @@ def generate_police_registration_sheet_pdf(
     law = _law_meta(jurisdiction)
     title = "Police Tenant Registration Data Sheet"
 
-    prop_location = ", ".join(
-        p for p in [prop.get("street_address"), prop.get("area_name"), prop.get("city_name")] if p
-    )
+    prop_location = _format_premises_location(prop)
     story: list[Any] = [
         Paragraph("RENTILLECT — STATUTORY POLICE TENANT VERIFICATION PACKET", styles["brand"]),
         Paragraph(title, styles["title"]),
@@ -563,7 +574,7 @@ def generate_police_registration_sheet_pdf(
     story.append(
         Paragraph(
             "Declaration: We solemnly affirm that the particulars above match our NADRA CNIC records "
-            "and executed Lease Agreement for submission to the Police Station / Khidmat Markaz / TRUST Portal.",
+            f"and executed Lease Agreement for submission to {escape(law['filing_authority'])}.",
             styles["small"],
         )
     )
@@ -593,9 +604,7 @@ def generate_notice_to_vacate_pdf(
     styles = _build_styles()
     law = _law_meta(jurisdiction)
     title = "Formal Notice to Vacate Rented Premises"
-    prop_location = ", ".join(
-        p for p in [prop.get("street_address"), prop.get("area_name"), prop.get("city_name")] if p
-    )
+    prop_location = _format_premises_location(prop)
     served_by = landlord if sender_role == "landlord" else tenant
     recipient = tenant if sender_role == "landlord" else landlord
 
@@ -672,9 +681,7 @@ def generate_renewal_offer_pdf(
     law = _law_meta(jurisdiction)
     new_rent = round(float(current_rent) * (1.0 + float(increment_pct) / 100.0), 2)
     title = f"{renewal_months}-Month Lease Renewal & Rent Escalation Offer"
-    prop_location = ", ".join(
-        p for p in [prop.get("street_address"), prop.get("area_name"), prop.get("city_name")] if p
-    )
+    prop_location = _format_premises_location(prop)
 
     story: list[Any] = [
         Paragraph("RENTILLECT — LEASE RENEWAL OFFER", styles["brand"]),
@@ -755,9 +762,7 @@ def generate_rent_receipt_pdf(
     styles = _build_styles()
     law = _law_meta(jurisdiction)
     title = f"Official Rent Receipt — {period_label}"
-    prop_location = ", ".join(
-        p for p in [prop.get("street_address"), prop.get("area_name"), prop.get("city_name")] if p
-    )
+    prop_location = _format_premises_location(prop)
     method_label = PAYMENT_METHOD_LABELS.get(str(payment_method or ""), "Verified Transfer")
 
     story: list[Any] = [
@@ -845,9 +850,7 @@ def generate_security_settlement_pdf(
     styles = _build_styles()
     law = _law_meta(jurisdiction)
     title = "Security Deposit Settlement Statement"
-    prop_location = ", ".join(
-        p for p in [prop.get("street_address"), prop.get("area_name"), prop.get("city_name")] if p
-    )
+    prop_location = _format_premises_location(prop)
 
     story: list[Any] = [
         Paragraph("RENTILLECT — MOVE-OUT SECURITY SETTLEMENT STATEMENT", styles["brand"]),
@@ -1022,9 +1025,7 @@ def generate_dispute_evidence_pdf(
     styles = _build_styles()
     law = _law_meta(jurisdiction)
     title = "Chronological Tenancy & Dispute Evidence Dossier"
-    prop_location = ", ".join(
-        p for p in [prop.get("street_address"), prop.get("area_name"), prop.get("city_name")] if p
-    )
+    prop_location = _format_premises_location(prop)
     lease_ref = str(lease["id"])[:8].upper() if lease and lease.get("id") else "PRE-LEASE"
 
     story: list[Any] = [

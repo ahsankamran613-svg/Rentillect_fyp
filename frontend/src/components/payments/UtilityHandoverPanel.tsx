@@ -137,8 +137,8 @@ export function UtilityHandoverPanel({
             </h3>
             <p className="text-xs text-[#4C5E56]">
               {type === "move_in"
-                ? "Opening baseline at key handover"
-                : "Closing meters and unpaid utility bills"}
+                ? "Move-in meter readings"
+                : "Move-out meter readings & final bills"}
             </p>
           </div>
           <button
@@ -184,7 +184,7 @@ export function UtilityHandoverPanel({
                   </div>
                   <p className="font-heading text-lg font-semibold tabular-nums text-[#13201B]">
                     {record.gas_meter_reading !== null
-                      ? `${record.gas_meter_reading.toLocaleString("en-PK")} HM3`
+                      ? `${record.gas_meter_reading.toLocaleString("en-PK")} HM3 (gas units)`
                       : "Not logged"}
                   </p>
                   {record.gas_photo_url && (
@@ -259,7 +259,7 @@ export function UtilityHandoverPanel({
             <p className="text-xs text-[#4C5E56] leading-relaxed">
               No {type === "move_in" ? "move-in" : "move-out"} readings logged
               yet. Record electricity and gas meter numbers with photos so both
-              parties share an undisputed utility baseline.
+              sides have confirmed meter readings.
             </p>
           )}
         </div>
@@ -289,7 +289,7 @@ export function UtilityHandoverPanel({
             </span>
             <span className="font-heading text-sm font-semibold tabular-nums text-[#0F3D2E]">
               {handovers.gas_units_consumed !== null
-                ? `${handovers.gas_units_consumed.toLocaleString("en-PK")} HM3`
+                ? `${handovers.gas_units_consumed.toLocaleString("en-PK")} HM3 (gas units)`
                 : "N/A"}
             </span>
           </div>
@@ -353,7 +353,7 @@ export function UtilityHandoverPanel({
 
             <div className="space-y-1">
               <label className="block text-xs font-medium text-[#13201B]">
-                Gas meter reading (HM3)
+                Gas meter reading (HM3 — gas units)
               </label>
               <input
                 type="number"
@@ -394,7 +394,7 @@ export function UtilityHandoverPanel({
               className={`space-y-1 ${editingType === "move_in" ? "sm:col-span-2" : ""}`}
             >
               <label className="block text-xs font-medium text-[#13201B]">
-                Premises &amp; fixtures condition notes
+                House &amp; fixtures condition notes
               </label>
               <input
                 type="text"

@@ -164,7 +164,7 @@ export const propertyWizardSchema = z
       "bachelors_only",
       "female_only",
     ]),
-    electricity_meter: z.enum(["separate", "shared", "lpg_cylinder", "none"]),
+    electricity_meter: z.enum(["separate", "shared", "none"]),
     gas_meter: z.enum(["separate", "shared", "lpg_cylinder", "none"]),
 
     // Step 2: Location & Map Pin
@@ -299,12 +299,27 @@ export function getDefaultRouteForRoles(roles: readonly UserRole[]): string {
 }
 
 /**
+ * Reject protocol-relative (`//evil.com`), absolute (`https://...`), or backslash
+ * URLs to prevent open redirects after authentication.
+ */
+export function isSafeInternalRedirectPath(
+  pathname: string | null | undefined
+): pathname is string {
+  if (!pathname) return false;
+  if (!pathname.startsWith("/")) return false;
+  if (pathname.startsWith("//")) return false;
+  if (pathname.includes("://") || pathname.includes("\\")) return false;
+  return true;
+}
+
+/**
  * Verify whether a user holding `roles` is permitted to view `pathname`.
  */
 export function canAccessPath(
   pathname: string,
   roles: readonly UserRole[]
 ): boolean {
+  if (!isSafeInternalRedirectPath(pathname)) return false;
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     return roles.includes("admin");
   }

@@ -100,7 +100,7 @@ export default function LandlordPropertiesPage() {
             Your properties
           </h1>
           <p className="text-sm text-[#4C5E56]">
-            Manage listings, verify Pakistani legal jurisdictions, and keep rent terms current.
+            Manage your listings, check the local rent law, and keep rent terms up to date.
           </p>
         </div>
 
@@ -164,7 +164,7 @@ export default function LandlordPropertiesPage() {
           </h2>
           <p className="mx-auto max-w-md text-sm text-[#4C5E56]">
             {properties.length === 0
-              ? "Add your portion, house, or flat with its city sector to automatically map the governing rent act and publish to the MapLibre discovery map."
+              ? "Add your portion, house, or flat with its sector or Cantt area to automatically match the local rent law and publish it on the map."
               : "Switch status tabs or add a new property listing."}
           </p>
           {properties.length === 0 && (

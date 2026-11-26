@@ -12,7 +12,7 @@ export default function LandlordChatPage() {
     <Suspense
       fallback={
         <div className="py-12 text-xs text-[#4C5E56]">
-          Loading correspondence...
+          Loading messages...
         </div>
       }
     >

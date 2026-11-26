@@ -104,8 +104,8 @@ export default function TenantLeasePage() {
             My lease
           </h1>
           <p className="text-sm text-[#4C5E56]">
-            Access your executed lease agreement, statutory compliance checklist,
-            and private document vault once a landlord drafts your lease.
+            View your signed rental agreement, legal checklist, rent payments,
+            and private documents once your landlord drafts your lease.
           </p>
         </header>
 

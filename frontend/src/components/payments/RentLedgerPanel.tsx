@@ -164,11 +164,11 @@ export function RentLedgerPanel({
   return (
     <div className="grid gap-5 lg:grid-cols-12 items-start">
       {/* Left 8 Columns: Accounting Ledger Table */}
-      <section className="lg:col-span-8 rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[#E6ECE8] flex items-center justify-between gap-3">
+      <section className="lg:col-span-8 min-w-0 rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
+        <div className="px-4 py-3.5 border-b border-[#E6ECE8] flex items-center justify-between gap-3">
           <div>
             <h3 className="font-heading text-sm font-semibold text-[#13201B]">
-              Monthly rent register
+              Monthly Rent History
             </h3>
             <p className="text-xs text-[#4C5E56]">
               Due on day {lease.payment_due_day} of each month
@@ -177,7 +177,7 @@ export function RentLedgerPanel({
           {lease.landlord?.iban && (
             <div className="text-right hidden sm:block">
               <p className="text-[11px] text-[#4C5E56]">
-                {lease.landlord.bank_name || "Landlord payout account"}
+                {lease.landlord.bank_name || "Landlord bank account"}
               </p>
               <p className="text-xs font-medium tabular-nums text-[#13201B]">
                 {lease.landlord.iban}
@@ -190,12 +190,11 @@ export function RentLedgerPanel({
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-[#E6ECE8] bg-[#F7F8F6] text-[11px] font-medium text-[#4C5E56]">
-                <th className="py-2.5 pl-5 pr-3">Period</th>
-                <th className="py-2.5 px-3">Due date</th>
-                <th className="py-2.5 px-3">Channel &amp; reference</th>
-                <th className="py-2.5 px-3 text-right">Amount</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 pl-3 pr-5 text-right">Action</th>
+                <th className="py-2.5 pl-4 pr-2">Month</th>
+                <th className="py-2.5 px-2">Payment &amp; ref</th>
+                <th className="py-2.5 px-2 text-right">Amount</th>
+                <th className="py-2.5 px-2">Status</th>
+                <th className="py-2.5 pl-2 pr-4 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E6ECE8] text-xs">
@@ -220,20 +219,22 @@ export function RentLedgerPanel({
                       isSelected ? "bg-[#EDF4F0]/60" : "hover:bg-[#F7F8F6]"
                     }`}
                   >
-                    <td className="py-3 pl-5 pr-3 font-medium text-[#13201B] whitespace-nowrap">
-                      {formatRentPeriod(row.period_month, row.period_year)}
+                    <td className="py-2.5 pl-4 pr-2 whitespace-nowrap">
+                      <p className="font-medium text-[#13201B]">
+                        {formatRentPeriod(row.period_month, row.period_year)}
+                      </p>
+                      <p className="text-[11px] tabular-nums text-[#64786f]">
+                        Due {formatLeaseDate(row.due_date)}
+                      </p>
                     </td>
-                    <td className="py-3 px-3 tabular-nums text-[#4C5E56] whitespace-nowrap">
-                      {formatLeaseDate(row.due_date)}
-                    </td>
-                    <td className="py-3 px-3 text-[#3e5048]">
+                    <td className="py-2.5 px-2 text-[#3e5048]">
                       {methodLabel ? (
                         <div className="space-y-0.5">
                           <span className="font-medium text-[#13201B]">
                             {methodLabel}
                           </span>
                           {row.transaction_ref && (
-                            <p className="text-[11px] tabular-nums text-[#4C5E56] truncate max-w-[150px]">
+                            <p className="text-[11px] tabular-nums text-[#4C5E56] truncate max-w-[115px]">
                               {row.transaction_ref}
                             </p>
                           )}
@@ -242,24 +243,24 @@ export function RentLedgerPanel({
                         <span className="text-[#72857d]">Not submitted</span>
                       )}
                     </td>
-                    <td className="py-3 px-3 text-right font-medium tabular-nums text-[#13201B] whitespace-nowrap">
+                    <td className="py-2.5 px-2 text-right font-medium tabular-nums text-[#13201B] whitespace-nowrap">
                       {formatPKR(row.amount)}
                     </td>
-                    <td className="py-3 px-3 whitespace-nowrap">
+                    <td className="py-2.5 px-2 whitespace-nowrap">
                       <span
-                        className={`inline-flex rounded border px-2 py-0.5 text-[11px] font-medium ${statusMeta.badgeClass}`}
+                        className={`inline-flex rounded border px-1.5 py-0.5 text-[11px] font-medium ${statusMeta.badgeClass}`}
                       >
                         {statusMeta.label}
                       </span>
                     </td>
-                    <td className="py-3 pl-3 pr-5 text-right whitespace-nowrap">
+                    <td className="py-2.5 pl-2 pr-4 text-right whitespace-nowrap">
                       {row.status === "paid" && row.receipt_pdf_url ? (
                         <a
                           href={row.receipt_pdf_url}
                           target="_blank"
                           rel="noreferrer"
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 rounded border border-[#0F3D2E]/30 bg-white px-2.5 py-1 text-[11px] font-medium text-[#0F3D2E] hover:bg-[#EDF4F0]"
+                          className="inline-flex items-center gap-1 rounded border border-[#0F3D2E]/30 bg-white px-2 py-1 text-[11px] font-medium text-[#0F3D2E] hover:bg-[#EDF4F0]"
                         >
                           <Download className="h-3 w-3" aria-hidden="true" />
                           Receipt PDF
@@ -364,9 +365,9 @@ export function RentLedgerPanel({
                 <div className="flex items-start gap-2 text-xs text-[#0F3D2E]">
                   <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
-                    <p className="font-semibold">Payment verified</p>
+                    <p className="font-semibold">Payment confirmed</p>
                     <p className="text-[#2f5446]">
-                      Official Statutory Rent Receipt is saved in the Lease Vault.
+                      Official rent receipt is saved in your private vault.
                     </p>
                   </div>
                 </div>
@@ -483,8 +484,8 @@ export function RentLedgerPanel({
             {/* Tenant Pending Notice */}
             {!isLandlord && selected.status === "pending_verification" && (
               <p className="text-xs text-[#4C5E56] leading-relaxed">
-                Slip submitted for landlord review. Once verified, your Official
-                Statutory Rent Receipt PDF will appear here automatically.
+                Slip sent to landlord for confirmation. Once approved, your
+                official rent receipt PDF will appear here automatically.
               </p>
             )}
 

@@ -134,7 +134,7 @@ export function RentHandoverTab({
     await Promise.all([loadAll(), onRefreshLease()]);
     onBanner(
       payload.action === "approve"
-        ? "Payment verified and Official Statutory Rent Receipt PDF saved to Vault."
+        ? "Payment confirmed and Official Rent Receipt PDF saved to your private vault."
         : "Payment slip returned as unpaid with your note."
     );
   }
@@ -192,7 +192,7 @@ export function RentHandoverTab({
   async function handleRenewLease(payload: LeaseRenewPayload): Promise<LeaseDetail> {
     const token = await getToken();
     const renewed = await renewLeaseAgreement(token, lease.id, payload);
-    onBanner("Chained renewal lease draft created.");
+    onBanner("Renewal lease draft created.");
     return renewed;
   }
 
@@ -223,16 +223,18 @@ export function RentHandoverTab({
       {/* Hairline Tenancy Balance Strip */}
       <div className="grid gap-px rounded-lg border border-[#D5DED8] bg-[#D5DED8] overflow-hidden sm:grid-cols-4">
         <div className="bg-white px-4 py-3">
-          <p className="text-[11px] text-[#4C5E56]">Verified rent collected</p>
+          <p className="text-[11px] text-[#4C5E56]">
+            {isLandlord ? "Verified rent collected" : "Rent paid & confirmed"}
+          </p>
           <p className="font-heading text-base font-semibold tabular-nums text-[#0F3D2E]">
             {formatPKR(ledger.total_paid)}
           </p>
           <p className="text-[11px] tabular-nums text-[#64786f]">
-            {ledger.paid_count} of {ledger.total_count} periods paid
+            {ledger.paid_count} of {ledger.total_count} months paid
           </p>
         </div>
         <div className="bg-white px-4 py-3">
-          <p className="text-[11px] text-[#4C5E56]">Awaiting verification</p>
+          <p className="text-[11px] text-[#4C5E56]">Awaiting confirmation</p>
           <p className="font-heading text-base font-semibold tabular-nums text-[#92400E]">
             {formatPKR(ledger.total_pending_verification)}
           </p>
@@ -241,11 +243,11 @@ export function RentHandoverTab({
           </p>
         </div>
         <div className="bg-white px-4 py-3">
-          <p className="text-[11px] text-[#4C5E56]">Remaining scheduled</p>
+          <p className="text-[11px] text-[#4C5E56]">Upcoming scheduled rent</p>
           <p className="font-heading text-base font-semibold tabular-nums text-[#13201B]">
             {formatPKR(ledger.total_unpaid)}
           </p>
-          <p className="text-[11px] text-[#64786f]">Across open months</p>
+          <p className="text-[11px] text-[#64786f]">Remaining months</p>
         </div>
         <div className="bg-white px-4 py-3">
           <p className="text-[11px] text-[#4C5E56]">Security deposit held</p>
@@ -254,8 +256,8 @@ export function RentHandoverTab({
           </p>
           <p className="text-[11px] tabular-nums text-[#64786f]">
             {settlement.maintenance_deduction > 0
-              ? `${formatPKR(settlement.maintenance_deduction)} synced repairs`
-              : "No synced repair deductions"}
+              ? `${formatPKR(settlement.maintenance_deduction)} repair deductions`
+              : "No repair deductions"}
           </p>
         </div>
       </div>
@@ -266,19 +268,19 @@ export function RentHandoverTab({
           [
             {
               key: "ledger" as const,
-              label: "Rent ledger",
+              label: "Rent Payments",
               icon: Receipt,
               count: ledger.total_count > 0 ? String(ledger.total_count) : undefined,
             },
             {
               key: "handovers" as const,
-              label: "Utility handovers",
+              label: "Meter Readings",
               icon: Gauge,
               count: `${(handovers.move_in ? 1 : 0) + (handovers.move_out ? 1 : 0)}/2`,
             },
             {
               key: "settlement" as const,
-              label: "Settlement & renewal",
+              label: "Deposit & Renewal",
               icon: Scale,
               count: settlement.settlement?.status,
             },

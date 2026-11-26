@@ -105,6 +105,8 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const streamEndRef = useRef<HTMLDivElement | null>(null);
+  const roomsRef = useRef<ChatRoom[]>(rooms);
+  roomsRef.current = rooms;
 
   const getToken = useCallback(async (): Promise<string | null> => {
     const supabase = createClient();
@@ -119,7 +121,10 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
     setError(null);
     try {
       const token = await getToken();
-      if (!token) return;
+      if (!token) {
+        setError("Your session has expired. Please sign in again to view messages.");
+        return;
+      }
       const [roomRows, disputeRows] = await Promise.all([
         fetchChatRooms(token),
         fetchMyDisputes(token),
@@ -157,7 +162,10 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
       setError(null);
       try {
         const token = await getToken();
-        if (!token) return;
+        if (!token) {
+          setError("Your session has expired. Please sign in again.");
+          return;
+        }
         const res = await fetchChatMessages(token, roomId, 100);
         setMessages(res.messages);
         setRooms((prev) =>
@@ -212,25 +220,40 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
           setMessages((prev) => {
             if (prev.some((m) => m.id === incomingId)) return prev;
             const senderId = String(row.sender_id ?? "");
-            const active = rooms.find((r) => r.id === activeRoomId);
-            const senderName =
-              senderId === currentUserId
-                ? profile?.full_name || "You"
-                : active?.counterparty.full_name || "Participant";
+            const msgType =
+              (row.message_type as ChatMessage["message_type"]) || "text";
+            const active = roomsRef.current.find((r) => r.id === activeRoomId);
+            const actionPayload =
+              row.action_payload && typeof row.action_payload === "object"
+                ? (row.action_payload as Record<string, unknown>)
+                : null;
+            const isRoomParty =
+              Boolean(active) &&
+              (senderId === active?.landlord_id || senderId === active?.tenant_id);
+
+            let senderName: string;
+            if (msgType === "system_event") {
+              senderName =
+                !isRoomParty && actionPayload?.dispute_id
+                  ? "Admin Mediation"
+                  : "Rentillect System";
+            } else if (senderId === currentUserId) {
+              senderName = profile?.full_name || "You";
+            } else if (active && senderId === active.counterparty.id) {
+              senderName = active.counterparty.full_name || "Participant";
+            } else {
+              senderName = "Admin Mediation";
+            }
 
             const liveMsg: ChatMessage = {
               id: incomingId,
               room_id: activeRoomId,
               sender_id: senderId,
               sender_name: senderName,
-              message_type:
-                (row.message_type as ChatMessage["message_type"]) || "text",
+              message_type: msgType,
               content:
                 typeof row.content === "string" ? row.content : null,
-              action_payload:
-                row.action_payload && typeof row.action_payload === "object"
-                  ? (row.action_payload as Record<string, unknown>)
-                  : null,
+              action_payload: actionPayload,
               attachment_path: null,
               attachment_url: null,
               attachment_tag:
@@ -270,7 +293,7 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [activeRoomId, currentUserId, loadMessages, profile?.full_name, rooms]);
+  }, [activeRoomId, currentUserId, loadMessages, profile?.full_name]);
 
   useEffect(() => {
     streamEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -290,7 +313,10 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
     setError(null);
     try {
       const token = await getToken();
-      if (!token) return;
+      if (!token) {
+        setError("Your session has expired. Please sign in again to send messages.");
+        return;
+      }
       const sent = await sendChatMessage(token, activeRoom.id, {
         content: draftText.trim() || undefined,
         attachment_tag: attachmentFile ? attachmentTag : undefined,
@@ -333,7 +359,10 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
     setError(null);
     try {
       const token = await getToken();
-      if (!token) return;
+      if (!token) {
+        setError("Your session has expired. Please sign in again to search chat history.");
+        return;
+      }
       const res = await searchChatMessages(
         token,
         activeRoom.id,
@@ -356,7 +385,10 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
     setBanner(null);
     try {
       const token = await getToken();
-      if (!token) return;
+      if (!token) {
+        setError("Your session has expired. Please sign in again to export evidence.");
+        return;
+      }
       const exported = await exportChatEvidencePdf(token, activeRoom.id);
       setBanner(
         `Evidence dossier compiled (${exported.sections_included.length} sections) and archived in your Lease Vault.`
@@ -404,15 +436,16 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
   const displayedMessages = searchResults ?? messages;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 min-w-0">
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D5DED8] pb-4">
         <div className="space-y-1">
           <h1 className="font-heading text-2xl font-semibold text-[#13201B]">
-            Tenancy correspondence
+            Messages
           </h1>
           <p className="text-sm text-[#4C5E56]">
-            Property-anchored threads combining live messaging, verified rent
-            and repair records, and dispute evidence export.
+            Chat with your {viewerRole === "landlord" ? "tenant" : "landlord"}{" "}
+            with rent payments, repair updates, and full PDF records in one
+            place.
           </p>
         </div>
         {disputes.length > 0 && (
@@ -452,12 +485,12 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
         </div>
       )}
 
-      <div className="grid min-h-[620px] rounded-lg border border-[#D5DED8] bg-white overflow-hidden lg:grid-cols-12">
+      <div className="grid min-h-[620px] min-w-0 rounded-lg border border-[#D5DED8] bg-white overflow-hidden lg:grid-cols-12">
         {/* Left Roster: Tenancy Threads */}
-        <aside className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[#D5DED8] bg-[#F7F8F6] flex flex-col">
+        <aside className="lg:col-span-4 min-w-0 border-b lg:border-b-0 lg:border-r border-[#D5DED8] bg-[#F7F8F6] flex flex-col">
           <div className="px-4 py-3 border-b border-[#D5DED8] flex items-center justify-between">
             <span className="text-xs font-semibold text-[#13201B]">
-              Active threads
+              Conversations
             </span>
             <span className="text-xs tabular-nums text-[#4C5E56]">
               {rooms.length}
@@ -547,7 +580,7 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
         </aside>
 
         {/* Right Stream: Active Correspondence & Tools */}
-        <section className="lg:col-span-8 flex flex-col min-h-[540px]">
+        <section className="lg:col-span-8 min-w-0 flex flex-col min-h-[540px]">
           {!activeRoom ? (
             <div className="flex flex-1 flex-col items-center justify-center p-10 text-center space-y-2">
               <MessageSquare
@@ -555,19 +588,19 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
                 aria-hidden="true"
               />
               <p className="font-heading text-sm font-semibold text-[#13201B]">
-                Select a tenancy thread
+                Select a chat to view messages
               </p>
               <p className="text-xs text-[#4C5E56] max-w-sm">
-                Choose a conversation from the left roster to inspect payment
-                cards, repair updates, or export a dispute evidence PDF.
+                Pick a conversation to check rent payments, repair updates, or
+                download your full tenancy record PDF.
               </p>
             </div>
           ) : (
             <>
               {/* Active Room Header */}
-              <div className="border-b border-[#D5DED8] px-5 py-3.5 space-y-3 bg-white">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0 space-y-1">
+              <div className="border-b border-[#D5DED8] px-4 sm:px-5 py-3.5 space-y-3 bg-white min-w-0">
+                <div className="flex flex-wrap items-start justify-between gap-3 min-w-0">
+                  <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="font-heading text-base font-semibold text-[#13201B] truncate">
                         {activeRoom.property_title || "Tenancy record"}
@@ -580,7 +613,7 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
                         />
                       )}
                     </div>
-                    <p className="text-xs text-[#4C5E56]">
+                    <p className="text-xs text-[#4C5E56] break-words">
                       {activeRoom.counterparty.full_name}
                       {activeRoom.property_area
                         ? ` · ${activeRoom.property_area}${activeRoom.property_city ? `, ${activeRoom.property_city}` : ""}`
@@ -591,7 +624,7 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => {
@@ -622,7 +655,7 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
                       ) : (
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />
                       )}
-                      Export evidence PDF
+                      Export record PDF
                     </button>
 
                     <button
@@ -631,23 +664,25 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
                       className="inline-flex items-center gap-1.5 rounded-md border border-[#B45309]/40 bg-[#FFFBEB] px-2.5 py-1.5 text-xs font-medium text-[#92400E] hover:bg-[#FEF3C7]"
                     >
                       <Scale className="h-3.5 w-3.5" aria-hidden="true" />
-                      Escalate
+                      Request help
                     </button>
                   </div>
                 </div>
 
                 {/* Active Dispute Status Strip */}
                 {activeRoomDisputes.length > 0 && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#E6ECE8] bg-[#F7F8F6] px-3 py-2 text-xs">
-                    <span className="text-[#13201B]">
+                  <div className="flex items-start justify-between gap-3 rounded-md border border-[#E6ECE8] bg-[#F7F8F6] px-3 py-2 text-xs min-w-0">
+                    <p className="text-[#13201B] min-w-0 flex-1 line-clamp-2 break-words">
                       Mediation case{" "}
                       <strong className="tabular-nums">
                         {activeRoomDisputes[0].id.slice(0, 8).toUpperCase()}
                       </strong>
-                      : {activeRoomDisputes[0].resolution_notes || activeRoomDisputes[0].description.slice(0, 90)}
-                    </span>
+                      :{" "}
+                      {activeRoomDisputes[0].resolution_notes ||
+                        activeRoomDisputes[0].description}
+                    </p>
                     <span
-                      className={`rounded border px-2 py-0.5 text-[11px] font-medium ${
+                      className={`shrink-0 rounded border px-2 py-0.5 text-[11px] font-medium ${
                         DISPUTE_STATUS_META[activeRoomDisputes[0].status]
                           .badgeClass
                       }`}
@@ -661,14 +696,14 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
                 {searchOpen && (
                   <form
                     onSubmit={handleSearch}
-                    className="flex flex-wrap items-center gap-2 pt-1"
+                    className="flex flex-wrap items-center gap-2 pt-1 min-w-0"
                   >
                     <input
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search archive (e.g. IBFT, seepage, meter reading, security)"
-                      className="flex-1 min-w-[200px] rounded-md border border-[#CBD6CF] bg-[#F7F8F6] px-3 py-1.5 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:bg-white focus:outline-none"
+                      placeholder="Search messages (e.g. IBFT, seepage, meter, security)"
+                      className="flex-1 min-w-[160px] rounded-md border border-[#CBD6CF] bg-[#F7F8F6] px-3 py-1.5 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:bg-white focus:outline-none"
                     />
                     <button
                       type="submit"
@@ -694,11 +729,11 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
               </div>
 
               {/* Chronological Message Stream */}
-              <div className="flex-1 overflow-y-auto bg-[#F7F8F6] px-5 py-4 space-y-3 max-h-[470px]">
+              <div className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden bg-[#F7F8F6] px-4 sm:px-5 py-4 space-y-3 max-h-[470px]">
                 {loadingMessages ? (
                   <div className="flex items-center justify-center py-12 text-xs text-[#4C5E56] gap-2">
                     <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
-                    Loading correspondence...
+                    Loading messages...
                   </div>
                 ) : displayedMessages.length === 0 ? (
                   <div className="py-12 text-center text-xs text-[#4C5E56]">
@@ -842,7 +877,7 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
                   </div>
                 )}
 
-                <div className="flex items-end gap-2">
+                <div className="flex items-end gap-2 min-w-0">
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -856,7 +891,8 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     title="Attach payment slip, utility bill, repair photo, or document"
-                    className="rounded-md border border-[#CBD6CF] bg-white p-2.5 text-[#4C5E56] hover:border-[#0F3D2E] hover:text-[#0F3D2E]"
+                    aria-label="Attach file"
+                    className="shrink-0 rounded-md border border-[#CBD6CF] bg-white p-2.5 text-[#4C5E56] hover:border-[#0F3D2E] hover:text-[#0F3D2E]"
                   >
                     <Paperclip className="h-4 w-4" />
                   </button>
@@ -871,14 +907,14 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
                         handleSend(e);
                       }
                     }}
-                    placeholder="Write a message for the tenancy record..."
-                    className="flex-1 resize-none rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-sm text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                    placeholder="Type a message..."
+                    className="min-w-0 flex-1 resize-none rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-sm text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
                   />
 
                   <button
                     type="submit"
                     disabled={sending || (!draftText.trim() && !attachmentFile)}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-[#0F3D2E] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+                    className="shrink-0 inline-flex items-center gap-1.5 rounded-md bg-[#0F3D2E] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
                   >
                     {sending ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />

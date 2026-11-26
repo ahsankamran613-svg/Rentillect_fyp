@@ -943,3 +943,28 @@ def test_upload_signed_lease_serverless_ai_flag(
     assert len(hook_calls) == (1 if expected_queued else 0)
     prop_row = next(p for p in db.tables["properties"] if p["id"] == ids["property_id"])
     assert prop_row["status"] == "occupied"
+
+
+def test_inclusive_lease_duration_and_compliance_canonical_order() -> None:
+    """Inclusive 11-month term (Sep 1 -> Jul 31) equals 11 months and checklist sorts canonically."""
+    from app.services.compliance_service import hydrate_compliance_steps
+
+    assert compute_duration_months(date(2026, 9, 1), date(2027, 7, 31)) == 11
+    assert compute_duration_months(date(2026, 9, 1), date(2027, 8, 1)) == 11
+
+    # Simulate scrambled Postgres MVCC row order (after partial step updates)
+    scrambled = [
+        {"id": "5", "lease_id": "l1", "jurisdiction": "islamabad", "step_key": "move_in_meters", "title": "Meters", "is_completed": False},
+        {"id": "2", "lease_id": "l1", "jurisdiction": "islamabad", "step_key": "ict_rent_controller", "title": "Rent Controller", "is_completed": False},
+        {"id": "1", "lease_id": "l1", "jurisdiction": "islamabad", "step_key": "stamp_paper", "title": "Stamp Paper", "is_completed": True},
+        {"id": "4", "lease_id": "l1", "jurisdiction": "islamabad", "step_key": "ict_police_verification", "title": "Police", "is_completed": False},
+        {"id": "3", "lease_id": "l1", "jurisdiction": "islamabad", "step_key": "witness_signatures", "title": "Witnesses", "is_completed": True},
+    ]
+    ordered = hydrate_compliance_steps(FakeSupabase(), scrambled)
+    assert [s.step_key for s in ordered] == [
+        "stamp_paper",
+        "witness_signatures",
+        "ict_rent_controller",
+        "ict_police_verification",
+        "move_in_meters",
+    ]

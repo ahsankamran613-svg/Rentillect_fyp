@@ -43,20 +43,20 @@ export function ChatEventCard({
         : "border-l-[#72857D]";
 
   const kindLabel = isPayment
-    ? "Rent & deposit ledger"
+    ? "Rent & deposit"
     : isMaintenance
-      ? "Maintenance triage"
+      ? "Repair request"
       : isNotice
-        ? "Statutory notice"
-        : "Tenancy record event";
+        ? "Official notice"
+        : "Tenancy update";
 
   const actionLabel = isPayment
-    ? "Open rent ledger"
+    ? "Open rent payments"
     : isMaintenance
-      ? "Review maintenance ticket"
+      ? "View repair request"
       : isNotice
-        ? "View in lease vault"
-        : "Open lease workspace";
+        ? "Open in vault"
+        : "Open agreement";
 
   const Icon = isPayment
     ? Receipt
@@ -79,12 +79,12 @@ export function ChatEventCard({
       : null;
 
   return (
-    <div className="my-2.5 flex justify-center">
+    <div className="my-2.5 flex justify-center min-w-0">
       <article
-        className={`w-full max-w-xl rounded-md border border-[#D5DED8] border-l-[3px] ${spineColor} bg-white px-4 py-3`}
+        className={`w-full max-w-xl min-w-0 overflow-hidden rounded-md border border-[#D5DED8] border-l-[3px] ${spineColor} bg-white px-4 py-3`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[#EEF2EF]">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#13201B]">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#13201B]">
             <Icon
               className="h-3.5 w-3.5 text-[#0F3D2E] shrink-0"
               aria-hidden="true"
@@ -101,8 +101,8 @@ export function ChatEventCard({
           </time>
         </div>
 
-        <p className="mt-2 text-sm text-[#13201B] leading-relaxed">
-          {message.content || "Tenancy event recorded."}
+        <p className="mt-2 text-sm text-[#13201B] leading-relaxed break-words">
+          {message.content || "Tenancy update recorded."}
         </p>
 
         <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">

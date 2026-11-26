@@ -64,19 +64,19 @@ def calculate_advisory_fit_score(
         ratio = round(float(rent_amount) / float(monthly_income), 4)
         if ratio <= 0.30:
             affordability = 35
-            affordability_context = "Within PBS HIES / UN-Habitat 30% comfort band"
+            affordability_context = "Comfortable rent-to-income ratio (30% or less)"
         elif ratio <= 0.40:
             affordability = 30
-            affordability_context = "Within SBP 40% Consumer Finance DBR cap"
+            affordability_context = "Safe income-to-rent ratio (under 40%)"
         elif ratio <= 0.50:
             affordability = 24
-            affordability_context = "Within SBP 50% conservative housing cap"
+            affordability_context = "Moderate rent-to-income ratio (40%–50%)"
         elif ratio <= 0.65:
             affordability = 18
-            affordability_context = "Within SBP 65% Housing Finance regulatory ceiling"
+            affordability_context = "Higher rent-to-income ratio (50%–65%)"
         else:
             affordability = 12
-            affordability_context = "Above SBP 65% housing ceiling; confirm household/sponsor income"
+            affordability_context = "Rent is above 65% of monthly income; confirm household or sponsor support"
             advisory_notes.append(affordability_context)
 
     # 2. Identity Verification Readiness (25 pts max; live-updated by Module 4)
@@ -283,17 +283,63 @@ def _hydrate_applications(
         aid = str(v["application_id"])
         verif_map.setdefault(aid, []).append(VerificationSummaryOut.model_validate(v))
 
+    # Fetch any linked lease created from these applications so UI can link directly
+    lease_map: dict[str, tuple[str, str]] = {}
+    if app_ids:
+        try:
+            l_rows = (
+                sb.table("leases")
+                .select("id,application_id,status")
+                .in_("application_id", app_ids)
+                .execute()
+            ).data or []
+            for lr in l_rows:
+                if lr.get("application_id"):
+                    lease_map[str(lr["application_id"])] = (
+                        str(lr["id"]),
+                        str(lr.get("status") or ""),
+                    )
+        except Exception:
+            pass
+
     hydrated: list[ApplicationOut] = []
     for row in app_rows:
         aid = str(row["id"])
+        app_verifs = verif_map.get(aid, [])
+        breakdown = dict(row.get("score_breakdown") or {})
+
+        # Keep verification_label synchronized with actual uploaded CNIC verification rows
+        cnic_by_type = {
+            v.document_type: v
+            for v in app_verifs
+            if v.document_type in ("cnic_front", "cnic_back")
+        }
+        front_v = cnic_by_type.get("cnic_front")
+        back_v = cnic_by_type.get("cnic_back")
+        if any(v.status == "rejected" or (v.is_cnic_expired and v.status != "verified") for v in cnic_by_type.values()):
+            breakdown["verification_label"] = "CNIC Rejected / Expired"
+        elif front_v and back_v and front_v.status == "verified" and back_v.status == "verified":
+            breakdown["verification_label"] = "CNIC Verified"
+        elif any(v.status == "flagged" for v in cnic_by_type.values()):
+            breakdown["verification_label"] = "Needs Visual Check"
+        elif front_v and front_v.status == "verified":
+            breakdown["verification_label"] = "CNIC Front Verified · Back Pending"
+        elif back_v and back_v.status == "verified":
+            breakdown["verification_label"] = "CNIC Back Verified · Front Pending"
+        elif not breakdown.get("verification_label"):
+            breakdown["verification_label"] = "Pending Upload"
+
+        linked_lease = lease_map.get(aid)
         enriched = {
             **row,
             "move_in_date": str(row["move_in_date"]),
             "guarantors": row.get("guarantors") or [],
-            "score_breakdown": row.get("score_breakdown") or {},
+            "score_breakdown": breakdown,
             "property": prop_map.get(str(row["property_id"])),
             "applicant": applicant_map.get(str(row["applicant_id"])) if include_applicant else None,
-            "verifications": verif_map.get(aid, []),
+            "verifications": app_verifs,
+            "lease_id": linked_lease[0] if linked_lease else None,
+            "lease_status": linked_lease[1] if linked_lease else None,
         }
         hydrated.append(ApplicationOut.model_validate(enriched))
     return hydrated
@@ -490,21 +536,48 @@ def update_application_status(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Only the property owner can shortlist, accept, or reject an application.",
             )
-        if current_status == "withdrawn":
+        if current_status in ("withdrawn", "rejected"):
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail="Cannot update an application that the tenant has withdrawn.",
+                detail=f"Cannot transition an application that is already {current_status}.",
             )
+        if current_status == "accepted" and payload.status != "accepted":
+            linked_leases = (
+                sb.table("leases")
+                .select("id")
+                .eq("application_id", application_id)
+                .limit(1)
+                .execute()
+            ).data or []
+            if linked_leases:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="Cannot change status of an accepted application after a lease has been drafted.",
+                )
+            if payload.status == "shortlisted":
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="Cannot revert an accepted application back to shortlisted.",
+                )
 
     update_fields: dict[str, Any] = {"status": payload.status}
     if is_owner and payload.review_notes is not None:
         update_fields["review_notes"] = payload.review_notes
 
-    updated = (
-        sb.table("applications")
-        .update(update_fields)
-        .eq("id", application_id)
-        .execute()
-    )
+    try:
+        updated = (
+            sb.table("applications")
+            .update(update_fields)
+            .eq("id", application_id)
+            .execute()
+        )
+    except Exception as exc:
+        msg = str(exc).lower()
+        if "23505" in msg or "duplicate" in msg or "unique" in msg:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Another active application already exists for this tenant and property.",
+            ) from exc
+        raise
     row = (updated.data or [{**app_row, **update_fields}])[0]
     return _hydrate_applications(sb, [row], include_applicant=True)[0]

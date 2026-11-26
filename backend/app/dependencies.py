@@ -15,7 +15,7 @@ from typing import Any
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jwt import InvalidTokenError, PyJWKClient
+from jwt import InvalidTokenError, PyJWKClient, PyJWTError
 
 from app.config import get_settings
 from app.db import get_supabase_admin
@@ -23,6 +23,8 @@ from app.models.profile import AuthenticatedUser
 from app.services.profile_service import get_or_create_profile_and_roles
 
 _bearer_scheme = HTTPBearer(auto_error=False)
+
+ALLOWED_JWT_ALGORITHMS: frozenset[str] = frozenset({"HS256", "RS256", "ES256"})
 
 
 class SuspendedAccountError(Exception):
@@ -49,16 +51,22 @@ def decode_supabase_jwt(token: str) -> dict[str, Any]:
 
     try:
         header = jwt.get_unverified_header(token)
-    except InvalidTokenError as exc:
+    except PyJWTError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid authentication token.",
         ) from exc
 
-    alg = header.get("alg", "HS256")
+    raw_alg = header.get("alg")
+    if not isinstance(raw_alg, str) or raw_alg not in ALLOWED_JWT_ALGORITHMS:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Unsupported authentication token algorithm.",
+        )
+    alg = raw_alg
 
     try:
-        if alg.startswith("HS"):
+        if alg == "HS256":
             if not settings.supabase_jwt_secret:
                 raise HTTPException(
                     status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -67,7 +75,7 @@ def decode_supabase_jwt(token: str) -> dict[str, Any]:
             payload = jwt.decode(
                 token,
                 settings.supabase_jwt_secret,
-                algorithms=[alg],
+                algorithms=["HS256"],
                 options={"verify_aud": False},
             )
         else:
@@ -89,7 +97,7 @@ def decode_supabase_jwt(token: str) -> dict[str, Any]:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Authentication token has expired.",
         ) from exc
-    except InvalidTokenError as exc:
+    except (InvalidTokenError, PyJWTError) as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid authentication token.",
@@ -154,6 +162,27 @@ def get_current_user(
         account_status=profile.account_status,
         suspension_reason=profile.suspension_reason,
     )
+
+
+def get_optional_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
+) -> AuthenticatedUser | None:
+    """Resolve the current user if a valid Bearer token is present, else return `None`.
+
+    Used by public endpoints such as `GET /properties/{id}` that need to allow
+    owners, admins, or active-lease tenants to view non-active listings without
+    requiring authentication for public `active` listings.
+    """
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        return None
+    try:
+        return get_current_user(credentials)
+    except HTTPException as exc:
+        if exc.status_code == status.HTTP_401_UNAUTHORIZED:
+            return None
+        raise
+    except SuspendedAccountError:
+        return None
 
 
 def require_role(*allowed_roles: str) -> Callable[[AuthenticatedUser], AuthenticatedUser]:

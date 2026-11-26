@@ -16,6 +16,7 @@ import { JurisdictionSeal } from "@/components/properties/JurisdictionSeal";
 import { formatPKR } from "@/lib/api";
 import {
   AREA_UNIT_OPTIONS,
+  ELECTRICITY_METER_OPTIONS,
   METER_OPTIONS,
   OCCUPANCY_OPTIONS,
   PAKISTANI_AMENITIES,
@@ -73,7 +74,7 @@ export function StepSpecs({ register, errors, watch, setValue }: StepProps) {
 
         <div>
           <label htmlFor="occupancy_preference" className={LABEL_CLASS}>
-            Occupancy preference
+            Preferred tenants (Family / Bachelors / etc.)
           </label>
           <select
             id="occupancy_preference"
@@ -159,7 +160,7 @@ export function StepSpecs({ register, errors, watch, setValue }: StepProps) {
             {...register("electricity_meter")}
             className={INPUT_CLASS}
           >
-            {METER_OPTIONS.map((opt) => (
+            {ELECTRICITY_METER_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
@@ -329,7 +330,13 @@ export function StepLocation({
   );
 }
 
-export function StepTerms({ register, errors, watch, setValue }: StepProps) {
+export function StepTerms({
+  register,
+  errors,
+  watch,
+  setValue,
+  isEditMode = false,
+}: StepProps & { isEditMode?: boolean }) {
   const rentAmount = Number(watch("rent_amount") || 0);
   const securityMonths = Number(watch("security_deposit_months") || 0);
   const advanceMonths = Number(watch("advance_rent_months") || 0);
@@ -471,15 +478,22 @@ export function StepTerms({ register, errors, watch, setValue }: StepProps) {
         </div>
       </div>
 
-      <div>
-        <label htmlFor="status" className={LABEL_CLASS}>
-          Listing visibility
-        </label>
-        <select id="status" {...register("status")} className={INPUT_CLASS}>
-          <option value="active">Active (visible in public search and map)</option>
-          <option value="draft">Draft (only visible in your landlord workspace)</option>
-        </select>
-      </div>
+      {isEditMode ? (
+        <div>
+          <label htmlFor="status" className={LABEL_CLASS}>
+            Listing visibility
+          </label>
+          <select id="status" {...register("status")} className={INPUT_CLASS}>
+            <option value="active">Active (visible in public search and map)</option>
+            <option value="draft">Draft (only visible in your landlord workspace)</option>
+          </select>
+        </div>
+      ) : (
+        <p className="rounded-md border border-[#E6ECE8] bg-[#F7F8F6] px-3.5 py-2.5 text-xs text-[#4C5E56]">
+          Your listing will be saved privately as a draft first so you can upload
+          property photos in the next step before publishing it publicly.
+        </p>
+      )}
     </div>
   );
 }

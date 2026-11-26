@@ -40,6 +40,7 @@ from app.models.maintenance import (
     TicketDecisionRequest,
     VendorOut,
 )
+from app.services.file_validation import IMAGE_ONLY_MIMES, validate_uploaded_file
 from app.services.gemini_client import GeminiUnavailableError, generate_content_with_fallback
 from app.services.lease_service import _fetch_party_profile, _fetch_property_summary
 from app.services.legal_retriever import retrieve_statutes
@@ -48,6 +49,7 @@ from app.services.payment_service import sync_draft_settlement_maintenance
 from app.services.vault_service import (
     _assert_lease_participant,
     create_signed_storage_url,
+    create_signed_storage_urls,
     ensure_lease_chat_room,
     post_lease_chat_event,
 )
@@ -88,8 +90,8 @@ def rank_vendors(
             normalized_area and any(a.strip().lower() == normalized_area for a in areas)
         )
         exact_spec = 0 if (not specialty or str(row.get("specialty")) == specialty) else 1
-        rating = float(row.get("rating") or 4.0)
-        visit_fee = float(row.get("visit_fee_pkr") or 1000.0)
+        rating = float(row["rating"]) if row.get("rating") is not None else 4.0
+        visit_fee = float(row["visit_fee_pkr"]) if row.get("visit_fee_pkr") is not None else 1000.0
 
         out = VendorOut(
             id=str(row["id"]),
@@ -287,6 +289,29 @@ def _match_vendors_for_ticket(
     return rank_vendors(city_vendors, area_name=area_name, specialty=category, top_k=top_k)
 
 
+def _build_vendor_out(row: dict[str, Any], *, area_name: str | None) -> VendorOut:
+    """Hydrate a single `vendors` DB row directly without filtering by `is_available`."""
+    normalized_area = (area_name or "").strip().lower()
+    areas = [str(a) for a in (row.get("service_areas") or [])]
+    serves_area = bool(
+        normalized_area and any(a.strip().lower() == normalized_area for a in areas)
+    )
+    rating = float(row["rating"]) if row.get("rating") is not None else 4.0
+    visit_fee = float(row["visit_fee_pkr"]) if row.get("visit_fee_pkr") is not None else 1000.0
+    return VendorOut(
+        id=str(row["id"]),
+        name=str(row["name"]),
+        phone=str(row["phone"]),
+        specialty=row["specialty"],
+        city_id=int(row["city_id"]),
+        service_areas=areas,
+        visit_fee_pkr=visit_fee,
+        rating=rating,
+        is_available=bool(row.get("is_available", True)),
+        serves_property_area=serves_area,
+    )
+
+
 def _fetch_vendor_by_id(
     sb: Client,
     vendor_id: str | None,
@@ -298,8 +323,7 @@ def _fetch_vendor_by_id(
     rows = sb.table("vendors").select("*").eq("id", vendor_id).limit(1).execute().data or []
     if not rows:
         return None
-    ranked = rank_vendors(rows, area_name=area_name, top_k=1)
-    return ranked[0] if ranked else None
+    return _build_vendor_out(rows[0], area_name=area_name)
 
 
 def _hydrate_ticket(
@@ -311,27 +335,55 @@ def _hydrate_ticket(
     cited_clauses: list[CitedRepairClause] | None = None,
     cited_statutes: list[CitedRepairStatute] | None = None,
     matched_vendors: list[VendorOut] | None = None,
+    profiles_map: dict[str, dict[str, Any]] | None = None,
+    vendors_by_id: dict[str, VendorOut] | None = None,
+    city_vendors_raw: list[dict[str, Any]] | None = None,
+    signed_urls: dict[str, str] | None = None,
 ) -> MaintenanceTicketOut:
     photo_paths = [str(p) for p in (row.get("photo_paths") or [])]
-    photo_urls = [
-        url
-        for path in photo_paths
-        if (url := create_signed_storage_url(sb, CHAT_ATTACHMENTS_BUCKET, path))
-    ]
-    reporter = _fetch_party_profile(sb, str(row["reported_by"]))
-    rec_vendor = _fetch_vendor_by_id(sb, row.get("recommended_vendor_id"), area_name=area_name)
-    asgn_vendor = _fetch_vendor_by_id(sb, row.get("assigned_vendor_id"), area_name=area_name)
-    candidates = (
-        matched_vendors
-        if matched_vendors is not None
-        else _match_vendors_for_ticket(
+    if signed_urls is not None:
+        photo_urls = [signed_urls[path] for path in photo_paths if path in signed_urls]
+    else:
+        photo_urls = [
+            url
+            for path in photo_paths
+            if (url := create_signed_storage_url(sb, CHAT_ATTACHMENTS_BUCKET, path))
+        ]
+
+    reporter_id = str(row["reported_by"])
+    reporter = (
+        profiles_map.get(reporter_id, {"id": reporter_id})
+        if profiles_map is not None
+        else _fetch_party_profile(sb, reporter_id)
+    )
+
+    rec_id = str(row["recommended_vendor_id"]) if row.get("recommended_vendor_id") else None
+    asgn_id = str(row["assigned_vendor_id"]) if row.get("assigned_vendor_id") else None
+    if vendors_by_id is not None:
+        rec_vendor = vendors_by_id.get(rec_id) if rec_id else None
+        asgn_vendor = vendors_by_id.get(asgn_id) if asgn_id else None
+    else:
+        rec_vendor = _fetch_vendor_by_id(sb, rec_id, area_name=area_name)
+        asgn_vendor = _fetch_vendor_by_id(sb, asgn_id, area_name=area_name)
+
+    if matched_vendors is not None:
+        candidates = matched_vendors
+    elif city_vendors_raw is not None:
+        cat = row.get("category")
+        if cat and cat != "general":
+            spec_pool = [v for v in city_vendors_raw if str(v.get("specialty")) == cat]
+            pool = spec_pool if spec_pool else city_vendors_raw
+        else:
+            pool = city_vendors_raw
+        candidates = rank_vendors(pool, area_name=area_name, specialty=cat, top_k=3) if pool else []
+    else:
+        candidates = _match_vendors_for_ticket(
             sb,
             city_id=city_id,
             area_name=area_name,
             category=row.get("category"),
             top_k=3,
         )
-    )
 
     return MaintenanceTicketOut(
         id=str(row["id"]),
@@ -415,25 +467,21 @@ def create_maintenance_ticket(
     )
     folder_prefix = room_id or lease_id
     photo_paths: list[str] = []
-    for idx, (f_bytes, f_name, f_mime) in enumerate((photos or [])[:MAX_TICKET_PHOTOS]):
+    for idx, (f_bytes, f_name, _f_mime) in enumerate((photos or [])[:MAX_TICKET_PHOTOS]):
         if not f_bytes:
             continue
-        if len(f_bytes) > MAX_PHOTO_BYTES:
-            raise HTTPException(
-                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                detail="Repair photo exceeds the 10 MB limit.",
-            )
-        ext = Path(f_name or "repair.jpg").suffix.lower()
-        if ext not in ALLOWED_PHOTO_EXTS:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                detail="Repair photos must be PNG, JPG, JPEG, or WebP images.",
-            )
+        mime, ext = validate_uploaded_file(
+            f_bytes,
+            filename=f_name,
+            allowed_mimes=IMAGE_ONLY_MIMES,
+            max_bytes=MAX_PHOTO_BYTES,
+            label="Repair photo",
+        )
         path = f"{folder_prefix}/maintenance/{uuid.uuid4().hex[:10]}_{idx}{ext}"
         sb.storage.from_(CHAT_ATTACHMENTS_BUCKET).upload(
             path=path,
             file=f_bytes,
-            file_options={"content-type": f_mime or "image/jpeg", "upsert": "true"},
+            file_options={"content-type": mime, "upsert": "true"},
         )
         photo_paths.append(path)
 
@@ -543,6 +591,49 @@ def list_lease_tickets(
         .order("created_at", desc=True)
         .execute()
     ).data or []
+    if not rows:
+        return []
+
+    reporter_ids = list({str(r["reported_by"]) for r in rows if r.get("reported_by")})
+    profiles_map: dict[str, dict[str, Any]] = {}
+    if reporter_ids:
+        p_rows = (
+            sb.table("profiles")
+            .select("id,full_name")
+            .in_("id", reporter_ids)
+            .execute()
+        ).data or []
+        profiles_map = {str(p["id"]): p for p in p_rows}
+
+    referenced_vendor_ids = list(
+        {
+            str(vid)
+            for r in rows
+            for vid in (r.get("recommended_vendor_id"), r.get("assigned_vendor_id"))
+            if vid
+        }
+    )
+    vendors_by_id: dict[str, VendorOut] = {}
+    if referenced_vendor_ids:
+        v_rows = (
+            sb.table("vendors")
+            .select("*")
+            .in_("id", referenced_vendor_ids)
+            .execute()
+        ).data or []
+        vendors_by_id = {
+            str(v["id"]): _build_vendor_out(v, area_name=prop_summary.area_name)
+            for v in v_rows
+        }
+
+    city_vendors_raw = _fetch_city_vendors_raw(sb, city_id)
+    all_photo_paths = [
+        str(p)
+        for r in rows
+        for p in (r.get("photo_paths") or [])
+        if p
+    ]
+    signed_urls = create_signed_storage_urls(sb, CHAT_ATTACHMENTS_BUCKET, all_photo_paths)
 
     return [
         _hydrate_ticket(
@@ -550,6 +641,10 @@ def list_lease_tickets(
             row,
             city_id=city_id,
             area_name=prop_summary.area_name,
+            profiles_map=profiles_map,
+            vendors_by_id=vendors_by_id,
+            city_vendors_raw=city_vendors_raw,
+            signed_urls=signed_urls,
         )
         for row in rows
     ]
@@ -655,6 +750,19 @@ def decide_maintenance_ticket(
             )
         updates = {"status": "in_progress"}
         if payload.assigned_vendor_id:
+            v_check = (
+                sb.table("vendors")
+                .select("id")
+                .eq("id", payload.assigned_vendor_id)
+                .limit(1)
+                .execute()
+                .data
+            )
+            if not v_check:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Selected technician was not found in the verified catalog.",
+                )
             updates["assigned_vendor_id"] = payload.assigned_vendor_id
         chat_message = "Maintenance work is now in progress."
 

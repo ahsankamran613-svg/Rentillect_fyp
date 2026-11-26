@@ -85,12 +85,39 @@ def get_or_create_profile_and_roles(
         if not fallback_name:
             fallback_name = "Rentillect User"
 
-        inserted = (
-            sb.table("profiles")
-            .insert({"id": user_id, "full_name": fallback_name[:150]})
-            .execute()
-        )
-        profile_row = (inserted.data or [{"id": user_id, "full_name": fallback_name}])[0]
+        payload = {"id": user_id, "full_name": fallback_name[:150]}
+        table_client = sb.table("profiles")
+        if hasattr(table_client, "upsert"):
+            try:
+                inserted = table_client.upsert(
+                    payload,
+                    on_conflict="id",
+                    ignore_duplicates=True,
+                ).execute()
+            except TypeError:
+                inserted = table_client.upsert(payload, on_conflict="id").execute()
+            if inserted.data:
+                profile_row = inserted.data[0]
+            else:
+                refetch = (
+                    sb.table("profiles").select("*").eq("id", user_id).limit(1).execute().data
+                    or []
+                )
+                profile_row = refetch[0] if refetch else payload
+        else:
+            try:
+                inserted = table_client.insert(payload).execute()
+                profile_row = (inserted.data or [payload])[0]
+            except Exception as exc:
+                msg = str(exc).lower()
+                if "23505" in msg or "duplicate" in msg or "unique" in msg:
+                    refetch = (
+                        sb.table("profiles").select("*").eq("id", user_id).limit(1).execute().data
+                        or []
+                    )
+                    profile_row = refetch[0] if refetch else payload
+                else:
+                    raise
 
     roles = get_user_roles(sb, user_id)
 

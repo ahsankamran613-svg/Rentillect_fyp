@@ -34,6 +34,7 @@ logger = logging.getLogger(__name__)
 # Threshold below which a PDF page is treated as a scanned/photographed stamp paper
 SCANNED_PAGE_CHAR_THRESHOLD = 50
 OCR_RENDER_DPI = 200
+MAX_PDF_PAGES = 30
 
 # Matches numbered lease clauses like "1. RENT:", "Clause 3 - Security Deposit", "4) Utilities"
 _CLAUSE_START_RE = re.compile(
@@ -72,11 +73,19 @@ def extract_pages_from_pdf(pdf_bytes: bytes) -> tuple[list[tuple[int, str]], int
 
     Returns `(pages, ocr_pages_count)`.
     """
-    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+    try:
+        doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+    except (pymupdf.FileDataError, RuntimeError, ValueError) as exc:
+        raise ValueError("The uploaded lease PDF is corrupted or cannot be parsed.") from exc
+
     pages: list[tuple[int, str]] = []
     ocr_count = 0
 
     try:
+        if len(doc) > MAX_PDF_PAGES:
+            raise ValueError(
+                f"Lease PDF has {len(doc)} pages, exceeding the maximum supported limit of {MAX_PDF_PAGES} pages."
+            )
         for idx, page in enumerate(doc):
             page_num = idx + 1
             text = (page.get_text("text") or "").strip()
@@ -217,12 +226,11 @@ def ingest_lease_pdf(
     ]
     embeddings = embed_texts(texts_to_embed, mode="passage")
 
-    # Replace existing clauses for idempotent re-ingestion & invalidate stale AI caches
+    # Upsert clauses atomically by `(lease_id, clause_index)` so concurrent ingestions
+    # never collide on UNIQUE(lease_id, clause_index), then prune excess trailing rows.
     sb = get_supabase_admin()
     if sb is None:
         raise RuntimeError("Database client is not configured.")
-    sb.table("lease_clauses").delete().eq("lease_id", lease_id).execute()
-    sb.table("lease_ai_analyses").delete().eq("lease_id", lease_id).execute()
 
     rows = [
         {
@@ -235,7 +243,20 @@ def ingest_lease_pdf(
         }
         for c, emb in zip(scrubbed_clauses, embeddings)
     ]
-    sb.table("lease_clauses").insert(rows).execute()
+
+    try:
+        sb.table("lease_clauses").upsert(rows, on_conflict="lease_id,clause_index").execute()
+    except (TypeError, ValueError):
+        # Compatibility fallback for in-memory test doubles that only accept single-row dicts
+        for row in rows:
+            sb.table("lease_clauses").upsert(row, on_conflict="lease_id,clause_index").execute()
+
+    # Prune any leftover clauses with higher indices from a previously longer document
+    prune_query = sb.table("lease_clauses").delete().eq("lease_id", lease_id)
+    if hasattr(prune_query, "gt"):
+        prune_query.gt("clause_index", len(rows)).execute()
+
+    sb.table("lease_ai_analyses").delete().eq("lease_id", lease_id).execute()
 
     return LeaseIngestResponse(
         lease_id=lease_id,

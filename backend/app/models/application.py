@@ -205,6 +205,8 @@ class ApplicationOut(BaseModel):
     property: ApplicationPropertySummary | None = None
     applicant: ApplicantProfileSummary | None = None
     verifications: list[VerificationSummaryOut] = Field(default_factory=list)
+    lease_id: str | None = None
+    lease_status: str | None = None
 
     created_at: str | None = None
     updated_at: str | None = None

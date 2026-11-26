@@ -33,6 +33,7 @@ import {
   formatLeaseDate,
   LEASE_STATUS_META,
 } from "@/lib/leaseMeta";
+import { formatPropertyLocation } from "@/lib/propertyMeta";
 import type { LeaseDetail } from "@/types";
 import { SmartLeaseAITab } from "@/components/lease-ai/SmartLeaseAITab";
 import { MaintenanceTab } from "@/components/maintenance/MaintenanceTab";
@@ -163,13 +164,11 @@ export function LeaseWorkspace({
             </h1>
 
             <p className="text-sm text-[#4C5E56]">
-              {[
+              {formatPropertyLocation(
                 lease.property?.street_address,
                 lease.property?.area_name,
-                lease.property?.city_name,
-              ]
-                .filter(Boolean)
-                .join(", ") || "Pakistan"}
+                lease.property?.city_name
+              )}
             </p>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-1 text-xs text-[#3e5048]">
@@ -196,15 +195,15 @@ export function LeaseWorkspace({
           {/* Right 4 Columns: Statutory Seal & Compliance Progress Meter */}
           <div className="lg:col-span-4 space-y-3 lg:border-l lg:border-[#E6ECE8] lg:pl-6">
             <div className="space-y-1">
-              <p className="text-xs text-[#4C5E56]">Governing statute</p>
+              <p className="text-xs text-[#4C5E56]">Applicable rent law</p>
               <JurisdictionSeal jurisdiction={lease.jurisdiction} />
             </div>
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#4C5E56]">Statutory compliance</span>
+                <span className="text-[#4C5E56]">Legal checklist</span>
                 <span className="font-semibold tabular-nums text-[#0F3D2E]">
-                  {lease.compliance_completed}/{lease.compliance_total} steps
+                  {lease.compliance_completed} of {lease.compliance_total} done
                 </span>
               </div>
               <div className="h-2 w-full rounded-full bg-[#E6ECE8] overflow-hidden">
@@ -220,7 +219,7 @@ export function LeaseWorkspace({
               className="inline-flex items-center gap-1.5 rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 text-xs font-medium text-[#13201B] hover:border-[#0F3D2E] hover:text-[#0F3D2E]"
             >
               <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-              Open tenancy chat
+              Open messages
             </Link>
           </div>
         </div>
@@ -230,7 +229,8 @@ export function LeaseWorkspace({
           <div className="bg-[#F7F8F6] px-5 py-3">
             <p className="text-xs text-[#4C5E56]">Monthly rent</p>
             <p className="font-heading text-base font-semibold tabular-nums text-[#13201B]">
-              {formatPKR(lease.monthly_rent)}
+              {formatPKR(lease.monthly_rent)}{" "}
+              <span className="text-xs font-normal text-[#4C5E56]">/ month</span>
             </p>
           </div>
           <div className="bg-[#F7F8F6] px-5 py-3">
@@ -246,9 +246,9 @@ export function LeaseWorkspace({
             </p>
           </div>
           <div className="bg-[#F7F8F6] px-5 py-3">
-            <p className="text-xs text-[#4C5E56]">Notice &amp; renewal</p>
+            <p className="text-xs text-[#4C5E56]">Notice &amp; yearly increase</p>
             <p className="font-heading text-base font-semibold tabular-nums text-[#13201B]">
-              {lease.notice_period_days}d / +{lease.annual_increment_pct}%
+              {lease.notice_period_days}-day notice · +{lease.annual_increment_pct}%
             </p>
           </div>
         </div>
@@ -261,9 +261,9 @@ export function LeaseWorkspace({
         </div>
       )}
 
-      {/* Architectural 5-Tab Navigation Bar (scrollable on 375px mobile) */}
+      {/* Architectural 5-Tab Navigation Bar */}
       <div
-        className="flex gap-1 overflow-x-auto border-b border-[#D5DED8] pb-px"
+        className="flex flex-wrap sm:flex-nowrap gap-1 overflow-x-auto no-scrollbar border-b border-[#D5DED8]"
         role="tablist"
         aria-label="Lease workspace sections"
       >
@@ -273,11 +273,13 @@ export function LeaseWorkspace({
           return (
             <button
               key={tab.key}
+              id={`lease-tab-${tab.key}`}
               type="button"
               role="tab"
               aria-selected={active}
+              aria-controls={`lease-panel-${tab.key}`}
               onClick={() => setActiveTab(tab.key)}
-              className={`-mb-px inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-xs font-medium transition-colors ${
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-xs font-medium transition-colors ${
                 active
                   ? "border-[#0F3D2E] text-[#0F3D2E]"
                   : "border-transparent text-[#4C5E56] hover:text-[#13201B]"
@@ -302,46 +304,52 @@ export function LeaseWorkspace({
       </div>
 
       {/* Active Tab Surface */}
-      {activeTab === "agreement" && (
-        <LeaseAgreementVaultTab
-          lease={lease}
-          currentUserId={currentUserId}
-          isLandlord={isLandlord}
-          onRefresh={onRefresh}
-          onBanner={setBanner}
-          onOpenAiTab={() => setActiveTab("ai")}
-        />
-      )}
+      <div
+        role="tabpanel"
+        id={`lease-panel-${activeTab}`}
+        aria-labelledby={`lease-tab-${activeTab}`}
+      >
+        {activeTab === "agreement" && (
+          <LeaseAgreementVaultTab
+            lease={lease}
+            currentUserId={currentUserId}
+            isLandlord={isLandlord}
+            onRefresh={onRefresh}
+            onBanner={setBanner}
+            onOpenAiTab={() => setActiveTab("ai")}
+          />
+        )}
 
-      {activeTab === "compliance" && (
-        <ComplianceChecklistTab
-          lease={lease}
-          onRefresh={onRefresh}
-          onBanner={setBanner}
-        />
-      )}
+        {activeTab === "compliance" && (
+          <ComplianceChecklistTab
+            lease={lease}
+            onRefresh={onRefresh}
+            onBanner={setBanner}
+          />
+        )}
 
-      {activeTab === "ai" && (
-        <SmartLeaseAITab lease={lease} onBanner={setBanner} />
-      )}
+        {activeTab === "ai" && (
+          <SmartLeaseAITab lease={lease} onBanner={setBanner} />
+        )}
 
-      {activeTab === "payments" && (
-        <RentHandoverTab
-          lease={lease}
-          currentUserId={currentUserId}
-          isLandlord={isLandlord}
-          onRefreshLease={onRefresh}
-          onBanner={setBanner}
-        />
-      )}
+        {activeTab === "payments" && (
+          <RentHandoverTab
+            lease={lease}
+            currentUserId={currentUserId}
+            isLandlord={isLandlord}
+            onRefreshLease={onRefresh}
+            onBanner={setBanner}
+          />
+        )}
 
-      {activeTab === "maintenance" && (
-        <MaintenanceTab
-          lease={lease}
-          isLandlord={isLandlord}
-          onBanner={setBanner}
-        />
-      )}
+        {activeTab === "maintenance" && (
+          <MaintenanceTab
+            lease={lease}
+            isLandlord={isLandlord}
+            onBanner={setBanner}
+          />
+        )}
+      </div>
     </div>
   );
 }

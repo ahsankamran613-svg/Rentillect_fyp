@@ -71,12 +71,12 @@ export function EscalateDisputeModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#13201B]/45 p-4"
+      className="!mt-0 fixed inset-0 z-50 flex items-center justify-center bg-[#13201B]/45 p-4 sm:p-6 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="escalate-dispute-title"
     >
-      <div className="w-full max-w-lg rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
+      <div className="mx-auto w-full max-w-lg rounded-lg border border-[#D5DED8] bg-white shadow-lg overflow-hidden">
         <div className="flex items-center justify-between border-b border-[#E6ECE8] px-5 py-4">
           <div className="flex items-center gap-2.5">
             <Scale className="h-4 w-4 text-[#B45309]" aria-hidden="true" />
@@ -85,10 +85,10 @@ export function EscalateDisputeModal({
                 id="escalate-dispute-title"
                 className="font-heading text-base font-semibold text-[#13201B]"
               >
-                Escalate to platform mediation
+                Request Help / Mediation
               </h2>
               <p className="text-xs text-[#4C5E56]">
-                {room.property_title || "Tenancy thread"} with{" "}
+                {room.property_title || "Tenancy chat"} with{" "}
                 {room.counterparty.full_name}
               </p>
             </div>
@@ -96,7 +96,7 @@ export function EscalateDisputeModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close escalation dialog"
+            aria-label="Close help dialog"
             className="rounded-md p-1.5 text-[#4C5E56] hover:bg-[#F7F8F6] hover:text-[#13201B]"
           >
             <X className="h-4 w-4" />
@@ -109,7 +109,7 @@ export function EscalateDisputeModal({
               htmlFor="dispute-category"
               className="block text-xs font-semibold text-[#13201B]"
             >
-              Dispute category
+              Issue category
             </label>
             <select
               id="dispute-category"
@@ -133,14 +133,14 @@ export function EscalateDisputeModal({
               htmlFor="dispute-description"
               className="block text-xs font-semibold text-[#13201B]"
             >
-              Statement of dispute
+              Explain the issue
             </label>
             <textarea
               id="dispute-description"
               rows={4}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Summarize the contested amount, clause, or date so the mediator can verify against your evidence packet."
+              placeholder="Explain the amount, agreement term, or date in dispute so our mediation team can check your record."
               className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-sm text-[#13201B] leading-relaxed focus:border-[#0F3D2E] focus:outline-none"
             />
           </div>
@@ -154,11 +154,11 @@ export function EscalateDisputeModal({
             />
             <span>
               <strong className="font-semibold">
-                Compile and attach Chronological Evidence PDF
+                Attach full rent, repair &amp; chat record (PDF)
               </strong>
               <span className="block text-[#4C5E56] mt-0.5">
-                Includes lease terms, statutory checklist status, rent payment
-                ledger, maintenance history, and timestamped chat archive.
+                Includes agreement terms, legal checklist status, rent payment
+                history, repair tickets, and chat messages.
               </span>
             </span>
           </label>

@@ -106,6 +106,21 @@ def test_pii_scrubber_preserves_jurisdiction_and_redacts_party_names() -> None:
     assert "Rawalpindi Cantt" in res.anonymized_text
 
 
+def test_pii_scrubber_does_not_corrupt_h_words_and_scrubs_street_number() -> None:
+    """Words like Hameed/Handover must stay intact while 'Street 24' is scrubbed."""
+    raw = (
+        "Landlord Chaudhry Abdul Hameed agrees to Handover keys at "
+        "House No. 18-B, Street 24, Sector F-10/3, Islamabad upon handover."
+    )
+    res = scrub_pii(raw)
+    assert "Hameed" in res.anonymized_text
+    assert "Handover" in res.anonymized_text
+    assert "handover" in res.anonymized_text
+    assert "18-B" not in res.anonymized_text
+    assert "Street 24" not in res.anonymized_text
+    assert "Sector F-10/3, Islamabad" in res.anonymized_text
+
+
 def test_split_into_clauses_numbered_agreement() -> None:
     """Numbered Pakistani tenancy clauses retain headings and page numbers."""
     pages = [
@@ -442,21 +457,23 @@ def _seed_ai_db(jurisdiction: str = "punjab") -> _InMemoryLeaseAISupabase:
 
 
 @pytest.mark.parametrize(
-    ("user_id", "roles", "expected_status"),
+    ("user_id", "roles", "has_dispute", "expected_status"),
     [
-        ("landlord-1", ["landlord"], 200),
-        ("tenant-1", ["tenant"], 200),
-        ("admin-1", ["admin"], 200),
-        ("intruder-99", ["tenant"], 403),
+        ("landlord-1", ["landlord"], False, 200),
+        ("tenant-1", ["tenant"], False, 200),
+        ("admin-1", ["admin"], False, 403),
+        ("admin-1", ["admin"], True, 200),
+        ("intruder-99", ["tenant"], False, 403),
     ],
 )
 def test_ai_state_endpoint_authorization_and_zero_llm_cost(
     monkeypatch: pytest.MonkeyPatch,
     user_id: str,
     roles: list[str],
+    has_dispute: bool,
     expected_status: int,
 ) -> None:
-    """`GET /leases/{id}/ai/state` enforces party/admin RBAC and hydrates without LLM calls."""
+    """`GET /leases/{id}/ai/state` enforces party/dispute-admin RBAC and hydrates without LLM calls."""
     from fastapi.testclient import TestClient
 
     from app.dependencies import get_current_user
@@ -464,6 +481,10 @@ def test_ai_state_endpoint_authorization_and_zero_llm_cost(
     from app.services import lease_analyzer
 
     fake_db = _seed_ai_db("punjab")
+    if has_dispute:
+        fake_db._tables["disputes"] = [
+            {"id": "disp-1", "lease_id": "lease-1", "status": "open"}
+        ]
     monkeypatch.setattr(lease_analyzer, "get_supabase_admin", lambda: fake_db)
     app.dependency_overrides[get_current_user] = lambda: _make_auth_user(user_id, roles)
 

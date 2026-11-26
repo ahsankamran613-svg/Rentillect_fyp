@@ -9,10 +9,13 @@ automatic `notice_card` insertion into the lease's chat room.
 
 from __future__ import annotations
 
+import logging
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 import uuid
+
+logger = logging.getLogger(__name__)
 
 from fastapi import HTTPException, status
 from supabase import Client
@@ -23,6 +26,7 @@ from app.models.lease import (
     VaultDocCategory,
     VaultDocumentOut,
 )
+from app.services.file_validation import PDF_AND_IMAGE_MIMES, validate_uploaded_file
 from app.services.pdf_generator import (
     generate_notice_to_vacate_pdf,
     generate_police_registration_sheet_pdf,
@@ -46,13 +50,69 @@ def create_signed_storage_url(
     """Create a short-lived signed URL for a private Supabase Storage object."""
     if not storage_path:
         return None
-    try:
-        res = sb.storage.from_(bucket).create_signed_url(storage_path, ttl_seconds)
-        if isinstance(res, dict):
-            return res.get("signedURL") or res.get("signedUrl") or res.get("signed_url")
-        return getattr(res, "signed_url", None) or getattr(res, "signedURL", None)
-    except Exception:
-        return None
+    for attempt in range(2):
+        try:
+            res = sb.storage.from_(bucket).create_signed_url(storage_path, ttl_seconds)
+            if isinstance(res, dict):
+                url = res.get("signedURL") or res.get("signedUrl") or res.get("signed_url")
+            else:
+                url = getattr(res, "signed_url", None) or getattr(res, "signedURL", None)
+            if url:
+                return url
+        except Exception as exc:
+            if attempt == 1:
+                logger.warning(
+                    "Failed to create signed URL for %s/%s: %s",
+                    bucket,
+                    storage_path,
+                    exc,
+                )
+    return None
+
+
+def create_signed_storage_urls(
+    sb: Client,
+    bucket: str,
+    storage_paths: list[str | None],
+    ttl_seconds: int = SIGNED_URL_TTL_SECONDS,
+) -> dict[str, str]:
+    """Batch-create short-lived signed URLs for multiple private storage paths."""
+    unique_paths = list(dict.fromkeys(str(p) for p in storage_paths if p))
+    if not unique_paths:
+        return {}
+
+    bucket_client = sb.storage.from_(bucket)
+    batch_fn = getattr(bucket_client, "create_signed_urls", None)
+    if callable(batch_fn) and len(unique_paths) > 1:
+        try:
+            res = batch_fn(unique_paths, ttl_seconds)
+            if isinstance(res, list):
+                signed_map: dict[str, str] = {}
+                for idx, item in enumerate(res):
+                    if not isinstance(item, dict):
+                        continue
+                    url = (
+                        item.get("signedURL")
+                        or item.get("signedUrl")
+                        or item.get("signed_url")
+                    )
+                    path_key = str(
+                        item.get("path")
+                        or (unique_paths[idx] if idx < len(unique_paths) else "")
+                    )
+                    if path_key and url:
+                        signed_map[path_key] = str(url)
+                if signed_map:
+                    return signed_map
+        except Exception as exc:
+            logger.warning("Batch create_signed_urls fallback for %s: %s", bucket, exc)
+
+    result: dict[str, str] = {}
+    for p in unique_paths:
+        url = create_signed_storage_url(sb, bucket, p, ttl_seconds=ttl_seconds)
+        if url:
+            result[p] = url
+    return result
 
 
 def _assert_lease_participant(
@@ -73,17 +133,28 @@ def _assert_lease_participant(
     return lease
 
 
-def _hydrate_vault_row(sb: Client, row: dict[str, Any]) -> VaultDocumentOut:
+def _hydrate_vault_row(
+    sb: Client,
+    row: dict[str, Any],
+    *,
+    signed_urls: dict[str, str] | None = None,
+) -> VaultDocumentOut:
     """Attach a 5-minute signed URL to a `vault_documents` DB row."""
+    path = str(row["storage_path"])
+    url = (
+        signed_urls.get(path)
+        if signed_urls is not None
+        else create_signed_storage_url(sb, VAULT_BUCKET, path)
+    )
     return VaultDocumentOut(
         id=str(row["id"]),
         lease_id=str(row["lease_id"]),
         uploaded_by=str(row["uploaded_by"]),
         category=row["category"],
         title=str(row["title"]),
-        storage_path=str(row["storage_path"]),
+        storage_path=path,
         metadata=row.get("metadata") or {},
-        signed_url=create_signed_storage_url(sb, VAULT_BUCKET, str(row["storage_path"])),
+        signed_url=url,
         created_at=str(row["created_at"]) if row.get("created_at") else None,
     )
 
@@ -103,7 +174,12 @@ def list_vault_documents(
         .order("created_at", desc=True)
         .execute()
     ).data or []
-    return [_hydrate_vault_row(sb, row) for row in rows]
+    signed_urls = create_signed_storage_urls(
+        sb,
+        VAULT_BUCKET,
+        [str(r["storage_path"]) for r in rows if r.get("storage_path")],
+    )
+    return [_hydrate_vault_row(sb, row, signed_urls=signed_urls) for row in rows]
 
 
 def upload_vault_document(
@@ -127,25 +203,13 @@ def upload_vault_document(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Document title is required.",
         )
-    if not file_bytes:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Uploaded file is empty.",
-        )
-    if len(file_bytes) > MAX_VAULT_FILE_BYTES:
-        raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail="Vault document exceeds the 15 MB limit.",
-        )
-
-    ext = Path(filename or "document.pdf").suffix.lower()
-    if ext not in ALLOWED_VAULT_EXTENSIONS:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Unsupported file type. Upload a PDF, PNG, JPG, or WebP document.",
-        )
-
-    mime = content_type or ("application/pdf" if ext == ".pdf" else "image/jpeg")
+    mime, ext = validate_uploaded_file(
+        file_bytes,
+        filename=filename,
+        allowed_mimes=PDF_AND_IMAGE_MIMES,
+        max_bytes=MAX_VAULT_FILE_BYTES,
+        label="Vault document",
+    )
     storage_path = f"{lease_id}/{category}_{uuid.uuid4().hex[:10]}{ext}"
 
     sb.storage.from_(VAULT_BUCKET).upload(
@@ -353,11 +417,17 @@ def generate_lease_notice(
             "reason": payload.reason,
         }
     else:
+        if sender_role != "landlord":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Only the lease landlord can issue a formal Lease Renewal Offer.",
+            )
         renewal_months = payload.renewal_months or duration_months or 11
+        raw_inc = lease.get("annual_increment_pct")
         increment_pct = (
             payload.proposed_increment_pct
             if payload.proposed_increment_pct is not None
-            else float(lease.get("annual_increment_pct") or 10.0)
+            else (10.0 if raw_inc is None else float(raw_inc))
         )
         current_rent = float(lease.get("monthly_rent") or 0)
         proposed_rent = round(current_rent * (1.0 + increment_pct / 100.0), 2)

@@ -47,6 +47,7 @@ from supabase import Client, create_client
 ROOT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT_DIR / "backend"))
 
+from app.services.application_service import calculate_advisory_fit_score  # noqa: E402
 from app.services.compliance_service import seed_compliance_checklist  # noqa: E402
 from app.services.pdf_generator import (  # noqa: E402
     generate_dispute_evidence_pdf,
@@ -637,7 +638,7 @@ def _build_area_listing_spec(
         "electricity_meter": elec,
         "gas_meter": gas,
         "amenities": amenities,
-        "street_address": f"House/Unit {(idx * 7) % 88 + 5}, Street {(idx % 19) + 1}, {area_name}",
+        "street_address": f"House/Unit {(idx * 7) % 88 + 5}, Street {(idx % 19) + 1}",
         "owner_key": owner_key,
     }
 
@@ -676,7 +677,7 @@ def seed_50_listings(
             "security_deposit_months": 2,
             "advance_rent_months": 1,
             "society_maintenance_fee": 4000,
-            "street_address": f"Plot {21 + extra_idx * 4}, Main Boulevard, {area['name']}",
+            "street_address": f"Plot {21 + extra_idx * 4}, Main Boulevard",
             "description": (
                 f"Prime {extra['title']} with verified documentation, reliable utilities, "
                 f"and instant Rentillect 11-month Kiraya Nama & compliance support."
@@ -780,6 +781,20 @@ def seed_pending_applicant_on_cantt(
             "relation": "Senior Colleague",
         },
     ]
+    verified_cnic_stub = [
+        {"document_type": "cnic_front", "status": "verified", "is_cnic_expired": False},
+        {"document_type": "cnic_back", "status": "verified", "is_cnic_expired": False},
+    ]
+    cantt_score, cantt_breakdown = calculate_advisory_fit_score(
+        rent_amount=float(cantt_prop["rent_amount"]),
+        monthly_income=480000,
+        occupancy_preference=str(cantt_prop.get("occupancy_preference") or "family_only"),
+        occupancy_type="family",
+        income_source="salaried",
+        employer_or_institution="Systems Limited Pakistan",
+        guarantors=guarantors,
+        verifications=verified_cnic_stub,
+    )
     app_row = (
         sb.table("applications")
         .insert(
@@ -797,14 +812,8 @@ def seed_pending_applicant_on_cantt(
                 "intended_months": 11,
                 "guarantors": guarantors,
                 "additional_notes": "Relocating to Rawalpindi Cantt with spouse and two school-going children.",
-                "match_score": 95,
-                "score_breakdown": {
-                    "affordability": 35,
-                    "verification": 25,
-                    "refs_proof": 20,
-                    "occupancy_fit": 20,
-                    "rent_to_income_pct": 30.2,
-                },
+                "match_score": cantt_score,
+                "score_breakdown": cantt_breakdown.model_dump(),
             }
         )
         .execute()
@@ -901,7 +910,21 @@ def seed_showcase_tenancy(
         },
     ]
 
-    # 1. Accepted Application
+    # 1. Accepted Application + Verified CNIC Front & Back Documents
+    verified_cnic_stub = [
+        {"document_type": "cnic_front", "status": "verified", "is_cnic_expired": False},
+        {"document_type": "cnic_back", "status": "verified", "is_cnic_expired": False},
+    ]
+    showcase_score, showcase_breakdown = calculate_advisory_fit_score(
+        rent_amount=float(showcase_prop["rent_amount"]),
+        monthly_income=420000,
+        occupancy_preference=str(showcase_prop.get("occupancy_preference") or "family_only"),
+        occupancy_type="family",
+        income_source="salaried",
+        employer_or_institution="Jazz Digital Pakistan",
+        guarantors=guarantors,
+        verifications=verified_cnic_stub,
+    )
     app_row = (
         sb.table("applications")
         .insert(
@@ -918,19 +941,71 @@ def seed_showcase_tenancy(
                 "move_in_date": start_date.isoformat(),
                 "intended_months": 11,
                 "guarantors": guarantors,
-                "match_score": 96,
-                "score_breakdown": {
-                    "affordability": 35,
-                    "verification": 25,
-                    "refs_proof": 20,
-                    "occupancy_fit": 20,
-                    "rent_to_income_pct": 27.4,
-                },
+                "match_score": showcase_score,
+                "score_breakdown": showcase_breakdown.model_dump(),
             }
         )
         .execute()
         .data[0]
     )
+
+    for doc_type, headline, lines in [
+        (
+            "cnic_front",
+            "NADRA PAKISTAN — SMART NATIONAL IDENTITY CARD (DEMO)",
+            [
+                f"Name: {tenant['full_name']}",
+                f"Father Name: {tenant['father_or_husband_name']}",
+                f"Identity Number: {tenant['cnic']}",
+                "Date of Birth: 22-03-1993   |   Date of Expiry: 22-03-2033",
+                "Gender: F   |   Country of Stay: Pakistan",
+            ],
+        ),
+        (
+            "cnic_back",
+            "NADRA PAKISTAN — PERMANENT ADDRESS RECORD (DEMO)",
+            [
+                f"Identity Number: {tenant['cnic']}",
+                f"Permanent Address: {tenant['permanent_address']}",
+                "District: Rawalpindi   |   Tehsil: Rawalpindi",
+                "Issuing Authority: NADRA Registrar General",
+            ],
+        ),
+    ]:
+        png_bytes = _make_sample_document_png(headline, lines)
+        storage_path = f"{tenant['id']}/{app_row['id']}/{doc_type}.png"
+        _upload_storage_bytes(sb, "verification-docs", storage_path, png_bytes, "image/png")
+        sb.table("tenant_verifications").insert(
+            {
+                "application_id": app_row["id"],
+                "tenant_id": tenant["id"],
+                "document_type": doc_type,
+                "storage_path": storage_path,
+                "quality_passed": True,
+                "blur_score": 418.4,
+                "glare_score": 0.011,
+                "quality_issues": [],
+                "ocr_engine": "gemini_vision",
+                "extracted_data": {
+                    "full_name": tenant["full_name"],
+                    "father_or_husband_name": tenant["father_or_husband_name"],
+                    "cnic_number": tenant["cnic"],
+                    "date_of_birth": "1993-03-22",
+                    "date_of_expiry": "2033-03-22",
+                    "permanent_address": tenant["permanent_address"],
+                    "confidence": 0.98,
+                },
+                "is_cnic_expired": False,
+                "extraction_confidence": 0.98,
+                "cross_ref_scores": {
+                    "name_ratio": 100.0,
+                    "cnic_exact": 100.0,
+                    "father_name_ratio": 100.0,
+                    "overall": 100.0,
+                },
+                "status": "verified",
+            }
+        ).execute()
 
     # 2. Active 11-Month Lease
     monthly_rent = float(showcase_prop["rent_amount"])
@@ -1024,7 +1099,7 @@ def seed_showcase_tenancy(
         f"({ingest_res.total_pii_redactions} PII redactions) into `lease_clauses`."
     )
 
-    # 5. Islamabad Jurisdiction Compliance Checklist (3/5 completed)
+    # 5. Islamabad Jurisdiction Compliance Checklist (4/5 completed — move-in meters confirmed)
     checklist_rows = seed_compliance_checklist(
         sb,
         lease_id=lease_id,
@@ -1032,7 +1107,12 @@ def seed_showcase_tenancy(
         duration_months=11,
     )
     for step in checklist_rows:
-        if step["step_key"] in ("stamp_paper", "witness_signatures", "ict_rent_controller"):
+        if step["step_key"] in (
+            "stamp_paper",
+            "witness_signatures",
+            "ict_rent_controller",
+            "move_in_meters",
+        ):
             sb.table("compliance_checklists").update(
                 {
                     "is_completed": True,
@@ -1354,7 +1434,7 @@ def seed_showcase_tenancy(
             "lease_id": lease_id,
             "uploaded_by": tenant["id"],
             "category": "other",
-            "title": "Chronological Tenancy & Dispute Evidence Dossier (Mediation Snapshot)",
+            "title": "Complete Rental & Payment Proof (PDF)",
             "storage_path": evidence_path,
             "metadata": {"room_id": room_id, "source": "dispute_escalation"},
         }

@@ -27,46 +27,46 @@ export const JURISDICTION_META: Record<LegalJurisdiction, JurisdictionInfo> = {
   islamabad: {
     label: "Islamabad (ICT)",
     statute: "Islamabad Rent Restriction Ordinance, 2001",
-    shortStatute: "IRRO 2001",
-    filingHint: "Rent Controller submission within 30 days plus ICT Police verification.",
+    shortStatute: "Islamabad Rent Law (IRRO 2001)",
+    filingHint: "Submit to the ICT Rent Controller within 30 days and complete ICT Police tenant verification.",
   },
   punjab: {
     label: "Punjab",
     statute: "Punjab Rented Premises Act, 2009",
-    shortStatute: "PRPA 2009",
-    filingHint: "E-Stamp Challan 32-A, Rent Registrar filing, and Police App within 15 days.",
+    shortStatute: "Punjab Rent Law (PRPA 2009)",
+    filingHint: "Print on Punjab E-Stamp (Challan 32-A), file with the Rent Registrar, and register on the Police App within 15 days.",
   },
   sindh: {
     label: "Sindh",
     statute: "Sindh Rented Premises Ordinance, 1979",
-    shortStatute: "SRPO 1979",
-    filingHint: "Rent Controller attestation and Sindh TRUST Police registration within 48 hours.",
+    shortStatute: "Sindh Rent Law (SRPO 1979)",
+    filingHint: "Attest the agreement with the Rent Controller and register on the Sindh Police TRUST portal within 48 hours.",
   },
   kpk: {
     label: "Khyber Pakhtunkhwa",
     statute: "KP Urban Rent Restriction Ordinance, 1959",
-    shortStatute: "KP Rent Act & 2014 Security Act",
-    filingHint: "Two CNIC references and local police station submission within 24 hours.",
+    shortStatute: "KP Rent Law",
+    filingHint: "Include 2 CNIC references and submit to the local police station within 24 hours.",
   },
   balochistan: {
     label: "Balochistan",
     statute: "Balochistan Urban Rent Restriction Ordinance, 1959",
-    shortStatute: "Balochistan Rent Ordinance",
-    filingHint: "Stamp paper execution with 2 witnesses and local police station intimation.",
+    shortStatute: "Balochistan Rent Law",
+    filingHint: "Sign on stamp paper with 2 adult witnesses and inform the local police station.",
   },
   cantonment: {
     label: "Cantonment Board",
     statute: "Cantonments Rent Restriction Act, 1963",
-    shortStatute: "Cantonments Act 1963",
+    shortStatute: "Cantonment Rent Law",
     filingHint:
-      "Routed to Cantonment Board Rent Controller rather than provincial rent tribunals.",
+      "Handled by the Cantonment Board Rent Controller instead of city rent courts.",
     isCantonment: true,
   },
   federal: {
     label: "Federal",
     statute: "Transfer of Property Act, 1882 & Registration Act, 1908",
-    shortStatute: "Federal Baseline",
-    filingHint: "Nationwide statutory baseline for leases of 12 months or longer.",
+    shortStatute: "Federal Rent Rules",
+    filingHint: "Applies nationwide for rental agreements of 12 months or longer.",
   },
 };
 
@@ -94,6 +94,12 @@ export const OCCUPANCY_OPTIONS: { value: OccupancyPreference; label: string }[] 
   { value: "female_only", label: "Female only" },
 ];
 
+export const ELECTRICITY_METER_OPTIONS: { value: Exclude<MeterType, "lpg_cylinder">; label: string }[] = [
+  { value: "separate", label: "Separate meter" },
+  { value: "shared", label: "Shared / Sub-meter" },
+  { value: "none", label: "Not installed" },
+];
+
 export const METER_OPTIONS: { value: MeterType; label: string }[] = [
   { value: "separate", label: "Separate meter" },
   { value: "shared", label: "Shared / Sub-meter" },
@@ -111,6 +117,17 @@ export const PAKISTANI_AMENITIES: { slug: string; label: string }[] = [
   { slug: "cctv_security", label: "Gated / CCTV security" },
   { slug: "fibre_internet", label: "Fibre internet ready" },
 ];
+
+const EXTRA_AMENITY_LABELS: Record<string, string> = {
+  elevator: "Elevator / Lift",
+  security_24_7: "24/7 Security",
+  cctv: "CCTV Security",
+  lawn: "Private Lawn",
+  terrace: "Terrace / Balcony",
+  wifi_fiber: "Fibre Internet Ready",
+  ac: "Air Conditioning",
+  geyser: "Gas / Electric Geyser",
+};
 
 export const PROPERTY_STATUS_META: Record<
   PropertyStatus,
@@ -151,10 +168,37 @@ export function getMeterLabel(meter: MeterType): string {
 }
 
 export function getAmenityLabel(slug: string): string {
-  return (
-    PAKISTANI_AMENITIES.find((a) => a.slug === slug)?.label ??
-    slug.replace(/_/g, " ")
-  );
+  const key = slug.trim().toLowerCase();
+  const known =
+    PAKISTANI_AMENITIES.find((a) => a.slug === key)?.label ??
+    EXTRA_AMENITY_LABELS[key];
+  if (known) return known;
+  return key
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+/**
+ * Join street address, sector/area, and city without repeating the sector or city name.
+ */
+export function formatPropertyLocation(
+  streetAddress?: string | null,
+  areaName?: string | null,
+  cityName?: string | null
+): string {
+  const street = (streetAddress ?? "").trim();
+  const area = (areaName ?? "").trim();
+  const city = (cityName ?? "").trim();
+  const parts: string[] = [];
+  if (street) parts.push(street);
+  if (area && !street.toLowerCase().includes(area.toLowerCase())) {
+    parts.push(area);
+  }
+  const soFar = parts.join(" ").toLowerCase();
+  if (city && !soFar.includes(city.toLowerCase())) {
+    parts.push(city);
+  }
+  return parts.join(", ");
 }
 
 /**

@@ -45,7 +45,7 @@ export const DEMO_ACCOUNTS: readonly DemoAccountSpec[] = [
     roles: ["tenant"],
     defaultRoute: "/tenant",
     summary:
-      "Active tenancy with pre-indexed Smart Lease AI, rent receipts, maintenance & live chat.",
+      "Active tenancy with ready-to-use Smart Lease AI, rent receipts, repairs & live chat.",
   },
   {
     id: "dual",
@@ -56,7 +56,7 @@ export const DEMO_ACCOUNTS: readonly DemoAccountSpec[] = [
     roles: ["landlord", "tenant"],
     defaultRoute: "/landlord",
     summary:
-      "Both roles enabled to test the sidebar role switcher and self-dealing protection.",
+      "Both roles enabled to test switching between Landlord & Tenant views (prevents applying to your own property).",
   },
 ] as const;
 

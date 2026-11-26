@@ -30,44 +30,44 @@ import { fetchApiHealth, type HealthStatus } from "@/lib/api";
 const LIFECYCLE_STAGES = [
   {
     step: "01",
-    title: "Discovery & Jurisdiction Routing",
+    title: "Interactive city map & local rent laws",
     detail:
-      "MapLibre GL atlas with Marla/Kanal specs, separate/shared electricity & gas meters, and automatic legal routing across 45 Pakistani sectors.",
+      "Search by Marla/Kanal size, separate electricity and gas meters, and automatic local rent-law matching across 45 Pakistani sectors & Cantt areas.",
     icon: MapPin,
   },
   {
     step: "02",
-    title: "Applicant Screening & AI CNIC OCR",
+    title: "Fast CNIC & tenant verification",
     detail:
-      "Advisory Pakistani Fit Score paired with OpenCV blur/glare checks, Gemini Vision Smart CNIC extraction, and RapidFuzz cross-referencing.",
+      "Clear photo quality checks, automatic CNIC reading, and instant name/CNIC matching so landlords can review applicants with confidence.",
     icon: ShieldCheck,
   },
   {
     step: "03",
-    title: "Kiraya Nama & Compliance Vault",
+    title: "Kiraya Nama & legal checklist",
     detail:
-      "Auto-filled dynamic-term lease drafts (default 11 months) with jurisdiction-specific police verification and Rent Registrar deadlines.",
+      "Ready-to-sign rental agreements (default 11 months) with step-by-step stamp paper, witness, police registration, and Rent Controller checklists.",
     icon: FileCheck2,
   },
   {
     step: "04",
-    title: "2-Stage Smart Lease AI",
+    title: "Smart Lease AI in English & Roman Urdu",
     detail:
-      "PII-scrubbed clauses checked against Pakistani statutes via fine-tuned multilingual E5 + BGE reranker, plus English & Roman Urdu Q&A.",
+      "Your personal details are hidden before AI checks your agreement against local rent laws and answers your questions in English or Roman Urdu.",
     icon: BrainCircuit,
   },
   {
     step: "05",
-    title: "Rent Ledger & Maintenance Agent",
+    title: "Monthly rent receipts & repairs",
     detail:
-      "IBFT/Raast slip verification with official statutory Rent Receipt PDFs, utility handovers, Security Settlement math, and local vendor dispatch.",
+      "Verify IBFT/Raast rent slips with official Rent Receipt PDFs, log move-in/move-out meter readings, calculate deposit refunds, and book local technicians.",
     icon: Wrench,
   },
   {
     step: "06",
-    title: "Realtime Evidence & Mediation",
+    title: "Direct landlord-tenant chat & PDF proof",
     detail:
-      "Tenancy-anchored live chat with inline payment/repair cards, full-text search, chronological Evidence PDF export, and Admin mediation.",
+      "Keep messages, payment slips, and repair updates in one place — and download a full chat & payment proof PDF anytime if mediation is needed.",
     icon: MessageSquareText,
   },
 ];
@@ -135,7 +135,7 @@ export default function HomePage() {
           <div className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#CBD6CF] bg-white px-3 py-1 text-xs font-medium text-[#0F3D2E]">
               <Scale className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Built for all 6 Pakistani rental jurisdictions</span>
+              <span>Built for rent laws across all major Pakistani cities &amp; Cantt areas</span>
             </div>
 
             <h1 className="font-heading text-3xl sm:text-5xl font-semibold leading-[1.08] tracking-tight text-[#13201B]">
@@ -143,10 +143,10 @@ export default function HomePage() {
             </h1>
 
             <p className="text-base sm:text-lg leading-relaxed text-[#4C5E56] max-w-2xl">
-              Rentillect unifies property discovery, Smart CNIC verification,
-              11-month <em>Kiraya Nama</em> drafting, 2-stage Pakistani legal AI
-              audits, monthly rent receipts, and security deposit settlement in
-              one verifiable ledger.
+              Rentillect brings together property search, fast CNIC verification,
+              ready-to-sign 11-month <em>Kiraya Nama</em> agreements, AI rent-law
+              checks in English &amp; Roman Urdu, monthly rent receipts, and fair
+              security deposit refunds in one place.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -189,28 +189,28 @@ export default function HomePage() {
               </div>
               <dl className="divide-y divide-[#E6ECE8] text-sm">
                 <div className="flex items-center justify-between px-5 py-3.5">
-                  <dt className="text-[#4C5E56]">Seeded cities &amp; sectors</dt>
+                  <dt className="text-[#4C5E56]">Cities &amp; sectors covered</dt>
                   <dd className="font-semibold tabular-nums text-[#13201B]">
                     6 cities · 45 areas
                   </dd>
                 </div>
                 <div className="flex items-center justify-between px-5 py-3.5">
-                  <dt className="text-[#4C5E56]">Legal jurisdictions</dt>
+                  <dt className="text-[#4C5E56]">Rent laws covered</dt>
                   <dd className="font-semibold tabular-nums text-[#13201B]">
-                    6 local + Federal
+                    All major cities &amp; Cantt areas
                   </dd>
                 </div>
                 <div className="flex items-center justify-between px-5 py-3.5">
-                  <dt className="text-[#4C5E56]">Indexed statutory sections</dt>
+                  <dt className="text-[#4C5E56]">Official rent-law rules</dt>
                   <dd className="font-semibold tabular-nums text-[#13201B]">
-                    248 pgvector chunks
+                    Backed by 248 Pakistani rules
                   </dd>
                 </div>
                 <div className="flex items-center justify-between px-5 py-3.5">
-                  <dt className="text-[#4C5E56]">Automated PDF deeds</dt>
+                  <dt className="text-[#4C5E56]">Agreements &amp; forms</dt>
                   <dd className="inline-flex items-center gap-1.5 font-semibold text-[#0F3D2E]">
                     <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
-                    7 legal templates
+                    7 ready-to-sign templates
                   </dd>
                 </div>
               </dl>
@@ -269,19 +269,19 @@ export default function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="space-y-1">
               <h2 className="font-heading text-xl sm:text-2xl font-semibold text-[#13201B]">
-                Automatic jurisdiction compliance
+                Automatic local rent-law matching
               </h2>
               <p className="text-sm text-[#4C5E56]">
-                Selecting a sector automatically routes checklists, PDF deeds,
-                and AI audits to the exact governing statute—including separate
-                Cantonment Board law.
+                Pick your sector or Cantt area and Rentillect automatically
+                applies the right local rent law, checklist, and forms—including
+                separate Cantonment Board rules.
               </p>
             </div>
             <Link
               href="/properties"
               className="text-xs font-semibold text-[#0F3D2E] hover:underline"
             >
-              Filter listings by legal regime →
+              Filter by city or Cantt area →
             </Link>
           </div>
 
@@ -306,7 +306,7 @@ export default function HomePage() {
 
       <footer className="border-t border-[#D5DED8] bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-6 text-xs text-[#4C5E56]">
-          <span>Rentillect Pakistan — Residential Tenancy Ledger</span>
+          <span>Rentillect Pakistan — Residential Rental Management</span>
           <div className="flex items-center gap-2 tabular-nums">
             <span
               className={`h-2 w-2 rounded-full ${
@@ -317,15 +317,15 @@ export default function HomePage() {
                     : "bg-[#9eb3a8]"
               }`}
             />
-            {health ? (
+            {health?.status === "ok" ? (
               <span>
-                API {health.status}, database {health.db}, {health.cities_count}{" "}
-                cities seeded
+                All systems online · {health.cities_count} Pakistani cities
+                supported
               </span>
             ) : apiError ? (
-              <span>API offline ({apiError})</span>
+              <span>Service temporarily unavailable</span>
             ) : (
-              <span>Checking API status</span>
+              <span>Checking service status</span>
             )}
           </div>
         </div>

@@ -12,12 +12,12 @@
 import { useRef, useState } from "react";
 import { ImagePlus, Loader2, Star, Trash2, Upload } from "lucide-react";
 
-import { deletePropertyImage, savePropertyImage } from "@/lib/api";
+import {
+  deletePropertyImage,
+  savePropertyImage,
+  signPropertyImageUpload,
+} from "@/lib/api";
 import type { PropertyImage } from "@/types";
-
-const CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "";
-const UPLOAD_PRESET =
-  process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "rentillect-listings";
 
 interface CloudinaryPhotoManagerProps {
   propertyId: string;
@@ -37,17 +37,8 @@ export function CloudinaryPhotoManager({
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const hasCloudinary =
-    Boolean(CLOUD_NAME) && !CLOUD_NAME.includes("<cloud-name>");
-
   async function handleFileSelect(files: FileList | null) {
     if (!files || files.length === 0) return;
-    if (!hasCloudinary) {
-      setError(
-        "Cloudinary upload is not configured yet. Add NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME in frontend/.env.local."
-      );
-      return;
-    }
 
     setError(null);
     setUploading(true);
@@ -55,22 +46,27 @@ export function CloudinaryPhotoManager({
 
     try {
       for (const file of Array.from(files)) {
-        if (!file.type.startsWith("image/")) {
-          throw new Error(`"${file.name}" is not an image file.`);
+        if (!file.type.startsWith("image/") || file.type === "image/svg+xml") {
+          throw new Error(`"${file.name}" must be a JPG, PNG, or WebP image.`);
         }
         if (file.size > 10 * 1024 * 1024) {
           throw new Error(`"${file.name}" exceeds the 10 MB photo limit.`);
         }
 
+        // Request short-lived server-signed upload parameters scoped strictly to this listing
+        const sig = await signPropertyImageUpload(token, propertyId);
+
         const formData = new FormData();
         formData.append("file", file);
-        formData.append("upload_preset", UPLOAD_PRESET);
-        formData.append("folder", `rentillect/properties/${propertyId}`);
+        formData.append("api_key", sig.api_key);
+        formData.append("timestamp", String(sig.timestamp));
+        formData.append("signature", sig.signature);
+        formData.append("folder", sig.folder);
 
-        const cloudRes = await fetch(
-          `https://api.cloudinary.com/v1_1/${encodeURIComponent(CLOUD_NAME)}/image/upload`,
-          { method: "POST", body: formData }
-        );
+        const cloudRes = await fetch(sig.upload_url, {
+          method: "POST",
+          body: formData,
+        });
 
         if (!cloudRes.ok) {
           const errJson = (await cloudRes.json().catch(() => null)) as {
@@ -78,7 +74,7 @@ export function CloudinaryPhotoManager({
           } | null;
           throw new Error(
             errJson?.error?.message ||
-              "Cloudinary upload failed. Verify your unsigned upload preset."
+              "Cloudinary signed upload failed. Please try again."
           );
         }
 
@@ -136,7 +132,7 @@ export function CloudinaryPhotoManager({
         </div>
         <div className="space-y-1">
           <p className="text-sm font-medium text-[#13201B]">
-            Upload listing photos to Cloudinary
+            Upload property photos
           </p>
           <p className="text-xs text-[#4C5E56]">
             JPG, PNG, or WebP up to 10 MB each. The first photo becomes the cover image automatically.
@@ -146,7 +142,7 @@ export function CloudinaryPhotoManager({
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png,image/webp"
           multiple
           onChange={(e) => handleFileSelect(e.target.files)}
           className="sr-only"
@@ -162,14 +158,6 @@ export function CloudinaryPhotoManager({
           <ImagePlus className="h-4 w-4" aria-hidden="true" />
           {uploading ? "Uploading photos..." : "Choose photos"}
         </label>
-
-        {!hasCloudinary && (
-          <p className="text-xs text-[#92400e]">
-            Cloudinary cloud name is missing in <code>frontend/.env.local</code>. Configure{" "}
-            <code>NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME</code> and preset{" "}
-            <code>{UPLOAD_PRESET}</code> to enable live uploads.
-          </p>
-        )}
       </div>
 
       {error && (

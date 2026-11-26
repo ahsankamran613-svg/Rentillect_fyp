@@ -25,7 +25,7 @@ export default function NewPropertyPage() {
           Add a rental property
         </h1>
         <p className="text-sm text-[#4C5E56]">
-          Specify Pakistani living specs, drop a map pin to auto-assign the governing rent act, and publish photos.
+          Enter your property details, pin the location to match the local rent law, upload photos, and publish.
         </p>
       </header>
 

@@ -37,6 +37,7 @@ import {
 } from "@/lib/api";
 import {
   formatLeaseDate,
+  getNoticeTypeDescription,
   getVaultCategoryLabel,
   NOTICE_TYPE_OPTIONS,
   VAULT_CATEGORY_OPTIONS,
@@ -276,11 +277,11 @@ export function LeaseAgreementVaultTab({
           <div className="border-b border-[#D5DED8] bg-[#F7F8F6] px-5 py-3.5 flex items-center justify-between gap-3">
             <div>
               <h2 className="font-heading text-sm font-semibold text-[#13201B]">
-                Lease execution documents
+                Rental agreement documents
               </h2>
               <p className="text-xs text-[#4C5E56]">
                 Print the pre-filled lease draft on stamp paper, sign with two
-                witnesses, then upload the executed PDF to activate tenancy.
+                witnesses, then upload the signed PDF to start the tenancy.
               </p>
             </div>
           </div>
@@ -298,8 +299,8 @@ export function LeaseAgreementVaultTab({
                     {lease.duration_months}-Month Lease Draft (Auto-filled)
                   </p>
                   <p className="text-xs text-[#4C5E56]">
-                    Includes verified CNIC particulars, landlord payout IBAN,
-                    governing statute clause, and two witness blocks.
+                    Includes verified CNIC details, landlord bank IBAN, local
+                    rent-law terms, and two witness sections.
                   </p>
                 </div>
               </div>
@@ -541,10 +542,7 @@ export function LeaseAgreementVaultTab({
             </div>
 
             <p className="text-xs text-[#4C5E56] leading-relaxed max-w-[68ch]">
-              {
-                NOTICE_TYPE_OPTIONS.find((o) => o.value === noticeType)
-                  ?.description
-              }
+              {getNoticeTypeDescription(noticeType, lease.jurisdiction)}
             </p>
 
             {noticeType === "notice_to_vacate" && (
@@ -607,7 +605,7 @@ export function LeaseAgreementVaultTab({
                     htmlFor="renewal-inc"
                     className="block text-xs font-medium text-[#13201B]"
                   >
-                    Rent escalation (%)
+                    Yearly rent increase (%)
                   </label>
                   <input
                     id="renewal-inc"
@@ -623,7 +621,7 @@ export function LeaseAgreementVaultTab({
                 <div className="rounded-md border border-[#D5DED8] bg-[#F7F8F6] px-3 py-1.5">
                   <p className="text-[11px] text-[#4C5E56]">Proposed rent</p>
                   <p className="text-xs font-semibold tabular-nums text-[#0F3D2E]">
-                    {formatPKR(proposedRenewalRent)}/mo
+                    {formatPKR(proposedRenewalRent)} / month
                   </p>
                 </div>
               </div>
@@ -688,7 +686,7 @@ export function LeaseAgreementVaultTab({
               </p>
               {lease.landlord?.father_or_husband_name && (
                 <p className="text-xs text-[#4C5E56]">
-                  S/O, D/O, W/O {lease.landlord.father_or_husband_name}
+                  Father / Husband: {lease.landlord.father_or_husband_name}
                 </p>
               )}
               <p className="text-xs tabular-nums text-[#3e5048]">
@@ -708,7 +706,7 @@ export function LeaseAgreementVaultTab({
               </p>
               {lease.tenant?.father_or_husband_name && (
                 <p className="text-xs text-[#4C5E56]">
-                  S/O, D/O, W/O {lease.tenant.father_or_husband_name}
+                  Father / Husband: {lease.tenant.father_or_husband_name}
                 </p>
               )}
               <p className="text-xs tabular-nums text-[#3e5048]">
@@ -749,7 +747,7 @@ export function LeaseAgreementVaultTab({
                 Private document vault
               </h2>
               <p className="text-[11px] text-[#4C5E56]">
-                Short-lived signed links shared only with lease parties
+                Private files — only visible to landlord and tenant
               </p>
             </div>
           </div>
@@ -890,7 +888,7 @@ export function LeaseAgreementVaultTab({
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
-                    {doc.signed_url && (
+                    {doc.signed_url ? (
                       <a
                         href={doc.signed_url}
                         target="_blank"
@@ -899,6 +897,15 @@ export function LeaseAgreementVaultTab({
                       >
                         Open
                       </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void onRefresh()}
+                        className="rounded border border-[#CBD6CF] bg-[#F7F8F6] px-2.5 py-1 text-[11px] font-medium text-[#4C5E56] hover:text-[#13201B]"
+                        title="Refresh document link"
+                      >
+                        Retry link
+                      </button>
                     )}
                     {canDelete && (
                       <button
@@ -926,9 +933,9 @@ export function LeaseAgreementVaultTab({
         <div className="border-t border-[#E6ECE8] bg-[#F7F8F6] px-5 py-3 flex items-center gap-2 text-[11px] text-[#4C5E56]">
           <CheckCircle2 className="h-3.5 w-3.5 text-[#0F3D2E] shrink-0" />
           <span>
-            {lease.vault_documents.length} private record
-            {lease.vault_documents.length === 1 ? "" : "s"} stored in encrypted
-            bucket.
+            {lease.vault_documents.length} private file
+            {lease.vault_documents.length === 1 ? "" : "s"} — only visible to
+            landlord and tenant.
           </span>
         </div>
       </aside>

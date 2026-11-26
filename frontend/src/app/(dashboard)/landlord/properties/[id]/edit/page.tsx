@@ -14,6 +14,7 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 
 import { PropertyWizard } from "@/components/properties/PropertyWizard";
 import { fetchPropertyById } from "@/lib/api";
+import { createClient } from "@/lib/supabase/client";
 import { useAuthStore } from "@/stores/useAuthStore";
 import type { PropertyDetail } from "@/types";
 
@@ -30,15 +31,18 @@ export default function EditPropertyPage() {
     if (!propertyId) return;
     let active = true;
 
-    fetchPropertyById(propertyId)
-      .then((data) => {
-        if (!active) return;
-        if (profile?.id && data.owner_id !== profile.id) {
-          setError("You can only edit property listings that belong to your account.");
-        } else {
-          setProperty(data);
-        }
-      })
+    (async () => {
+      const {
+        data: { session },
+      } = await createClient().auth.getSession();
+      const data = await fetchPropertyById(propertyId, session?.access_token);
+      if (!active) return;
+      if (profile?.id && data.owner_id !== profile.id) {
+        setError("You can only edit property listings that belong to your account.");
+      } else {
+        setProperty(data);
+      }
+    })()
       .catch((err) => {
         if (active) {
           setError(
@@ -69,7 +73,7 @@ export default function EditPropertyPage() {
           Edit property listing
         </h1>
         <p className="text-sm text-[#4C5E56]">
-          Changing the sector or locality automatically re-syncs the applicable Pakistani rent statute.
+          Changing the sector or locality automatically updates the local rent law for this area.
         </p>
       </header>
 

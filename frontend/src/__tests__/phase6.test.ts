@@ -10,7 +10,9 @@ import { describe, expect, it } from "vitest";
 import {
   calculateRenewedRent,
   calculateSettlementPreview,
+  formatEstimatedCostRange,
   formatRentPeriod,
+  getNextRenewalStartDate,
   MAINTENANCE_CATEGORY_META,
   MAINTENANCE_COMPLAINT_EXAMPLES,
   PAYMENT_METHOD_META,
@@ -157,5 +159,16 @@ describe("Phase 6 Rent Ledger, Settlement & Maintenance helpers", () => {
     );
     expect(langs.has("English")).toBe(true);
     expect(langs.has("Roman Urdu")).toBe(true);
+  });
+
+  it("computes non-overlapping next-day renewal start date for inclusive calendar terms", () => {
+    expect(getNextRenewalStartDate("2026-09-01", "2027-07-31")).toBe("2027-08-01");
+    expect(getNextRenewalStartDate("2026-09-01", "2027-08-01")).toBe("2027-08-01");
+  });
+
+  it("formats estimated repair cost range consistently", () => {
+    expect(formatEstimatedCostRange(6500, 14000)).toBe("Est. PKR 6,500 – 14,000");
+    expect(formatEstimatedCostRange(4500, null)).toBe("Est. PKR 4,500");
+    expect(formatEstimatedCostRange(null, null)).toBe("");
   });
 });

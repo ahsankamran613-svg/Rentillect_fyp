@@ -77,7 +77,10 @@ export function AdminDisputesConsole() {
       setError(null);
       try {
         const token = await getToken();
-        if (!token) return;
+        if (!token) {
+          setError("Your session has expired. Please sign in again.");
+          return;
+        }
         const [rows, stats] = await Promise.all([
           fetchAdminDisputes(token, filterVal),
           fetchAdminOverview(token),
@@ -132,14 +135,24 @@ export function AdminDisputesConsole() {
     setBanner(null);
     try {
       const token = await getToken();
-      if (!token) return;
+      if (!token) {
+        setError("Your session has expired. Please sign in again.");
+        return;
+      }
       const updated = await updateAdminDispute(token, selected.id, {
         status: nextStatus,
         resolution_notes: resolutionNotes.trim() || undefined,
       });
-      setDisputes((prev) =>
-        prev.map((d) => (d.id === updated.id ? updated : d))
-      );
+      setDisputes((prev) => {
+        const nextList =
+          statusFilter === "all" || updated.status === statusFilter
+            ? prev.map((d) => (d.id === updated.id ? updated : d))
+            : prev.filter((d) => d.id !== updated.id);
+        if (!nextList.some((d) => d.id === selected.id)) {
+          setSelectedId(nextList[0]?.id ?? null);
+        }
+        return nextList;
+      });
       setBanner(
         `Case ${updated.id.slice(0, 8).toUpperCase()} updated to ${DISPUTE_STATUS_META[updated.status].label}.`
       );

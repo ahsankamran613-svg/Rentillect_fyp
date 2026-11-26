@@ -10,6 +10,7 @@
  */
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -198,7 +199,7 @@ export function VerificationDrawer({
               id="verification-drawer-title"
               className="font-heading text-lg font-semibold text-[#13201B] truncate"
             >
-              {applicant?.full_name || "Applicant"} — Identity reconciliation
+              {applicant?.full_name || "Applicant"} — CNIC Check
             </h2>
             <p className="text-xs text-[#4C5E56] truncate">
               {application.property?.title}
@@ -261,7 +262,7 @@ export function VerificationDrawer({
           {loading ? (
             <div className="flex items-center gap-2.5 rounded-lg border border-[#D5DED8] bg-white p-10 text-sm text-[#4C5E56]">
               <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
-              <span>Generating 5-minute signed URLs and loading OCR fields...</span>
+              <span>Loading CNIC photos and details...</span>
             </div>
           ) : !currentDoc ? (
             <div className="rounded-lg border border-[#D5DED8] bg-white p-8 space-y-2">
@@ -313,19 +314,11 @@ export function VerificationDrawer({
 
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E6ECE8] bg-[#F7F8F6] px-4 py-2 text-[11px] tabular-nums text-[#4C5E56]">
                     <span>
-                      Sharpness:{" "}
-                      {currentDoc.blur_score != null
-                        ? currentDoc.blur_score.toFixed(0)
-                        : "—"}
+                      Photo quality:{" "}
+                      {currentDoc.quality_passed ? "Clear" : "Needs clearer photo"}
                     </span>
                     <span>
-                      Glare:{" "}
-                      {currentDoc.glare_score != null
-                        ? `${(currentDoc.glare_score * 100).toFixed(1)}%`
-                        : "—"}
-                    </span>
-                    <span>
-                      OCR confidence:{" "}
+                      Auto-read accuracy:{" "}
                       {currentDoc.extraction_confidence != null
                         ? `${Math.round(currentDoc.extraction_confidence * 100)}%`
                         : "—"}
@@ -366,7 +359,7 @@ export function VerificationDrawer({
                 <div className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6ECE8] px-4 py-3">
                     <h3 className="font-heading text-sm font-semibold text-[#13201B]">
-                      Field-by-field reconciliation
+                      Profile vs CNIC comparison
                     </h3>
                     <VerdictBadge
                       status={currentDoc.status}
@@ -474,7 +467,9 @@ export function VerificationDrawer({
                 </button>
               )}
             {application.status !== "rejected" &&
-              application.status !== "withdrawn" && (
+              application.status !== "withdrawn" &&
+              application.status !== "accepted" &&
+              !application.lease_id && (
                 <button
                   type="button"
                   disabled={isActionBusy}
@@ -486,19 +481,31 @@ export function VerificationDrawer({
               )}
           </div>
 
-          <button
-            type="button"
-            disabled={isActionBusy || application.status === "withdrawn"}
-            onClick={() => onAcceptApplication(application)}
-            className="inline-flex items-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
-          >
-            {isActionBusy && (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-            )}
-            {application.status === "accepted"
-              ? `Accepted (${application.intended_months}-month lease)`
-              : `Accept & draft ${application.intended_months}-month lease`}
-          </button>
+          {application.lease_id ? (
+            <Link
+              href={`/landlord/leases/${application.lease_id}`}
+              onClick={onClose}
+              className="inline-flex items-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5C48]"
+            >
+              {application.lease_status === "active"
+                ? "Open active lease"
+                : "Open lease draft"}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              disabled={isActionBusy || application.status === "withdrawn"}
+              onClick={() => onAcceptApplication(application)}
+              className="inline-flex items-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+            >
+              {isActionBusy && (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              )}
+              {application.status === "accepted"
+                ? `Draft ${application.intended_months}-month lease`
+                : `Accept & draft ${application.intended_months}-month lease`}
+            </button>
+          )}
         </footer>
       </aside>
     </div>
@@ -597,7 +604,7 @@ function CnicReconciliationTable({
       <div className="grid grid-cols-12 bg-[#F7F8F6] px-4 py-2 font-medium text-[#4C5E56]">
         <span className="col-span-3">Field</span>
         <span className="col-span-4">Profile record</span>
-        <span className="col-span-5">Extracted OCR</span>
+        <span className="col-span-5">Auto-read from CNIC</span>
       </div>
       {rows.map((row) => (
         <div

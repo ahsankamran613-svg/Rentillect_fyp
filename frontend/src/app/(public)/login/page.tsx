@@ -24,6 +24,7 @@ import { createClient } from "@/lib/supabase/client";
 import {
   canAccessPath,
   getDefaultRouteForRoles,
+  isSafeInternalRedirectPath,
   loginSchema,
   type LoginFormValues,
 } from "@/lib/validators";
@@ -64,8 +65,7 @@ function LoginFormContent() {
 
       const requestedNext = searchParams.get("next");
       const target =
-        requestedNext &&
-        requestedNext.startsWith("/") &&
+        isSafeInternalRedirectPath(requestedNext) &&
         canAccessPath(requestedNext, me.roles)
           ? requestedNext
           : getDefaultRouteForRoles(me.roles);
@@ -207,8 +207,8 @@ function LoginFormContent() {
                   <span>Explore Live Demo</span>
                 </div>
                 <p className="text-xs text-[#4C5E56]">
-                  Sign in with one click to inspect seeded listings, Smart Lease
-                  AI, receipts, and realtime chat.
+                  Sign in with one click to explore sample listings, Smart Lease
+                  AI, rent receipts, and live chat.
                 </p>
               </div>
             </div>

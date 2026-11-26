@@ -40,7 +40,7 @@ const LANDLORD_NAV: NavItem[] = [
   { label: "Overview", href: "/landlord", icon: LayoutDashboard },
   { label: "Properties", href: "/landlord/properties", icon: Building2 },
   { label: "Applications", href: "/landlord/applications", icon: UserCheck },
-  { label: "Leases & Vault", href: "/landlord/leases", icon: FileText },
+  { label: "Agreements & Docs", href: "/landlord/leases", icon: FileText },
   { label: "Messages", href: "/landlord/chat", icon: MessageSquare },
   { label: "Profile & Bank", href: "/profile", icon: UserCircle },
 ];
@@ -51,7 +51,7 @@ const TENANT_NAV: NavItem[] = [
   { label: "My Applications", href: "/tenant/applications", icon: UserCheck },
   { label: "My Lease", href: "/tenant/lease", icon: FileText },
   { label: "Messages", href: "/tenant/chat", icon: MessageSquare },
-  { label: "Profile & CNIC", href: "/profile", icon: UserCircle },
+  { label: "Profile & Identity", href: "/profile", icon: UserCircle },
 ];
 
 const ADMIN_NAV: NavItem[] = [
@@ -107,7 +107,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
               Rentillect
             </span>
             <span className="block text-[11px] text-[#9fc2b3]">
-              {isAdmin ? "Mediation Console" : "Pakistan Rental Ledger"}
+              {isAdmin ? "Mediation Console" : "Rental Management"}
             </span>
           </div>
         </Link>

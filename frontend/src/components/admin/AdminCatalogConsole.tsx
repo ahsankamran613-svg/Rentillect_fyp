@@ -98,6 +98,10 @@ export function AdminCatalogConsole() {
   const [lPrecedent, setLPrecedent] = useState(false);
   const [savingLaw, setSavingLaw] = useState(false);
 
+  // Inline delete confirmation states
+  const [confirmDeleteVendorId, setConfirmDeleteVendorId] = useState<string | null>(null);
+  const [confirmDeleteLawId, setConfirmDeleteLawId] = useState<number | null>(null);
+
   const getToken = useCallback(async (): Promise<string | null> => {
     const supabase = createClient();
     const {
@@ -120,7 +124,10 @@ export function AdminCatalogConsole() {
     setError(null);
     try {
       const token = await getToken();
-      if (!token) return;
+      if (!token) {
+        setError("Your session has expired. Please sign in again.");
+        return;
+      }
       if (tab === "vendors") {
         const rows = await fetchAdminVendors(token, {
           city_id:
@@ -176,15 +183,28 @@ export function AdminCatalogConsole() {
     setBanner(null);
     try {
       const token = await getToken();
-      if (!token) return;
+      if (!token) {
+        setError("Your session has expired. Please sign in again.");
+        return;
+      }
+      const parsedFee = Number(vFee);
+      const visitFeePkr =
+        vFee.trim() === "" || !Number.isFinite(parsedFee)
+          ? 1000
+          : Math.max(0, parsedFee);
+      const parsedRating = Number(vRating);
+      const ratingVal =
+        vRating.trim() === "" || !Number.isFinite(parsedRating)
+          ? 4.5
+          : Math.min(5, Math.max(1, parsedRating));
       const payload = {
         name: vName.trim(),
         phone: vPhone.trim(),
         specialty: vSpecialty,
         city_id: Number(vCityId),
         service_areas: parseServiceAreasInput(vAreas),
-        visit_fee_pkr: Number(vFee) || 1000,
-        rating: Math.min(5, Math.max(1, Number(vRating) || 4.5)),
+        visit_fee_pkr: visitFeePkr,
+        rating: ratingVal,
         is_available: vAvailable,
       };
       if (editingVendorId) {
@@ -219,9 +239,13 @@ export function AdminCatalogConsole() {
     setBanner(null);
     try {
       const token = await getToken();
-      if (!token) return;
+      if (!token) {
+        setError("Your session has expired. Please sign in again.");
+        return;
+      }
       await deleteAdminVendor(token, vendorId);
       setVendors((prev) => prev.filter((v) => v.id !== vendorId));
+      setConfirmDeleteVendorId(null);
       setBanner("Technician removed from catalog.");
     } catch (err) {
       setError(
@@ -259,7 +283,10 @@ export function AdminCatalogConsole() {
     setBanner(null);
     try {
       const token = await getToken();
-      if (!token) return;
+      if (!token) {
+        setError("Your session has expired. Please sign in again.");
+        return;
+      }
       const payload = {
         jurisdiction: lJurisdiction,
         statute_name: lStatute.trim(),
@@ -299,9 +326,13 @@ export function AdminCatalogConsole() {
     setBanner(null);
     try {
       const token = await getToken();
-      if (!token) return;
+      if (!token) {
+        setError("Your session has expired. Please sign in again.");
+        return;
+      }
       await deleteAdminLaw(token, lawId);
       setLaws((prev) => prev.filter((l) => l.id !== lawId));
+      setConfirmDeleteLawId(null);
       setBanner("Legal provision removed from catalog.");
     } catch (err) {
       setError(
@@ -447,14 +478,33 @@ export function AdminCatalogConsole() {
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteVendor(v.id)}
-                        className="rounded border border-[#CBD6CF] p-1.5 text-[#4C5E56] hover:border-[#B91C1C] hover:text-[#B91C1C]"
-                        aria-label={`Delete ${v.name}`}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      {confirmDeleteVendorId === v.id ? (
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteVendor(v.id)}
+                            className="rounded bg-[#B91C1C] px-2 py-1 text-[11px] font-medium text-white hover:bg-[#991B1B]"
+                          >
+                            Confirm
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteVendorId(null)}
+                            className="rounded border border-[#CBD6CF] px-2 py-1 text-[11px] text-[#4C5E56] hover:text-[#13201B]"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteVendorId(v.id)}
+                          className="rounded border border-[#CBD6CF] p-1.5 text-[#4C5E56] hover:border-[#B91C1C] hover:text-[#B91C1C]"
+                          aria-label={`Delete ${v.name}`}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                     </div>
                   </li>
                 ))}
@@ -676,14 +726,33 @@ export function AdminCatalogConsole() {
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteLaw(law.id)}
-                          className="rounded border border-[#CBD6CF] p-1.5 text-[#4C5E56] hover:border-[#B91C1C] hover:text-[#B91C1C]"
-                          aria-label={`Delete ${law.statute_name} ${law.section_number}`}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
+                        {confirmDeleteLawId === law.id ? (
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => void handleDeleteLaw(law.id)}
+                              className="rounded bg-[#B91C1C] px-2 py-1 text-[11px] font-medium text-white hover:bg-[#991B1B]"
+                            >
+                              Confirm
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteLawId(null)}
+                              className="rounded border border-[#CBD6CF] px-2 py-1 text-[11px] text-[#4C5E56] hover:text-[#13201B]"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteLawId(law.id)}
+                            className="rounded border border-[#CBD6CF] p-1.5 text-[#4C5E56] hover:border-[#B91C1C] hover:text-[#B91C1C]"
+                            aria-label={`Delete ${law.statute_name} ${law.section_number}`}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
                       </div>
                     </div>
 

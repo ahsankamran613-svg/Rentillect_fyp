@@ -19,6 +19,7 @@ from typing import Any
 
 from fastapi import HTTPException, status
 from google.genai import types as genai_types
+from pydantic import ValidationError
 from rapidfuzz import fuzz
 from supabase import Client
 
@@ -33,6 +34,7 @@ from app.models.verification import (
     VerificationStatus,
 )
 from app.services.application_service import calculate_advisory_fit_score
+from app.services.file_validation import IMAGE_ONLY_MIMES, validate_uploaded_file
 from app.services.gemini_client import (
     GeminiUnavailableError,
     generate_content_with_fallback,
@@ -292,8 +294,19 @@ def extract_document_with_gemini(
     if isinstance(parsed_obj, schema_cls):
         parsed = parsed_obj
     else:
-        raw_text = getattr(response, "text", None) or "{}"
-        parsed = schema_cls.model_validate_json(raw_text)
+        raw_text = (getattr(response, "text", None) or "").strip()
+        if not raw_text:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Document verification AI returned an empty response. Please try again shortly.",
+            )
+        try:
+            parsed = schema_cls.model_validate_json(raw_text)
+        except (ValidationError, TypeError, ValueError) as exc:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Document verification AI returned a malformed response. Please try again shortly.",
+            ) from exc
 
     data = parsed.model_dump()
     return data, float(parsed.confidence), model_used
@@ -401,11 +414,14 @@ def upload_and_verify_document(
     content_type: str = "image/jpeg",
 ) -> TenantVerificationOut:
     """Execute the full Module 4 verification pipeline for an uploaded document."""
-    if len(image_bytes) > MAX_DOCUMENT_BYTES:
-        raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail="Document image exceeds the 10 MB size limit.",
-        )
+    # Validate binary magic bytes (rejects SVG/HTML/non-image payloads before OpenCV/Storage)
+    mime_type, ext = validate_uploaded_file(
+        image_bytes,
+        filename=None,
+        allowed_mimes=IMAGE_ONLY_MIMES,
+        max_bytes=MAX_DOCUMENT_BYTES,
+        label="Document image",
+    )
 
     app_res = (
         sb.table("applications").select("*").eq("id", application_id).limit(1).execute()
@@ -441,8 +457,7 @@ def upload_and_verify_document(
         )
 
     # Step 2: Upload to private bucket + Gemini Vision structured extraction
-    storage_path = f"{tenant_id}/{application_id}/{document_type}.jpg"
-    mime_type = content_type if content_type.startswith("image/") else "image/jpeg"
+    storage_path = f"{tenant_id}/{application_id}/{document_type}{ext}"
     _upload_private_document(sb, storage_path, image_bytes, mime_type)
 
     extracted_data, confidence, model_used = extract_document_with_gemini(

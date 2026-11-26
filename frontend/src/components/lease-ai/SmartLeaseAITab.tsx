@@ -264,7 +264,7 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
   }> = [
     {
       key: "audit",
-      label: "Compliance audit",
+      label: "Legal check",
       icon: Scale,
       badge: aiState?.cached_audit
         ? `${aiState.cached_audit.audit.health_score}/100`
@@ -272,12 +272,12 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
     },
     {
       key: "summary",
-      label: "3-pillar brief",
+      label: "Quick summary",
       icon: FileText,
     },
     {
       key: "qa",
-      label: "Ask lease (EN / Roman Urdu)",
+      label: "Ask questions (EN / Urdu)",
       icon: MessageSquareText,
       badge:
         aiState && aiState.qa_history.length > 0
@@ -301,22 +301,24 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
                 />
                 <span>
                   {aiState?.source_pdf_kind === "signed"
-                    ? "Signed lease PDF"
-                    : "Draft lease PDF"}{" "}
-                  indexed ({clauses.length} PII-scrubbed clauses)
+                    ? "Signed agreement"
+                    : "Draft agreement"}{" "}
+                  ready for AI ({clauses.length} sections · personal details
+                  hidden)
                 </span>
               </span>
             ) : hasSourcePdf ? (
               <span>
                 {aiState?.source_pdf_kind === "signed"
-                  ? "Signed lease PDF"
-                  : "Draft lease PDF"}{" "}
-                ready for clause indexing and PII redaction.
+                  ? "Signed agreement"
+                  : "Draft agreement"}{" "}
+                is ready to prepare for AI review (personal details are hidden
+                automatically).
               </span>
             ) : (
               <span>
-                Upload a lease PDF in Agreement &amp; Vault to activate Smart
-                Lease AI.
+                Upload a lease PDF in Agreement &amp; Vault to use Smart Lease
+                AI.
               </span>
             )}
           </div>
@@ -339,10 +341,10 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             )}
             {ingesting
-              ? "Indexing PDF..."
+              ? "Updating AI..."
               : ingested
-                ? "Re-index PDF"
-                : "Index lease clauses"}
+                ? "Refresh AI"
+                : "Prepare for AI"}
           </button>
         </div>
       </section>

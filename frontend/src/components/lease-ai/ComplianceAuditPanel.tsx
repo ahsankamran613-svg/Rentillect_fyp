@@ -24,6 +24,7 @@ import {
   AUDIT_OVERALL_META,
   extractClauseIndex,
   FINDING_STATUS_META,
+  formatStatuteSection,
   summarizeFindings,
 } from "@/lib/leaseAiMeta";
 import type { AuditFindingStatus, LeaseAuditResponse } from "@/types";
@@ -56,13 +57,13 @@ export function ComplianceAuditPanel({
       <section className="rounded-lg border border-[#D5DED8] bg-white p-6 space-y-4">
         <div className="space-y-1.5">
           <h3 className="font-heading text-base font-semibold text-[#13201B]">
-            Run statutory compliance audit
+            Run legal check on this agreement
           </h3>
           <p className="text-sm text-[#4C5E56] max-w-[66ch] leading-relaxed">
-            Checks every financial, eviction, notice, and utility clause in this
+            Checks every rent, notice, utility, and eviction section in this
             agreement against{" "}
             <strong className="font-medium text-[#13201B]">{statuteName}</strong>{" "}
-            and applicable federal tenancy laws using 2-stage legal retrieval.
+            and Pakistani rental rules.
           </p>
         </div>
 
@@ -151,7 +152,7 @@ export function ComplianceAuditPanel({
                 </span>
                 {auditResponse.cached && (
                   <span className="rounded border border-[#D5DED8] bg-[#F7F8F6] px-2 py-0.5 text-[11px] text-[#4C5E56]">
-                    Cached audit
+                    Saved check
                   </span>
                 )}
               </div>
@@ -211,10 +212,10 @@ export function ComplianceAuditPanel({
       <section className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D5DED8] bg-[#F7F8F6] px-5 py-3">
           <h3 className="font-heading text-sm font-semibold text-[#13201B]">
-            Clause-by-clause statutory findings
+            Section-by-section legal check
           </h3>
 
-          <div className="flex flex-wrap gap-1" role="group" aria-label="Filter findings by severity">
+          <div className="flex flex-wrap gap-1" role="group" aria-label="Filter by issue type">
             {filterOptions.map((opt) => {
               const active = filter === opt.key;
               return (
@@ -272,7 +273,10 @@ export function ComplianceAuditPanel({
                       </span>
 
                       <span className="rounded border border-[#D5DED8] bg-[#F7F8F6] px-2 py-0.5 text-[11px] text-[#2c5244]">
-                        {finding.statute_name} ({finding.section_number})
+                        {finding.statute_name}
+                        {formatStatuteSection(finding.section_number)
+                          ? ` (${formatStatuteSection(finding.section_number)})`
+                          : ""}
                       </span>
                     </div>
 

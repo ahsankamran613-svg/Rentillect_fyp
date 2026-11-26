@@ -193,9 +193,7 @@ export default function LandlordApplicationsPage() {
             Applicant screening &amp; CNIC verification
           </h1>
           <p className="text-sm text-[#4C5E56]">
-            Review factual readiness first, inspect NADRA Smart CNIC photos
-            side-by-side, and accept applicants into a dynamic-term lease
-            without automated gatekeeping.
+            Review applicant details and verify their CNIC before approving.
           </p>
         </div>
         <Link
@@ -308,9 +306,10 @@ export default function LandlordApplicationsPage() {
             const rent = app.property?.rent_amount ?? 0;
             const rti = describeRentToIncome(rent, app.monthly_income);
             const breakdown = app.score_breakdown || {};
-            const cnicLabel = breakdown.verification_label || "Pending Upload";
-            const cnicTone = getCnicChipTone(breakdown.verification);
+            const { label: cnicLabel, tone: cnicTone } =
+              resolveCnicReadiness(app);
             const busy = statusBusyId === app.id;
+            const hasLinkedLease = Boolean(app.lease_id);
 
             return (
               <article
@@ -364,15 +363,15 @@ export default function LandlordApplicationsPage() {
                     {app.match_score != null && (
                       <div
                         className="rounded-md border border-[#E6ECE8] bg-[#F7F8F6] px-3 py-1.5 text-right"
-                        title="Strictly advisory tie-breaker score — never blocks acceptance"
+                        title="Guide score only — you can approve or decline any applicant"
                       >
                         <p className="text-[11px] text-[#4C5E56]">
-                          Advisory fit
+                          Tenant readiness score
                         </p>
                         <p className="text-xs font-medium tabular-nums text-[#2d3e36]">
                           {app.match_score}/100{" "}
                           <span className="font-normal text-[#4C5E56]">
-                            ({breakdown.match_tier || "Advisory"})
+                            (guide only)
                           </span>
                         </p>
                       </div>
@@ -402,9 +401,9 @@ export default function LandlordApplicationsPage() {
                     </div>
                   </div>
 
-                  {/* Chip 2: Rent-to-Income % with PBS / SBP Context */}
+                  {/* Chip 2: Rent-to-Income % */}
                   <div
-                    className={`rounded-md border px-3.5 py-2.5 ${
+                    className={`rounded-md border px-3.5 py-2.5 space-y-0.5 ${
                       rti.tone === "positive"
                         ? "border-[#0F3D2E]/20 bg-[#EDF4F0]/60"
                         : rti.tone === "neutral"
@@ -413,10 +412,12 @@ export default function LandlordApplicationsPage() {
                     }`}
                   >
                     <p className="text-xs font-semibold tabular-nums text-[#13201B]">
-                      Rent-to-income: {rti.label}
+                      {rti.percent != null
+                        ? `${rti.percent}% of income (${rti.context})`
+                        : rti.label}
                     </p>
-                    <p className="text-[11px] text-[#4C5E56] truncate">
-                      {rti.context} ({formatPKR(app.monthly_income)}/mo)
+                    <p className="text-[11px] text-[#4C5E56] tabular-nums">
+                      Monthly income: {formatPKR(app.monthly_income)} / month
                     </p>
                   </div>
 
@@ -469,7 +470,9 @@ export default function LandlordApplicationsPage() {
                       )}
 
                     {app.status !== "rejected" &&
-                      app.status !== "withdrawn" && (
+                      app.status !== "withdrawn" &&
+                      app.status !== "accepted" &&
+                      !hasLinkedLease && (
                         <button
                           type="button"
                           disabled={busy}
@@ -482,22 +485,33 @@ export default function LandlordApplicationsPage() {
                         </button>
                       )}
 
-                    <button
-                      type="button"
-                      disabled={busy || app.status === "withdrawn"}
-                      onClick={() => setDraftApp(app)}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
-                    >
-                      {busy && (
-                        <Loader2
-                          className="h-3.5 w-3.5 animate-spin"
-                          aria-hidden="true"
-                        />
-                      )}
-                      {app.status === "accepted"
-                        ? `Draft ${app.intended_months}-month lease`
-                        : `Accept & draft ${app.intended_months}-month lease`}
-                    </button>
+                    {hasLinkedLease ? (
+                      <Link
+                        href={`/landlord/leases/${app.lease_id}`}
+                        className="inline-flex items-center gap-1.5 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5C48]"
+                      >
+                        {app.lease_status === "active"
+                          ? "Open active lease"
+                          : "Open lease draft"}
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={busy || app.status === "withdrawn"}
+                        onClick={() => setDraftApp(app)}
+                        className="inline-flex items-center gap-1.5 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+                      >
+                        {busy && (
+                          <Loader2
+                            className="h-3.5 w-3.5 animate-spin"
+                            aria-hidden="true"
+                          />
+                        )}
+                        {app.status === "accepted"
+                          ? `Draft ${app.intended_months}-month lease`
+                          : `Accept & draft ${app.intended_months}-month lease`}
+                      </button>
+                    )}
                   </div>
                 </div>
               </article>
@@ -530,6 +544,35 @@ export default function LandlordApplicationsPage() {
       />
     </div>
   );
+}
+
+function resolveCnicReadiness(app: TenancyApplication) {
+  const cnicDocs = app.verifications.filter(
+    (v) => v.document_type === "cnic_front" || v.document_type === "cnic_back"
+  );
+  const front = cnicDocs.find((v) => v.document_type === "cnic_front");
+  const back = cnicDocs.find((v) => v.document_type === "cnic_back");
+
+  if (
+    cnicDocs.some(
+      (v) => v.status === "rejected" || (v.is_cnic_expired && v.status !== "verified")
+    )
+  ) {
+    return { label: "CNIC Rejected / Expired", tone: getCnicChipTone(0) };
+  }
+  if (front?.status === "verified" && back?.status === "verified") {
+    return { label: "CNIC Verified", tone: getCnicChipTone(25) };
+  }
+  if (cnicDocs.some((v) => v.status === "flagged")) {
+    return { label: "Needs Visual Check", tone: getCnicChipTone(15) };
+  }
+  if (front?.status === "verified") {
+    return { label: "CNIC Front Verified · Back Pending", tone: getCnicChipTone(12) };
+  }
+  if (back?.status === "verified") {
+    return { label: "CNIC Back Verified · Front Pending", tone: getCnicChipTone(12) };
+  }
+  return { label: "CNIC Pending Upload", tone: getCnicChipTone(12) };
 }
 
 function getCnicChipTone(verificationPts?: number) {

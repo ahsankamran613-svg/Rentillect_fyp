@@ -156,6 +156,49 @@ export function calculateRenewedRent(
   return Math.round(base * (1 + pct / 100));
 }
 
+/**
+ * Compute the non-overlapping start date for a lease renewal.
+ * Inclusive calendar terms (e.g. 2026-09-01 to 2027-07-31) start the next day (2027-08-01).
+ */
+export function getNextRenewalStartDate(
+  startIso: string | null | undefined,
+  endIso: string | null | undefined
+): string {
+  if (!endIso) return "";
+  const endDate = new Date(`${endIso.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(endDate.getTime())) return endIso;
+
+  if (startIso) {
+    const startDate = new Date(`${startIso.slice(0, 10)}T00:00:00Z`);
+    if (!Number.isNaN(startDate.getTime())) {
+      const nextDay = new Date(endDate.getTime() + 86_400_000);
+      // Inclusive term when next day's day-of-month matches start day (or month-end clamp)
+      if (
+        nextDay.getUTCDate() === startDate.getUTCDate() ||
+        nextDay.getUTCDate() === 1
+      ) {
+        return nextDay.toISOString().slice(0, 10);
+      }
+    }
+  }
+  return endIso.slice(0, 10);
+}
+
+/**
+ * Format an estimated repair cost range consistently across list & detail views.
+ */
+export function formatEstimatedCostRange(
+  min: number | null | undefined,
+  max: number | null | undefined
+): string {
+  if (min == null) return "";
+  const minFmt = Math.round(min).toLocaleString("en-PK");
+  if (max != null && max > min) {
+    return `Est. PKR ${minFmt} – ${Math.round(max).toLocaleString("en-PK")}`;
+  }
+  return `Est. PKR ${minFmt}`;
+}
+
 export const MAINTENANCE_CATEGORY_META: Record<
   MaintenanceCategory,
   { label: string }
@@ -196,19 +239,19 @@ export const RESPONSIBILITY_META: Record<
   { label: string; badgeClass: string; summary: string }
 > = {
   landlord: {
-    label: "Landlord liable",
+    label: "Landlord pays",
     badgeClass: "border-[#0F3D2E]/30 bg-[#EDF4F0] text-[#0F3D2E]",
-    summary: "Structural or major utility repair covered by Landlord.",
+    summary: "Major or structural repair covered by the landlord under rent law.",
   },
   tenant: {
-    label: "Tenant liable",
+    label: "Tenant pays",
     badgeClass: "border-[#B45309]/35 bg-[#FFFBEB] text-[#92400E]",
-    summary: "Minor consumable or tenant-caused repair; eligible for security deduction if Landlord pays.",
+    summary: "Minor everyday upkeep or tenant-caused damage; can be adjusted from security deposit if landlord pays.",
   },
   shared: {
-    label: "Shared liability",
+    label: "Shared cost",
     badgeClass: "border-[#1F5C48]/30 bg-[#EEF2EF] text-[#13201B]",
-    summary: "Cost split by mutual agreement between both parties.",
+    summary: "Cost split by mutual agreement between landlord and tenant.",
   },
 };
 

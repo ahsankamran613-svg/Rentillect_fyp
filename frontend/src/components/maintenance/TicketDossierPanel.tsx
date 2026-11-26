@@ -27,7 +27,9 @@ import {
 } from "lucide-react";
 
 import { formatPKR } from "@/lib/api";
+import { formatStatuteSection } from "@/lib/leaseAiMeta";
 import {
+  formatEstimatedCostRange,
   MAINTENANCE_CATEGORY_META,
   RESPONSIBILITY_META,
   TICKET_STATUS_META,
@@ -154,13 +156,14 @@ export function TicketDossierPanel({
               {ticket.reported_by_name || "Tenant"}
             </strong>
           </span>
-          {ticket.estimated_cost_min !== null &&
-            ticket.estimated_cost_max !== null && (
-              <span className="tabular-nums font-medium text-[#13201B]">
-                Estimated cost: {formatPKR(ticket.estimated_cost_min)} to{" "}
-                {formatPKR(ticket.estimated_cost_max)}
-              </span>
-            )}
+          {ticket.estimated_cost_min !== null && (
+            <span className="tabular-nums font-medium text-[#13201B]">
+              {formatEstimatedCostRange(
+                ticket.estimated_cost_min,
+                ticket.estimated_cost_max
+              )}
+            </span>
+          )}
         </div>
 
         {ticket.photo_urls.length > 0 && (
@@ -196,7 +199,7 @@ export function TicketDossierPanel({
               <div className="flex items-center gap-2">
                 <Scale className="h-4 w-4 text-[#0F3D2E]" aria-hidden="true" />
                 <h4 className="font-heading text-xs font-semibold text-[#13201B]">
-                  Legal liability verdict
+                  Who pays for this repair?
                 </h4>
               </div>
               <span
@@ -222,27 +225,39 @@ export function TicketDossierPanel({
                     {c.clause_heading ? `: ${c.clause_heading}` : ""}
                   </span>
                 ))}
-                {ticket.cited_statutes.map((s) => (
-                  <span
-                    key={`${s.statute_name}-${s.section_number}`}
-                    className="rounded border border-[#0F3D2E]/25 bg-[#EDF4F0] px-2 py-0.5 text-[11px] font-medium text-[#0F3D2E]"
-                  >
-                    {s.statute_name} ({s.section_number})
-                  </span>
-                ))}
+                {ticket.cited_statutes.map((s) => {
+                  const secLabel = formatStatuteSection(s.section_number);
+                  return (
+                    <span
+                      key={`${s.statute_name}-${s.section_number}`}
+                      className="rounded border border-[#0F3D2E]/25 bg-[#EDF4F0] px-2 py-0.5 text-[11px] font-medium text-[#0F3D2E]"
+                    >
+                      {s.statute_name}
+                      {secLabel ? ` (${secLabel})` : ""}
+                    </span>
+                  );
+                })}
               </div>
             )}
           </div>
         )}
 
-        {/* AI Approval Brief */}
-        {ticket.approval_draft && (
+        {/* Repair Summary (role-aware so tenants never see landlord-addressed drafts) */}
+        {(isLandlord ? Boolean(ticket.approval_draft) : true) && (
           <div className="rounded-md border border-[#E6ECE8] bg-white p-3.5 space-y-1">
             <p className="text-[11px] font-medium text-[#4C5E56]">
-              Agent dispatch summary
+              Repair summary
             </p>
             <p className="text-xs text-[#3e5048] leading-relaxed">
-              {ticket.approval_draft}
+              {isLandlord
+                ? ticket.approval_draft
+                : ticket.status === "awaiting_approval"
+                  ? `Your repair request has been checked and sent to your landlord for technician approval${ticket.matched_vendors[0] ? ` (suggested technician: ${ticket.matched_vendors[0].name})` : ""}.`
+                  : ticket.status === "approved" || ticket.status === "in_progress"
+                    ? `Your landlord has approved this repair${ticket.assigned_vendor ? ` and assigned ${ticket.assigned_vendor.name}` : ""}.`
+                    : ticket.status === "completed"
+                      ? `This repair has been marked complete${ticket.actual_cost !== null ? ` at a final cost of ${formatPKR(ticket.actual_cost)}` : ""}.`
+                      : "This repair request was declined by the landlord."}
             </p>
           </div>
         )}
@@ -268,14 +283,17 @@ export function TicketDossierPanel({
                 <p className="text-xs font-semibold text-[#13201B]">
                   {ticket.assigned_vendor.name}
                 </p>
-                <p className="text-[11px] text-[#4C5E56] inline-flex items-center gap-3">
+                <p className="text-[11px] text-[#4C5E56] flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1 tabular-nums">
-                    <Phone className="h-3 w-3" />
+                    <Phone className="h-3 w-3" aria-hidden="true" />
                     {ticket.assigned_vendor.phone}
                   </span>
+                  <span className="text-[#94A39B]" aria-hidden="true">
+                    {" · "}
+                  </span>
                   <span className="inline-flex items-center gap-1 tabular-nums">
-                    <Star className="h-3 w-3 text-[#B45309]" />
-                    {ticket.assigned_vendor.rating.toFixed(1)}
+                    <Star className="h-3 w-3 text-[#B45309]" aria-hidden="true" />
+                    Rating {ticket.assigned_vendor.rating.toFixed(1)}
                   </span>
                 </p>
               </div>
@@ -317,16 +335,19 @@ export function TicketDossierPanel({
                           </span>
                           {vendor.serves_property_area && areaName && (
                             <span className="inline-flex items-center gap-0.5 rounded bg-[#EDF4F0] px-1.5 py-0.5 text-[10px] font-medium text-[#0F3D2E]">
-                              <MapPin className="h-2.5 w-2.5" />
+                              <MapPin className="h-2.5 w-2.5" aria-hidden="true" />
                               Serves {areaName}
                             </span>
                           )}
                         </div>
-                        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#4C5E56]">
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#4C5E56]">
                           <span className="tabular-nums">{vendor.phone}</span>
-                          <span className="inline-flex items-center gap-0.5 tabular-nums">
-                            <Star className="h-3 w-3 text-[#B45309]" />
-                            {vendor.rating.toFixed(1)}
+                          <span className="text-[#94A39B]" aria-hidden="true">
+                            {" · "}
+                          </span>
+                          <span className="inline-flex items-center gap-1 tabular-nums">
+                            <Star className="h-3 w-3 text-[#B45309]" aria-hidden="true" />
+                            Rating {vendor.rating.toFixed(1)}
                           </span>
                         </div>
                       </div>

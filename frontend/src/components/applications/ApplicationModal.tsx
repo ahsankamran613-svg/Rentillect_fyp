@@ -187,7 +187,7 @@ export function ApplicationModal({
             >
               {createdApp
                 ? "Verify your NADRA CNIC"
-                : "Tenancy application dossier"}
+                : "Rental application"}
             </h2>
             <p className="text-xs text-[#4C5E56]">
               {property.title} — {formatPKR(property.rent_amount)} / month
@@ -381,7 +381,7 @@ export function ApplicationModal({
                           : "bg-[#FFFBEB] text-[#92400E]"
                     }`}
                   >
-                    {rti.label} — {rti.context}
+                    {rti.label} ({rti.context})
                   </span>
                 </div>
 
@@ -448,9 +448,8 @@ export function ApplicationModal({
                     Two adult witnesses / guarantors
                   </h3>
                   <p className="text-xs text-[#4C5E56]">
-                    Reused directly for your Kiraya Nama witness blocks and
-                    provincial Police Registration (PRPA Sec. 6 &amp; KP
-                    Security Act).
+                    Used automatically for your Kiraya Nama witnesses and police
+                    registration form.
                   </p>
                 </div>
 

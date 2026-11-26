@@ -20,11 +20,12 @@ Implements the full operational tenancy financial lifecycle:
 from __future__ import annotations
 
 import calendar
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 import uuid
 
+from dateutil.relativedelta import relativedelta
 from fastapi import HTTPException, status
 from supabase import Client
 
@@ -47,6 +48,11 @@ from app.models.payment import (
     UtilityHandoverOut,
 )
 from app.services.compliance_service import seed_compliance_checklist
+from app.services.file_validation import (
+    IMAGE_ONLY_MIMES,
+    PDF_AND_IMAGE_MIMES,
+    validate_uploaded_file,
+)
 from app.services.lease_service import (
     _fetch_party_profile,
     _fetch_property_summary,
@@ -64,6 +70,7 @@ from app.services.vault_service import (
     VAULT_BUCKET,
     _assert_lease_participant,
     create_signed_storage_url,
+    create_signed_storage_urls,
     ensure_lease_chat_room,
     post_lease_chat_event,
 )
@@ -160,30 +167,21 @@ def _upload_private_file(
     sb: Client,
     *,
     bucket: str,
-    storage_path: str,
+    storage_path_prefix: str,
     file_bytes: bytes,
     filename: str,
     allowed_exts: set[str],
-    content_type: str | None = None,
+    content_type: str | None = None,  # noqa: ARG001
 ) -> str:
-    if not file_bytes:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Uploaded file is empty.",
-        )
-    if len(file_bytes) > MAX_PROOF_FILE_BYTES:
-        raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail="Uploaded file exceeds the 10 MB size limit.",
-        )
-    ext = Path(filename or "file.jpg").suffix.lower()
-    if ext not in allowed_exts:
-        allowed_str = ", ".join(sorted(e.lstrip(".").upper() for e in allowed_exts))
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=f"Unsupported file format. Accepted formats: {allowed_str}.",
-        )
-    mime = content_type or ("application/pdf" if ext == ".pdf" else "image/jpeg")
+    allowed_mimes = PDF_AND_IMAGE_MIMES if ".pdf" in allowed_exts else IMAGE_ONLY_MIMES
+    mime, ext = validate_uploaded_file(
+        file_bytes,
+        filename=filename,
+        allowed_mimes=allowed_mimes,
+        max_bytes=MAX_PROOF_FILE_BYTES,
+        label="Uploaded file",
+    )
+    storage_path = f"{storage_path_prefix}{ext}"
     sb.storage.from_(bucket).upload(
         path=storage_path,
         file=file_bytes,
@@ -207,7 +205,14 @@ def _vault_doc_signed_url(sb: Client, doc_id: str | None) -> str | None:
     return create_signed_storage_url(sb, VAULT_BUCKET, str(rows[0]["storage_path"]))
 
 
-def _hydrate_payment(sb: Client, row: dict[str, Any], *, today: date) -> RentPaymentOut:
+def _hydrate_payment(
+    sb: Client,
+    row: dict[str, Any],
+    *,
+    today: date,
+    receipt_paths_by_doc_id: dict[str, str] | None = None,
+    signed_urls: dict[str, str] | None = None,
+) -> RentPaymentOut:
     due_str = str(row["due_date"])[:10]
     try:
         due_dt = date.fromisoformat(due_str)
@@ -215,6 +220,17 @@ def _hydrate_payment(sb: Client, row: dict[str, Any], *, today: date) -> RentPay
         due_dt = today
     pay_status = str(row["status"])
     is_past_due = pay_status in ("unpaid", "overdue") and due_dt < today
+
+    proof_path = row.get("proof_slip_path")
+    receipt_doc_id = str(row["receipt_document_id"]) if row.get("receipt_document_id") else None
+
+    if signed_urls is not None:
+        proof_url = signed_urls.get(str(proof_path)) if proof_path else None
+        receipt_path = (receipt_paths_by_doc_id or {}).get(receipt_doc_id or "")
+        receipt_url = signed_urls.get(receipt_path) if receipt_path else None
+    else:
+        proof_url = create_signed_storage_url(sb, VAULT_BUCKET, proof_path)
+        receipt_url = _vault_doc_signed_url(sb, receipt_doc_id)
 
     return RentPaymentOut(
         id=str(row["id"]),
@@ -227,13 +243,10 @@ def _hydrate_payment(sb: Client, row: dict[str, Any], *, today: date) -> RentPay
         is_past_due=is_past_due,
         payment_method=row.get("payment_method"),
         transaction_ref=row.get("transaction_ref"),
-        proof_slip_path=row.get("proof_slip_path"),
-        proof_slip_url=create_signed_storage_url(sb, VAULT_BUCKET, row.get("proof_slip_path")),
-        receipt_document_id=str(row["receipt_document_id"]) if row.get("receipt_document_id") else None,
-        receipt_pdf_url=_vault_doc_signed_url(
-            sb,
-            str(row["receipt_document_id"]) if row.get("receipt_document_id") else None,
-        ),
+        proof_slip_path=proof_path,
+        proof_slip_url=proof_url,
+        receipt_document_id=receipt_doc_id,
+        receipt_pdf_url=receipt_url,
         submitted_at=str(row["submitted_at"]) if row.get("submitted_at") else None,
         verified_by=str(row["verified_by"]) if row.get("verified_by") else None,
         verified_at=str(row["verified_at"]) if row.get("verified_at") else None,
@@ -261,8 +274,40 @@ def list_lease_payments(
         .execute()
     ).data or []
 
+    receipt_doc_ids = list(
+        {str(r["receipt_document_id"]) for r in rows if r.get("receipt_document_id")}
+    )
+    receipt_paths_by_doc_id: dict[str, str] = {}
+    if receipt_doc_ids:
+        v_rows = (
+            sb.table("vault_documents")
+            .select("id,storage_path")
+            .in_("id", receipt_doc_ids)
+            .execute()
+        ).data or []
+        receipt_paths_by_doc_id = {
+            str(v["id"]): str(v["storage_path"])
+            for v in v_rows
+            if v.get("storage_path")
+        }
+
+    all_paths: list[str | None] = [
+        *[str(r["proof_slip_path"]) for r in rows if r.get("proof_slip_path")],
+        *list(receipt_paths_by_doc_id.values()),
+    ]
+    signed_urls = create_signed_storage_urls(sb, VAULT_BUCKET, all_paths)
+
     today = date.today()
-    payments = [_hydrate_payment(sb, r, today=today) for r in rows]
+    payments = [
+        _hydrate_payment(
+            sb,
+            r,
+            today=today,
+            receipt_paths_by_doc_id=receipt_paths_by_doc_id,
+            signed_urls=signed_urls,
+        )
+        for r in rows
+    ]
 
     total_expected = round(sum(p.amount for p in payments if p.status != "waived"), 2)
     total_paid = round(sum(p.amount for p in payments if p.status == "paid"), 2)
@@ -317,14 +362,12 @@ def submit_payment_proof(
             detail="Transaction or cheque reference number is required for non-cash payments.",
         )
 
-    ext = Path(filename or "slip.jpg").suffix.lower() or ".jpg"
-    storage_path = f"{lease_id}/slips/{payment_id}_{uuid.uuid4().hex[:8]}{ext}"
-    _upload_private_file(
+    storage_path = _upload_private_file(
         sb,
         bucket=VAULT_BUCKET,
-        storage_path=storage_path,
+        storage_path_prefix=f"{lease_id}/slips/{payment_id}_{uuid.uuid4().hex[:8]}",
         file_bytes=file_bytes,
-        filename=filename or f"slip{ext}",
+        filename=filename or "slip.jpg",
         allowed_exts=ALLOWED_PROOF_EXTENSIONS,
         content_type=content_type,
     )
@@ -338,7 +381,18 @@ def submit_payment_proof(
         "submitted_at": now_iso,
         "notes": (notes or "").strip() or None,
     }
-    sb.table("rent_payments").update(updates).eq("id", payment_id).execute()
+    lock_res = (
+        sb.table("rent_payments")
+        .update(updates)
+        .eq("id", payment_id)
+        .eq("status", str(payment["status"]))
+        .execute()
+    )
+    if not lock_res.data:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Payment status changed concurrently. Please reload and try again.",
+        )
     updated_row = {**payment, **updates}
 
     label = _period_label(int(payment["period_month"]), int(payment["period_year"]))
@@ -392,6 +446,26 @@ def verify_payment(
     receipt_pdf_url: str | None = None
 
     if payload.action == "approve":
+        # Optimistic concurrency lock: claim `pending_verification -> paid` BEFORE generating PDF/chat
+        updates: dict[str, Any] = {
+            "status": next_status,
+            "verified_by": landlord_id,
+            "verified_at": now_iso,
+            "notes": clean_notes,
+        }
+        lock_res = (
+            sb.table("rent_payments")
+            .update(updates)
+            .eq("id", payment_id)
+            .eq("status", "pending_verification")
+            .execute()
+        )
+        if not lock_res.data:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This payment was already verified or modified concurrently.",
+            )
+
         landlord_profile = _fetch_party_profile(sb, str(lease["landlord_id"]))
         tenant_profile = _fetch_party_profile(sb, str(lease["tenant_id"]))
         _, prop_summary = _fetch_property_summary(sb, str(lease["property_id"]))
@@ -439,13 +513,8 @@ def verify_payment(
         receipt_doc_id = str((v_res.data or [{"id": str(uuid.uuid4())}])[0]["id"])
         receipt_pdf_url = create_signed_storage_url(sb, VAULT_BUCKET, receipt_path)
 
-        updates: dict[str, Any] = {
-            "status": next_status,
-            "receipt_document_id": receipt_doc_id,
-            "verified_by": landlord_id,
-            "verified_at": now_iso,
-            "notes": clean_notes,
-        }
+        updates["receipt_document_id"] = receipt_doc_id
+        sb.table("rent_payments").update({"receipt_document_id": receipt_doc_id}).eq("id", payment_id).execute()
         chat_content = (
             f"Rent payment verified for {label} ({receipt_number}). Official Statutory Rent Receipt issued."
         )
@@ -461,9 +530,20 @@ def verify_payment(
             "verified_at": None,
             "notes": clean_notes,
         }
+        lock_res = (
+            sb.table("rent_payments")
+            .update(updates)
+            .eq("id", payment_id)
+            .eq("status", "pending_verification")
+            .execute()
+        )
+        if not lock_res.data:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This payment was already verified or modified concurrently.",
+            )
         chat_content = f"Rent slip for {label} returned as unpaid: {clean_notes}"
 
-    sb.table("rent_payments").update(updates).eq("id", payment_id).execute()
     updated_row = {**payment, **updates}
 
     chat_msg_id = post_lease_chat_event(
@@ -630,18 +710,24 @@ def record_utility_handover(
         .execute()
     ).data or []
     existing = existing_rows[0] if existing_rows else None
+    if existing and existing.get("confirmed_at"):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                f"This {handover_type.replace('_', '-')} utility handover has already been "
+                "confirmed by both parties and cannot be overwritten."
+            ),
+        )
 
     elec_path = existing.get("electricity_photo_path") if existing else None
     if electricity_photo and electricity_photo[0]:
         f_bytes, f_name, f_mime = electricity_photo
-        ext = Path(f_name or "elec.jpg").suffix.lower() or ".jpg"
-        elec_path = f"{lease_id}/handovers/{handover_type}_electricity_{uuid.uuid4().hex[:8]}{ext}"
-        _upload_private_file(
+        elec_path = _upload_private_file(
             sb,
             bucket=VAULT_BUCKET,
-            storage_path=elec_path,
+            storage_path_prefix=f"{lease_id}/handovers/{handover_type}_electricity_{uuid.uuid4().hex[:8]}",
             file_bytes=f_bytes,
-            filename=f_name or f"electricity{ext}",
+            filename=f_name or "electricity.jpg",
             allowed_exts=ALLOWED_PHOTO_EXTENSIONS,
             content_type=f_mime,
         )
@@ -659,14 +745,12 @@ def record_utility_handover(
     gas_path = existing.get("gas_photo_path") if existing else None
     if gas_photo and gas_photo[0]:
         f_bytes, f_name, f_mime = gas_photo
-        ext = Path(f_name or "gas.jpg").suffix.lower() or ".jpg"
-        gas_path = f"{lease_id}/handovers/{handover_type}_gas_{uuid.uuid4().hex[:8]}{ext}"
-        _upload_private_file(
+        gas_path = _upload_private_file(
             sb,
             bucket=VAULT_BUCKET,
-            storage_path=gas_path,
+            storage_path_prefix=f"{lease_id}/handovers/{handover_type}_gas_{uuid.uuid4().hex[:8]}",
             file_bytes=f_bytes,
-            filename=f_name or f"gas{ext}",
+            filename=f_name or "gas.jpg",
             allowed_exts=ALLOWED_PHOTO_EXTENSIONS,
             content_type=f_mime,
         )
@@ -743,6 +827,28 @@ def confirm_utility_handover(
     sb.table("utility_handovers").update(updates).eq("id", handover_id).execute()
     updated_row = {**handover, **updates}
 
+    # Auto-sync the statutory Move-In Meter Readings compliance step when confirmed
+    if handover["handover_type"] == "move_in":
+        try:
+            meter_steps = (
+                sb.table("compliance_checklists")
+                .select("id,is_completed")
+                .eq("lease_id", str(handover["lease_id"]))
+                .eq("step_key", "move_in_meters")
+                .execute()
+            ).data or []
+            for step in meter_steps:
+                if not step.get("is_completed"):
+                    sb.table("compliance_checklists").update(
+                        {
+                            "is_completed": True,
+                            "completed_by": caller_id,
+                            "completed_at": now_iso,
+                        }
+                    ).eq("id", step["id"]).execute()
+        except Exception:
+            pass
+
     label = "Move-In" if handover["handover_type"] == "move_in" else "Move-Out"
     post_lease_chat_event(
         sb,
@@ -789,20 +895,26 @@ def renew_lease(
     prior_duration = compute_duration_months(old_start, old_end)
 
     duration_months = payload.duration_months or prior_duration or 11
+    raw_old_inc = old_lease.get("annual_increment_pct")
     increment_pct = (
         payload.annual_increment_pct
         if payload.annual_increment_pct is not None
-        else float(old_lease.get("annual_increment_pct") or 10.0)
+        else (10.0 if raw_old_inc is None else float(raw_old_inc))
     )
     new_monthly_rent = round(float(old_lease["monthly_rent"]) * (1.0 + increment_pct / 100.0), 2)
-    new_start = payload.start_date or old_end
-    new_end = compute_lease_end_date(new_start, duration_months)
+    is_inclusive_term = (old_start + relativedelta(months=prior_duration)) == (
+        old_end + timedelta(days=1)
+    )
+    default_new_start = (old_end + timedelta(days=1)) if is_inclusive_term else old_end
+    new_start = payload.start_date or default_new_start
+    raw_new_end = compute_lease_end_date(new_start, duration_months)
+    new_end = (raw_new_end - timedelta(days=1)) if is_inclusive_term else raw_new_end
     due_day = payload.payment_due_day or int(old_lease.get("payment_due_day") or 5)
     notice_days = payload.notice_period_days or int(old_lease.get("notice_period_days") or 30)
 
-    # Mark parent lease renewed (also frees partial unique index `idx_one_active_lease_per_property`)
-    sb.table("leases").update({"status": "renewed"}).eq("id", lease_id).execute()
-
+    # Insert the child `draft` lease BEFORE marking parent `renewed` so any DB
+    # failure never orphans the parent lease (`idx_one_active_lease_per_property`
+    # only constrains `status = 'active'`).
     new_lease_record = {
         "property_id": str(old_lease["property_id"]),
         "application_id": None,  # `application_id` is UNIQUE on `leases`; renewals chain via `parent_lease_id`
@@ -823,6 +935,21 @@ def renew_lease(
     inserted = sb.table("leases").insert(new_lease_record).execute()
     new_lease_row = (inserted.data or [{**new_lease_record, "id": str(uuid.uuid4())}])[0]
     new_lease_id = str(new_lease_row["id"])
+
+    parent_lock = (
+        sb.table("leases")
+        .update({"status": "renewed"})
+        .eq("id", lease_id)
+        .eq("status", str(old_lease["status"]))
+        .execute()
+    )
+    if not parent_lock.data:
+        # Roll back newly inserted draft if parent was renewed concurrently
+        sb.table("leases").delete().eq("id", new_lease_id).execute()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This lease was already renewed or modified concurrently.",
+        )
 
     # Seed jurisdiction compliance checklist for the renewed term
     seed_compliance_checklist(
@@ -929,16 +1056,39 @@ def renew_lease(
 # 4. Security Deposit Settlement Calculator + Live M8 Sync
 # ---------------------------------------------------------------------------
 def _collect_live_deductions(sb: Client, lease: dict[str, Any]) -> dict[str, Any]:
-    """Read unpaid rent, move-out utility dues, and M8 tenant-liable completed repairs."""
+    """Read overdue/past-due unpaid rent, move-out utility dues, and tenant-liable completed repairs.
+
+    Future scheduled rent months (`due_date > today`) and slips currently
+    `pending_verification` are excluded so an active tenant in good standing
+    is never shown fabricated debt for upcoming months.
+    """
     lease_id = str(lease["id"])
 
     payment_rows = (
         sb.table("rent_payments")
-        .select("amount,status")
+        .select("amount,status,due_date")
         .eq("lease_id", lease_id)
         .execute()
     ).data or []
-    unpaid_rows = [r for r in payment_rows if str(r.get("status")) not in ("paid", "waived")]
+    today = date.today()
+    unpaid_rows: list[dict[str, Any]] = []
+    for r in payment_rows:
+        st = str(r.get("status") or "")
+        if st in ("paid", "waived", "pending_verification"):
+            continue
+        if st == "overdue":
+            unpaid_rows.append(r)
+            continue
+        due_raw = r.get("due_date")
+        if due_raw:
+            try:
+                due_dt = date.fromisoformat(str(due_raw)[:10])
+            except ValueError:
+                due_dt = today
+            if due_dt <= today:
+                unpaid_rows.append(r)
+        else:
+            unpaid_rows.append(r)
     unpaid_rent = round(sum(float(r.get("amount") or 0) for r in unpaid_rows), 2)
 
     handover_rows = (
@@ -1150,10 +1300,12 @@ def create_or_update_security_settlement(
         .execute()
     ).data or []
     existing = existing_rows[0] if existing_rows else None
-    if existing and str(existing.get("status")) == "settled":
+    if existing and str(existing.get("status")) in ("accepted", "settled"):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Security deposit settlement is already finalized and settled.",
+            detail=(
+                f"Security deposit settlement is already {existing['status']} and cannot be modified."
+            ),
         )
 
     live = _collect_live_deductions(sb, lease)
@@ -1291,7 +1443,18 @@ def respond_to_security_settlement(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=f"Settlement must be in 'proposed' state to accept (current: '{current_status}').",
             )
-        sb.table("security_settlements").update({"status": "accepted"}).eq("id", settlement_id).execute()
+        lock_res = (
+            sb.table("security_settlements")
+            .update({"status": "accepted"})
+            .eq("id", settlement_id)
+            .eq("status", "proposed")
+            .execute()
+        )
+        if not lock_res.data:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Settlement status changed concurrently. Please refresh.",
+            )
         settlement = {**settlement, "status": "accepted"}
         post_lease_chat_event(
             sb,
@@ -1363,14 +1526,42 @@ def respond_to_security_settlement(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Only the landlord can mark a security deposit settlement as settled.",
             )
-        if current_status not in ("accepted", "proposed"):
+        if current_status != "accepted":
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail=f"Settlement must be proposed or accepted before marking settled (current: '{current_status}').",
+                detail=(
+                    f"Settlement must be accepted by the tenant before marking settled "
+                    f"(current: '{current_status}')."
+                ),
+            )
+        active_disputes = (
+            sb.table("disputes")
+            .select("id")
+            .eq("lease_id", lease_id)
+            .eq("category", "security_deposit")
+            .in_("status", ["open", "under_mediation"])
+            .limit(1)
+            .execute()
+        ).data or []
+        if active_disputes:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Cannot settle while a security deposit dispute is open or under mediation.",
             )
         now_iso = datetime.now(timezone.utc).isoformat()
         updates = {"status": "settled", "settled_at": now_iso}
-        sb.table("security_settlements").update(updates).eq("id", settlement_id).execute()
+        lock_res = (
+            sb.table("security_settlements")
+            .update(updates)
+            .eq("id", settlement_id)
+            .eq("status", "accepted")
+            .execute()
+        )
+        if not lock_res.data:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Settlement status changed concurrently. Please refresh.",
+            )
         settlement = {**settlement, **updates}
         post_lease_chat_event(
             sb,

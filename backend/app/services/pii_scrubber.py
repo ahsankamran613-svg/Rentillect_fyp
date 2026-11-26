@@ -40,14 +40,17 @@ _PK_LANDLINE_RE = re.compile(
 )
 
 # 5. Street / House / Plot / Apartment numbers (keeps sector/city names like E-11, Rawalpindi Cantt)
+#    Requires whitespace (or `#`) before an alphanumeric unit identifier containing at least one digit
+#    so normal English/Urdu words starting with "H" (e.g., "Handover", "Hameed") are never matched.
 _STREET_HOUSE_RE = re.compile(
-    r"\b(?:House|H\.?|Plot|Flat|Apt\.?|Apartment|Suite|Shop|Unit|Bungalow)\s*"
-    r"(?:No\.?|Number|#)?\s*[A-Za-z0-9]+(?:[-/][A-Za-z0-9]+)?\b"
-    r"(?:\s*,?\s*(?:Street|St\.?|Lane|Gali)\s*(?:No\.?|#)?\s*[A-Za-z0-9]+(?:[-/][A-Za-z0-9]+)?)?",
+    r"\b(?:House|H\.|Plot|Flat|Apt\.?|Apartment|Suite|Shop|Unit|Bungalow)"
+    r"(?:\s+(?:No\.?|Number|#)\s*|\s+|#\s*)(?=[A-Za-z0-9/-]*\d)[A-Za-z0-9]+(?:[-/][A-Za-z0-9]+)?\b"
+    r"(?:\s*\((?:Upper|Lower|Ground|First|Second|Third)\s+(?:Portion|Floor)\))?"
+    r"(?:\s*,?\s*(?:Street|St\.|Lane|Gali)\s*(?:(?:No\.?|Number|#)\s*)?(?=[A-Za-z0-9/-]*\d)[A-Za-z0-9]+(?:[-/][A-Za-z0-9]+)?)?",
     re.IGNORECASE,
 )
 _STREET_ONLY_RE = re.compile(
-    r"\b(?:Street|St\.?|Lane|Gali)\s*(?:No\.?|Number|#)\s*[A-Za-z0-9]+(?:[-/][A-Za-z0-9]+)?\b",
+    r"\b(?:Street|St\.|Lane|Gali)\s+(?:(?:No\.?|Number|#)\s*)?(?=[A-Za-z0-9/-]*\d)[A-Za-z0-9]+(?:[-/][A-Za-z0-9]+)?\b",
     re.IGNORECASE,
 )
 
@@ -112,12 +115,8 @@ def scrub_pii(
     if n_mob + n_land:
         counts["phone"] = n_mob + n_land
 
-    out, n_house = _sub_and_count(_STREET_HOUSE_RE, "[REDACTED_ADDRESS]", out)
-    out, n_street = _sub_and_count(_STREET_ONLY_RE, "[REDACTED_ADDRESS]", out)
-    if n_house + n_street:
-        counts["address"] = n_house + n_street
-
-    # Redact explicit role names first (longest string first to prevent partial overlap)
+    # Redact explicit role names and known party/witness/father names BEFORE address regex
+    # so names are cleanly scrubbed in full without partial collisions.
     n_names = 0
     if role_names:
         ordered_roles = sorted(
@@ -144,5 +143,10 @@ def scrub_pii(
 
     if n_names:
         counts["name"] = n_names
+
+    out, n_house = _sub_and_count(_STREET_HOUSE_RE, "[REDACTED_ADDRESS]", out)
+    out, n_street = _sub_and_count(_STREET_ONLY_RE, "[REDACTED_ADDRESS]", out)
+    if n_house + n_street:
+        counts["address"] = n_house + n_street
 
     return ScrubResult(anonymized_text=out, redaction_counts=counts)

@@ -11,7 +11,7 @@
  * Dispute escalation, and includes a Chained Lease Renewal drawer for Landlords.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
@@ -26,9 +26,11 @@ import {
 } from "lucide-react";
 
 import { formatPKR } from "@/lib/api";
+import { formatLeaseDate } from "@/lib/leaseMeta";
 import {
   calculateRenewedRent,
   calculateSettlementPreview,
+  getNextRenewalStartDate,
   SETTLEMENT_STATUS_META,
 } from "@/lib/phase6Meta";
 import type {
@@ -67,6 +69,9 @@ export function SettlementRenewalPanel({
   const [otherItems, setOtherItems] = useState<OtherDeductionItem[]>(
     existing?.other_deductions ?? []
   );
+  useEffect(() => {
+    setOtherItems(existing?.other_deductions ?? []);
+  }, [existing?.id, existing?.updated_at, existing?.other_deductions]);
   const [newReason, setNewReason] = useState("");
   const [newAmount, setNewAmount] = useState("");
   const [escalateOpen, setEscalateOpen] = useState(false);
@@ -92,10 +97,15 @@ export function SettlementRenewalPanel({
     otherDeductions: otherItems,
   });
 
-  const isLocked = existing?.status === "settled";
+  const isLocked =
+    existing?.status === "accepted" || existing?.status === "settled";
   const projectedRent = calculateRenewedRent(
     lease.monthly_rent,
     Number(incrementPct) || 0
+  );
+  const renewalStartIso = getNextRenewalStartDate(
+    lease.start_date,
+    lease.end_date
   );
 
   function addCustomDeduction() {
@@ -184,10 +194,11 @@ export function SettlementRenewalPanel({
         <div className="px-5 py-4 border-b border-[#E6ECE8] flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-heading text-base font-semibold text-[#13201B]">
-              Security deposit reconciliation statement
+              Security Deposit Refund Summary
             </h3>
             <p className="text-xs text-[#4C5E56]">
-              Auto-synced from rent ledger, move-out meters, and tenant-liable repairs
+              Updated automatically from rent payments, move-out meters, and
+              repairs paid by tenant
             </p>
           </div>
           {statusMeta && (
@@ -218,11 +229,11 @@ export function SettlementRenewalPanel({
           {/* Unpaid Rent */}
           <div className="px-5 py-3 flex items-center justify-between">
             <div>
-              <p className="font-medium text-[#13201B]">Less: Unpaid rent</p>
+              <p className="font-medium text-[#13201B]">Less: Overdue unpaid rent</p>
               <p className="text-[11px] text-[#4C5E56]">
                 {preview.unpaid_periods_count === 0
-                  ? "All scheduled rent periods verified paid"
-                  : `${preview.unpaid_periods_count} unpaid or pending period${preview.unpaid_periods_count === 1 ? "" : "s"}`}
+                  ? "No overdue unpaid rent months"
+                  : `${preview.unpaid_periods_count} overdue unpaid month${preview.unpaid_periods_count === 1 ? "" : "s"}`}
               </p>
             </div>
             <span className="font-medium tabular-nums text-[#13201B]">
@@ -252,10 +263,11 @@ export function SettlementRenewalPanel({
             <div className="flex items-center justify-between">
               <div>
                 <p className="font-medium text-[#13201B]">
-                  Less: Tenant-liable completed repairs
+                  Less: Repairs paid by tenant
                 </p>
                 <p className="text-[11px] text-[#4C5E56]">
-                  Synced automatically from Maintenance tickets flagged for deposit deduction
+                  Added automatically from completed maintenance tickets marked
+                  for deposit deduction
                 </p>
               </div>
               <span className="font-medium tabular-nums text-[#13201B]">
@@ -286,7 +298,7 @@ export function SettlementRenewalPanel({
           <div className="px-5 py-3 space-y-2.5">
             <div className="flex items-center justify-between">
               <p className="font-medium text-[#13201B]">
-                Less: Other itemized deductions
+                Less: Breakdown of other deductions
               </p>
               <span className="font-medium tabular-nums text-[#13201B]">
                 - {formatPKR(liveMath.otherTotal)}
@@ -375,8 +387,7 @@ export function SettlementRenewalPanel({
           <div className="px-5 py-3 border-t border-[#B45309]/25 bg-[#FFFBEB] flex items-start gap-2 text-xs text-[#92400E]">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
             <span>
-              Total deductions exceed the held security deposit. Net refund is
-              clamped at PKR 0, leaving an uncovered balance of{" "}
+              Deductions exceed the security deposit. Remaining balance:{" "}
               <strong className="tabular-nums">
                 {formatPKR(liveMath.shortfall)}
               </strong>
@@ -426,22 +437,25 @@ export function SettlementRenewalPanel({
           )}
 
           {/* Landlord Controls */}
-          {isLandlord && !isLocked && (
+          {isLandlord && (!isLocked || existing?.status === "accepted") && (
             <div className="space-y-2.5">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void handlePropose("proposed")}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#194d3b] disabled:opacity-60"
-              >
-                {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                {existing
-                  ? "Recompute & update settlement statement"
-                  : "Generate & propose settlement statement"}
-              </button>
+              {!isLocked && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void handlePropose("proposed")}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#194d3b] disabled:opacity-60"
+                >
+                  {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  {existing
+                    ? "Recompute & update settlement statement"
+                    : "Generate & propose settlement statement"}
+                </button>
+              )}
 
               {existing &&
-                (existing.status === "accepted" || existing.status === "proposed") && (
+                existing.status === "accepted" &&
+                !existing.dispute_id && (
                   <button
                     type="button"
                     disabled={busy}
@@ -506,10 +520,10 @@ export function SettlementRenewalPanel({
 
           {!isLandlord && !existing && (
             <p className="text-xs text-[#4C5E56] leading-relaxed">
-              The itemized balance on the left updates live as rent, move-out
-              meters, and maintenance tickets are logged. Once the landlord
-              proposes the final statement, you can accept it or escalate a
-              dispute here.
+              This deposit refund summary updates automatically as rent
+              payments, move-out meter readings, and repairs are recorded. Once
+              the landlord sends the final statement, you can accept it or
+              request mediation here.
             </p>
           )}
         </section>
@@ -527,16 +541,16 @@ export function SettlementRenewalPanel({
                   aria-hidden="true"
                 />
                 <h4 className="font-heading text-sm font-semibold text-[#13201B]">
-                  Chain lease renewal
+                  Renew agreement
                 </h4>
               </div>
               <p className="text-xs text-[#4C5E56] leading-relaxed">
-                Draft a linked renewal lease starting on{" "}
+                Draft a renewed rental agreement starting on{" "}
                 <strong className="font-medium text-[#13201B]">
-                  {lease.end_date}
+                  {formatLeaseDate(renewalStartIso)}
                 </strong>
-                , carrying forward your held security deposit and seeding a fresh
-                compliance checklist.
+                , carrying forward the existing security deposit and creating a
+                new legal checklist.
               </p>
 
               {renewError && (
@@ -559,7 +573,7 @@ export function SettlementRenewalPanel({
                 </div>
                 <div className="space-y-1">
                   <label className="block text-xs font-medium text-[#13201B]">
-                    Rent escalation (%)
+                    Yearly rent increase (%)
                   </label>
                   <input
                     type="number"
@@ -576,7 +590,7 @@ export function SettlementRenewalPanel({
               <div className="rounded-md border border-[#E6ECE8] bg-[#F7F8F6] px-3.5 py-2.5 flex items-center justify-between text-xs">
                 <span className="text-[#4C5E56]">Revised monthly rent</span>
                 <span className="font-heading font-semibold tabular-nums text-[#0F3D2E]">
-                  {formatPKR(projectedRent)}/mo
+                  {formatPKR(projectedRent)} / month
                 </span>
               </div>
 
@@ -586,7 +600,7 @@ export function SettlementRenewalPanel({
                 className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-[#0F3D2E] bg-white px-4 py-2 text-xs font-medium text-[#0F3D2E] hover:bg-[#EDF4F0] disabled:opacity-60"
               >
                 {renewBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                Draft chained renewal lease
+                Draft renewal agreement
               </button>
             </form>
           )}

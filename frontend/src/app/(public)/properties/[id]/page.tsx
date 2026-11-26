@@ -10,7 +10,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import {
   ArrowLeft,
   Check,
@@ -30,6 +30,7 @@ import { PublicHeader } from "@/components/shell/PublicHeader";
 import { fetchMyProfile, fetchPropertyById, formatPKR } from "@/lib/api";
 import {
   formatAreaSize,
+  formatPropertyLocation,
   getAmenityLabel,
   getMeterLabel,
   getOccupancyLabel,
@@ -40,13 +41,13 @@ import type { PropertyDetail, UserRole } from "@/types";
 
 export default function PropertyDetailPage() {
   const params = useParams<{ id: string }>();
-  const router = useRouter();
   const propertyId = params?.id;
 
   const [property, setProperty] = useState<PropertyDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [applyNotice, setApplyNotice] = useState<string | null>(null);
+  const [needsSignInPrompt, setNeedsSignInPrompt] = useState(false);
   const [applyOpen, setApplyOpen] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(false);
   const [userRoles, setUserRoles] = useState<UserRole[]>([]);
@@ -55,10 +56,19 @@ export default function PropertyDetailPage() {
     if (!propertyId) return;
     let active = true;
 
-    fetchPropertyById(propertyId)
-      .then((data) => {
-        if (active) setProperty(data);
-      })
+    (async () => {
+      let token: string | undefined;
+      try {
+        const {
+          data: { session },
+        } = await createClient().auth.getSession();
+        token = session?.access_token;
+      } catch {
+        // Ignore unconfigured client in offline tests
+      }
+      const data = await fetchPropertyById(propertyId, token);
+      if (active) setProperty(data);
+    })()
       .catch((err) => {
         if (active) {
           setError(
@@ -78,21 +88,26 @@ export default function PropertyDetailPage() {
   async function handleApplyClick() {
     if (!property) return;
     setApplyNotice(null);
+    setNeedsSignInPrompt(false);
     setCheckingAuth(true);
 
     try {
-      const {
-        data: { session },
-      } = await createClient().auth.getSession();
+      const supabase = createClient();
+      const [
+        {
+          data: { session },
+        },
+        {
+          data: { user },
+        },
+      ] = await Promise.all([supabase.auth.getSession(), supabase.auth.getUser()]);
 
-      if (!session?.access_token) {
-        router.push(
-          `/login?next=${encodeURIComponent(`/properties/${property.id}`)}`
-        );
+      if (!session?.access_token || !user) {
+        setNeedsSignInPrompt(true);
         return;
       }
 
-      if (session.user.id === property.owner_id) {
+      if (user.id === property.owner_id) {
         setApplyNotice(
           "This listing belongs to your own landlord account. Owners cannot apply to their own property."
         );
@@ -178,9 +193,11 @@ export default function PropertyDetailPage() {
                   <p className="flex items-center gap-1.5 text-sm text-[#4C5E56]">
                     <MapPin className="h-4 w-4 shrink-0 text-[#0F3D2E]" aria-hidden="true" />
                     <span>
-                      {[property.street_address, property.area_name, property.city_name]
-                        .filter(Boolean)
-                        .join(", ")}
+                      {formatPropertyLocation(
+                        property.street_address,
+                        property.area_name,
+                        property.city_name
+                      )}
                     </span>
                   </p>
                 </section>
@@ -303,6 +320,7 @@ export default function PropertyDetailPage() {
                     <p className="text-xs text-[#4C5E56]">Monthly rent</p>
                     <p className="font-heading text-3xl font-semibold tabular-nums text-[#0F3D2E]">
                       {formatPKR(property.rent_amount)}
+                      <span className="text-sm font-normal text-[#4C5E56]"> / month</span>
                     </p>
                     {property.available_from && (
                       <p className="text-xs text-[#4C5E56]">
@@ -336,7 +354,7 @@ export default function PropertyDetailPage() {
                       <dt className="text-[#4C5E56]">Society maintenance fee</dt>
                       <dd className="font-medium tabular-nums text-[#13201B]">
                         {property.society_maintenance_fee > 0
-                          ? `${formatPKR(property.society_maintenance_fee)} / mo`
+                          ? `${formatPKR(property.society_maintenance_fee)} / month`
                           : "Included / None"}
                       </dd>
                     </div>
@@ -351,8 +369,37 @@ export default function PropertyDetailPage() {
                     {checkingAuth && (
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                     )}
-                    Apply for tenancy
+                    Apply to rent
                   </button>
+
+                  {needsSignInPrompt && (
+                    <div
+                      role="status"
+                      className="rounded-md border border-[#0F3D2E]/25 bg-[#edf4f0] p-3.5 space-y-2.5 text-xs text-[#13201B]"
+                    >
+                      <p className="font-semibold text-[#0F3D2E]">
+                        Sign in to submit your rental application
+                      </p>
+                      <p className="leading-relaxed text-[#2c5244]">
+                        Create a free account or sign in so you can apply, verify
+                        your CNIC, and track your agreement.
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                        <Link
+                          href={`/login?next=${encodeURIComponent(`/properties/${property.id}`)}`}
+                          className="rounded-md bg-[#0F3D2E] px-3 py-1.5 font-medium text-white hover:bg-[#1F5C48]"
+                        >
+                          Sign in
+                        </Link>
+                        <Link
+                          href={`/signup?next=${encodeURIComponent(`/properties/${property.id}`)}`}
+                          className="rounded-md border border-[#0F3D2E]/30 bg-white px-3 py-1.5 font-medium text-[#0F3D2E] hover:bg-[#F7F8F6]"
+                        >
+                          Create account
+                        </Link>
+                      </div>
+                    </div>
+                  )}
 
                   {applyNotice && (
                     <p className="rounded-md border border-[#0F3D2E]/25 bg-[#edf4f0] px-3.5 py-2.5 text-xs leading-relaxed text-[#0F3D2E]">

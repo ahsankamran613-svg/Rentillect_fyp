@@ -8,7 +8,7 @@
  */
 
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, ArrowRight, CheckCircle2, FileText, MessageSquare } from "lucide-react";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 export default function TenantDashboardPage() {
@@ -27,11 +27,20 @@ export default function TenantDashboardPage() {
             Tenant workspace
           </h1>
           <p className="text-sm text-[#4C5E56]">
-            Welcome back, {profile?.full_name || "Tenant"}. Track your tenancy
-            applications, verified CNIC status, and active lease records.
+            Welcome back, {profile?.full_name || "Tenant"}. Track your rental
+            applications, CNIC verification, and current rent agreement.
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {summary.active_leases_count > 0 && (
+            <Link
+              href="/tenant/lease"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+            >
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              Open my lease
+            </Link>
+          )}
           <Link
             href="/tenant/applications"
             className="rounded-md border border-[#CBD6CF] bg-white px-3.5 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6]"
@@ -40,7 +49,11 @@ export default function TenantDashboardPage() {
           </Link>
           <Link
             href="/properties"
-            className="rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+            className={`rounded-md px-4 py-2 text-sm font-medium ${
+              summary.active_leases_count > 0
+                ? "border border-[#CBD6CF] bg-white text-[#13201B] hover:bg-[#F7F8F6]"
+                : "bg-[#0F3D2E] text-white hover:bg-[#1F5C48]"
+            }`}
           >
             Browse listings
           </Link>
@@ -56,11 +69,11 @@ export default function TenantDashboardPage() {
             />
             <div className="space-y-0.5">
               <h2 className="font-heading text-sm font-semibold text-[#78350f]">
-                Complete your Pakistani identity profile
+                Complete your CNIC &amp; contact details
               </h2>
               <p className="text-sm text-[#92400e]">
                 Add your 13-digit CNIC, father or husband’s name, and permanent
-                address to speed up tenant verification.
+                address so your rental forms fill in automatically.
               </p>
             </div>
           </div>
@@ -75,31 +88,57 @@ export default function TenantDashboardPage() {
         <section className="flex items-center gap-2.5 rounded-lg border border-[#0F3D2E]/25 bg-[#edf4f0] px-4 py-3 text-sm text-[#0F3D2E]">
           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
-            Identity profile complete (CNIC{" "}
+            Profile details complete (CNIC{" "}
             <span className="tabular-nums font-medium">{profile?.cnic}</span>).
           </span>
         </section>
       )}
 
       <section className="grid gap-px bg-[#D5DED8] border border-[#D5DED8] rounded-lg overflow-hidden sm:grid-cols-3">
-        <div className="bg-white p-5 space-y-1">
+        <Link
+          href="/tenant/applications"
+          className="group bg-white p-5 space-y-1.5 hover:bg-[#F7F8F6] transition-colors"
+        >
           <p className="text-xs text-[#4C5E56]">Submitted applications</p>
-          <p className="font-heading text-2xl font-semibold tabular-nums text-[#13201B]">
-            {summary.applications_count}
-          </p>
-        </div>
-        <div className="bg-white p-5 space-y-1">
+          <div className="flex items-baseline justify-between">
+            <p className="font-heading text-2xl font-semibold tabular-nums text-[#13201B]">
+              {summary.applications_count}
+            </p>
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#0F3D2E] group-hover:underline">
+              View <ArrowRight className="h-3 w-3" aria-hidden="true" />
+            </span>
+          </div>
+        </Link>
+        <Link
+          href="/tenant/lease"
+          className="group bg-white p-5 space-y-1.5 hover:bg-[#F7F8F6] transition-colors"
+        >
           <p className="text-xs text-[#4C5E56]">Active leases</p>
-          <p className="font-heading text-2xl font-semibold tabular-nums text-[#13201B]">
-            {summary.active_leases_count}
-          </p>
-        </div>
-        <div className="bg-white p-5 space-y-1">
-          <p className="text-xs text-[#4C5E56]">Open disputes</p>
-          <p className="font-heading text-2xl font-semibold tabular-nums text-[#13201B]">
-            {summary.open_disputes_count}
-          </p>
-        </div>
+          <div className="flex items-baseline justify-between">
+            <p className="font-heading text-2xl font-semibold tabular-nums text-[#13201B]">
+              {summary.active_leases_count}
+            </p>
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#0F3D2E] group-hover:underline">
+              {summary.active_leases_count > 0 ? "Open lease" : "View"}{" "}
+              <ArrowRight className="h-3 w-3" aria-hidden="true" />
+            </span>
+          </div>
+        </Link>
+        <Link
+          href="/tenant/chat"
+          className="group bg-white p-5 space-y-1.5 hover:bg-[#F7F8F6] transition-colors"
+        >
+          <p className="text-xs text-[#4C5E56]">Open mediation / help cases</p>
+          <div className="flex items-baseline justify-between">
+            <p className="font-heading text-2xl font-semibold tabular-nums text-[#13201B]">
+              {summary.open_disputes_count}
+            </p>
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#0F3D2E] group-hover:underline">
+              <MessageSquare className="h-3 w-3" aria-hidden="true" />
+              View in chat
+            </span>
+          </div>
+        </Link>
       </section>
     </div>
   );

@@ -334,8 +334,7 @@ export function VerificationUploader({
       </div>
 
       <p className="text-[11px] text-[#4C5E56]">
-        Stored in private encrypted storage and accessible only via 5-minute
-        signed links to you and the property owner.
+        Stored privately and visible only to you and the landlord.
       </p>
     </div>
   );

@@ -87,23 +87,52 @@ def _require_db():
     return sb
 
 
-def _load_authorized_lease(lease_id: str, user_id: str, user_roles: list[str]) -> dict[str, Any]:
-    """Fetch lease row and verify the caller is the landlord, tenant, or admin."""
+def _is_lease_party(lease: dict[str, Any], user_id: str) -> bool:
+    """Return True iff `user_id` is the landlord or tenant on `lease`."""
+    return bool(user_id) and str(user_id) in (
+        str(lease.get("landlord_id")),
+        str(lease.get("tenant_id")),
+    )
+
+
+def _load_authorized_lease(
+    lease_id: str,
+    user_id: str,
+    user_roles: list[str],
+    *,
+    bypass_auth: bool = False,
+) -> dict[str, Any]:
+    """Fetch lease row and verify the caller is the landlord, tenant, or mediating admin."""
     sb = _require_db()
     resp = sb.table("leases").select("*").eq("id", lease_id).limit(1).execute()
     rows = resp.data or []
     if not rows:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lease not found")
     lease = rows[0]
-    if (
-        "admin" not in user_roles
-        and user_id not in (lease["landlord_id"], lease["tenant_id"])
-    ):
+
+    if bypass_auth or _is_lease_party(lease, user_id):
+        return lease
+
+    if "admin" in user_roles:
+        active_disputes = (
+            sb.table("disputes")
+            .select("id")
+            .eq("lease_id", lease_id)
+            .in_("status", ["open", "under_mediation"])
+            .limit(1)
+            .execute()
+        ).data or []
+        if active_disputes:
+            return lease
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="You are not authorized to access Smart Lease AI for this lease.",
+            detail="Admins may only access Smart Lease AI for leases with an active dispute.",
         )
-    return lease
+
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="You are not authorized to access Smart Lease AI for this lease.",
+    )
 
 
 def _load_lease_clauses(lease_id: str) -> list[dict[str, Any]]:
@@ -171,13 +200,17 @@ def list_qa_history(
     user_id: str,
     user_roles: list[str],
 ) -> list[LeaseQAMessageOut]:
-    """Fetch persisted bilingual Q&A messages for an authorized lease party."""
-    _load_authorized_lease(lease_id, user_id, user_roles)
+    """Fetch private persisted bilingual Q&A messages strictly for the calling lease party."""
+    lease = _load_authorized_lease(lease_id, user_id, user_roles)
+    if not _is_lease_party(lease, user_id):
+        # Private Q&A is strictly per-user; mediating admins never read party AI chats
+        return []
     sb = _require_db()
     resp = (
         sb.table("lease_qa_messages")
         .select("*")
         .eq("lease_id", lease_id)
+        .eq("user_id", user_id)
         .order("created_at")
         .execute()
     )
@@ -235,14 +268,18 @@ def get_lease_ai_state(
             except ValidationError:
                 logger.warning("Ignoring malformed cached audit for lease %s", lease_id)
 
-    qa_rows = (
-        sb.table("lease_qa_messages")
-        .select("*")
-        .eq("lease_id", lease_id)
-        .order("created_at")
-        .execute()
-    ).data or []
-    qa_history = [LeaseQAMessageOut.model_validate(row) for row in qa_rows]
+    if _is_lease_party(lease, user_id):
+        qa_rows = (
+            sb.table("lease_qa_messages")
+            .select("*")
+            .eq("lease_id", lease_id)
+            .eq("user_id", user_id)
+            .order("created_at")
+            .execute()
+        ).data or []
+        qa_history = [LeaseQAMessageOut.model_validate(row) for row in qa_rows]
+    else:
+        qa_history = []
 
     return LeaseAIStateResponse(
         lease_id=lease_id,
@@ -263,9 +300,11 @@ def ingest_lease_document(
     user_id: str,
     user_roles: list[str],
     pdf_bytes: bytes | None = None,
+    *,
+    bypass_auth: bool = False,
 ) -> LeaseIngestResponse:
     """Ingest the signed (or draft) lease PDF into `lease_clauses`."""
-    lease = _load_authorized_lease(lease_id, user_id, user_roles)
+    lease = _load_authorized_lease(lease_id, user_id, user_roles, bypass_auth=bypass_auth)
     sb = _require_db()
 
     if pdf_bytes is None:
@@ -322,13 +361,16 @@ def get_three_pillar_summary(
         ).data
         if cached:
             row = cached[0]
-            return LeaseSummaryResponse(
-                lease_id=lease_id,
-                jurisdiction_applied=row["jurisdiction_applied"],
-                model_used=row["model_used"],
-                cached=True,
-                summary=ThreePillarSummary.model_validate(row["result_json"]),
-            )
+            try:
+                return LeaseSummaryResponse(
+                    lease_id=lease_id,
+                    jurisdiction_applied=row["jurisdiction_applied"],
+                    model_used=row["model_used"],
+                    cached=True,
+                    summary=ThreePillarSummary.model_validate(row["result_json"]),
+                )
+            except (ValidationError, TypeError, ValueError):
+                logger.warning("Ignoring malformed cached summary for lease %s", lease_id)
 
     clauses = _load_lease_clauses(lease_id)
     if not clauses:
@@ -357,8 +399,11 @@ def get_three_pillar_summary(
                 temperature=0.1,
             ),
         )
-        summary = ThreePillarSummary.model_validate_json(resp.text)
-    except (GeminiUnavailableError, genai_errors.APIError, ValidationError) as exc:
+        raw_text = (getattr(resp, "text", None) or "").strip()
+        if not raw_text:
+            raise ValueError("Empty response from Gemini.")
+        summary = ThreePillarSummary.model_validate_json(raw_text)
+    except (GeminiUnavailableError, genai_errors.APIError, ValidationError, TypeError, ValueError) as exc:
         _raise_ai_503(exc)
         raise
 
@@ -469,8 +514,11 @@ def answer_lease_question(
                 temperature=0.15,
             ),
         )
-        qa_out = LeaseQAStructuredOutput.model_validate_json(resp.text)
-    except (GeminiUnavailableError, genai_errors.APIError, ValidationError) as exc:
+        raw_text = (getattr(resp, "text", None) or "").strip()
+        if not raw_text:
+            raise ValueError("Empty response from Gemini.")
+        qa_out = LeaseQAStructuredOutput.model_validate_json(raw_text)
+    except (GeminiUnavailableError, genai_errors.APIError, ValidationError, TypeError, ValueError) as exc:
         _raise_ai_503(exc)
         raise
 
@@ -540,13 +588,16 @@ def run_compliance_audit(
         ).data
         if cached:
             row = cached[0]
-            return LeaseAuditResponse(
-                lease_id=lease_id,
-                jurisdiction_applied=row["jurisdiction_applied"],
-                model_used=row["model_used"],
-                cached=True,
-                audit=LeaseComplianceAudit.model_validate(row["result_json"]),
-            )
+            try:
+                return LeaseAuditResponse(
+                    lease_id=lease_id,
+                    jurisdiction_applied=row["jurisdiction_applied"],
+                    model_used=row["model_used"],
+                    cached=True,
+                    audit=LeaseComplianceAudit.model_validate(row["result_json"]),
+                )
+            except (ValidationError, TypeError, ValueError):
+                logger.warning("Ignoring malformed cached audit for lease %s", lease_id)
 
     clauses = _load_lease_clauses(lease_id)
     if not clauses:
@@ -637,8 +688,11 @@ def run_compliance_audit(
                 temperature=0.1,
             ),
         )
-        audit = LeaseComplianceAudit.model_validate_json(resp.text)
-    except (GeminiUnavailableError, genai_errors.APIError, ValidationError) as exc:
+        raw_text = (getattr(resp, "text", None) or "").strip()
+        if not raw_text:
+            raise ValueError("Empty response from Gemini.")
+        audit = LeaseComplianceAudit.model_validate_json(raw_text)
+    except (GeminiUnavailableError, genai_errors.APIError, ValidationError, TypeError, ValueError) as exc:
         _raise_ai_503(exc)
         raise
 
