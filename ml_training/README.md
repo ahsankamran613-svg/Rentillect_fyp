@@ -8,12 +8,12 @@ Fine-tunes a two-stage bilingual (English + Roman Urdu) legal retrieval pipeline
    - Loss: `CachedMultipleNegativesRankingLoss` with cross-jurisdiction hard negatives
    - Output private HF repo: `<hf-user>/rentillect-pak-legal-e5-base`
 2. **Stage 2 — Cross-Encoder Reranker (`04_train_reranker.ipynb`):**
-   - Base: `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`
+   - Base: `BAAI/bge-reranker-v2-m3` (568M multilingual XLM-RoBERTa-large)
    - Loss: `BinaryCrossEntropyLoss` (`BCEWithLogitsLoss`) on `(query, positive, 1.0)` + hard negatives `(query, negative, 0.0)`
    - Output private HF repo: `<hf-user>/rentillect-pak-legal-reranker`
 3. **4-Way Thesis Ablation (`05_evaluate_ablation.ipynb` + `05_evaluate_ablation.py`):**
-   - Evaluates TF-IDF vs Zero-Shot E5 vs Fine-Tuned E5 vs 2-Stage (E5 + Reranker) on the held-out 20% validation set
-   - Saves `ablation_metrics.json`, `ablation_summary.csv`, and 3 publication-ready 300-DPI PNG plots
+   - Evaluates TF-IDF vs Zero-Shot E5 vs Fine-Tuned E5 vs 2-Stage (E5 + BGE-v2-M3) on the held-out 20% validation set
+   - Saves `ablation_metrics.json`, `ablation_summary.csv`, and 6 publication-ready 300-DPI PNG plots
 
 ## Files Generated Locally
 - `01_build_legal_corpus.py` -> `data/legal_corpus.json` (248 structured statutory sections)

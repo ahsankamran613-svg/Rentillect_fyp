@@ -7,7 +7,7 @@ Implements Rentillect's two-stage Pakistani statutory RAG pipeline:
      `match_law_provisions(query_embedding, target_jurisdiction, match_count=10)`
      RPC, strictly isolating the property's jurisdiction + federal baseline laws.
   2. Stage 2 (Cross-Encoder Precision): Sends the Top-10 candidates to Modal
-     `/rerank` (`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` fine-tuned) and
+     `/rerank` (`BAAI/bge-reranker-v2-m3` fine-tuned) and
      returns the Top-K highest-scoring verified statutory sections.
 """
 
@@ -23,12 +23,18 @@ from app.services.modal_client import embed_texts, rerank_passages
 logger = logging.getLogger(__name__)
 
 
+# Cap statutory passage length sent to Stage-2 CPU cross-encoder (O(L^2) attention)
+# while preserving jurisdiction tag, statute header, title, and core operative text.
+_RERANK_PASSAGE_CONTENT_CHARS = 900
+
+
 def format_law_passage(row: dict[str, Any]) -> str:
     """Format a `rental_law_provisions` row identically to training & indexing."""
+    content = str(row.get("content", "") or "")[:_RERANK_PASSAGE_CONTENT_CHARS]
     return (
         f"[{str(row.get('jurisdiction', '')).upper()} | "
         f"{row.get('statute_name', '')} | {row.get('section_number', '')}] "
-        f"{row.get('title', '')}: {row.get('content', '')}"
+        f"{row.get('title', '')}: {content}"
     )
 
 
@@ -59,6 +65,8 @@ def retrieve_statutes(
     query_vec = embed_texts([query_clean], mode="query")[0]
 
     sb = get_supabase_admin()
+    if sb is None:
+        raise RuntimeError("Database client is not configured.")
     rpc_resp = sb.rpc(
         "match_law_provisions",
         {

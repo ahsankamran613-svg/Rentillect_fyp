@@ -6,7 +6,7 @@ ASGI app on Modal.com (CPU container + cached HF Volume, scales to zero):
   - Stage 1 Bi-Encoder (`BI_ENCODER_REPO`): `intfloat/multilingual-e5-base`
     fine-tuned on 248 Pakistani statutory sections (768-dim L2-normalized vectors).
     Enforces mandatory E5 `"query: "` and `"passage: "` prefixes.
-  - Stage 2 Cross-Encoder (`RERANKER_REPO`): `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`
+  - Stage 2 Cross-Encoder (`RERANKER_REPO`): `BAAI/bge-reranker-v2-m3`
     fine-tuned on cross-jurisdiction hard negatives (raw query/passage pairs).
 
 Security:
@@ -47,6 +47,7 @@ image = (
         "sentence-transformers>=4.1.0,<6.0.0",
         "transformers>=4.48.0,<5.0.0",
         "huggingface-hub>=0.28.0",
+        "sentencepiece>=0.2.0",
     )
     .env(
         {
@@ -107,6 +108,7 @@ def _verify_secret(x_modal_secret: str | None) -> None:
 
 
 @app.cls(
+    gpu="T4",
     cpu=2.0,
     memory=8192,
     scaledown_window=180,
@@ -114,7 +116,7 @@ def _verify_secret(x_modal_secret: str | None) -> None:
     secrets=[modal.Secret.from_name("rentillect-ml-secret")],
 )
 class LegalMLService:
-    """Warm-cached 2-stage Pakistani Legal ML service scaling to zero when idle."""
+    """Warm-cached 2-stage Pakistani Legal ML service on Nvidia T4 GPU (scales to zero when idle)."""
 
     @modal.enter()
     def load_models(self) -> None:
@@ -124,11 +126,25 @@ class LegalMLService:
 
         hf_token = os.environ.get("HF_TOKEN") or None
         self.bi_repo = os.environ.get("BI_ENCODER_REPO", "intfloat/multilingual-e5-base")
-        self.rr_repo = os.environ.get("RERANKER_REPO", "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1")
+        self.rr_repo = os.environ.get("RERANKER_REPO", "BAAI/bge-reranker-v2-m3")
 
-        device = "cuda" if torch.cuda.is_available() else "cpu"
-        self.bi_encoder = SentenceTransformer(self.bi_repo, device=device, token=hf_token)
-        self.reranker = CrossEncoder(self.rr_repo, device=device, token=hf_token)
+        self.device = "cuda" if torch.cuda.is_available() else "cpu"
+        model_kwargs = {"torch_dtype": torch.float16} if self.device == "cuda" else {}
+
+        self.bi_encoder = SentenceTransformer(
+            self.bi_repo,
+            device=self.device,
+            token=hf_token,
+            model_kwargs=model_kwargs,
+        )
+        self.bi_encoder.max_seq_length = 512
+        self.reranker = CrossEncoder(
+            self.rr_repo,
+            device=self.device,
+            token=hf_token,
+            max_length=512,
+            model_kwargs=model_kwargs,
+        )
         # Persist downloaded HF weights to Modal Volume for fast future cold starts
         hf_volume.commit()
 
@@ -141,6 +157,7 @@ class LegalMLService:
         def health() -> dict[str, str]:
             return {
                 "status": "ok",
+                "device": self.device,
                 "bi_encoder": self.bi_repo,
                 "reranker": self.rr_repo,
             }
@@ -150,18 +167,21 @@ class LegalMLService:
             payload: EmbedRequest,
             x_modal_secret: str | None = Header(default=None, alias="X-Modal-Secret"),
         ) -> EmbedResponse:
+            import torch
+
             _verify_secret(x_modal_secret)
             # CRITICAL E5 Rule: always apply "query: " or "passage: " prefix
             prefix = "query: " if payload.mode == "query" else "passage: "
             prefixed = [
                 t if t.startswith(prefix) else f"{prefix}{t}" for t in payload.texts
             ]
-            vectors = self.bi_encoder.encode(
-                prefixed,
-                normalize_embeddings=True,
-                batch_size=32,
-                convert_to_numpy=True,
-            )
+            with torch.inference_mode():
+                vectors = self.bi_encoder.encode(
+                    prefixed,
+                    normalize_embeddings=True,
+                    batch_size=32,
+                    convert_to_numpy=True,
+                )
             emb_list = vectors.tolist()
             dim = len(emb_list[0]) if emb_list else 768
             return EmbedResponse(embeddings=emb_list, dimension=dim, model=self.bi_repo)
@@ -175,8 +195,18 @@ class LegalMLService:
 
             _verify_secret(x_modal_secret)
             pairs = [(payload.query, passage) for passage in payload.passages]
-            raw_scores = self.reranker.predict(pairs, batch_size=32)
-            probs = torch.sigmoid(torch.tensor(raw_scores, dtype=torch.float32)).tolist()
+            # Request raw logits via Identity() so sigmoid is applied exactly once
+            # regardless of sentence-transformers default_activation_function.
+            with torch.inference_mode():
+                raw_scores = self.reranker.predict(
+                    pairs,
+                    batch_size=32,
+                    activation_fn=torch.nn.Identity(),
+                )
+            probs = (
+                torch.sigmoid(torch.tensor(raw_scores, dtype=torch.float32).reshape(-1))
+                .tolist()
+            )
 
             ranked = sorted(
                 enumerate(probs),

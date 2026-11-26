@@ -34,6 +34,7 @@ import {
 } from "@/lib/leaseMeta";
 import { JURISDICTION_META } from "@/lib/propertyMeta";
 import type { LeaseDetail } from "@/types";
+import { SmartLeaseAITab } from "@/components/lease-ai/SmartLeaseAITab";
 import { ComplianceChecklistTab } from "./ComplianceChecklistTab";
 import { LeaseAgreementVaultTab } from "./LeaseAgreementVaultTab";
 
@@ -296,28 +297,7 @@ export function LeaseWorkspace({
       )}
 
       {activeTab === "ai" && (
-        <section className="rounded-lg border border-[#D5DED8] bg-white p-6 space-y-3">
-          <div className="flex items-center gap-2 text-[#0F3D2E]">
-            <BrainCircuit className="h-5 w-5" aria-hidden="true" />
-            <h2 className="font-heading text-base font-semibold text-[#13201B]">
-              Smart Lease AI (Milestone M5)
-            </h2>
-          </div>
-          <p className="text-sm text-[#4C5E56] max-w-[68ch] leading-relaxed">
-            Once connected in Phase 5, this workspace audits your signed lease
-            against{" "}
-            <strong className="font-medium text-[#13201B]">
-              {lawMeta.statute}
-            </strong>
-            , highlights clauses semantically, and answers bilingual English and
-            Roman Urdu tenancy questions grounded in your exact agreement.
-          </p>
-          <p className="text-xs text-[#4C5E56]">
-            {lease.signed_pdf_path
-              ? "Signed lease PDF is archived and queued for Phase 5 clause ingestion."
-              : "Upload the signed E-Stamp lease PDF in Agreement & Vault to prepare this lease for AI clause ingestion."}
-          </p>
-        </section>
+        <SmartLeaseAITab lease={lease} onBanner={setBanner} />
       )}
 
       {activeTab === "payments" && (

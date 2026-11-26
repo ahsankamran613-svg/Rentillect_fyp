@@ -60,6 +60,7 @@ def _ocr_scanned_page(page: pymupdf.Page, page_number: int) -> str:
     response, model_used = generate_content_with_fallback(
         contents=parts,
         config=types.GenerateContentConfig(temperature=0.0),
+        task="ocr",
     )
     logger.info("Transcribed scanned lease page %d using %s", page_number, model_used)
     return (response.text or "").strip()
@@ -218,6 +219,8 @@ def ingest_lease_pdf(
 
     # Replace existing clauses for idempotent re-ingestion & invalidate stale AI caches
     sb = get_supabase_admin()
+    if sb is None:
+        raise RuntimeError("Database client is not configured.")
     sb.table("lease_clauses").delete().eq("lease_id", lease_id).execute()
     sb.table("lease_ai_analyses").delete().eq("lease_id", lease_id).execute()
 

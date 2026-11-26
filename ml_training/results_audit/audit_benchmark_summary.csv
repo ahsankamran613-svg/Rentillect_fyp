@@ -1,0 +1,13 @@
+contract_id,jurisdiction,duration_months,is_scanned_pdf,is_clean_control,ocr_pages_count,clauses_ingested,pii_leaks_count,health_score,overall_status,tp_flagged,fp_flagged,fn_flagged,tp_strict,fp_strict,fn_strict,statute_accurate_hits,jurisdiction_leaks_count,contract_verdict_correct
+PB-ADV-01,punjab,11,False,False,0,7,0,60,high_risk,2,0,0,2,0,0,2,0,True
+PB-ADV-02,punjab,11,False,False,0,6,0,35,high_risk,2,0,0,2,0,0,2,0,True
+ICT-ADV-01,islamabad,11,False,False,0,6,0,45,high_risk,2,0,0,2,0,0,2,0,True
+ICT-ADV-02,islamabad,11,False,False,0,6,0,52,high_risk,2,0,0,2,0,0,2,0,True
+SD-ADV-01,sindh,11,False,False,0,6,0,40,high_risk,2,0,0,2,0,0,2,0,True
+SD-ADV-02,sindh,11,False,False,0,6,0,45,high_risk,2,0,0,2,0,0,2,0,True
+CANT-ADV-01,cantonment,11,False,False,0,6,0,45,high_risk,2,0,0,2,0,0,2,0,True
+KP-ADV-01,kpk,11,False,False,0,6,0,25,high_risk,2,0,0,2,0,0,2,0,True
+UNREG-ADV-01,balochistan,24,False,False,0,6,0,60,high_risk,2,0,0,2,0,0,2,0,True
+SCAN-ADV-01,punjab,11,True,False,1,5,0,45,high_risk,2,0,0,2,0,0,2,0,True
+CTRL-CLEAN-01,islamabad,11,False,True,0,7,0,95,compliant,0,0,0,0,0,0,0,0,True
+CTRL-CLEAN-02,punjab,11,False,True,0,6,0,100,compliant,0,0,0,0,0,0,0,0,True

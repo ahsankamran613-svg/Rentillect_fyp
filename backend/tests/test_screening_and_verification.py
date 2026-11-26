@@ -339,7 +339,14 @@ def env(monkeypatch: pytest.MonkeyPatch) -> tuple[TestClient, FakeSupabase, list
     monkeypatch.setattr("app.routers.applications.get_supabase_admin", lambda: fake_db)
     monkeypatch.setattr("app.routers.verifications.get_supabase_admin", lambda: fake_db)
 
-    def _fake_gemini(contents: Any, config: Any = None, models: Any = None) -> tuple[Any, str]:  # noqa: ARG001
+    def _fake_gemini(
+        contents: Any,
+        config: Any = None,
+        models: Any = None,
+        task: str = "default",
+        **_kwargs: Any,
+    ) -> tuple[Any, str]:  # noqa: ARG001
+        assert task == "ocr"
         schema = getattr(config, "response_schema", None)
         gemini_calls.append(schema.__name__ if schema else "unknown")
         if schema is IncomeProofExtractionResult:

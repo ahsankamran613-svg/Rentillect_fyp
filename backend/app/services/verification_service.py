@@ -280,6 +280,7 @@ def extract_document_with_gemini(
         response, model_used = generate_content_with_fallback(
             contents=[prompt, image_part],
             config=config,
+            task="ocr",
         )
     except GeminiUnavailableError as exc:
         raise HTTPException(

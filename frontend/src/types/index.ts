@@ -537,3 +537,116 @@ export interface NoticeGenerateResponse {
   document: VaultDocument;
   chat_message_id: string | null;
 }
+
+// ---------------------------------------------------------------------------
+// Phase 5C: Smart Lease AI Workbench (Module 6)
+// ---------------------------------------------------------------------------
+export type AuditFindingStatus = "compliant" | "warning" | "violation";
+export type OverallAuditStatus = "compliant" | "needs_review" | "high_risk";
+
+export interface LeaseClause {
+  id: string | null;
+  clause_index: number;
+  clause_heading: string | null;
+  page_number: number | null;
+  anonymized_text: string;
+  similarity?: number | null;
+}
+
+export interface LeaseIngestResponse {
+  lease_id: string;
+  pages_processed: number;
+  ocr_pages_count: number;
+  clauses_stored: number;
+  total_pii_redactions: number;
+  redaction_breakdown: Record<string, number>;
+}
+
+export interface ThreePillarSummary {
+  financials: string[];
+  tenure_and_exit: string[];
+  restrictions_and_repairs: string[];
+  jurisdiction_note: string;
+}
+
+export interface LeaseSummaryResponse {
+  lease_id: string;
+  jurisdiction_applied: LegalJurisdiction | string;
+  model_used: string;
+  cached: boolean;
+  summary: ThreePillarSummary;
+}
+
+export interface ClauseSearchResponse {
+  lease_id: string;
+  query: string;
+  matches: LeaseClause[];
+}
+
+export interface QACitation {
+  source_type: "lease_clause" | "statute";
+  clause_index?: number | null;
+  statute_name?: string | null;
+  section_number?: string | null;
+  excerpt?: string | null;
+}
+
+export interface LeaseQAMessage {
+  id: string;
+  lease_id: string;
+  user_id: string;
+  role: "user" | "assistant";
+  content: string;
+  citations: QACitation[];
+  created_at: string | null;
+}
+
+export interface LeaseQAResponse {
+  lease_id: string;
+  jurisdiction_applied: LegalJurisdiction | string;
+  model_used: string;
+  answer: string;
+  is_off_topic: boolean;
+  citations: QACitation[];
+  user_message_id: string | null;
+  assistant_message_id: string | null;
+}
+
+export interface AuditFinding {
+  clause_ref: string;
+  clause_excerpt: string;
+  statute_name: string;
+  section_number: string;
+  status: AuditFindingStatus;
+  explanation: string;
+  recommendation: string;
+}
+
+export interface LeaseComplianceAudit {
+  health_score: number;
+  overall_status: OverallAuditStatus;
+  executive_summary: string;
+  findings: AuditFinding[];
+}
+
+export interface LeaseAuditResponse {
+  lease_id: string;
+  jurisdiction_applied: LegalJurisdiction | string;
+  model_used: string;
+  cached: boolean;
+  audit: LeaseComplianceAudit;
+  retrieved_statutes_count: number;
+}
+
+export interface LeaseAIStateResponse {
+  lease_id: string;
+  jurisdiction: LegalJurisdiction | string;
+  has_source_pdf: boolean;
+  source_pdf_kind: "signed" | "draft" | null;
+  ingested: boolean;
+  clauses_count: number;
+  clauses: LeaseClause[];
+  cached_summary: LeaseSummaryResponse | null;
+  cached_audit: LeaseAuditResponse | null;
+  qa_history: LeaseQAMessage[];
+}

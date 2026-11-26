@@ -35,8 +35,10 @@ class Settings(BaseSettings):
 
     # Google Gemini (google-genai SDK) with ordered model fallback chain
     gemini_api_key: str = ""
+    # Optional dedicated API key for Vision OCR (CNIC verification & scanned stamp-paper PDFs)
+    gemini_ocr_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash-lite"
-    gemini_fallback_models: str = "gemini-3.1-flash-lite,gemini-2.5-flash-lite"
+    gemini_fallback_models: str = "gemini-3.1-flash-lite,gemini-3.5-flash"
 
     # Modal.com 2-Stage Legal ML Microservice
     modal_ml_url: str = ""

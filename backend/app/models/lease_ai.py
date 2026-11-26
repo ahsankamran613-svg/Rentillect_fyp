@@ -194,3 +194,18 @@ class LeaseAuditResponse(BaseModel):
     cached: bool
     audit: LeaseComplianceAudit
     retrieved_statutes_count: int = 0
+
+
+class LeaseAIStateResponse(BaseModel):
+    """Zero-LLM-cost hydration snapshot for the Smart Lease AI workspace tab."""
+
+    lease_id: str
+    jurisdiction: str
+    has_source_pdf: bool
+    source_pdf_kind: Literal["signed", "draft"] | None = None
+    ingested: bool
+    clauses_count: int
+    clauses: list[LeaseClauseOut] = Field(default_factory=list)
+    cached_summary: LeaseSummaryResponse | None = None
+    cached_audit: LeaseAuditResponse | None = None
+    qa_history: list[LeaseQAMessageOut] = Field(default_factory=list)

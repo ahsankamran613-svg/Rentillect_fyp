@@ -12,10 +12,17 @@ import type {
   Area,
   City,
   ComplianceStep,
+  ClauseSearchResponse,
   GrantRoleResponse,
+  LeaseAIStateResponse,
+  LeaseAuditResponse,
   LeaseCreatePayload,
   LeaseDetail,
+  LeaseIngestResponse,
+  LeaseQAMessage,
+  LeaseQAResponse,
   LeaseSummary,
+  LeaseSummaryResponse,
   NoticeGeneratePayload,
   NoticeGenerateResponse,
   Profile,
@@ -538,6 +545,109 @@ export async function deleteLeaseVaultDocument(
     `/leases/${encodeURIComponent(leaseId)}/vault/${encodeURIComponent(docId)}`,
     {
       method: "DELETE",
+      token,
+    }
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Phase 5C: Smart Lease AI Workbench (Module 6)
+// ---------------------------------------------------------------------------
+export async function fetchLeaseAIState(
+  token: string,
+  leaseId: string
+): Promise<LeaseAIStateResponse> {
+  return apiRequest<LeaseAIStateResponse>(
+    `/leases/${encodeURIComponent(leaseId)}/ai/state`,
+    {
+      method: "GET",
+      token,
+    }
+  );
+}
+
+export async function ingestLeaseAI(
+  token: string,
+  leaseId: string
+): Promise<LeaseIngestResponse> {
+  return apiRequest<LeaseIngestResponse>(
+    `/leases/${encodeURIComponent(leaseId)}/ai/ingest`,
+    {
+      method: "POST",
+      token,
+    }
+  );
+}
+
+export async function fetchLeaseAISummary(
+  token: string,
+  leaseId: string,
+  refresh = false
+): Promise<LeaseSummaryResponse> {
+  const qs = refresh ? "?refresh=true" : "";
+  return apiRequest<LeaseSummaryResponse>(
+    `/leases/${encodeURIComponent(leaseId)}/ai/summary${qs}`,
+    {
+      method: "GET",
+      token,
+    }
+  );
+}
+
+export async function searchLeaseAIClauses(
+  token: string,
+  leaseId: string,
+  query: string,
+  topK = 5
+): Promise<ClauseSearchResponse> {
+  return apiRequest<ClauseSearchResponse>(
+    `/leases/${encodeURIComponent(leaseId)}/ai/search-clauses`,
+    {
+      method: "POST",
+      token,
+      body: JSON.stringify({ query, top_k: topK }),
+    }
+  );
+}
+
+export async function fetchLeaseAIQAHistory(
+  token: string,
+  leaseId: string
+): Promise<LeaseQAMessage[]> {
+  return apiRequest<LeaseQAMessage[]>(
+    `/leases/${encodeURIComponent(leaseId)}/ai/qa`,
+    {
+      method: "GET",
+      token,
+    }
+  );
+}
+
+export async function askLeaseAIQuestion(
+  token: string,
+  leaseId: string,
+  question: string
+): Promise<LeaseQAResponse> {
+  return apiRequest<LeaseQAResponse>(
+    `/leases/${encodeURIComponent(leaseId)}/ai/qa`,
+    {
+      method: "POST",
+      token,
+      body: JSON.stringify({ question }),
+    }
+  );
+}
+
+export async function runLeaseAIAudit(
+  token: string,
+  leaseId: string,
+  refresh = false
+): Promise<LeaseAuditResponse> {
+  const qs = refresh ? "?refresh=true" : "";
+  return apiRequest<LeaseAuditResponse>(
+    `/leases/${encodeURIComponent(leaseId)}/ai/audit${qs}`,
+    {
+      method: "POST",
       token,
     }
   );

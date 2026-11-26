@@ -385,8 +385,8 @@ When a lease is drafted (defaulting to `application.intended_months` / 11 months
    - **CRITICAL E5 Rule:** Prefix all queries with `"query: "` and all statutory passages with `"passage: "` during both training and inference!
    - Loss: `CachedMultipleNegativesRankingLoss` (effective batch size 64–128), `lr=2e-5`, 4–5 epochs, cosine warmup. Push weights to private Hugging Face repo.
 4. **Stage 2 Cross-Encoder Reranker (`04_train_reranker.ipynb` on Colab Pro):**
-   - Base model: **`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`**.
-   - Train on `(query, positive_section, label=1.0)` + `(query, hard_negative_section, label=0.0)` with `BCEWithLogitsLoss`, 3 epochs. Push weights to private Hugging Face repo.
+   - Base model: **`BAAI/bge-reranker-v2-m3`** (568M multilingual XLM-RoBERTa-large reranker; upgraded from `mmarco-mMiniLMv2-L12-H384-v1` after ablation showed BGE-v2-M3 lifted 2-stage MRR@5 to `76.8%` / Recall@3 to `88.2%` / Recall@5 to `93.7%`).
+   - Train on `(query, positive_section, label=1.0)` + `(query, hard_negative_section, label=0.0)` with `BCEWithLogitsLoss`, `lr=1e-5`, 3 epochs (best checkpoint selected at Epoch 2: `95.59%` val accuracy / `91.23%` F1). Push weights to private Hugging Face repo.
 5. **Thesis Evaluation (`05_evaluate_ablation.py`):**
    - Run 4-way benchmark on the held-out 20% validation set:
      1. *BM25 / TF-IDF Baseline*

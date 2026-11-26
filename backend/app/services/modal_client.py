@@ -21,7 +21,41 @@ from app.config import get_settings
 
 logger = logging.getLogger(__name__)
 
-_DEFAULT_TIMEOUT = 45.0
+_DEFAULT_TIMEOUT = 90.0
+_MAX_ATTEMPTS = 2
+
+
+def _post_with_retry(
+    endpoint: str,
+    secret: str,
+    payload: dict,
+    timeout: float,
+) -> dict:
+    """POST JSON to Modal with one clean retry on transient timeout / 502-504."""
+    last_exc: Exception | None = None
+    for attempt in range(1, _MAX_ATTEMPTS + 1):
+        try:
+            with httpx.Client(timeout=timeout) as client:
+                resp = client.post(
+                    endpoint,
+                    headers={"X-Modal-Secret": secret},
+                    json=payload,
+                )
+                if resp.status_code in (502, 503, 504) and attempt < _MAX_ATTEMPTS:
+                    logger.warning("Modal %s returned %s; retrying once.", endpoint, resp.status_code)
+                    continue
+                resp.raise_for_status()
+                return resp.json()
+        except httpx.TimeoutException as exc:
+            last_exc = exc
+            if attempt < _MAX_ATTEMPTS:
+                logger.warning("Modal %s timed out on attempt %d; retrying once.", endpoint, attempt)
+                continue
+            raise
+        except Exception as exc:
+            last_exc = exc
+            raise
+    raise RuntimeError(f"Modal request failed: {last_exc}")
 
 
 class ModalMLUnavailableError(RuntimeError):
@@ -57,20 +91,18 @@ def embed_texts(
     endpoint = f"{base_url}/embed"
 
     try:
-        with httpx.Client(timeout=timeout) as client:
-            resp = client.post(
-                endpoint,
-                headers={"X-Modal-Secret": secret},
-                json={"texts": texts, "mode": mode},
+        payload = _post_with_retry(
+            endpoint,
+            secret,
+            {"texts": texts, "mode": mode},
+            timeout=timeout,
+        )
+        embeddings = payload.get("embeddings")
+        if not isinstance(embeddings, list) or len(embeddings) != len(texts):
+            raise ModalMLUnavailableError(
+                f"Modal /embed returned invalid vector count (expected {len(texts)})"
             )
-            resp.raise_for_status()
-            payload = resp.json()
-            embeddings = payload.get("embeddings")
-            if not isinstance(embeddings, list) or len(embeddings) != len(texts):
-                raise ModalMLUnavailableError(
-                    f"Modal /embed returned invalid vector count (expected {len(texts)})"
-                )
-            return embeddings
+        return embeddings
     except ModalMLUnavailableError:
         raise
     except Exception as exc:
@@ -97,18 +129,16 @@ def rerank_passages(
     k = max(1, min(top_k, len(passages)))
 
     try:
-        with httpx.Client(timeout=timeout) as client:
-            resp = client.post(
-                endpoint,
-                headers={"X-Modal-Secret": secret},
-                json={"query": query, "passages": passages, "top_k": k},
-            )
-            resp.raise_for_status()
-            payload = resp.json()
-            results = payload.get("results")
-            if not isinstance(results, list):
-                raise ModalMLUnavailableError("Modal /rerank returned malformed results")
-            return results
+        payload = _post_with_retry(
+            endpoint,
+            secret,
+            {"query": query, "passages": passages, "top_k": k},
+            timeout=timeout,
+        )
+        results = payload.get("results")
+        if not isinstance(results, list):
+            raise ModalMLUnavailableError("Modal /rerank returned malformed results")
+        return results
     except ModalMLUnavailableError:
         raise
     except Exception as exc:

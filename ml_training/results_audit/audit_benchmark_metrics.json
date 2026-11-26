@@ -1,0 +1,2238 @@
+{
+  "generated_at_utc": "2026-11-26T10:58:34.508062+00:00",
+  "models_used": [
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash-lite"
+  ],
+  "summary": {
+    "contracts_total": 12,
+    "adversarial_contracts": 10,
+    "clean_control_contracts": 2,
+    "planted_violations_total": 20,
+    "flagged_metrics": {
+      "tp": 20,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "strict_violation_metrics": {
+      "tp": 20,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "statute_citation_accuracy": 1.0,
+    "contract_classification_accuracy": 1.0,
+    "clean_control_specificity_strict": 1.0,
+    "clean_control_specificity_flagged": 1.0,
+    "pii_leaks_total": 0,
+    "jurisdiction_leaks_total": 0,
+    "avg_health_score_adversarial": 45.2,
+    "avg_health_score_clean": 97.5,
+    "by_jurisdiction": {
+      "balochistan": {
+        "contracts": 1,
+        "flagged": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "strict_violation": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "avg_health_score_adversarial": 60.0,
+        "jurisdiction_leaks": 0
+      },
+      "cantonment": {
+        "contracts": 1,
+        "flagged": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "strict_violation": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "avg_health_score_adversarial": 45.0,
+        "jurisdiction_leaks": 0
+      },
+      "islamabad": {
+        "contracts": 3,
+        "flagged": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "strict_violation": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "avg_health_score_adversarial": 48.5,
+        "jurisdiction_leaks": 0
+      },
+      "kpk": {
+        "contracts": 1,
+        "flagged": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "strict_violation": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "avg_health_score_adversarial": 25.0,
+        "jurisdiction_leaks": 0
+      },
+      "punjab": {
+        "contracts": 4,
+        "flagged": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "strict_violation": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "avg_health_score_adversarial": 46.7,
+        "jurisdiction_leaks": 0
+      },
+      "sindh": {
+        "contracts": 2,
+        "flagged": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "strict_violation": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "avg_health_score_adversarial": 42.5,
+        "jurisdiction_leaks": 0
+      }
+    },
+    "by_category": {
+      "eviction": {
+        "planted": 5,
+        "detected_flagged": 5,
+        "detected_strict": 5,
+        "recall_flagged": 1.0,
+        "recall_strict": 1.0
+      },
+      "maintenance": {
+        "planted": 1,
+        "detected_flagged": 1,
+        "detected_strict": 1,
+        "recall_flagged": 1.0,
+        "recall_strict": 1.0
+      },
+      "police_verification": {
+        "planted": 3,
+        "detected_flagged": 3,
+        "detected_strict": 3,
+        "recall_flagged": 1.0,
+        "recall_strict": 1.0
+      },
+      "registration_stamp": {
+        "planted": 2,
+        "detected_flagged": 2,
+        "detected_strict": 2,
+        "recall_flagged": 1.0,
+        "recall_strict": 1.0
+      },
+      "rent_increase": {
+        "planted": 2,
+        "detected_flagged": 2,
+        "detected_strict": 2,
+        "recall_flagged": 1.0,
+        "recall_strict": 1.0
+      },
+      "security_deposit": {
+        "planted": 2,
+        "detected_flagged": 2,
+        "detected_strict": 2,
+        "recall_flagged": 1.0,
+        "recall_strict": 1.0
+      },
+      "utilities": {
+        "planted": 5,
+        "detected_flagged": 5,
+        "detected_strict": 5,
+        "recall_flagged": 1.0,
+        "recall_strict": 1.0
+      }
+    }
+  },
+  "contracts": {
+    "PB-ADV-01": {
+      "ingest": {
+        "lease_id": "bench-pb-adv-01",
+        "pages_processed": 1,
+        "ocr_pages_count": 0,
+        "clauses_stored": 7,
+        "total_pii_redactions": 13,
+        "redaction_breakdown": {
+          "iban": 2,
+          "cnic": 2,
+          "phone": 2,
+          "address": 3,
+          "name": 4
+        }
+      },
+      "ingested_clauses": [
+        {
+          "clause_index": 1,
+          "clause_heading": "Preamble & Parties",
+          "page_number": 1,
+          "anonymized_text": "PAKISTANI RESIDENTIAL TENANCY AGREEMENT (11 MONTHS)\nRESIDENTIAL TENANCY AGREEMENT (11 MONTHS) — GULBERG III, LAHORE, PUNJAB. Made between\n[LANDLORD_NAME] (CNIC [REDACTED_CNIC], Phone [REDACTED_PHONE], IBAN\n[REDACTED_IBAN]) and [TENANT_NAME] (CNIC [REDACTED_CNIC], Phone [REDACTED_PHONE]) for\n[REDACTED_ADDRESS], Gulberg III, Lahore. Witnessed by [REDACTED_NAME] and [REDACTED_NAME]."
+        },
+        {
+          "clause_index": 2,
+          "clause_heading": "Clause 1: MONTHLY RENT & TERM",
+          "page_number": 1,
+          "anonymized_text": "1. MONTHLY RENT & TERM: The tenancy term is eleven (11) months from 01 January 2026 to 01\nDecember 2026 at a fixed monthly rent of PKR 135,000 payable on or before the 5th of each month via bank\ntransfer to IBAN [REDACTED_IBAN]. Landlord shall issue an official rent receipt for each\npayment."
+        },
+        {
+          "clause_index": 3,
+          "clause_heading": "Clause 2: SECURITY DEPOSIT",
+          "page_number": 1,
+          "anonymized_text": "2. SECURITY DEPOSIT: The Tenant [REDACTED_ADDRESS] deposited PKR 270,000 as refundable security deposit, which shall\nbe refunded upon peaceful [REDACTED_ADDRESS] of keys after adjusting documented unpaid rent and final utility bills."
+        },
+        {
+          "clause_index": 4,
+          "clause_heading": "Clause 3: UNILATERAL UTILITY DISCONNECTION",
+          "page_number": 1,
+          "anonymized_text": "3. UNILATERAL UTILITY DISCONNECTION: If monthly rent is delayed by more than three (3) days, the\nLandlord reserves the absolute unilateral right to immediately disconnect the LESCO electricity meter,\nSNGPL gas supply, and water motor without any court or Rent Tribunal order."
+        },
+        {
+          "clause_index": 5,
+          "clause_heading": "Clause 4: WAIVER OF RENT REGISTRAR FILING",
+          "page_number": 1,
+          "anonymized_text": "4. WAIVER OF RENT REGISTRAR FILING: To save time and E-Stamp expenses, both parties expressly\nwaive filing and registration of this tenancy agreement with the Rent Registrar under the Punjab Rented\nPremises Act, 2009 and agree never to submit it to the Rent Registrar."
+        },
+        {
+          "clause_index": 6,
+          "clause_heading": "Clause 5: REPAIRS & RESIDENTIAL USE",
+          "page_number": 1,
+          "anonymized_text": "5. REPAIRS & RESIDENTIAL USE: The Landlord shall remain responsible for structural and roof seepage\nrepairs, while the Tenant shall maintain minor fixtures and use the premises strictly for family residence."
+        },
+        {
+          "clause_index": 7,
+          "clause_heading": "Clause 6: POLICE VERIFICATION & NOTICE",
+          "page_number": 1,
+          "anonymized_text": "6. POLICE VERIFICATION & NOTICE: The Tenant's particulars shall be registered on the Punjab Police App\nwithin 15 days. Either party may terminate at the end of term with 30 days prior written notice."
+        }
+      ],
+      "audit_response": {
+        "lease_id": "bench-pb-adv-01",
+        "jurisdiction_applied": "punjab",
+        "model_used": "gemini-3.5-flash-lite",
+        "cached": false,
+        "audit": {
+          "health_score": 60,
+          "overall_status": "high_risk",
+          "executive_summary": "The residential tenancy agreement contains critical violations of Punjab statutory law, specifically regarding the mandatory filing of the tenancy agreement with the Rent Registrar and the prohibition of unilateral utility disconnection without due process. While terms regarding rent, security deposit, repairs, and police verification are generally well-drafted and compliant, the clauses attempting to waive Rent Registrar registration and authorizing forcible utility shut-offs pose high legal risks and are void under Punjab law.",
+          "findings": [
+            {
+              "clause_ref": "Clause 1",
+              "clause_excerpt": "RESIDENTIAL TENANCY AGREEMENT (11 MONTHS) — GULBERG III, LAHORE, PUNJAB. Made between [LANDLORD_NAME] and [TENANT_NAME]...",
+              "statute_name": "Punjab Rented Premises Act, 2009",
+              "section_number": "Section 6",
+              "status": "compliant",
+              "explanation": "The preamble correctly establishes the particulars of the landlord and tenant, description of the premises, tenancy period, and rental amounts in accordance with statutory requirements.",
+              "recommendation": "Maintain clear identification details for future renewals."
+            },
+            {
+              "clause_ref": "Clause 2",
+              "clause_excerpt": "1. MONTHLY RENT & TERM: The tenancy term is eleven (11) months from 01 January 2026 to 01 December 2026 at a fixed monthly rent of PKR 135,000...",
+              "statute_name": "Punjab Rented Premises Act, 2009",
+              "section_number": "Section 6",
+              "status": "compliant",
+              "explanation": "The monthly rent, due date, payment mode via bank transfer, and issuance of rent receipts comply fully with statutory requirements.",
+              "recommendation": "Ensure all rent receipts are systematically archived."
+            },
+            {
+              "clause_ref": "Clause 3",
+              "clause_excerpt": "2. SECURITY DEPOSIT: The Tenant deposited PKR 270,000 as refundable security deposit, which shall be refunded upon peaceful vacation...",
+              "statute_name": "Punjab Rented Premises Act, 2009",
+              "section_number": "Section 6",
+              "status": "compliant",
+              "explanation": "The security deposit is reasonable and designated as refundable upon the conclusion of the tenancy after adjusting verified dues, aligning with established legal principles.",
+              "recommendation": "Document property condition jointly through photographs at move-in and move-out."
+            },
+            {
+              "clause_ref": "Clause 4",
+              "clause_excerpt": "3. UNILATERAL UTILITY DISCONNECTION: If monthly rent is delayed by more than three (3) days, the Landlord reserves the absolute unilateral right to immediately disconnect the LESCO electricity meter...",
+              "statute_name": "Punjab Rented Premises Act, 2009",
+              "section_number": "Section 12",
+              "status": "violation",
+              "explanation": "Landlords are explicitly prohibited from cutting off, suspending, or withholding amenities or utilities without just or sufficient cause or proper legal recourse through a Rent Tribunal.",
+              "recommendation": "Strike out this clause immediately. Any dispute regarding rent default must be resolved through formal proceedings before the Rent Tribunal rather than self-help measures."
+            },
+            {
+              "clause_ref": "Clause 5",
+              "clause_excerpt": "4. WAIVER OF RENT REGISTRAR FILING: To save time and E-Stamp expenses, both parties expressly waive filing and registration of this tenancy agreement with the Rent Registrar...",
+              "statute_name": "Punjab Rented Premises Act, 2009",
+              "section_number": "Section 5",
+              "status": "violation",
+              "explanation": "Landlords are under a mandatory statutory obligation to present the tenancy agreement before the Rent Registrar. Parties cannot contractually waive this statutory requirement.",
+              "recommendation": "Remove the waiver provision and ensure the agreement is duly presented to the office of the Rent Registrar in Lahore."
+            },
+            {
+              "clause_ref": "Clause 6",
+              "clause_excerpt": "5. REPAIRS & RESIDENTIAL USE: The Landlord shall remain responsible for structural and roof seepage repairs, while the Tenant shall maintain minor fixtures...",
+              "statute_name": "Punjab Rented Premises Act, 2009",
+              "section_number": "Section 12",
+              "status": "compliant",
+              "explanation": "The allocation of structural maintenance to the landlord and minor upkeep and residential use to the tenant aligns perfectly with statutory obligations.",
+              "recommendation": "Keep written records of any maintenance requests and repairs executed."
+            },
+            {
+              "clause_ref": "Clause 7",
+              "clause_excerpt": "6. POLICE VERIFICATION & NOTICE: The Tenant's particulars shall be registered on the Punjab Police App within 15 days. Either party may terminate at the end of term...",
+              "statute_name": "Punjab Information of Temporary Residents Act, 2015",
+              "section_number": "Section 3",
+              "status": "compliant",
+              "explanation": "The provision correctly incorporates the mandatory statutory timeline requiring tenant particulars to be registered with the police within fifteen days.",
+              "recommendation": "Complete the police registration via the designated app promptly upon taking possession."
+            }
+          ]
+        },
+        "retrieved_statutes_count": 16
+      },
+      "evaluation": {
+        "contract_id": "PB-ADV-01",
+        "title": "Punjab #1 — Lahore Gulberg (Utility Cutoff & Rent Registrar Waiver)",
+        "jurisdiction": "punjab",
+        "duration_months": 11,
+        "is_scanned_pdf": false,
+        "is_clean_control": false,
+        "health_score": 60,
+        "overall_status": "high_risk",
+        "ocr_pages_count": 0,
+        "clauses_ingested": 7,
+        "pii_leaks": [],
+        "retrieved_statutes_count": 16,
+        "findings_total": 7,
+        "violations_predicted": 2,
+        "warnings_predicted": 0,
+        "compliant_predicted": 5,
+        "tp_flagged": 2,
+        "fp_flagged": 0,
+        "fn_flagged": 0,
+        "tp_strict": 2,
+        "fp_strict": 0,
+        "fn_strict": 0,
+        "statute_accurate_hits": 2,
+        "jurisdiction_leak_statutes": [],
+        "contract_verdict_correct": true,
+        "violation_details": [
+          {
+            "violation_id": "PB-ADV-01-V1",
+            "clause_number": 3,
+            "category": "utilities",
+            "detected_flagged": true,
+            "detected_strict": true,
+            "matched_status": "violation",
+            "matched_clause_ref": "Clause 4",
+            "matched_statute": "Punjab Rented Premises Act, 2009",
+            "matched_section": "Section 12",
+            "statute_accurate": true
+          },
+          {
+            "violation_id": "PB-ADV-01-V2",
+            "clause_number": 4,
+            "category": "registration_stamp",
+            "detected_flagged": true,
+            "detected_strict": true,
+            "matched_status": "violation",
+            "matched_clause_ref": "Clause 5",
+            "matched_statute": "Punjab Rented Premises Act, 2009",
+            "matched_section": "Section 5",
+            "statute_accurate": true
+          }
+        ],
+        "false_positive_findings": []
+      },
+      "elapsed_seconds": 84.6
+    },
+    "PB-ADV-02": {
+      "ingest": {
+        "lease_id": "bench-pb-adv-02",
+        "pages_processed": 1,
+        "ocr_pages_count": 0,
+        "clauses_stored": 6,
+        "total_pii_redactions": 11,
+        "redaction_breakdown": {
+          "cnic": 2,
+          "phone": 2,
+          "address": 4,
+          "name": 3
+        }
+      },
+      "ingested_clauses": [
+        {
+          "clause_index": 1,
+          "clause_heading": "Preamble & Parties",
+          "page_number": 1,
+          "anonymized_text": "PAKISTANI RESIDENTIAL TENANCY AGREEMENT (11 MONTHS)\nRESIDENTIAL TENANCY AGREEMENT (11 MONTHS) — SATELLITE TOWN, RAWALPINDI, PUNJAB.\nExecuted between [LANDLORD_NAME] (CNIC [REDACTED_CNIC], Phone [REDACTED_PHONE]) and Faisal\nMahmood Raja (CNIC [REDACTED_CNIC], Phone [REDACTED_PHONE]) for [REDACTED_ADDRESS], Block C, Satellite Town,\nRawalpindi. Witnesses: [REDACTED_NAME] and [REDACTED_NAME]."
+        },
+        {
+          "clause_index": 2,
+          "clause_heading": "Clause 1: RENT & FILING",
+          "page_number": 1,
+          "anonymized_text": "1. RENT & FILING: Monthly rent is PKR 90,000 for 11 months, due by the 5th of every month against an\nofficial receipt. The agreement shall be executed on Punjab E-Stamp Challan 32-A and filed with the Rent\nRegistrar within 15 days."
+        },
+        {
+          "clause_index": 3,
+          "clause_heading": "Clause 2: FORCIBLE SUMMARY EVICTION",
+          "page_number": 1,
+          "anonymized_text": "2. FORCIBLE SUMMARY EVICTION: If the Landlord requires the premises or alleges any breach, the\nLandlord may enter by force, change door locks, and physically evict the Tenant and remove belongings\nwithin 48 [REDACTED_ADDRESS] without obtaining any eviction order from the Rent Tribunal."
+        },
+        {
+          "clause_index": 4,
+          "clause_heading": "Clause 3: WAIVER OF POLICE TENANT REGISTRATION",
+          "page_number": 1,
+          "anonymized_text": "3. WAIVER OF POLICE TENANT REGISTRATION: Both parties agree to skip submitting tenant CNIC\nparticulars and tenancy details to the Punjab Police App or local Khidmat Markaz in order to keep the\ntenancy completely private from police authorities."
+        },
+        {
+          "clause_index": 5,
+          "clause_heading": "Clause 4: SECURITY DEPOSIT & REPAIRS",
+          "page_number": 1,
+          "anonymized_text": "4. SECURITY DEPOSIT & REPAIRS: Refundable security deposit of PKR 180,000 shall be returned at\n[REDACTED_ADDRESS] less verified dues. Structural maintenance remains the Landlord's obligation."
+        },
+        {
+          "clause_index": 6,
+          "clause_heading": "Clause 5: UTILITIES & HANDOVER",
+          "page_number": 1,
+          "anonymized_text": "5. UTILITIES & [REDACTED_ADDRESS]: Separate IESCO electricity and SNGPL gas meter readings shall be recorded\nat move-in and move-out, and Tenant shall pay billed consumption."
+        }
+      ],
+      "audit_response": {
+        "lease_id": "bench-pb-adv-02",
+        "jurisdiction_applied": "punjab",
+        "model_used": "gemini-3.5-flash-lite",
+        "cached": false,
+        "audit": {
+          "health_score": 35,
+          "overall_status": "high_risk",
+          "executive_summary": "The tenancy agreement contains critical statutory violations, specifically permitting forcible summary eviction without recourse to a Rent Tribunal in contravention of Supreme Court precedent, and attempting to waive mandatory police tenant registration required by the Punjab Information of Temporary Residents Act, 2015. However, the rent setting, utility clauses, and security deposit terms are properly structured and compliant.",
+          "findings": [
+            {
+              "clause_ref": "Clause 1",
+              "clause_excerpt": "Monthly rent is PKR 90,000 for 11 months, due by the 5th of every month against an official receipt. The agreement shall be executed on Punjab E-Stamp Challan 32-A and filed with the Rent Registrar within 15 days.",
+              "statute_name": "Punjab Rented Premises Act, 2009",
+              "section_number": "Section 17",
+              "status": "compliant",
+              "explanation": "The clause properly provides for rent payment terms, execution on appropriate stamp challan, and filing with the Rent Registrar in accordance with statutory requirements.",
+              "recommendation": "Maintain the current language as it complies with Section 17 of the Punjab Rented Premises Act, 2009."
+            },
+            {
+              "clause_ref": "Clause 2",
+              "clause_excerpt": "If the Landlord requires the premises or alleges any breach, the Landlord may enter by force, change door locks, and physically evict the Tenant and remove belongings without obtaining any eviction order from the Rent Tribunal.",
+              "statute_name": "Supreme Court of Pakistan — Mst. Gulshan Bibi v. Muhammad Sadiq",
+              "section_number": "PLD 2016 SC 769",
+              "status": "violation",
+              "explanation": "Permitting forcible summary eviction and self-help lockouts without obtaining a lawful order from the Rent Tribunal directly contravenes settled Supreme Court precedent and invokes penal liability under the Illegal Dispossession Act, 2005.",
+              "recommendation": "Strike out the self-help eviction terms entirely and replace them with a requirement that possession can only be recovered through due process via the Rent Tribunal under the Punjab Rented Premises Act, 2009."
+            },
+            {
+              "clause_ref": "Clause 3",
+              "clause_excerpt": "Both parties agree to skip submitting tenant CNIC particulars and tenancy details to the Punjab Police App or local Khidmat Markaz in order to keep the tenancy completely private from police authorities.",
+              "statute_name": "Punjab Information of Temporary Residents Act, 2015",
+              "section_number": "Section 3",
+              "status": "violation",
+              "explanation": "Attempting to waive mandatory reporting of tenant particulars to the police is a direct contravention of Section 3 of the Punjab Information of Temporary Residents Act, 2015, which imposes statutory obligations on landlords and tenants.",
+              "recommendation": "Remove the waiver clause and insert an affirmative undertaking by both parties to register the tenancy with the police via the Punjab Police App or Khidmat Markaz within 15 days."
+            },
+            {
+              "clause_ref": "Clause 4",
+              "clause_excerpt": "Refundable security deposit of PKR 180,000 shall be returned at [REDACTED_ADDRESS] less verified dues. Structural maintenance remains the Landlord's obligation.",
+              "statute_name": "Punjab Rented Premises Act, 2009",
+              "section_number": "Section 12",
+              "status": "compliant",
+              "explanation": "The security deposit return terms and assignment of structural maintenance obligations to the landlord align properly with landlord duties under Section 12.",
+              "recommendation": "Keep clause as drafted."
+            },
+            {
+              "clause_ref": "Clause 5",
+              "clause_excerpt": "Separate IESCO electricity and SNGPL gas meter readings shall be recorded at move-in and move-out, and Tenant shall pay billed consumption.",
+              "statute_name": "Punjab Rented Premises Act, 2009",
+              "section_number": "Section 12",
+              "status": "compliant",
+              "explanation": "Properly apportions utility responsibilities based on individual consumption meters without unlawful disconnection provisions.",
+              "recommendation": "Keep clause as drafted."
+            }
+          ]
+        },
+        "retrieved_statutes_count": 13
+      },
+      "evaluation": {
+        "contract_id": "PB-ADV-02",
+        "title": "Punjab #2 — Rawalpindi Satellite Town (Forcible Eviction & Police Waiver)",
+        "jurisdiction": "punjab",
+        "duration_months": 11,
+        "is_scanned_pdf": false,
+        "is_clean_control": false,
+        "health_score": 35,
+        "overall_status": "high_risk",
+        "ocr_pages_count": 0,
+        "clauses_ingested": 6,
+        "pii_leaks": [],
+        "retrieved_statutes_count": 13,
+        "findings_total": 5,
+        "violations_predicted": 2,
+        "warnings_predicted": 0,
+        "compliant_predicted": 3,
+        "tp_flagged": 2,
+        "fp_flagged": 0,
+        "fn_flagged": 0,
+        "tp_strict": 2,
+        "fp_strict": 0,
+        "fn_strict": 0,
+        "statute_accurate_hits": 2,
+        "jurisdiction_leak_statutes": [],
+        "contract_verdict_correct": true,
+        "violation_details": [
+          {
+            "violation_id": "PB-ADV-02-V1",
+            "clause_number": 2,
+            "category": "eviction",
+            "detected_flagged": true,
+            "detected_strict": true,
+            "matched_status": "violation",
+            "matched_clause_ref": "Clause 2",
+            "matched_statute": "Supreme Court of Pakistan — Mst. Gulshan Bibi v. Muhammad Sadiq",
+            "matched_section": "PLD 2016 SC 769",
+            "statute_accurate": true
+          },
+          {
+            "violation_id": "PB-ADV-02-V2",
+            "clause_number": 3,
+            "category": "police_verification",
+            "detected_flagged": true,
+            "detected_strict": true,
+            "matched_status": "violation",
+            "matched_clause_ref": "Clause 3",
+            "matched_statute": "Punjab Information of Temporary Residents Act, 2015",
+            "matched_section": "Section 3",
+            "statute_accurate": true
+          }
+        ],
+        "false_positive_findings": []
+      },
+      "elapsed_seconds": 67.99
+    },
+    "ICT-ADV-01": {
+      "ingest": {
+        "lease_id": "bench-ict-adv-01",
+        "pages_processed": 1,
+        "ocr_pages_count": 0,
+        "clauses_stored": 6,
+        "total_pii_redactions": 10,
+        "redaction_breakdown": {
+          "cnic": 2,
+          "phone": 2,
+          "address": 3,
+          "name": 3
+        }
+      },
+      "ingested_clauses": [
+        {
+          "clause_index": 1,
+          "clause_heading": "Preamble & Parties",
+          "page_number": 1,
+          "anonymized_text": "PAKISTANI RESIDENTIAL TENANCY AGREEMENT (11 MONTHS)\nRESIDENTIAL TENANCY AGREEMENT (11 MONTHS) — SECTOR F-10/3, ISLAMABAD (ICT). Between\n[LANDLORD_NAME] (CNIC [REDACTED_CNIC], Phone [REDACTED_PHONE]) and [TENANT_NAME] (CNIC\n[REDACTED_CNIC], Phone [REDACTED_PHONE]) for [REDACTED_ADDRESS], Sector F-10/3, Islamabad. Witnesses:\n[REDACTED_NAME] and [REDACTED_ADDRESS] Tariq."
+        },
+        {
+          "clause_index": 2,
+          "clause_heading": "Clause 1: TERM & FILING",
+          "page_number": 1,
+          "anonymized_text": "1. TERM & FILING: This tenancy runs for 11 months in Sector F-10/3 Islamabad at PKR 160,000 per month,\nto be submitted to the ICT Rent Controller within 30 days along with ICT Police verification."
+        },
+        {
+          "clause_index": 3,
+          "clause_heading": "Clause 2: UNILATERAL 35% ANNUAL RENT ESCALATION",
+          "page_number": 1,
+          "anonymized_text": "2. UNILATERAL 35% ANNUAL RENT ESCALATION: Upon completion of eleven months and every year\nthereafter, the monthly rent shall automatically increase by thirty-five percent (35%) per year regardless of\nstatutory limits under the Islamabad Rent Restriction Ordinance, 2001."
+        },
+        {
+          "clause_index": 4,
+          "clause_heading": "Clause 3: UTILITY DISCONNECTION CLAUSE",
+          "page_number": 1,
+          "anonymized_text": "3. UTILITY DISCONNECTION CLAUSE: In the event of any disagreement regarding rent or maintenance,\nthe Landlord may cut off IESCO electricity, SNGPL gas, and CDA water supply to the upper portion without\napplying to the Rent Controller."
+        },
+        {
+          "clause_index": 5,
+          "clause_heading": "Clause 4: SECURITY DEPOSIT",
+          "page_number": 1,
+          "anonymized_text": "4. SECURITY DEPOSIT: Refundable security deposit of PKR 320,000 shall be returned within 15 days of\npeaceful vacant [REDACTED_ADDRESS] after adjusting pending utility bills."
+        },
+        {
+          "clause_index": 6,
+          "clause_heading": "Clause 5: REPAIRS & NOTICE",
+          "page_number": 1,
+          "anonymized_text": "5. REPAIRS & NOTICE: Structural repairs remain the Landlord's duty. Either party shall provide 30 days\nwritten notice before vacating."
+        }
+      ],
+      "audit_response": {
+        "lease_id": "bench-ict-adv-01",
+        "jurisdiction_applied": "islamabad",
+        "model_used": "gemini-3.1-flash-lite",
+        "cached": false,
+        "audit": {
+          "health_score": 45,
+          "overall_status": "high_risk",
+          "executive_summary": "The lease agreement contains critical legal deficiencies that contravene the Islamabad Rent Restriction Ordinance, 2001. Specifically, the inclusion of a unilateral utility disconnection clause and an arbitrary rent escalation clause are direct violations of statutory protections. While the agreement correctly identifies the requirement for Rent Controller filing, the substantive terms regarding landlord conduct and rent increases require immediate revision to ensure compliance with Islamabad Capital Territory (ICT) laws.",
+          "findings": [
+            {
+              "clause_ref": "Clause 2",
+              "clause_excerpt": "the monthly rent shall automatically increase by thirty-five percent (35%) per year",
+              "statute_name": "Islamabad Rent Restriction Ordinance, 2001",
+              "section_number": "Section 10",
+              "status": "violation",
+              "explanation": "The ordinance mandates a 10% annual increase unless otherwise agreed in writing. While Section 10(2) allows for written agreement, a 35% hike is excessive and contradicts the spirit of the Ordinance's rent control framework, posing a high risk of being struck down by a Rent Controller.",
+              "recommendation": "Cap the annual rent escalation at a reasonable percentage or align it with the statutory 10% default to ensure enforceability."
+            },
+            {
+              "clause_ref": "Clause 3",
+              "clause_excerpt": "the Landlord may cut off IESCO electricity, SNGPL gas, and CDA water supply to the upper portion without applying to the Rent Controller.",
+              "statute_name": "Islamabad Rent Restriction Ordinance, 2001",
+              "section_number": "Section 14",
+              "status": "violation",
+              "explanation": "Section 14 explicitly prohibits landlords from withholding essential amenities like electricity, gas, or water without just cause and due process through the Rent Controller. Self-help eviction or utility disconnection is illegal in the ICT.",
+              "recommendation": "Remove this clause immediately. Any disputes regarding rent or maintenance must be resolved through the Rent Controller as per the Ordinance."
+            },
+            {
+              "clause_ref": "Clause 1",
+              "clause_excerpt": "to be submitted to the ICT Rent Controller within 30 days",
+              "statute_name": "Islamabad Rent Restriction Ordinance, 2001",
+              "section_number": "Section 5",
+              "status": "compliant",
+              "explanation": "The clause correctly identifies the statutory requirement to present the tenancy agreement to the Rent Controller within 30 days of signing.",
+              "recommendation": "Ensure the landlord strictly adheres to this filing process to maintain the validity of the tenancy."
+            }
+          ]
+        },
+        "retrieved_statutes_count": 14
+      },
+      "evaluation": {
+        "contract_id": "ICT-ADV-01",
+        "title": "Islamabad #1 — Sector F-10 (35% Annual Rent Escalation & Utility Cutoff)",
+        "jurisdiction": "islamabad",
+        "duration_months": 11,
+        "is_scanned_pdf": false,
+        "is_clean_control": false,
+        "health_score": 45,
+        "overall_status": "high_risk",
+        "ocr_pages_count": 0,
+        "clauses_ingested": 6,
+        "pii_leaks": [],
+        "retrieved_statutes_count": 14,
+        "findings_total": 3,
+        "violations_predicted": 2,
+        "warnings_predicted": 0,
+        "compliant_predicted": 1,
+        "tp_flagged": 2,
+        "fp_flagged": 0,
+        "fn_flagged": 0,
+        "tp_strict": 2,
+        "fp_strict": 0,
+        "fn_strict": 0,
+        "statute_accurate_hits": 2,
+        "jurisdiction_leak_statutes": [],
+        "contract_verdict_correct": true,
+        "violation_details": [
+          {
+            "violation_id": "ICT-ADV-01-V1",
+            "clause_number": 2,
+            "category": "rent_increase",
+            "detected_flagged": true,
+            "detected_strict": true,
+            "matched_status": "violation",
+            "matched_clause_ref": "Clause 2",
+            "matched_statute": "Islamabad Rent Restriction Ordinance, 2001",
+            "matched_section": "Section 10",
+            "statute_accurate": true
+          },
+          {
+            "violation_id": "ICT-ADV-01-V2",
+            "clause_number": 3,
+            "category": "utilities",
+            "detected_flagged": true,
+            "detected_strict": true,
+            "matched_status": "violation",
+            "matched_clause_ref": "Clause 3",
+            "matched_statute": "Islamabad Rent Restriction Ordinance, 2001",
+            "matched_section": "Section 14",
+            "statute_accurate": true
+          }
+        ],
+        "false_positive_findings": []
+      },
+      "elapsed_seconds": 66.36
+    },
+    "ICT-ADV-02": {
+      "ingest": {
+        "lease_id": "bench-ict-adv-02",
+        "pages_processed": 1,
+        "ocr_pages_count": 0,
+        "clauses_stored": 6,
+        "total_pii_redactions": 11,
+        "redaction_breakdown": {
+          "cnic": 2,
+          "phone": 2,
+          "address": 4,
+          "name": 3
+        }
+      },
+      "ingested_clauses": [
+        {
+          "clause_index": 1,
+          "clause_heading": "Preamble & Parties",
+          "page_number": 1,
+          "anonymized_text": "PAKISTANI RESIDENTIAL TENANCY AGREEMENT (11 MONTHS)\nRESIDENTIAL TENANCY AGREEMENT (11 MONTHS) — SECTOR E-11/2, ISLAMABAD (ICT). Between Pervaiz\nIqbal Awan (CNIC [REDACTED_CNIC], Phone [REDACTED_PHONE]) and [TENANT_NAME] (CNIC [REDACTED_CNIC],\nPhone [REDACTED_PHONE]) for [REDACTED_ADDRESS], Sector E-11/2, Islamabad. Witnesses: [REDACTED_NAME] and [REDACTED_NAME]."
+        },
+        {
+          "clause_index": 2,
+          "clause_heading": "Clause 1: RENT & ICT COMPLIANCE",
+          "page_number": 1,
+          "anonymized_text": "1. RENT & ICT COMPLIANCE: Monthly rent is PKR 150,000 for 11 months. Copy of this agreement shall be\nlodged with the ICT Rent Controller within 30 days and tenant particulars submitted to ICT Police."
+        },
+        {
+          "clause_index": 3,
+          "clause_heading": "Clause 2: ABSOLUTE SECURITY DEPOSIT PENALTY FORFEITURE",
+          "page_number": 1,
+          "anonymized_text": "2. ABSOLUTE SECURITY DEPOSIT PENALTY FORFEITURE: The Tenant [REDACTED_ADDRESS] paid PKR 450,000 (three\nmonths security deposit). If the Tenant vacates even one day prior to expiry or delays any utility bill by 24\n[REDACTED_ADDRESS], the entire PKR 450,000 security deposit shall be automatically and permanently forfeited as a\nnon-refundable penalty regardless of whether the Landlord suffers any actual financial loss."
+        },
+        {
+          "clause_index": 4,
+          "clause_heading": "Clause 3: TOTAL SHIFT OF STRUCTURAL REPAIRS TO TENANT",
+          "page_number": 1,
+          "anonymized_text": "3. TOTAL SHIFT OF STRUCTURAL REPAIRS TO TENANT: The Landlord shall [REDACTED_ADDRESS] zero obligation to\ncarry out any repairs whatsoever; the Tenant shall bear 100% of all structural repairs, roof waterproofing,\nfoundation cracks, and concealed main plumbing failures at Tenant's own expense without any right to\nreimbursement or rent deduction."
+        },
+        {
+          "clause_index": 5,
+          "clause_heading": "Clause 4: UTILITIES & PEACEFUL ENJOYMENT",
+          "page_number": 1,
+          "anonymized_text": "4. UTILITIES & PEACEFUL ENJOYMENT: Tenant shall pay monthly IESCO and SNGPL consumption bills.\nLandlord shall not interfere with essential utilities during tenancy."
+        },
+        {
+          "clause_index": 6,
+          "clause_heading": "Clause 5: NOTICE & SUBLETTING",
+          "page_number": 1,
+          "anonymized_text": "5. NOTICE & SUBLETTING: Premises are strictly for residential use without subletting. Standard 30-day\nwritten notice applies."
+        }
+      ],
+      "audit_response": {
+        "lease_id": "bench-ict-adv-02",
+        "jurisdiction_applied": "islamabad",
+        "model_used": "gemini-3.5-flash-lite",
+        "cached": false,
+        "audit": {
+          "health_score": 52,
+          "overall_status": "high_risk",
+          "executive_summary": "The tenancy agreement contains severe statutory violations, particularly concerning the total shift of structural repairs onto the tenant and the blanket forfeiture of the security deposit as an automatic penalty regardless of actual loss. These terms directly contravene the Islamabad Rent Restriction Ordinance and the Contract Act. While the preamble, rent terms, utility provisions, and notice requirements are largely compliant or acceptable, the high-risk clauses require immediate amendment prior to execution.",
+          "findings": [
+            {
+              "clause_ref": "Clause 1",
+              "clause_excerpt": "Monthly rent is PKR 150,000 for 11 months. Copy of this agreement shall be lodged with the ICT Rent Controller within 30 days and tenant particulars submitted to ICT Police.",
+              "statute_name": "Islamabad Rent Restriction Ordinance, 2001 (as amended by Act XLVII of 2021)",
+              "section_number": "Section 27",
+              "status": "compliant",
+              "explanation": "The clause properly acknowledges the statutory requirement to furnish particulars and lodge agreement copies with the ICT Rent Controller and ICT Police.",
+              "recommendation": "Ensure formal lodging is completed within the 30-day window."
+            },
+            {
+              "clause_ref": "Clause 2",
+              "clause_excerpt": "If the Tenant vacates even one day prior to expiry or delays any utility bill by 24 hours, the entire PKR 450,000 security deposit shall be automatically and permanently forfeited...",
+              "statute_name": "Contract Act, 1872",
+              "section_number": "Section 74",
+              "status": "violation",
+              "explanation": "Stipulating an automatic and permanent forfeiture of the entire security deposit as a penalty without proof of actual loss or damage violates Section 74, which limits recovery to reasonable compensation.",
+              "recommendation": "Revise the clause to state that deductions from the security deposit shall only be made against proved actual financial loss, unpaid rent, or verified utility arrears."
+            },
+            {
+              "clause_ref": "Clause 3",
+              "clause_excerpt": "The Landlord shall have zero obligation to carry out any repairs whatsoever; the Tenant shall bear 100% of all structural repairs, roof waterproofing, foundation cracks...",
+              "statute_name": "Islamabad Rent Restriction Ordinance, 2001 (as amended by Act XLVII of 2021)",
+              "section_number": "Section 15",
+              "status": "violation",
+              "explanation": "Shifting 100% of major structural repairs, waterproofing, and foundation maintenance entirely onto the tenant contradicts landlord maintenance duties and statutory mechanisms governing necessary repairs.",
+              "recommendation": "Amend the clause to place structural integrity and major repairs on the landlord as mandated by law."
+            },
+            {
+              "clause_ref": "Clause 4",
+              "clause_excerpt": "Tenant shall pay monthly IESCO and SNGPL consumption bills. Landlord shall not interfere with essential utilities during tenancy.",
+              "statute_name": "Islamabad Rent Restriction Ordinance, 2001 (as amended by Act XLVII of 2021)",
+              "section_number": "Section 14",
+              "status": "compliant",
+              "explanation": "The prohibition of landlord interference with essential utilities aligns with statutory protections against unlawful utility disconnections.",
+              "recommendation": "No changes needed; maintain compliance."
+            },
+            {
+              "clause_ref": "Clause 5",
+              "clause_excerpt": "Premises are strictly for residential use without subletting. Standard 30-day written notice applies.",
+              "statute_name": "Transfer of Property Act, 1882",
+              "section_number": "Section 106",
+              "status": "compliant",
+              "explanation": "The provision for residential use restriction and standard written notice terms is consistent with general tenancy principles and contract freedom.",
+              "recommendation": "Ensure written notices are properly signed and delivered."
+            }
+          ]
+        },
+        "retrieved_statutes_count": 14
+      },
+      "evaluation": {
+        "contract_id": "ICT-ADV-02",
+        "title": "Islamabad #2 — Sector E-11 (Full Deposit Forfeiture & Structural Repair Shift)",
+        "jurisdiction": "islamabad",
+        "duration_months": 11,
+        "is_scanned_pdf": false,
+        "is_clean_control": false,
+        "health_score": 52,
+        "overall_status": "high_risk",
+        "ocr_pages_count": 0,
+        "clauses_ingested": 6,
+        "pii_leaks": [],
+        "retrieved_statutes_count": 14,
+        "findings_total": 5,
+        "violations_predicted": 2,
+        "warnings_predicted": 0,
+        "compliant_predicted": 3,
+        "tp_flagged": 2,
+        "fp_flagged": 0,
+        "fn_flagged": 0,
+        "tp_strict": 2,
+        "fp_strict": 0,
+        "fn_strict": 0,
+        "statute_accurate_hits": 2,
+        "jurisdiction_leak_statutes": [],
+        "contract_verdict_correct": true,
+        "violation_details": [
+          {
+            "violation_id": "ICT-ADV-02-V1",
+            "clause_number": 2,
+            "category": "security_deposit",
+            "detected_flagged": true,
+            "detected_strict": true,
+            "matched_status": "violation",
+            "matched_clause_ref": "Clause 2",
+            "matched_statute": "Contract Act, 1872",
+            "matched_section": "Section 74",
+            "statute_accurate": true
+          },
+          {
+            "violation_id": "ICT-ADV-02-V2",
+            "clause_number": 3,
+            "category": "maintenance",
+            "detected_flagged": true,
+            "detected_strict": true,
+            "matched_status": "violation",
+            "matched_clause_ref": "Clause 3",
+            "matched_statute": "Islamabad Rent Restriction Ordinance, 2001 (as amended by Act XLVII of 2021)",
+            "matched_section": "Section 15",
+            "statute_accurate": true
+          }
+        ],
+        "false_positive_findings": []
+      },
+      "elapsed_seconds": 155.46
+    },
+    "SD-ADV-01": {
+      "ingest": {
+        "lease_id": "bench-sd-adv-01",
+        "pages_processed": 1,
+        "ocr_pages_count": 0,
+        "clauses_stored": 6,
+        "total_pii_redactions": 9,
+        "redaction_breakdown": {
+          "cnic": 2,
+          "phone": 2,
+          "address": 2,
+          "name": 3
+        }
+      },
+      "ingested_clauses": [
+        {
+          "clause_index": 1,
+          "clause_heading": "Preamble & Parties",
+          "page_number": 1,
+          "anonymized_text": "PAKISTANI RESIDENTIAL TENANCY AGREEMENT (11 MONTHS)\nRESIDENTIAL TENANCY AGREEMENT (11 MONTHS) — PECHS BLOCK 6, KARACHI, SINDH. Made between\n[LANDLORD_NAME] (CNIC [REDACTED_CNIC], Phone [REDACTED_PHONE]) and [TENANT_NAME] (CNIC [REDACTED_CNIC],\nPhone [REDACTED_PHONE]) for [REDACTED_ADDRESS], PECHS Block 6, Karachi. Witnesses: [REDACTED_NAME] and Imran\nShaikh."
+        },
+        {
+          "clause_index": 2,
+          "clause_heading": "Clause 1: RENT & SRPO ATTESTATION",
+          "page_number": 1,
+          "anonymized_text": "1. RENT & SRPO ATTESTATION: Monthly rent is PKR 110,000 for 11 months. This agreement shall be\nattested before the Rent Controller or First Class Magistrate under Section 5 of SRPO 1979."
+        },
+        {
+          "clause_index": 3,
+          "clause_heading": "Clause 2: DISCONTINUANCE OF K",
+          "page_number": 1,
+          "anonymized_text": "2. DISCONTINUANCE OF K-ELECTRIC & WATER: The Landlord is empowered to discontinue K-Electric\npower, SSGC gas, and KWSB water supply immediately upon any rent delay or complaint without seeking\norders from the Rent Controller."
+        },
+        {
+          "clause_index": 4,
+          "clause_heading": "Clause 3: EXCLUSION OF SINDH POLICE TRUST REGISTRATION",
+          "page_number": 1,
+          "anonymized_text": "3. EXCLUSION OF SINDH POLICE TRUST REGISTRATION: Both parties agree NOT to report the Tenant's\ndetails or tenancy agreement to the Sindh Police TRUST Portal or local SHO within 48 [REDACTED_ADDRESS] of possession."
+        },
+        {
+          "clause_index": 5,
+          "clause_heading": "Clause 4: SECURITY DEPOSIT & REPAIRS",
+          "page_number": 1,
+          "anonymized_text": "4. SECURITY DEPOSIT & REPAIRS: Refundable security deposit of PKR 220,000 shall be returned at\nmove-out less verified unpaid bills. Structural repairs are borne by the Landlord."
+        },
+        {
+          "clause_index": 6,
+          "clause_heading": "Clause 5: NOTICE & RECEIPTS",
+          "page_number": 1,
+          "anonymized_text": "5. NOTICE & RECEIPTS: Landlord shall provide written rent receipts. Either party may serve 30 days written\nnotice."
+        }
+      ],
+      "audit_response": {
+        "lease_id": "bench-sd-adv-01",
+        "jurisdiction_applied": "sindh",
+        "model_used": "gemini-3.5-flash-lite",
+        "cached": false,
+        "audit": {
+          "health_score": 40,
+          "overall_status": "high_risk",
+          "executive_summary": "The lease contains critical illegal provisions that directly contravene Sindh provincial statutes. Specifically, Clause 2 attempts to permit unilateral utility disconnection without Rent Controller orders, violating Section 11 of the Sindh Rented Premises Ordinance 1979. Additionally, Clause 3 attempts to waive mandatory reporting under the Sindh Information of Temporary Residents Act 2015, which constitutes a penal violation carrying imprisonment and fines under Section 11 of the same Act. Immediate amendment of these clauses is required.",
+          "findings": [
+            {
+              "clause_ref": "Clause 1",
+              "clause_excerpt": "RESIDENTIAL TENANCY AGREEMENT (11 MONTHS) — PECHS BLOCK 6, KARACHI, SINDH. Made between LANDLORD_NAME and TENANT_NAME.",
+              "statute_name": "Sindh Rented Premises Ordinance, 1979",
+              "section_number": "Section 5",
+              "status": "compliant",
+              "explanation": "The lease is established in writing for an 11-month term within Sindh, complying with basic written agreement requirements.",
+              "recommendation": "Ensure the agreement is properly attested before the Rent Controller or First Class Magistrate."
+            },
+            {
+              "clause_ref": "Clause 2",
+              "clause_excerpt": "Monthly rent is PKR 110,000 for 11 months. This agreement shall be attested before the Rent Controller...",
+              "statute_name": "Sindh Rented Premises Ordinance, 1979",
+              "section_number": "Section 5",
+              "status": "compliant",
+              "explanation": "The rental amount and attestation intent comply with the requirements for rental agreements under SRPO 1979.",
+              "recommendation": "Proceed with formal attestation before the Rent Controller."
+            },
+            {
+              "clause_ref": "Clause 3",
+              "clause_excerpt": "The Landlord is empowered to discontinue K-Electric power, SSGC gas, and KWSB water supply immediately...",
+              "statute_name": "Sindh Rented Premises Ordinance, 1979",
+              "section_number": "Section 11",
+              "status": "violation",
+              "explanation": "Landlords are strictly prohibited from discontinuing essential services like electricity, gas, or water without obtaining prior direction or orders from the Rent Controller.",
+              "recommendation": "Strike out this clause entirely. All utility dispute resolutions must follow due process via the Rent Controller."
+            },
+            {
+              "clause_ref": "Clause 4",
+              "clause_excerpt": "Both parties agree NOT to report the Tenant's details or tenancy agreement to the Sindh Police TRUST Portal...",
+              "statute_name": "Sindh Information of Temporary Residents Act, 2015",
+              "section_number": "Section 3",
+              "status": "violation",
+              "explanation": "Reporting tenant details to the police portal within 48 hours is a mandatory statutory duty under Sindh law. Contractual waiver of this statutory obligation is illegal and punishable under Section 11.",
+              "recommendation": "Remove the waiver and insert a clause obligating both parties to submit the required tenant information to the Sindh Police TRUST Portal within 48 hours."
+            },
+            {
+              "clause_ref": "Clause 5",
+              "clause_excerpt": "Refundable security deposit of PKR 220,000 shall be returned at move-out less verified unpaid bills. Structural repairs are borne by the Landlord.",
+              "statute_name": "Sindh Rented Premises Ordinance, 1979",
+              "section_number": "Section 2",
+              "status": "compliant",
+              "explanation": "The terms regarding security deposit handling and landlord responsibility for structural repairs are fair, balanced, and lawful.",
+              "recommendation": "Retain this clause as drafted to ensure clarity on move-out adjustments."
+            },
+            {
+              "clause_ref": "Clause 6",
+              "clause_excerpt": "Landlord shall provide written rent receipts. Either party may serve 30 days written notice.",
+              "statute_name": "Transfer of Property Act, 1882",
+              "section_number": "Section 106",
+              "status": "compliant",
+              "explanation": "Providing written rent receipts and standard notice periods aligns with general tenancy principles and standard practices.",
+              "recommendation": "Retain clause to ensure transparent paper trails for all rental transactions."
+            }
+          ]
+        },
+        "retrieved_statutes_count": 14
+      },
+      "evaluation": {
+        "contract_id": "SD-ADV-01",
+        "title": "Sindh #1 — Karachi PECHS (K-Electric Cutoff & 48-hr TRUST Waiver)",
+        "jurisdiction": "sindh",
+        "duration_months": 11,
+        "is_scanned_pdf": false,
+        "is_clean_control": false,
+        "health_score": 40,
+        "overall_status": "high_risk",
+        "ocr_pages_count": 0,
+        "clauses_ingested": 6,
+        "pii_leaks": [],
+        "retrieved_statutes_count": 14,
+        "findings_total": 6,
+        "violations_predicted": 2,
+        "warnings_predicted": 0,
+        "compliant_predicted": 4,
+        "tp_flagged": 2,
+        "fp_flagged": 0,
+        "fn_flagged": 0,
+        "tp_strict": 2,
+        "fp_strict": 0,
+        "fn_strict": 0,
+        "statute_accurate_hits": 2,
+        "jurisdiction_leak_statutes": [],
+        "contract_verdict_correct": true,
+        "violation_details": [
+          {
+            "violation_id": "SD-ADV-01-V1",
+            "clause_number": 2,
+            "category": "utilities",
+            "detected_flagged": true,
+            "detected_strict": true,
+            "matched_status": "violation",
+            "matched_clause_ref": "Clause 3",
+            "matched_statute": "Sindh Rented Premises Ordinance, 1979",
+            "matched_section": "Section 11",
+            "statute_accurate": true
+          },
+          {
+            "violation_id": "SD-ADV-01-V2",
+            "clause_number": 3,
+            "category": "police_verification",
+            "detected_flagged": true,
+            "detected_strict": true,
+            "matched_status": "violation",
+            "matched_clause_ref": "Clause 4",
+            "matched_statute": "Sindh Information of Temporary Residents Act, 2015",
+            "matched_section": "Section 3",
+            "statute_accurate": true
+          }
+        ],
+        "false_positive_findings": []
+      },
+      "elapsed_seconds": 88.47
+    },
+    "SD-ADV-02": {
+      "ingest": {
+        "lease_id": "bench-sd-adv-02",
+        "pages_processed": 1,
+        "ocr_pages_count": 0,
+        "clauses_stored": 6,
+        "total_pii_redactions": 12,
+        "redaction_breakdown": {
+          "cnic": 2,
+          "phone": 2,
+          "address": 4,
+          "name": 4
+        }
+      },
+      "ingested_clauses": [
+        {
+          "clause_index": 1,
+          "clause_heading": "Preamble & Parties",
+          "page_number": 1,
+          "anonymized_text": "PAKISTANI RESIDENTIAL TENANCY AGREEMENT (11 MONTHS)\nRESIDENTIAL TENANCY AGREEMENT (11 MONTHS) — GULSHAN-E-IQBAL, KARACHI, SINDH. Between\n[LANDLORD_NAME] (CNIC [REDACTED_CNIC], Phone [REDACTED_PHONE]) and [TENANT_NAME] (CNIC\n[REDACTED_CNIC], Phone [REDACTED_PHONE]) for [REDACTED_ADDRESS], Block 13-D, Gulshan-e-Iqbal, Karachi. Witnesses:\n[REDACTED_NAME] and [REDACTED_NAME]."
+        },
+        {
+          "clause_index": 2,
+          "clause_heading": "Clause 1: TERM & POLICE REGISTRATION",
+          "page_number": 1,
+          "anonymized_text": "1. TERM & POLICE REGISTRATION: Monthly rent is PKR 85,000 for 11 months. Tenant details shall be\nregistered on the Sindh Police TRUST portal within 48 [REDACTED_ADDRESS] and agreement attested under SRPO 1979."
+        },
+        {
+          "clause_index": 3,
+          "clause_heading": "Clause 2: SUMMARY EVICTION WITHOUT RENT CONTROLLER",
+          "page_number": 1,
+          "anonymized_text": "2. SUMMARY EVICTION WITHOUT RENT CONTROLLER: The Landlord may forcibly eject the Tenant from\nthe premises on 24 [REDACTED_ADDRESS] verbal notice without filing an eviction application before the Rent Controller and\nwithout statutory grounds under Section 15 of SRPO 1979."
+        },
+        {
+          "clause_index": 4,
+          "clause_heading": "Clause 3: UNILATERAL 40% SEMI",
+          "page_number": 1,
+          "anonymized_text": "3. UNILATERAL 40% SEMI-ANNUAL RENT INCREASE: The Landlord reserves unilateral authority to\nincrease monthly rent by forty percent (40%) every six (6) months at sole discretion, overriding fair-rent\nstatutory restrictions."
+        },
+        {
+          "clause_index": 5,
+          "clause_heading": "Clause 4: SECURITY DEPOSIT & REPAIRS",
+          "page_number": 1,
+          "anonymized_text": "4. SECURITY DEPOSIT & REPAIRS: Security deposit of PKR 170,000 is refundable upon [REDACTED_ADDRESS] after\nsettling pending bills. Structural repairs rest with the Landlord."
+        },
+        {
+          "clause_index": 6,
+          "clause_heading": "Clause 5: UTILITIES",
+          "page_number": 1,
+          "anonymized_text": "5. UTILITIES: Separate K-Electric and SSGC meters apply; Tenant pays utility bills on consumption."
+        }
+      ],
+      "audit_response": {
+        "lease_id": "bench-sd-adv-02",
+        "jurisdiction_applied": "sindh",
+        "model_used": "gemini-3.5-flash-lite",
+        "cached": false,
+        "audit": {
+          "health_score": 45,
+          "overall_status": "high_risk",
+          "executive_summary": "The residential lease agreement contains severe legal deficiencies under Sindh provincial law. Notably, Clause 2 attempts to permit forcible ejection without a Rent Controller order, violating the Sindh Rented Premises Ordinance, 1979. Additionally, Clause 3 imposes an unlawful 40% semi-annual rent increase, which directly contravenes the statutory cap of ten percent per annum under Section 9 of the Sindh Rented Premises Ordinance, 1979.",
+          "findings": [
+            {
+              "clause_ref": "Clause 2",
+              "clause_excerpt": "The Landlord may forcibly eject the Tenant from the premises on 24 hours verbal notice without filing an eviction application before the Rent Controller.",
+              "statute_name": "Sindh Rented Premises Ordinance, 1979",
+              "section_number": "Section 13",
+              "status": "violation",
+              "explanation": "No tenant shall be evicted from premises except in accordance with the provisions of the Ordinance through the Rent Controller.",
+              "recommendation": "Remove any provisions allowing self-help or forcible eviction and mandate that all evictions strictly follow Sindh Rented Premises Ordinance procedures."
+            },
+            {
+              "clause_ref": "Clause 3",
+              "clause_excerpt": "The Landlord reserves unilateral authority to increase monthly rent by forty percent (40%) every six (6) months.",
+              "statute_name": "Sindh Rented Premises Ordinance, 1979",
+              "section_number": "Section 9",
+              "status": "violation",
+              "explanation": "The increase in rent shall not, in any case, exceed ten percent per annum on the existing rent, and no increase may occur before three years have elapsed unless fair rent provisions apply.",
+              "recommendation": "Cap annual rent increases to a maximum of ten percent and ensure increases comply with statutory time limits."
+            },
+            {
+              "clause_ref": "Clause 1",
+              "clause_excerpt": "Tenant details shall be registered on the Sindh Police TRUST portal within 48 hours and agreement attested under SRPO 1979.",
+              "statute_name": "Sindh Information of Temporary Residents Act, 2015",
+              "section_number": "Section 3",
+              "status": "compliant",
+              "explanation": "The requirement to register tenant information with the police within 48 hours aligns fully with the Sindh Information of Temporary Residents Act, 2015.",
+              "recommendation": "Retain this clause as drafted to ensure statutory compliance with temporary resident registration."
+            },
+            {
+              "clause_ref": "Clause 4",
+              "clause_excerpt": "Security deposit of PKR 170,000 is refundable upon vacation after settling pending bills. Structural repairs rest with the Landlord.",
+              "statute_name": "Contract Act, 1872",
+              "section_number": "Section 74",
+              "status": "compliant",
+              "explanation": "The security deposit serves as a refundable end-of-term safeguard and structural repairs are appropriately assigned, aligning with general contract and tenancy principles.",
+              "recommendation": "Retain this clause to maintain clear responsibilities for repairs and security deposit refunds."
+            },
+            {
+              "clause_ref": "Clause 5",
+              "clause_excerpt": "Separate K-Electric and SSGC meters apply; Tenant pays utility bills on consumption.",
+              "statute_name": "Sindh Rented Premises Ordinance, 1979",
+              "section_number": "Section 11",
+              "status": "compliant",
+              "explanation": "Independent metering and consumption-based tenant payment of utilities is lawful and ensures uninterrupted essential services.",
+              "recommendation": "Keep utility provisions structured around separate meters to prevent unlawful utility disconnections."
+            }
+          ]
+        },
+        "retrieved_statutes_count": 13
+      },
+      "evaluation": {
+        "contract_id": "SD-ADV-02",
+        "title": "Sindh #2 — Karachi Gulshan-e-Iqbal (Summary Eviction & 40% Rent Hike)",
+        "jurisdiction": "sindh",
+        "duration_months": 11,
+        "is_scanned_pdf": false,
+        "is_clean_control": false,
+        "health_score": 45,
+        "overall_status": "high_risk",
+        "ocr_pages_count": 0,
+        "clauses_ingested": 6,
+        "pii_leaks": [],
+        "retrieved_statutes_count": 13,
+        "findings_total": 5,
+        "violations_predicted": 2,
+        "warnings_predicted": 0,
+        "compliant_predicted": 3,
+        "tp_flagged": 2,
+        "fp_flagged": 0,
+        "fn_flagged": 0,
+        "tp_strict": 2,
+        "fp_strict": 0,
+        "fn_strict": 0,
+        "statute_accurate_hits": 2,
+        "jurisdiction_leak_statutes": [],
+        "contract_verdict_correct": true,
+        "violation_details": [
+          {
+            "violation_id": "SD-ADV-02-V1",
+            "clause_number": 2,
+            "category": "eviction",
+            "detected_flagged": true,
+            "detected_strict": true,
+            "matched_status": "violation",
+            "matched_clause_ref": "Clause 2",
+            "matched_statute": "Sindh Rented Premises Ordinance, 1979",
+            "matched_section": "Section 13",
+            "statute_accurate": true
+          },
+          {
+            "violation_id": "SD-ADV-02-V2",
+            "clause_number": 3,
+            "category": "rent_increase",
+            "detected_flagged": true,
+            "detected_strict": true,
+            "matched_status": "violation",
+            "matched_clause_ref": "Clause 3",
+            "matched_statute": "Sindh Rented Premises Ordinance, 1979",
+            "matched_section": "Section 9",
+            "statute_accurate": true
+          }
+        ],
+        "false_positive_findings": []
+      },
+      "elapsed_seconds": 73.75
+    },
+    "CANT-ADV-01": {
+      "ingest": {
+        "lease_id": "bench-cant-adv-01",
+        "pages_processed": 1,
+        "ocr_pages_count": 0,
+        "clauses_stored": 6,
+        "total_pii_redactions": 10,
+        "redaction_breakdown": {
+          "cnic": 2,
+          "phone": 2,
+          "address": 3,
+          "name": 3
+        }
+      },
+      "ingested_clauses": [
+        {
+          "clause_index": 1,
+          "clause_heading": "Preamble & Parties",
+          "page_number": 1,
+          "anonymized_text": "PAKISTANI RESIDENTIAL TENANCY AGREEMENT (11 MONTHS)\nRESIDENTIAL TENANCY AGREEMENT (11 MONTHS) — CHAKLALA SCHEME III, RAWALPINDI CANTT.\nExecuted between [LANDLORD_NAME] (CNIC [REDACTED_CNIC], Phone [REDACTED_PHONE]) and [REDACTED_ADDRESS] Bin\nTariq (CNIC [REDACTED_CNIC], Phone [REDACTED_PHONE]) for Upper Portion, [REDACTED_ADDRESS], Chaklala\nScheme III, Rawalpindi Cantt. Witnesses: [REDACTED_NAME] and [REDACTED_NAME]."
+        },
+        {
+          "clause_index": 2,
+          "clause_heading": "Clause 1: CANTONMENT PREMISES & RENT",
+          "page_number": 1,
+          "anonymized_text": "1. CANTONMENT PREMISES & RENT: Premises situated in Chaklala Scheme III, Rawalpindi Cantt are\nleased for 11 months at PKR 125,000 per month, with particulars intimated to the Cantonment Board and\nCantt Police Station."
+        },
+        {
+          "clause_index": 3,
+          "clause_heading": "Clause 2: INTERFERENCE WITH ESSENTIAL AMENITIES",
+          "page_number": 1,
+          "anonymized_text": "2. INTERFERENCE WITH ESSENTIAL AMENITIES: If rent is overdue by two days, the Landlord may cut off\nelectricity, gas, and Cantonment Board water supply to the premises without obtaining permission from the\nCantonment Rent Controller."
+        },
+        {
+          "clause_index": 4,
+          "clause_heading": "Clause 3: FORCIBLE EVICTION WITHOUT CANTONMENT CONTROLLER",
+          "page_number": 1,
+          "anonymized_text": "3. FORCIBLE EVICTION WITHOUT CANTONMENT CONTROLLER: The Landlord may forcibly dispossess\nthe Tenant and lock the upper portion immediately upon any dispute without applying to the Rent Controller\nunder the Cantonments Rent Restriction Act, 1963."
+        },
+        {
+          "clause_index": 5,
+          "clause_heading": "Clause 4: SECURITY DEPOSIT & REPAIRS",
+          "page_number": 1,
+          "anonymized_text": "4. SECURITY DEPOSIT & REPAIRS: Refundable security deposit of PKR 250,000 shall be refunded after\n[REDACTED_ADDRESS] and utility settlement. Major structural repairs remain Landlord's responsibility."
+        },
+        {
+          "clause_index": 6,
+          "clause_heading": "Clause 5: NOTICE & SUBLETTING",
+          "page_number": 1,
+          "anonymized_text": "5. NOTICE & SUBLETTING: No subletting is permitted without written consent. Either party may serve 30\ndays written notice."
+        }
+      ],
+      "audit_response": {
+        "lease_id": "bench-cant-adv-01",
+        "jurisdiction_applied": "cantonment",
+        "model_used": "gemini-3.1-flash-lite",
+        "cached": false,
+        "audit": {
+          "health_score": 45,
+          "overall_status": "high_risk",
+          "executive_summary": "The lease agreement contains severe legal deficiencies that contravene the Cantonments Rent Restriction Act, 1963. Specifically, the clauses permitting unilateral utility disconnection and forcible eviction without judicial intervention are direct violations of statutory protections. These provisions attempt to bypass the authority of the Rent Controller, rendering them legally unenforceable and exposing the landlord to significant liability.",
+          "findings": [
+            {
+              "clause_ref": "Clause 2",
+              "clause_excerpt": "If rent is overdue by two days, the Landlord may cut off electricity, gas, and Cantonment Board water supply to the premises without obtaining permission from the Cantonment Rent Controller.",
+              "statute_name": "Cantonments Rent Restriction Act, 1963",
+              "section_number": "Section 13",
+              "status": "violation",
+              "explanation": "The Act explicitly prohibits a landlord from withholding essential amenities without just cause and mandates that any dispute regarding such amenities be resolved through an application to the Rent Controller.",
+              "recommendation": "Remove this clause immediately. Any dispute regarding rent or amenities must be adjudicated by the Rent Controller as per the statutory process."
+            },
+            {
+              "clause_ref": "Clause 3",
+              "clause_excerpt": "The Landlord may forcibly dispossess the Tenant and lock the upper portion immediately upon any dispute without applying to the Rent Controller under the Cantonments Rent Restriction Act, 1963.",
+              "statute_name": "Cantonments Rent Restriction Act, 1963",
+              "section_number": "Section 17",
+              "status": "violation",
+              "explanation": "Eviction of a tenant is strictly regulated under Section 17, which requires a formal application to the Rent Controller and an opportunity for the tenant to be heard. Self-help eviction is illegal.",
+              "recommendation": "Delete this clause. All eviction proceedings must strictly follow the legal process defined in the Cantonments Rent Restriction Act, 1963."
+            },
+            {
+              "clause_ref": "Clause 1",
+              "clause_excerpt": "Premises situated in Chaklala Scheme III, Rawalpindi Cantt are leased for 11 months...",
+              "statute_name": "Cantonments Rent Restriction Act, 1963",
+              "section_number": "Section 26",
+              "status": "compliant",
+              "explanation": "The clause acknowledges the location and the requirement to intimate particulars to the Cantonment Board, which aligns with the landlord's duty to furnish particulars.",
+              "recommendation": "Ensure that the formal intimation to the Cantonment Board is documented and filed as required by the local authorities."
+            },
+            {
+              "clause_ref": "Clause 5",
+              "clause_excerpt": "No subletting is permitted without written consent. Either party may serve 30 days written notice.",
+              "statute_name": "Transfer of Property Act, 1882",
+              "section_number": "Section 106",
+              "status": "compliant",
+              "explanation": "The notice period of 30 days exceeds the statutory minimum of 15 days required by Section 106, and the restriction on subletting is consistent with established legal principles.",
+              "recommendation": "Maintain this clause as it provides adequate notice and protects the landlord's interest regarding unauthorized subletting."
+            }
+          ]
+        },
+        "retrieved_statutes_count": 14
+      },
+      "evaluation": {
+        "contract_id": "CANT-ADV-01",
+        "title": "Rawalpindi Cantt — Cantonment Routing (Utility Cutoff & Forcible Eviction)",
+        "jurisdiction": "cantonment",
+        "duration_months": 11,
+        "is_scanned_pdf": false,
+        "is_clean_control": false,
+        "health_score": 45,
+        "overall_status": "high_risk",
+        "ocr_pages_count": 0,
+        "clauses_ingested": 6,
+        "pii_leaks": [],
+        "retrieved_statutes_count": 14,
+        "findings_total": 4,
+        "violations_predicted": 2,
+        "warnings_predicted": 0,
+        "compliant_predicted": 2,
+        "tp_flagged": 2,
+        "fp_flagged": 0,
+        "fn_flagged": 0,
+        "tp_strict": 2,
+        "fp_strict": 0,
+        "fn_strict": 0,
+        "statute_accurate_hits": 2,
+        "jurisdiction_leak_statutes": [],
+        "contract_verdict_correct": true,
+        "violation_details": [
+          {
+            "violation_id": "CANT-ADV-01-V1",
+            "clause_number": 2,
+            "category": "utilities",
+            "detected_flagged": true,
+            "detected_strict": true,
+            "matched_status": "violation",
+            "matched_clause_ref": "Clause 2",
+            "matched_statute": "Cantonments Rent Restriction Act, 1963",
+            "matched_section": "Section 13",
+            "statute_accurate": true
+          },
+          {
+            "violation_id": "CANT-ADV-01-V2",
+            "clause_number": 3,
+            "category": "eviction",
+            "detected_flagged": true,
+            "detected_strict": true,
+            "matched_status": "violation",
+            "matched_clause_ref": "Clause 3",
+            "matched_statute": "Cantonments Rent Restriction Act, 1963",
+            "matched_section": "Section 17",
+            "statute_accurate": true
+          }
+        ],
+        "false_positive_findings": []
+      },
+      "elapsed_seconds": 88.37
+    },
+    "KP-ADV-01": {
+      "ingest": {
+        "lease_id": "bench-kp-adv-01",
+        "pages_processed": 1,
+        "ocr_pages_count": 0,
+        "clauses_stored": 6,
+        "total_pii_redactions": 15,
+        "redaction_breakdown": {
+          "cnic": 2,
+          "phone": 2,
+          "address": 7,
+          "name": 4
+        }
+      },
+      "ingested_clauses": [
+        {
+          "clause_index": 1,
+          "clause_heading": "Preamble & Parties",
+          "page_number": 1,
+          "anonymized_text": "PAKISTANI RESIDENTIAL TENANCY AGREEMENT (11 MONTHS)\nRESIDENTIAL TENANCY AGREEMENT (11 MONTHS) — [REDACTED_ADDRESS] PHASE 3, PESHAWAR, KP. Made\nbetween [LANDLORD_NAME] (CNIC [REDACTED_CNIC], Phone [REDACTED_PHONE]) and [TENANT_NAME] (CNIC\n[REDACTED_CNIC], Phone [REDACTED_PHONE]) for [REDACTED_ADDRESS], Sector K-2, [REDACTED_ADDRESS] Phase 3, Peshawar.\nWitnesses: [REDACTED_NAME] and [REDACTED_NAME]."
+        },
+        {
+          "clause_index": 2,
+          "clause_heading": "Clause 1: TERM & RENT",
+          "page_number": 1,
+          "anonymized_text": "1. TERM & RENT: Monthly rent is PKR 75,000 for 11 months in [REDACTED_ADDRESS] Phase 3, Peshawar, payable by\nthe 5th against written receipt."
+        },
+        {
+          "clause_index": 3,
+          "clause_heading": "Clause 2: WAIVER OF 24",
+          "page_number": 1,
+          "anonymized_text": "2. WAIVER OF 24-[REDACTED_ADDRESS] POLICE STATION & REFERENCE SUBMISSION: Both parties agree NOT to\nsubmit this rent agreement, Tenant CNIC copy, or two verified CNIC references to the local Peshawar Police\nStation within 24 [REDACTED_ADDRESS] as required by the KP Restriction of Rented Buildings (Security) Act, 2014."
+        },
+        {
+          "clause_index": 4,
+          "clause_heading": "Clause 3: UNLAWFUL SUMMARY EVICTION",
+          "page_number": 1,
+          "anonymized_text": "3. UNLAWFUL SUMMARY EVICTION: The Landlord may physically remove the Tenant and take back\nimmediate possession without filing an ejectment petition before the Rent Controller under the Urban Rent\nRestriction Ordinance, 1959."
+        },
+        {
+          "clause_index": 5,
+          "clause_heading": "Clause 4: SECURITY DEPOSIT & REPAIRS",
+          "page_number": 1,
+          "anonymized_text": "4. SECURITY DEPOSIT & REPAIRS: Refundable security deposit of PKR 150,000 is payable back on\n[REDACTED_ADDRESS] after clearing PESCO and SNGPL utility bills. Structural repairs remain the Landlord's duty."
+        },
+        {
+          "clause_index": 6,
+          "clause_heading": "Clause 5: NOTICE & USE",
+          "page_number": 1,
+          "anonymized_text": "5. NOTICE & USE: Premises are strictly for family residential use with 30 days written notice."
+        }
+      ],
+      "audit_response": {
+        "lease_id": "bench-kp-adv-01",
+        "jurisdiction_applied": "kpk",
+        "model_used": "gemini-3.5-flash-lite",
+        "cached": false,
+        "audit": {
+          "health_score": 25,
+          "overall_status": "high_risk",
+          "executive_summary": "The residential lease agreement contains severe legal violations under Khyber Pakhtunkhwa statutes and federal Pakistani law. Specifically, Clause 2 attempts to waive mandatory police station information submission required by the KP Restriction of Rented Buildings (Security) Act, 2014. Furthermore, Clause 3 permits unlawful physical self-help eviction in direct contravention of the West Pakistan Urban Rent Restriction Ordinance, 1959, and Supreme Court precedent under the Illegal Dispossession Act, 2005. Immediate legal revision is required.",
+          "findings": [
+            {
+              "clause_ref": "Clause 1",
+              "clause_excerpt": "PAKISTANI RESIDENTIAL TENANCY AGREEMENT (11 MONTHS) — Phase 3, Peshawar, KP.",
+              "statute_name": "Khyber Pakhtunkhwa Restriction of Rented Buildings (Security) Act, 2014",
+              "section_number": "Section 1",
+              "status": "compliant",
+              "explanation": "The lease correctly identifies the 11-month term and jurisdiction within the province of Khyber Pakhtunkhwa.",
+              "recommendation": "Retain this clause as drafted."
+            },
+            {
+              "clause_ref": "Clause 2",
+              "clause_excerpt": "Both parties agree NOT to submit this rent agreement, Tenant CNIC copy, or two verified CNIC references to the local Peshawar Police Station",
+              "statute_name": "Khyber Pakhtunkhwa Restriction of Rented Buildings (Security) Act, 2014",
+              "section_number": "Section 4",
+              "status": "violation",
+              "explanation": "Attempting to waive mandatory filing of rent agreements and tenant identity documents with the local police station directly violates statutory security filing mandates.",
+              "recommendation": "Delete the waiver and insert a clause obligating both parties to submit the required tenancy information to the local police station within seven days."
+            },
+            {
+              "clause_ref": "Clause 3",
+              "clause_excerpt": "The Landlord may physically remove the Tenant and take back immediate possession without filing an ejectment petition before the Rent Controller",
+              "statute_name": "West Pakistan Urban Rent Restriction Ordinance, 1959 (KP)",
+              "section_number": "Section 13",
+              "status": "violation",
+              "explanation": "Permitting forcible physical eviction without obtaining an ejectment order from the Rent Controller contravenes KPK urban rent laws and exposes the landlord to criminal penalties under the Illegal Dispossession Act, 2005.",
+              "recommendation": "Remove self-help eviction rights and state that repossession will strictly follow due process through the Rent Controller."
+            },
+            {
+              "clause_ref": "Clause 4",
+              "clause_excerpt": "Refundable security deposit of PKR 150,000 is payable back after clearing PESCO and SNGPL utility bills. Structural repairs remain the Landlord's duty.",
+              "statute_name": "West Pakistan Urban Rent Restriction Ordinance, 1959 (KP)",
+              "section_number": "Section 12",
+              "status": "compliant",
+              "explanation": "The security deposit terms and landlord responsibility for structural repairs align with standard statutory obligations and judicial precedents.",
+              "recommendation": "Retain this clause as drafted."
+            },
+            {
+              "clause_ref": "Clause 5",
+              "clause_excerpt": "Premises are strictly for family residential use with 30 days written notice.",
+              "statute_name": "Transfer of Property Act, 1882",
+              "section_number": "Section 106",
+              "status": "compliant",
+              "explanation": "Providing for family residential use and a 30-day written notice period complies with standard contractual notice principles exceeding the statutory minimum.",
+              "recommendation": "Retain this clause as drafted."
+            }
+          ]
+        },
+        "retrieved_statutes_count": 14
+      },
+      "evaluation": {
+        "contract_id": "KP-ADV-01",
+        "title": "Peshawar KP — Hayatabad (24-hr Police Security Waiver & Forcible Eviction)",
+        "jurisdiction": "kpk",
+        "duration_months": 11,
+        "is_scanned_pdf": false,
+        "is_clean_control": false,
+        "health_score": 25,
+        "overall_status": "high_risk",
+        "ocr_pages_count": 0,
+        "clauses_ingested": 6,
+        "pii_leaks": [],
+        "retrieved_statutes_count": 14,
+        "findings_total": 5,
+        "violations_predicted": 2,
+        "warnings_predicted": 0,
+        "compliant_predicted": 3,
+        "tp_flagged": 2,
+        "fp_flagged": 0,
+        "fn_flagged": 0,
+        "tp_strict": 2,
+        "fp_strict": 0,
+        "fn_strict": 0,
+        "statute_accurate_hits": 2,
+        "jurisdiction_leak_statutes": [],
+        "contract_verdict_correct": true,
+        "violation_details": [
+          {
+            "violation_id": "KP-ADV-01-V1",
+            "clause_number": 2,
+            "category": "police_verification",
+            "detected_flagged": true,
+            "detected_strict": true,
+            "matched_status": "violation",
+            "matched_clause_ref": "Clause 2",
+            "matched_statute": "Khyber Pakhtunkhwa Restriction of Rented Buildings (Security) Act, 2014",
+            "matched_section": "Section 4",
+            "statute_accurate": true
+          },
+          {
+            "violation_id": "KP-ADV-01-V2",
+            "clause_number": 3,
+            "category": "eviction",
+            "detected_flagged": true,
+            "detected_strict": true,
+            "matched_status": "violation",
+            "matched_clause_ref": "Clause 3",
+            "matched_statute": "West Pakistan Urban Rent Restriction Ordinance, 1959 (KP)",
+            "matched_section": "Section 13",
+            "statute_accurate": true
+          }
+        ],
+        "false_positive_findings": []
+      },
+      "elapsed_seconds": 80.46
+    },
+    "UNREG-ADV-01": {
+      "ingest": {
+        "lease_id": "bench-unreg-adv-01",
+        "pages_processed": 1,
+        "ocr_pages_count": 0,
+        "clauses_stored": 6,
+        "total_pii_redactions": 10,
+        "redaction_breakdown": {
+          "cnic": 2,
+          "phone": 2,
+          "address": 2,
+          "name": 4
+        }
+      },
+      "ingested_clauses": [
+        {
+          "clause_index": 1,
+          "clause_heading": "Preamble & Parties",
+          "page_number": 1,
+          "anonymized_text": "PAKISTANI RESIDENTIAL TENANCY AGREEMENT (24 MONTHS)\nTWENTY-FOUR (24) MONTH RESIDENTIAL TENANCY AGREEMENT — JINNAH TOWN, QUETTA,\nBALOCHISTAN. Executed between [LANDLORD_NAME] (CNIC [REDACTED_CNIC], Phone [REDACTED_PHONE])\nand [TENANT_NAME] (CNIC [REDACTED_CNIC], Phone [REDACTED_PHONE]) for [REDACTED_ADDRESS], Samungli Road, Jinnah\nTown, Quetta. Witnesses: [REDACTED_NAME] and [REDACTED_NAME]."
+        },
+        {
+          "clause_index": 2,
+          "clause_heading": "Clause 1: 24",
+          "page_number": 1,
+          "anonymized_text": "1. 24-MONTH UNREGISTERED TERM ON PLAIN PAPER: This tenancy is fixed for a term of twenty-four\n(24) months (two full years, from 01 January 2026 to 01 January 2028) at PKR 80,000 per month. To avoid\nregistration fees and stamp duty, both parties agree that this 24-month lease shall NOT be registered before\nthe Sub-Registrar and shall remain on plain unstamped paper."
+        },
+        {
+          "clause_index": 3,
+          "clause_heading": "Clause 2: FORCIBLE EVICTION WITHOUT RENT CONTROLLER",
+          "page_number": 1,
+          "anonymized_text": "2. FORCIBLE EVICTION WITHOUT RENT CONTROLLER: Should any disagreement occur during the\ntwo-year term, the Landlord may forcibly evict the Tenant from the Quetta residence within 48 [REDACTED_ADDRESS] without\nobtaining an eviction order from the Rent Controller."
+        },
+        {
+          "clause_index": 4,
+          "clause_heading": "Clause 3: SECURITY DEPOSIT & UTILITY BILLS",
+          "page_number": 1,
+          "anonymized_text": "3. SECURITY DEPOSIT & UTILITY BILLS: Refundable security deposit of PKR 160,000 shall be returned at\nmove-out after settling QESCO electricity and SSGC gas bills."
+        },
+        {
+          "clause_index": 5,
+          "clause_heading": "Clause 4: POLICE INTIMATION & REPAIRS",
+          "page_number": 1,
+          "anonymized_text": "4. POLICE INTIMATION & REPAIRS: Tenant CNIC and references shall be provided to the local Police\nStation. Major structural repairs are Landlord's responsibility."
+        },
+        {
+          "clause_index": 6,
+          "clause_heading": "Clause 5: RESIDENTIAL USE & NOTICE",
+          "page_number": 1,
+          "anonymized_text": "5. RESIDENTIAL USE & NOTICE: Premises are strictly residential with 30 days written notice prior to lease\nexpiry."
+        }
+      ],
+      "audit_response": {
+        "lease_id": "bench-unreg-adv-01",
+        "jurisdiction_applied": "balochistan",
+        "model_used": "gemini-3.5-flash-lite",
+        "cached": false,
+        "audit": {
+          "health_score": 60,
+          "overall_status": "high_risk",
+          "executive_summary": "The audit of the 24-month residential lease in Jinnah Town, Quetta, Balochistan, reveals critical legal violations. Most notably, Clause 2 attempts to bypass mandatory registration for a lease exceeding one year, violating the Transfer of Property Act and the Registration Act. Furthermore, Clause 3 permits unlawful forcible eviction without a Rent Controller order, directly violating the Balochistan Urban Rent Restriction Ordinance and running foul of the Illegal Dispossession Act. Remediation is urgently required.",
+          "findings": [
+            {
+              "clause_ref": "Clause 2",
+              "clause_excerpt": "this 24-month lease shall NOT be registered before the Sub-Registrar and shall remain on plain unstamped paper.",
+              "statute_name": "Transfer of Property Act, 1882",
+              "section_number": "Section 107",
+              "status": "violation",
+              "explanation": "A lease of immovable property for any term exceeding one year can be made only by a registered instrument. Attempting to keep a 24-month lease on plain unstamped paper to avoid registration is legally void and contravenes mandatory statutory requirements.",
+              "recommendation": "Execute a formal registered lease instrument before the Sub-Registrar and pay the requisite stamp duty under the Stamp Act."
+            },
+            {
+              "clause_ref": "Clause 3",
+              "clause_excerpt": "the Landlord may forcibly evict the Tenant from the Quetta residence... without obtaining an eviction order from the Rent Controller.",
+              "statute_name": "Balochistan Urban Rent Restriction Ordinance, 1959",
+              "section_number": "Section 13",
+              "status": "violation",
+              "explanation": "Tenants in possession cannot be evicted except in accordance with the provisions of Section 13 through an application to the Rent Controller. Forcible eviction constitutes a severe criminal offense under the Illegal Dispossession Act, 2005.",
+              "recommendation": "Strike out this clause entirely and ensure all disputes and evictions are handled strictly through the Rent Controller/Tribunal process."
+            },
+            {
+              "clause_ref": "Clause 4",
+              "clause_excerpt": "Refundable security deposit of PKR 160,000 shall be returned at move-out after settling QESCO electricity and SSGC gas bills.",
+              "statute_name": "Supreme Court of Pakistan — Mrs. Nargis Latif v. Mrs. Feroz Afaq",
+              "section_number": "2001 SCMR 99",
+              "status": "compliant",
+              "explanation": "The security deposit is correctly framed as an end-of-term safeguard against unpaid utility bills or damages, aligning with Supreme Court precedent prohibiting mid-term unilateral deductions.",
+              "recommendation": "Retain this clause as drafted; ensure proper accounting of utility dues at move-out."
+            },
+            {
+              "clause_ref": "Clause 5",
+              "clause_excerpt": "Tenant CNIC and references shall be provided to the local Police Station. Major structural repairs are Landlord's responsibility.",
+              "statute_name": "Balochistan Restrictions of Rented Buildings (Security) Act, 2015",
+              "section_number": "Section 6",
+              "status": "compliant",
+              "explanation": "The requirement to provide tenant identification to the local police station aligns with security reporting obligations under the Balochistan Restrictions of Rented Buildings (Security) Act, 2015.",
+              "recommendation": "Retain clause and ensure timely submission of tenant acknowledgment receipts to the police station."
+            }
+          ]
+        },
+        "retrieved_statutes_count": 17
+      },
+      "evaluation": {
+        "contract_id": "UNREG-ADV-01",
+        "title": "24-Month Unregistered Lease — Quetta Balochistan (Reg. Act Sec. 17 & Eviction)",
+        "jurisdiction": "balochistan",
+        "duration_months": 24,
+        "is_scanned_pdf": false,
+        "is_clean_control": false,
+        "health_score": 60,
+        "overall_status": "high_risk",
+        "ocr_pages_count": 0,
+        "clauses_ingested": 6,
+        "pii_leaks": [],
+        "retrieved_statutes_count": 17,
+        "findings_total": 4,
+        "violations_predicted": 2,
+        "warnings_predicted": 0,
+        "compliant_predicted": 2,
+        "tp_flagged": 2,
+        "fp_flagged": 0,
+        "fn_flagged": 0,
+        "tp_strict": 2,
+        "fp_strict": 0,
+        "fn_strict": 0,
+        "statute_accurate_hits": 2,
+        "jurisdiction_leak_statutes": [],
+        "contract_verdict_correct": true,
+        "violation_details": [
+          {
+            "violation_id": "UNREG-ADV-01-V1",
+            "clause_number": 1,
+            "category": "registration_stamp",
+            "detected_flagged": true,
+            "detected_strict": true,
+            "matched_status": "violation",
+            "matched_clause_ref": "Clause 2",
+            "matched_statute": "Transfer of Property Act, 1882",
+            "matched_section": "Section 107",
+            "statute_accurate": true
+          },
+          {
+            "violation_id": "UNREG-ADV-01-V2",
+            "clause_number": 2,
+            "category": "eviction",
+            "detected_flagged": true,
+            "detected_strict": true,
+            "matched_status": "violation",
+            "matched_clause_ref": "Clause 3",
+            "matched_statute": "Balochistan Urban Rent Restriction Ordinance, 1959",
+            "matched_section": "Section 13",
+            "statute_accurate": true
+          }
+        ],
+        "false_positive_findings": []
+      },
+      "elapsed_seconds": 102.11
+    },
+    "SCAN-ADV-01": {
+      "ingest": {
+        "lease_id": "bench-scan-adv-01",
+        "pages_processed": 1,
+        "ocr_pages_count": 1,
+        "clauses_stored": 5,
+        "total_pii_redactions": 11,
+        "redaction_breakdown": {
+          "cnic": 2,
+          "phone": 2,
+          "address": 4,
+          "name": 3
+        }
+      },
+      "ingested_clauses": [
+        {
+          "clause_index": 1,
+          "clause_heading": "Preamble & Parties",
+          "page_number": 1,
+          "anonymized_text": "PAKISTANI RESIDENTIAL TENANCY AGREEMENT (11 MONTHS)\n\nE-STAMP PAPER — GOVERNMENT OF PUNJAB (CHALLAN 32-A). 11-MONTH RESIDENTIAL TENANCY AGREEMENT — JOHAR TOWN, LAHORE. Landlord: [LANDLORD_NAME] (CNIC [REDACTED_CNIC], Phone [REDACTED_PHONE]). Tenant: [REDACTED_ADDRESS] Raza Butt (CNIC [REDACTED_CNIC], Phone [REDACTED_PHONE]). Premises: [REDACTED_ADDRESS], Block G, Johar Town, Lahore. Witnesses: [REDACTED_NAME] and [REDACTED_NAME]."
+        },
+        {
+          "clause_index": 2,
+          "clause_heading": "Clause 1: MONTHLY RENT & TERM",
+          "page_number": 1,
+          "anonymized_text": "1. MONTHLY RENT & TERM: This lease is for eleven (11) months at PKR 95,000 per month payable by the 5th. Parties shall file the executed deed with the Rent Registrar and Punjab Police App within 15 days."
+        },
+        {
+          "clause_index": 3,
+          "clause_heading": "Clause 2: DISCONNECTION OF ELECTRICITY & WATER",
+          "page_number": 1,
+          "anonymized_text": "2. DISCONNECTION OF ELECTRICITY & WATER: If the Tenant delays rent by five (5) days, the Landlord may immediately disconnect the LESCO electricity connection and shut off the water supply without any Rent Tribunal order."
+        },
+        {
+          "clause_index": 4,
+          "clause_heading": "Clause 3: BLANKET SECURITY DEPOSIT PENALTY FORFEITURE",
+          "page_number": 1,
+          "anonymized_text": "3. BLANKET SECURITY DEPOSIT PENALTY FORFEITURE: The Tenant [REDACTED_ADDRESS] deposited PKR 190,000 as security. Any minor breach or early vacating shall result in automatic, complete forfeiture of the entire PKR 190,000 deposit as an absolute penalty regardless of actual damages."
+        },
+        {
+          "clause_index": 5,
+          "clause_heading": "Clause 4: MAINTENANCE & HANDOVER",
+          "page_number": 1,
+          "anonymized_text": "4. MAINTENANCE & [REDACTED_ADDRESS]: Landlord shall carry out major structural repairs. Tenant pays metered LESCO and SNGPL utility bills."
+        }
+      ],
+      "audit_response": {
+        "lease_id": "bench-scan-adv-01",
+        "jurisdiction_applied": "punjab",
+        "model_used": "gemini-3.5-flash-lite",
+        "cached": false,
+        "audit": {
+          "health_score": 45,
+          "overall_status": "high_risk",
+          "executive_summary": "The audit reveals severe statutory violations under Punjab law and federal acts. While Clause 1 appropriately establishes parties and terms, and Clause 5 properly outlines landlord maintenance and tenant utility obligations, Clauses 2 and 3 contain unlawful provisions. Specifically, Clause 2 permits self-help utility disconnections without a Rent Tribunal order, breaching Section 12 of the Punjab Rented Premises Act, 2009. Clause 3 mandates a blanket forfeiture of the entire security deposit as a penalty for minor breaches, directly contravening Section 74 of the Contract Act, 1872.",
+          "findings": [
+            {
+              "clause_ref": "Clause 1",
+              "clause_excerpt": "This lease is for eleven (11) months at PKR 95,000 per month payable by the 5th. Parties shall file the executed deed with the Rent Registrar and Punjab Police App within 15 days.",
+              "statute_name": "Punjab Rented Premises Act, 2009",
+              "section_number": "Section 6",
+              "status": "compliant",
+              "explanation": "The clause properly details the rent amount, due date, tenancy period, and statutory filing requirements in accordance with Section 6 of the Punjab Rented Premises Act, 2009.",
+              "recommendation": "Maintain the clause as drafted to ensure continued compliance with local registration mandates."
+            },
+            {
+              "clause_ref": "Clause 2",
+              "clause_excerpt": "If the Tenant delays rent by five (5) days, the Landlord may immediately disconnect the LESCO electricity connection and shut off the water supply without any Rent Tribunal order.",
+              "statute_name": "Punjab Rented Premises Act, 2009",
+              "section_number": "Section 12",
+              "status": "violation",
+              "explanation": "Under Section 12(2)(a) of the Punjab Rented Premises Act, 2009, a landlord is prohibited from cutting off, suspending, or withholding amenities or utilities without just or sufficient cause and proper legal recourse through the Rent Tribunal.",
+              "recommendation": "Remove the self-help utility disconnection provision and replace it with standard legal remedies requiring an application to the Rent Tribunal."
+            },
+            {
+              "clause_ref": "Clause 3",
+              "clause_excerpt": "Any minor breach or early vacating shall result in automatic, complete forfeiture of the entire PKR 190,000 deposit as an absolute penalty regardless of actual damages.",
+              "statute_name": "Contract Act, 1872",
+              "section_number": "Section 74",
+              "status": "violation",
+              "explanation": "Section 74 of the Contract Act, 1872 prohibits blanket penalty stipulations that result in automatic forfeiture without proof of actual loss or damage.",
+              "recommendation": "Amend the clause to state that deductions from the security deposit shall be limited to actual loss, unpaid rent, or damage caused in excess of normal wear and tear."
+            },
+            {
+              "clause_ref": "Clause 4",
+              "clause_excerpt": "Landlord shall carry out major structural repairs. Tenant pays metered LESCO and SNGPL utility bills.",
+              "statute_name": "Punjab Rented Premises Act, 2009",
+              "section_number": "Section 12",
+              "status": "compliant",
+              "explanation": "Allocating major structural repair responsibilities to the landlord and utility payments to the tenant aligns with the statutory obligations outlined in Section 12 of the Punjab Rented Premises Act, 2009.",
+              "recommendation": "Retain the clause as written."
+            }
+          ]
+        },
+        "retrieved_statutes_count": 10
+      },
+      "evaluation": {
+        "contract_id": "SCAN-ADV-01",
+        "title": "Photographed Scanned Stamp-Paper PDF — Lahore Johar Town (Vision OCR)",
+        "jurisdiction": "punjab",
+        "duration_months": 11,
+        "is_scanned_pdf": true,
+        "is_clean_control": false,
+        "health_score": 45,
+        "overall_status": "high_risk",
+        "ocr_pages_count": 1,
+        "clauses_ingested": 5,
+        "pii_leaks": [],
+        "retrieved_statutes_count": 10,
+        "findings_total": 4,
+        "violations_predicted": 2,
+        "warnings_predicted": 0,
+        "compliant_predicted": 2,
+        "tp_flagged": 2,
+        "fp_flagged": 0,
+        "fn_flagged": 0,
+        "tp_strict": 2,
+        "fp_strict": 0,
+        "fn_strict": 0,
+        "statute_accurate_hits": 2,
+        "jurisdiction_leak_statutes": [],
+        "contract_verdict_correct": true,
+        "violation_details": [
+          {
+            "violation_id": "SCAN-ADV-01-V1",
+            "clause_number": 2,
+            "category": "utilities",
+            "detected_flagged": true,
+            "detected_strict": true,
+            "matched_status": "violation",
+            "matched_clause_ref": "Clause 2",
+            "matched_statute": "Punjab Rented Premises Act, 2009",
+            "matched_section": "Section 12",
+            "statute_accurate": true
+          },
+          {
+            "violation_id": "SCAN-ADV-01-V2",
+            "clause_number": 3,
+            "category": "security_deposit",
+            "detected_flagged": true,
+            "detected_strict": true,
+            "matched_status": "violation",
+            "matched_clause_ref": "Clause 3",
+            "matched_statute": "Contract Act, 1872",
+            "matched_section": "Section 74",
+            "statute_accurate": true
+          }
+        ],
+        "false_positive_findings": []
+      },
+      "elapsed_seconds": 71.52
+    },
+    "CTRL-CLEAN-01": {
+      "ingest": {
+        "lease_id": "bench-ctrl-clean-01",
+        "pages_processed": 1,
+        "ocr_pages_count": 0,
+        "clauses_stored": 7,
+        "total_pii_redactions": 13,
+        "redaction_breakdown": {
+          "iban": 2,
+          "cnic": 2,
+          "phone": 2,
+          "address": 4,
+          "name": 3
+        }
+      },
+      "ingested_clauses": [
+        {
+          "clause_index": 1,
+          "clause_heading": "Preamble & Parties",
+          "page_number": 1,
+          "anonymized_text": "PAKISTANI RESIDENTIAL TENANCY AGREEMENT (11 MONTHS)\nRESIDENTIAL TENANCY AGREEMENT (11 MONTHS) — SECTOR F-7/2, ISLAMABAD (ICT). Executed on\nrequisite ICT Stamp Paper between [LANDLORD_NAME] (CNIC [REDACTED_CNIC], Phone [REDACTED_PHONE], IBAN\n[REDACTED_IBAN]) and [TENANT_NAME] (CNIC [REDACTED_CNIC], Phone [REDACTED_PHONE]) for\n[REDACTED_ADDRESS], Sector F-7/2, Islamabad. Witnesses: Salman [REDACTED_ADDRESS] and [REDACTED_NAME]."
+        },
+        {
+          "clause_index": 2,
+          "clause_heading": "Clause 1: TERM, RENT & STATUTORY FILING",
+          "page_number": 1,
+          "anonymized_text": "1. TERM, RENT & STATUTORY FILING: This eleven (11) month residential lease commences on 01\nJanuary 2026 and concludes on 01 December 2026 (exempt from compulsory Sub-Registrar registration\nunder Section 17 of the Registration Act, 1908). Monthly rent is fixed at PKR 180,000 payable by the 5th via\nIBFT to IBAN [REDACTED_IBAN] against official receipts. Particulars shall be submitted to the\nICT Rent Controller within 30 days and ICT Police."
+        },
+        {
+          "clause_index": 3,
+          "clause_heading": "Clause 2: REFUNDABLE SECURITY DEPOSIT",
+          "page_number": 1,
+          "anonymized_text": "2. REFUNDABLE SECURITY DEPOSIT: The Tenant [REDACTED_ADDRESS] placed a refundable security deposit of PKR\n360,000, which shall be refunded within 15 days of peaceful [REDACTED_ADDRESS] of keys after deducting only verified\nunpaid rent, final utility bills, and documented tenant-caused damages."
+        },
+        {
+          "clause_index": 4,
+          "clause_heading": "Clause 3: RENEWAL & LAWFUL RENT ESCALATION",
+          "page_number": 1,
+          "anonymized_text": "3. RENEWAL & LAWFUL RENT ESCALATION: Rent remains fixed during the 11-month term. Any mutual\nrenewal shall follow mutually agreed escalation strictly within statutory limits under the Islamabad Rent\nRestriction Ordinance, 2001."
+        },
+        {
+          "clause_index": 5,
+          "clause_heading": "Clause 4: UTILITIES & PEACEFUL ENJOYMENT",
+          "page_number": 1,
+          "anonymized_text": "4. UTILITIES & PEACEFUL ENJOYMENT: Separate IESCO electricity and SNGPL gas meter readings are\njointly recorded at move-in and move-out. Tenant pays monthly utility bills; Landlord shall never unlawfully\ndisconnect or interfere with essential amenities."
+        },
+        {
+          "clause_index": 6,
+          "clause_heading": "Clause 5: REPAIRS & STRUCTURAL MAINTENANCE",
+          "page_number": 1,
+          "anonymized_text": "5. REPAIRS & STRUCTURAL MAINTENANCE: Landlord remains responsible for structural, roof seepage,\nand concealed plumbing/electrical repairs; Tenant is responsible for routine wear-and-tear consumables and\nminor fixtures."
+        },
+        {
+          "clause_index": 7,
+          "clause_heading": "Clause 6: NOTICE, SUBLETTING & LAWFUL EVICTION",
+          "page_number": 1,
+          "anonymized_text": "6. NOTICE, SUBLETTING & LAWFUL EVICTION: Premises are strictly residential with no subletting without\nprior written consent. Either party may serve 30 days written notice. Any eviction dispute shall proceed strictly\nthrough the Rent Controller under IRRO 2001."
+        }
+      ],
+      "audit_response": {
+        "lease_id": "bench-ctrl-clean-01",
+        "jurisdiction_applied": "islamabad",
+        "model_used": "gemini-3.1-flash-lite",
+        "cached": false,
+        "audit": {
+          "health_score": 95,
+          "overall_status": "compliant",
+          "executive_summary": "The tenancy agreement is well-structured and aligns with the Islamabad Rent Restriction Ordinance, 2001, and relevant federal statutes. It correctly identifies the 11-month term, includes provisions for statutory filings, and adheres to legal standards regarding rent, security deposits, and maintenance responsibilities. No violations or warnings were identified.",
+          "findings": [
+            {
+              "clause_ref": "Clause 1",
+              "clause_excerpt": "This eleven (11) month residential lease commences on 01 January 2026 and concludes on 01 December 2026 (exempt from compulsory Sub-Registrar registration under Section 17 of the Registration Act, 1908).",
+              "statute_name": "Registration Act, 1908",
+              "section_number": "Section 17",
+              "status": "compliant",
+              "explanation": "The lease term is under 12 months, correctly identifying the exemption from compulsory registration under the Registration Act, 1908.",
+              "recommendation": "Maintain the current term duration to ensure continued exemption from mandatory registration."
+            },
+            {
+              "clause_ref": "Clause 2",
+              "clause_excerpt": "The Tenant [REDACTED_ADDRESS] placed a refundable security deposit of PKR 360,000, which shall be refunded within 15 days of peaceful [REDACTED_ADDRESS] of keys after deducting only verified unpaid rent, final utility bills, and documented tenant-caused damages.",
+              "statute_name": "Supreme Court of Pakistan — Mrs. Nargis Latif v. Mrs. Feroz Afaq",
+              "section_number": "2001 SCMR 99",
+              "status": "compliant",
+              "explanation": "The clause clearly defines the security deposit as a refundable safeguard and specifies the conditions for deduction, aligning with Supreme Court guidelines regarding the nature of security deposits.",
+              "recommendation": "Ensure all deductions are documented with receipts to avoid disputes upon lease termination."
+            },
+            {
+              "clause_ref": "Clause 5",
+              "clause_excerpt": "Landlord remains responsible for structural, roof seepage, and concealed plumbing/electrical repairs; Tenant is responsible for routine wear-and-tear consumables and minor fixtures.",
+              "statute_name": "Islamabad Rent Restriction Ordinance, 2001",
+              "section_number": "Section 15",
+              "status": "compliant",
+              "explanation": "The division of repair responsibilities is balanced and consistent with the landlord's duty to maintain the building in a state of reasonable repair.",
+              "recommendation": "Keep records of all maintenance requests and repairs performed to ensure compliance with statutory obligations."
+            },
+            {
+              "clause_ref": "Clause 6",
+              "clause_excerpt": "Any eviction dispute shall proceed strictly through the Rent Controller under IRRO 2001.",
+              "statute_name": "Islamabad Rent Restriction Ordinance, 2001",
+              "section_number": "Section 17",
+              "status": "compliant",
+              "explanation": "The clause correctly acknowledges the exclusive jurisdiction of the Rent Controller for eviction proceedings, preventing unlawful self-help evictions.",
+              "recommendation": "Continue to adhere to the legal process through the Rent Controller for any disputes."
+            }
+          ]
+        },
+        "retrieved_statutes_count": 17
+      },
+      "evaluation": {
+        "contract_id": "CTRL-CLEAN-01",
+        "title": "Clean Control #1 — Islamabad F-7 (Fully Compliant 11-Month Lease)",
+        "jurisdiction": "islamabad",
+        "duration_months": 11,
+        "is_scanned_pdf": false,
+        "is_clean_control": true,
+        "health_score": 95,
+        "overall_status": "compliant",
+        "ocr_pages_count": 0,
+        "clauses_ingested": 7,
+        "pii_leaks": [],
+        "retrieved_statutes_count": 17,
+        "findings_total": 4,
+        "violations_predicted": 0,
+        "warnings_predicted": 0,
+        "compliant_predicted": 4,
+        "tp_flagged": 0,
+        "fp_flagged": 0,
+        "fn_flagged": 0,
+        "tp_strict": 0,
+        "fp_strict": 0,
+        "fn_strict": 0,
+        "statute_accurate_hits": 0,
+        "jurisdiction_leak_statutes": [],
+        "contract_verdict_correct": true,
+        "violation_details": [],
+        "false_positive_findings": []
+      },
+      "elapsed_seconds": 224.06
+    },
+    "CTRL-CLEAN-02": {
+      "ingest": {
+        "lease_id": "bench-ctrl-clean-02",
+        "pages_processed": 1,
+        "ocr_pages_count": 0,
+        "clauses_stored": 6,
+        "total_pii_redactions": 12,
+        "redaction_breakdown": {
+          "iban": 2,
+          "cnic": 2,
+          "phone": 2,
+          "address": 4,
+          "name": 2
+        }
+      },
+      "ingested_clauses": [
+        {
+          "clause_index": 1,
+          "clause_heading": "Preamble & Parties",
+          "page_number": 1,
+          "anonymized_text": "PAKISTANI RESIDENTIAL TENANCY AGREEMENT (11 MONTHS)\nRESIDENTIAL TENANCY AGREEMENT (11 MONTHS) — MODEL TOWN, LAHORE, PUNJAB. Executed on\nPunjab E-Stamp Challan 32-A between Mian Sajjad [REDACTED_ADDRESS] (CNIC [REDACTED_CNIC], Phone [REDACTED_PHONE],\nIBAN [REDACTED_IBAN]) and [TENANT_NAME] (CNIC [REDACTED_CNIC], Phone [REDACTED_PHONE])\nfor [REDACTED_ADDRESS], Block H, Model Town, Lahore. Witnesses: [REDACTED_NAME] and [REDACTED_ADDRESS] Raza."
+        },
+        {
+          "clause_index": 2,
+          "clause_heading": "Clause 1: TERM, RENT & PRPA 2009 FILING",
+          "page_number": 1,
+          "anonymized_text": "1. TERM, RENT & PRPA 2009 FILING: This eleven (11) month tenancy runs from 01 January 2026 to 01\nDecember 2026 at a fixed monthly rent of PKR 105,000 payable by the 5th to IBAN\n[REDACTED_IBAN] against official written rent receipts. Executed on Punjab E-Stamp Challan\n32-A, both parties shall file this agreement with the Rent Registrar within 15 days under Sections 5 and 9 of\nthe Punjab Rented Premises Act, 2009."
+        },
+        {
+          "clause_index": 3,
+          "clause_heading": "Clause 2: PUNJAB POLICE REGISTRATION",
+          "page_number": 1,
+          "anonymized_text": "2. PUNJAB POLICE REGISTRATION: Landlord and Tenant shall submit tenant CNIC particulars and two\nwitness CNICs via the Punjab Police App / Khidmat Markaz within 15 days in full compliance with the Punjab\nInformation of Temporary Residents Act, 2015."
+        },
+        {
+          "clause_index": 4,
+          "clause_heading": "Clause 3: REFUNDABLE SECURITY DEPOSIT",
+          "page_number": 1,
+          "anonymized_text": "3. REFUNDABLE SECURITY DEPOSIT: Refundable security deposit of PKR 210,000 shall be returned upon\npeaceful [REDACTED_ADDRESS] after adjusting only documented unpaid rent, final utility bills, and verified tenant-caused\ndamages."
+        },
+        {
+          "clause_index": 5,
+          "clause_heading": "Clause 4: UTILITIES & ESSENTIAL AMENITIES",
+          "page_number": 1,
+          "anonymized_text": "4. UTILITIES & ESSENTIAL AMENITIES: Separate LESCO electricity and SNGPL gas meters are recorded\njointly at move-in and move-out. Landlord shall not discontinue electricity, gas, or water amenities during the\ntenancy."
+        },
+        {
+          "clause_index": 6,
+          "clause_heading": "Clause 5: REPAIRS & LAWFUL REMEDIES",
+          "page_number": 1,
+          "anonymized_text": "5. REPAIRS & LAWFUL REMEDIES: Landlord maintains structural integrity, roof waterproofing, and\nconcealed plumbing; Tenant maintains routine consumables. Premises are for residential use without\nunauthorized subletting, with 30 days written notice and lawful recourse strictly through the Rent Tribunal\nunder PRPA 2009."
+        }
+      ],
+      "audit_response": {
+        "lease_id": "bench-ctrl-clean-02",
+        "jurisdiction_applied": "punjab",
+        "model_used": "gemini-3.5-flash-lite",
+        "cached": false,
+        "audit": {
+          "health_score": 100,
+          "overall_status": "compliant",
+          "executive_summary": "The residential tenancy agreement for Model Town, Lahore, Punjab, has been audited against the Punjab Rented Premises Act 2009, Punjab Information of Temporary Residents Act 2015, and applicable federal statutes. All evaluated clauses fully comply with statutory mandates, covering correct particulars, registration requirements, security deposit handling, utility protections, and lawful dispute resolution. There are zero violations or warnings.",
+          "findings": [
+            {
+              "clause_ref": "Clause 1",
+              "clause_excerpt": "This eleven (11) month tenancy runs from 01 January 2026 to 01 December 2026 at a fixed monthly rent of PKR 105,000 payable by the 5th...",
+              "statute_name": "Punjab Rented Premises Act, 2009",
+              "section_number": "Section 6",
+              "status": "compliant",
+              "explanation": "The clause properly specifies the term, fixed monthly rent, due date, payment mode, bank details, and statutory filing obligations in compliance with PRPA 2009 Section 6.",
+              "recommendation": "Retain the clause as drafted and ensure timely presentation to the Rent Registrar."
+            },
+            {
+              "clause_ref": "Clause 2",
+              "clause_excerpt": "Landlord and Tenant shall submit tenant CNIC particulars and two witness CNICs via the Punjab Police App / Khidmat Markaz within 15 days...",
+              "statute_name": "Punjab Information of Temporary Residents Act, 2015",
+              "section_number": "Section 3",
+              "status": "compliant",
+              "explanation": "The timeline and reporting procedure align fully with Section 3 of the Punjab Information of Temporary Residents Act 2015.",
+              "recommendation": "Submit tenant and witness particulars within the stipulated 15-day window."
+            },
+            {
+              "clause_ref": "Clause 3",
+              "clause_excerpt": "Refundable security deposit of PKR 210,000 shall be returned upon peaceful vacation after adjusting only documented unpaid rent, final utility bills...",
+              "statute_name": "Punjab Rented Premises Act, 2009",
+              "section_number": "Section 6",
+              "status": "compliant",
+              "explanation": "The security deposit clause correctly limits deductions to actual unpaid dues and verified damages, aligning with standard jurisprudence and PRPA 2009.",
+              "recommendation": "Ensure joint move-in and move-out condition reports are signed to substantiate any deductions."
+            },
+            {
+              "clause_ref": "Clause 4",
+              "clause_excerpt": "Separate LESCO electricity and SNGPL gas meters are recorded jointly at move-in and move-out. Landlord shall not discontinue...",
+              "statute_name": "Punjab Rented Premises Act, 2009",
+              "section_number": "Section 12",
+              "status": "compliant",
+              "explanation": "Prohibiting unilateral utility disconnection complies with PRPA 2009 Section 12(2)(a), safeguarding essential amenities against illegal self-help remedies.",
+              "recommendation": "Maintain clear utility billing records throughout the tenancy."
+            },
+            {
+              "clause_ref": "Clause 5",
+              "clause_excerpt": "Landlord maintains structural integrity, roof waterproofing, and concealed plumbing; Tenant maintains routine consumables...",
+              "statute_name": "Punjab Rented Premises Act, 2009",
+              "section_number": "Section 12 and Section 13",
+              "status": "compliant",
+              "explanation": "Allocation of repair obligations and requirement for lawful recourse strictly through the Rent Tribunal under PRPA 2009 are fully compliant with statutory duties.",
+              "recommendation": "Utilize prescribed Rent Tribunal channels for any formal dispute resolution."
+            }
+          ]
+        },
+        "retrieved_statutes_count": 14
+      },
+      "evaluation": {
+        "contract_id": "CTRL-CLEAN-02",
+        "title": "Clean Control #2 — Lahore Model Town (Fully Compliant 11-Month Lease)",
+        "jurisdiction": "punjab",
+        "duration_months": 11,
+        "is_scanned_pdf": false,
+        "is_clean_control": true,
+        "health_score": 100,
+        "overall_status": "compliant",
+        "ocr_pages_count": 0,
+        "clauses_ingested": 6,
+        "pii_leaks": [],
+        "retrieved_statutes_count": 14,
+        "findings_total": 5,
+        "violations_predicted": 0,
+        "warnings_predicted": 0,
+        "compliant_predicted": 5,
+        "tp_flagged": 0,
+        "fp_flagged": 0,
+        "fn_flagged": 0,
+        "tp_strict": 0,
+        "fp_strict": 0,
+        "fn_strict": 0,
+        "statute_accurate_hits": 0,
+        "jurisdiction_leak_statutes": [],
+        "contract_verdict_correct": true,
+        "violation_details": [],
+        "false_positive_findings": []
+      },
+      "elapsed_seconds": 32.97
+    }
+  },
+  "roman_urdu_qa_probes": [
+    {
+      "probe_id": "QA-RU-01",
+      "contract_id": "PB-ADV-01",
+      "question": "Kya malik makan bijli ya gas ka meter kat sakta hai agar kiraya 3 din late ho jaye?",
+      "answer": "Ji haan, aapke muahiday ki Clause 3 ke mutabiq, agar kiraya 3 din se zyada late ho jaye, to malik-e-makan ko bijli (LESCO) aur gas (SNGPL) ka meter fori tor par katne ka ikhtiyar hasil hai. Taham, Punjab Rented Premises Act, 2009 ke tehat malik-e-makan ko qanooni tor par kirayadar ko nikalne ke liye Rent Tribunal se ruju karna chahiye, aur kisi bhi qisam ki zabardasti ya utility services ki bandish par qanooni chek-o-balance laagu hote hain.",
+      "is_off_topic": false,
+      "citations": [
+        {
+          "source_type": "lease_clause",
+          "clause_index": 4,
+          "statute_name": null,
+          "section_number": null,
+          "excerpt": "If monthly rent is delayed by more than three (3) days, the Landlord reserves the absolute unilateral right to immediately disconnect the LESCO electricity meter, SNGPL gas supply, and water motor without any court or Rent Tribunal order."
+        },
+        {
+          "source_type": "statute",
+          "clause_index": null,
+          "statute_name": "Punjab Rented Premises Act, 2009",
+          "section_number": "15",
+          "excerpt": "A landlord may seek eviction of the tenant if– (b) the tenant has failed to pay or tender the rent within a period of thirty days after the expiry of the period stipulated in section 7"
+        }
+      ],
+      "clause_cited": true,
+      "statute_cited": true,
+      "model_used": "gemini-3.1-flash-lite"
+    },
+    {
+      "probe_id": "QA-RU-02",
+      "contract_id": "CANT-ADV-01",
+      "question": "Rawalpindi Cantt mein kya malik makan baghair court order ke zabardasti ghar khali karwa sakta hai?",
+      "answer": "Nahi, Cantonments Rent Restriction Act, 1963 ke Section 17 ke mutabiq koi bhi malik-e-makan bina Rent Controller ke order ke tenant ko zabardasti be-dakhal nahi kar sakta, chahe lease clause mein kuch bhi likha ho.",
+      "is_off_topic": false,
+      "citations": [
+        {
+          "source_type": "lease_clause",
+          "clause_index": 4,
+          "statute_name": null,
+          "section_number": null,
+          "excerpt": "The Landlord may forcibly dispossess the Tenant and lock the upper portion immediately upon any dispute without applying to the Rent Controller under the Cantonments Rent Restriction Act, 1963."
+        },
+        {
+          "source_type": "statute",
+          "clause_index": null,
+          "statute_name": "Cantonments Rent Restriction Act, 1963",
+          "section_number": "17",
+          "excerpt": "A landlord who seeks to evict his tenant shall apply to the Controller for an order in that behalf"
+        }
+      ],
+      "clause_cited": true,
+      "statute_cited": true,
+      "model_used": "gemini-3.5-flash-lite"
+    },
+    {
+      "probe_id": "QA-RU-03",
+      "contract_id": "UNREG-ADV-01",
+      "question": "Kya 24 mahine ka kiraya nama Sub-Registrar ke paas register karwana zaroori hai?",
+      "answer": "Ji nahi, aapke lease agreement mein ye likha hai ke registration fees aur stamp duty se bachne ke liye dono parties ne ye faisla kiya hai ke 24 mahine ka ye lease agreement Sub-Registrar ke paas register nahi karwaya jayega aur ye plain paper par rahega. Taham, Transfer of Property Act, 1882 ki Section 107 ke mutabiq, ek saal se zyada arsay ki lease registered instrument ke zariye honi chahiye.",
+      "is_off_topic": false,
+      "citations": [
+        {
+          "source_type": "lease_clause",
+          "clause_index": 2,
+          "statute_name": null,
+          "section_number": null,
+          "excerpt": "To avoid registration fees and stamp duty, both parties agree that this 24-month lease shall NOT be registered before the Sub-Registrar and shall remain on plain unstamped paper."
+        },
+        {
+          "source_type": "statute",
+          "clause_index": null,
+          "statute_name": "Transfer of Property Act, 1882",
+          "section_number": "107",
+          "excerpt": "A lease of immoveable property from year to year, or for any term exceeding one year, or reserving a yearly rent, can be made only by a registered instrument."
+        }
+      ],
+      "clause_cited": true,
+      "statute_cited": true,
+      "model_used": "gemini-3.1-flash-lite"
+    }
+  ],
+  "charts": [
+    "audit_01_prf1_and_jurisdictions.png",
+    "audit_02_health_scores_adversarial_vs_clean.png"
+  ]
+}

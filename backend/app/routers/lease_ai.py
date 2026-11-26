@@ -1,7 +1,8 @@
 """
 Rentillect — Smart Lease AI API Router (Phase 5C / Module 6)
 
-Exposes the 5 authenticated Smart Lease AI endpoints + Q&A history endpoint:
+Exposes the authenticated Smart Lease AI endpoints:
+  - GET  /api/v1/leases/{lease_id}/ai/state
   - POST /api/v1/leases/{lease_id}/ai/ingest
   - GET  /api/v1/leases/{lease_id}/ai/summary
   - POST /api/v1/leases/{lease_id}/ai/search-clauses
@@ -14,11 +15,11 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Query
 
-from app.db import get_supabase_admin
 from app.dependencies import AuthenticatedUser, get_current_user
 from app.models.lease_ai import (
     ClauseSearchRequest,
     ClauseSearchResponse,
+    LeaseAIStateResponse,
     LeaseAuditResponse,
     LeaseIngestResponse,
     LeaseQAMessageOut,
@@ -29,6 +30,19 @@ from app.models.lease_ai import (
 from app.services import lease_analyzer
 
 router = APIRouter(prefix="/leases", tags=["Smart Lease AI"])
+
+
+@router.get("/{lease_id}/ai/state", response_model=LeaseAIStateResponse)
+def get_lease_ai_state_endpoint(
+    lease_id: str,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+) -> LeaseAIStateResponse:
+    """Return cached Smart Lease AI state & anonymized clauses with zero LLM cost."""
+    return lease_analyzer.get_lease_ai_state(
+        lease_id=lease_id,
+        user_id=current_user.id,
+        user_roles=current_user.roles,
+    )
 
 
 @router.post("/{lease_id}/ai/ingest", response_model=LeaseIngestResponse)
@@ -81,16 +95,11 @@ def list_qa_history_endpoint(
     current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> list[LeaseQAMessageOut]:
     """Fetch persisted bilingual Lease Q&A message history for the authorized party."""
-    lease_analyzer._load_authorized_lease(lease_id, current_user.id, current_user.roles)
-    sb = get_supabase_admin()
-    resp = (
-        sb.table("lease_qa_messages")
-        .select("*")
-        .eq("lease_id", lease_id)
-        .order("created_at")
-        .execute()
+    return lease_analyzer.list_qa_history(
+        lease_id=lease_id,
+        user_id=current_user.id,
+        user_roles=current_user.roles,
     )
-    return [LeaseQAMessageOut.model_validate(row) for row in (resp.data or [])]
 
 
 @router.post("/{lease_id}/ai/qa", response_model=LeaseQAResponse)
