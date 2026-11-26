@@ -8,6 +8,7 @@
  * occupancy preference, and auto-tagged legal jurisdiction.
  */
 
+import { memo } from "react";
 import Link from "next/link";
 import { BedDouble, Building2, Flame, MapPin, Zap } from "lucide-react";
 
@@ -24,21 +25,23 @@ import type { PropertySummary } from "@/types";
 interface PropertyDiscoveryCardProps {
   property: PropertySummary;
   isSelected?: boolean;
-  onSelect?: () => void;
-  onHoverChange?: (hovering: boolean) => void;
+  onSelect?: (id: string) => void;
+  onHoverStart?: (id: string) => void;
+  onHoverEnd?: (id: string) => void;
 }
 
-export function PropertyDiscoveryCard({
+export const PropertyDiscoveryCard = memo(function PropertyDiscoveryCard({
   property,
   isSelected = false,
   onSelect,
-  onHoverChange,
+  onHoverStart,
+  onHoverEnd,
 }: PropertyDiscoveryCardProps) {
   return (
     <article
-      onMouseEnter={() => onHoverChange?.(true)}
-      onMouseLeave={() => onHoverChange?.(false)}
-      onClick={onSelect}
+      onMouseEnter={onHoverStart ? () => onHoverStart(property.id) : undefined}
+      onMouseLeave={onHoverEnd ? () => onHoverEnd(property.id) : undefined}
+      onClick={onSelect ? () => onSelect(property.id) : undefined}
       className={`group overflow-hidden rounded-lg border bg-white transition-colors ${
         isSelected
           ? "border-[#0F3D2E] ring-1 ring-[#0F3D2E]"
@@ -112,4 +115,4 @@ export function PropertyDiscoveryCard({
       </div>
     </article>
   );
-}
+});

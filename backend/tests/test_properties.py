@@ -223,8 +223,12 @@ def env(monkeypatch: pytest.MonkeyPatch) -> tuple[TestClient, FakeSupabase, list
         supabase_url="https://demo.supabase.co",
         supabase_service_role_key="service-role-test",
         supabase_jwt_secret=TEST_JWT_SECRET,
+        cloudinary_cloud_name="demo",
+        cloudinary_api_key="test-key",
+        cloudinary_api_secret="test-secret",
     )
     monkeypatch.setattr("app.dependencies.get_settings", lambda: test_settings)
+    monkeypatch.setattr("app.services.property_service.get_settings", lambda: test_settings)
     monkeypatch.setattr("app.dependencies.get_supabase_admin", lambda: fake_db)
     monkeypatch.setattr("app.routers.properties.get_supabase_admin", lambda: fake_db)
     monkeypatch.setattr(
@@ -543,13 +547,14 @@ def test_property_images_lifecycle(env: tuple[TestClient, FakeSupabase, list[str
         },
     ).json()
     pid = created["id"]
+    scoped_prefix = f"rentillect/properties/landlord-1/{pid}"
 
     img1 = client.post(
         f"/api/v1/properties/{pid}/images",
         headers={"Authorization": f"Bearer {token}"},
         json={
-            "cloudinary_url": "https://res.cloudinary.com/demo/image/upload/v1/living.webp",
-            "cloudinary_public_id": "rentillect/living_01",
+            "cloudinary_url": f"https://res.cloudinary.com/demo/image/upload/v1/{scoped_prefix}/living_01.webp",
+            "cloudinary_public_id": f"{scoped_prefix}/living_01",
         },
     )
     assert img1.status_code == 201
@@ -559,8 +564,8 @@ def test_property_images_lifecycle(env: tuple[TestClient, FakeSupabase, list[str
         f"/api/v1/properties/{pid}/images",
         headers={"Authorization": f"Bearer {token}"},
         json={
-            "cloudinary_url": "https://res.cloudinary.com/demo/image/upload/v1/kitchen.webp",
-            "cloudinary_public_id": "rentillect/kitchen_02",
+            "cloudinary_url": f"https://res.cloudinary.com/demo/image/upload/v1/{scoped_prefix}/kitchen_02.webp",
+            "cloudinary_public_id": f"{scoped_prefix}/kitchen_02",
         },
     )
     assert img2.status_code == 201
@@ -572,12 +577,111 @@ def test_property_images_lifecycle(env: tuple[TestClient, FakeSupabase, list[str
         headers={"Authorization": f"Bearer {token}"},
     )
     assert del_res.status_code == 200
-    assert destroyed_ids == ["rentillect/living_01"]
+    assert destroyed_ids == [f"{scoped_prefix}/living_01"]
 
     detail = client.get(f"/api/v1/properties/{pid}").json()
     assert len(detail["images"]) == 1
     assert detail["images"][0]["id"] == img2.json()["id"]
     assert detail["images"][0]["is_cover"] is True
-    assert detail["cover_image_url"] == "https://res.cloudinary.com/demo/image/upload/v1/kitchen.webp"
+    assert detail["cover_image_url"] == f"https://res.cloudinary.com/demo/image/upload/v1/{scoped_prefix}/kitchen_02.webp"
     assert detail["owner"]["full_name"] == "Tariq Mahmood"
     assert len(fake_db.tables["property_images"]) == 1
+
+
+# ---------------------------------------------------------------------------
+# 6. Lightweight Clustered Map-Pins Endpoint (`GET /api/v1/properties/map-pins`)
+# ---------------------------------------------------------------------------
+def test_property_map_pins_returns_all_active_mappable_listings_and_filters(
+    env: tuple[TestClient, FakeSupabase, list[str]],
+) -> None:
+    """`/properties/map-pins` returns lightweight coordinate payloads across pages and respects filters + bounds."""
+    client, fake_db, _ = env
+    base = {
+        "owner_id": "landlord-1",
+        "property_type": "apartment",
+        "area_size": 10,
+        "area_unit": "marla",
+        "security_deposit_months": 2,
+        "advance_rent_months": 1,
+        "society_maintenance_fee": 0,
+        "bedrooms": 3,
+        "bathrooms": 2,
+        "is_furnished": False,
+        "occupancy_preference": "family_only",
+        "electricity_meter": "separate",
+        "gas_meter": "separate",
+        "amenities": [],
+    }
+    fake_db.tables["properties"].extend(
+        [
+            {
+                **base,
+                "id": "pin-isb",
+                "title": "Islamabad E-11 Flat",
+                "status": "active",
+                "city_id": 1,
+                "area_id": 101,
+                "jurisdiction": "islamabad",
+                "latitude": 33.6995,
+                "longitude": 72.9746,
+                "rent_amount": 95000,
+                "created_at": "2026-11-01T10:00:00Z",
+            },
+            {
+                **base,
+                "id": "pin-khi",
+                "title": "Karachi Clifton Flat",
+                "status": "active",
+                "city_id": 4,
+                "area_id": 402,
+                "jurisdiction": "cantonment",
+                "latitude": 24.8138,
+                "longitude": 67.0300,
+                "rent_amount": 160000,
+                "created_at": "2026-11-02T10:00:00Z",
+            },
+            {
+                **base,
+                "id": "pin-no-coords",
+                "title": "Missing Coordinates Listing",
+                "status": "active",
+                "city_id": 1,
+                "area_id": 101,
+                "jurisdiction": "islamabad",
+                "latitude": None,
+                "longitude": None,
+                "rent_amount": 75000,
+                "created_at": "2026-11-03T10:00:00Z",
+            },
+            {
+                **base,
+                "id": "pin-draft",
+                "title": "Draft Listing Hidden",
+                "status": "draft",
+                "city_id": 1,
+                "area_id": 101,
+                "jurisdiction": "islamabad",
+                "latitude": 33.7000,
+                "longitude": 72.9800,
+                "rent_amount": 85000,
+                "created_at": "2026-11-04T10:00:00Z",
+            },
+        ]
+    )
+
+    # Unfiltered returns only active listings with valid coordinates and minimal keys
+    all_res = client.get("/api/v1/properties/map-pins")
+    assert all_res.status_code == 200
+    pins = all_res.json()
+    assert [p["id"] for p in pins] == ["pin-khi", "pin-isb"]
+    assert set(pins[0].keys()) == {"id", "latitude", "longitude", "rent_amount"}
+
+    # Respects search filters (jurisdiction + min_rent)
+    cantt_res = client.get("/api/v1/properties/map-pins?jurisdiction=cantonment&min_rent=100000")
+    assert cantt_res.status_code == 200
+    assert [p["id"] for p in cantt_res.json()] == ["pin-khi"]
+
+    # Respects optional viewport bounding box
+    north_res = client.get("/api/v1/properties/map-pins?min_lat=30&max_lat=35&min_lng=70&max_lng=75")
+    assert north_res.status_code == 200
+    assert [p["id"] for p in north_res.json()] == ["pin-isb"]

@@ -23,6 +23,7 @@ import type {
   ChatRoom,
   ChatSearchResponse,
   City,
+  CloudinaryUploadSignature,
   ComplianceStep,
   ClauseSearchResponse,
   Dispute,
@@ -56,6 +57,7 @@ import type {
   PropertyImage,
   PropertyImagePayload,
   PropertyListResponse,
+  PropertyMapPin,
   PropertyPayload,
   PropertySearchFilters,
   PropertySummary,
@@ -266,9 +268,34 @@ export async function fetchPublicProperties(
   });
 }
 
-export async function fetchPropertyById(id: string): Promise<PropertyDetail> {
+export async function fetchPropertyMapPins(
+  filters: Omit<PropertySearchFilters, "page" | "page_size"> = {}
+): Promise<PropertyMapPin[]> {
+  const params = new URLSearchParams();
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      const serialized = String(value);
+      if (serialized !== "") {
+        params.set(key, serialized);
+      }
+    }
+  });
+  const qs = params.toString();
+  return apiRequest<PropertyMapPin[]>(
+    `/properties/map-pins${qs ? `?${qs}` : ""}`,
+    {
+      method: "GET",
+    }
+  );
+}
+
+export async function fetchPropertyById(
+  id: string,
+  token?: string
+): Promise<PropertyDetail> {
   return apiRequest<PropertyDetail>(`/properties/${encodeURIComponent(id)}`, {
     method: "GET",
+    token,
   });
 }
 
@@ -310,6 +337,19 @@ export async function delistProperty(
     method: "DELETE",
     token,
   });
+}
+
+export async function signPropertyImageUpload(
+  token: string,
+  propertyId: string
+): Promise<CloudinaryUploadSignature> {
+  return apiRequest<CloudinaryUploadSignature>(
+    `/properties/${encodeURIComponent(propertyId)}/images/sign`,
+    {
+      method: "POST",
+      token,
+    }
+  );
 }
 
 export async function savePropertyImage(
@@ -1065,7 +1105,7 @@ export async function updateAdminDispute(
 
 export async function fetchAdminUsers(
   token: string,
-  params?: { search?: string; account_status?: string }
+  params?: { search?: string; account_status?: string; signal?: AbortSignal }
 ): Promise<AdminUser[]> {
   const sp = new URLSearchParams();
   if (params?.search) sp.set("search", params.search);
@@ -1076,6 +1116,7 @@ export async function fetchAdminUsers(
   return apiRequest<AdminUser[]>(`/admin/users${qs ? `?${qs}` : ""}`, {
     method: "GET",
     token,
+    signal: params?.signal,
   });
 }
 
@@ -1095,7 +1136,7 @@ export async function updateAdminUserStatus(
 
 export async function fetchAdminProperties(
   token: string,
-  params?: { status?: string; search?: string }
+  params?: { status?: string; search?: string; signal?: AbortSignal }
 ): Promise<AdminProperty[]> {
   const sp = new URLSearchParams();
   if (params?.status && params.status !== "all") sp.set("status", params.status);
@@ -1103,7 +1144,7 @@ export async function fetchAdminProperties(
   const qs = sp.toString();
   return apiRequest<AdminProperty[]>(
     `/admin/properties${qs ? `?${qs}` : ""}`,
-    { method: "GET", token }
+    { method: "GET", token, signal: params?.signal }
   );
 }
 

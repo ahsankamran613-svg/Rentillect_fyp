@@ -6,8 +6,16 @@
  * statutory metadata for all 6 Pakistani rental jurisdictions.
  */
 
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { formatPKR } from "@/lib/api";
+import {
+  buildHighlightGeoJson,
+  buildPropertiesGeoJson,
+  isMappableProperty,
+  type MappablePin,
+} from "@/lib/mapGeoJson";
 import {
   formatAreaSize,
   formatCompactPKR,
@@ -17,7 +25,7 @@ import {
   propertyAreaSizeSchema,
   propertyWizardSchema,
 } from "@/lib/validators";
-import type { AreaUnit, LegalJurisdiction } from "@/types";
+import type { AreaUnit, LegalJurisdiction, PropertySummary } from "@/types";
 
 describe("Pakistani Marla / Kanal / Sq.Yd / Sq.Ft size validation", () => {
   it.each<[number, AreaUnit, boolean]>([
@@ -124,5 +132,115 @@ describe("4-step property wizard Zod validation", () => {
   ])("%s -> valid=%s", (_label, override, expected) => {
     const res = propertyWizardSchema.safeParse({ ...validPayload, ...override });
     expect(res.success).toBe(expected);
+  });
+});
+
+describe("WebGL clustered map GeoJSON builders & transform-safety invariants", () => {
+  const makeProperty = (
+    id: string,
+    rent: number,
+    lat: number | null,
+    lng: number | null
+  ): PropertySummary => ({
+    id,
+    owner_id: "owner-1",
+    title: `Listing ${id}`,
+    description: null,
+    property_type: "apartment",
+    status: "active",
+    city_id: 1,
+    city_name: "Islamabad",
+    area_id: 10,
+    area_name: "F-7",
+    jurisdiction: "islamabad",
+    street_address: null,
+    latitude: lat,
+    longitude: lng,
+    area_size: 10,
+    area_unit: "marla",
+    rent_amount: rent,
+    security_deposit_months: 2,
+    advance_rent_months: 1,
+    society_maintenance_fee: 0,
+    bedrooms: 3,
+    bathrooms: 3,
+    is_furnished: false,
+    occupancy_preference: "family_only",
+    electricity_meter: "separate",
+    gas_meter: "separate",
+    amenities: [],
+    available_from: null,
+    cover_image_url: null,
+    images_count: 0,
+    created_at: null,
+    updated_at: null,
+  });
+
+  it("filters non-finite or out-of-range coordinates and emits GeoJSON [lng, lat] points", () => {
+    const list = [
+      makeProperty("p1", 160000, 24.8607, 67.0011),
+      makeProperty("p2", 80000, null, 73.0479),
+      makeProperty("p3", 95000, Number.NaN, 73.0479),
+      makeProperty("p4", 120000, 99, 73.0479),
+      makeProperty("p5", 385000, 33.7215, 73.0561),
+    ];
+
+    const geojson = buildPropertiesGeoJson(list);
+    expect(geojson.type).toBe("FeatureCollection");
+    expect(geojson.features).toHaveLength(2);
+    expect(geojson.features[0]).toEqual({
+      type: "Feature",
+      geometry: { type: "Point", coordinates: [67.0011, 24.8607] },
+      properties: {
+        id: "p1",
+        title: "Listing p1",
+        rentAmount: 160000,
+        priceLabel: "PKR 160k",
+      },
+    });
+    expect(geojson.features[1].properties.priceLabel).toBe("PKR 385k");
+  });
+
+  it("builds at most 2 highlight features and deduplicates when hovered === selected", () => {
+    const p1 = makeProperty("p1", 160000, 24.8607, 67.0011);
+    const p2 = makeProperty("p2", 80000, 30.1798, 66.975);
+    const byId = new Map<string, MappablePin>();
+    for (const p of [p1, p2]) {
+      if (isMappableProperty(p)) byId.set(p.id, p);
+    }
+
+    expect(buildHighlightGeoJson(byId, null, null).features).toHaveLength(0);
+
+    const same = buildHighlightGeoJson(byId, "p1", "p1");
+    expect(same.features).toHaveLength(1);
+    expect(same.features[0].properties.state).toBe("selected");
+
+    const both = buildHighlightGeoJson(byId, "p1", "p2");
+    expect(both.features).toHaveLength(2);
+    expect(both.features[0].properties).toMatchObject({ id: "p2", state: "hovered" });
+    expect(both.features[1].properties).toMatchObject({ id: "p1", state: "selected" });
+  });
+
+  it("supports lightweight PropertyMapPin records from /properties/map-pins", () => {
+    const pins: MappablePin[] = [
+      { id: "pin-1", latitude: 33.6844, longitude: 73.0479, rent_amount: 125000 },
+      { id: "pin-2", latitude: 24.8607, longitude: 67.0011, rent_amount: 90000 },
+    ];
+    const geo = buildPropertiesGeoJson(pins);
+    expect(geo.features).toHaveLength(2);
+    expect(geo.features[0].geometry.coordinates).toEqual([73.0479, 33.6844]);
+    expect(geo.features[0].properties.priceLabel).toBe("PKR 125k");
+    expect(geo.features[1].properties.priceLabel).toBe("PKR 90k");
+  });
+
+  it("PropertiesMapView uses clustered WebGL layers and never mutates marker el.style.transform", () => {
+    const src = readFileSync(
+      resolve(__dirname, "../components/map/PropertiesMapView.tsx"),
+      "utf-8"
+    );
+    expect(src).toContain("cluster: true");
+    expect(src).toContain("getClusterExpansionZoom");
+    expect(src).not.toContain("style.transform");
+    expect(src).not.toContain("new Marker(");
   });
 });

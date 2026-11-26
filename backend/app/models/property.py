@@ -36,6 +36,7 @@ PropertyType = Literal[
 PropertyStatus = Literal["draft", "active", "occupied", "delisted"]
 AreaUnit = Literal["marla", "kanal", "sq_yards", "sq_ft"]
 OccupancyPreference = Literal["any", "family_only", "bachelors_only", "female_only"]
+ElectricityMeterType = Literal["separate", "shared", "none"]
 MeterType = Literal["separate", "shared", "lpg_cylinder", "none"]
 
 
@@ -76,17 +77,30 @@ class PropertyImageCreate(BaseModel):
     @classmethod
     def validate_url(cls, value: str) -> str:
         cleaned = value.strip()
-        if not (cleaned.startswith("https://") or cleaned.startswith("http://")):
-            raise ValueError("cloudinary_url must be a valid HTTP(S) URL.")
+        if not cleaned.startswith("https://res.cloudinary.com/"):
+            raise ValueError(
+                "cloudinary_url must be a valid HTTPS URL hosted on res.cloudinary.com."
+            )
         return cleaned
 
     @field_validator("cloudinary_public_id")
     @classmethod
     def validate_public_id(cls, value: str) -> str:
-        cleaned = value.strip()
-        if not cleaned:
-            raise ValueError("cloudinary_public_id cannot be blank.")
+        cleaned = value.strip().lstrip("/")
+        if not cleaned or ".." in cleaned:
+            raise ValueError("cloudinary_public_id is invalid.")
         return cleaned
+
+
+class CloudinaryUploadSignatureOut(BaseModel):
+    """Short-lived backend-signed Cloudinary upload parameters scoped to one listing."""
+
+    cloud_name: str
+    api_key: str
+    timestamp: int
+    signature: str
+    folder: str
+    upload_url: str
 
 
 class PropertyImageOut(BaseModel):
@@ -134,7 +148,7 @@ class PropertyCreateRequest(BaseModel):
     bathrooms: int = Field(default=1, ge=0, le=30)
     is_furnished: bool = False
     occupancy_preference: OccupancyPreference = "any"
-    electricity_meter: MeterType = "separate"
+    electricity_meter: ElectricityMeterType = "separate"
     gas_meter: MeterType = "separate"
     amenities: list[str] = Field(default_factory=list)
     available_from: date | None = None
@@ -191,7 +205,7 @@ class PropertyUpdateRequest(BaseModel):
     bathrooms: int | None = Field(default=None, ge=0, le=30)
     is_furnished: bool | None = None
     occupancy_preference: OccupancyPreference | None = None
-    electricity_meter: MeterType | None = None
+    electricity_meter: ElectricityMeterType | None = None
     gas_meter: MeterType | None = None
     amenities: list[str] | None = None
     available_from: date | None = None
@@ -277,6 +291,17 @@ class PropertyDetailOut(PropertySummaryOut):
 
     images: list[PropertyImageOut] = Field(default_factory=list)
     owner: PropertyOwnerSummary | None = None
+
+
+class PropertyMapPinOut(BaseModel):
+    """Lightweight coordinate + rent record for WebGL clustered discovery map."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    latitude: float
+    longitude: float
+    rent_amount: float
 
 
 class PropertyListResponse(BaseModel):

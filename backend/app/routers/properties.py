@@ -13,11 +13,12 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.db import get_supabase_admin
-from app.dependencies import require_role
+from app.dependencies import get_optional_current_user, require_role
 from app.models.profile import AuthenticatedUser
 from app.models.property import (
     AreaOut,
     CityOut,
+    CloudinaryUploadSignatureOut,
     LegalJurisdiction,
     MeterType,
     OccupancyPreference,
@@ -26,12 +27,14 @@ from app.models.property import (
     PropertyImageCreate,
     PropertyImageOut,
     PropertyListResponse,
+    PropertyMapPinOut,
     PropertySummaryOut,
     PropertyType,
     PropertyUpdateRequest,
 )
 from app.services.property_service import (
     add_property_image,
+    create_cloudinary_upload_signature,
     create_property,
     delete_property_image,
     delist_property,
@@ -39,6 +42,7 @@ from app.services.property_service import (
     list_areas_by_city,
     list_cities,
     list_my_properties,
+    list_property_map_pins,
     search_properties,
     update_property,
 )
@@ -109,6 +113,45 @@ def list_public_properties(
     )
 
 
+@router.get("/map-pins", response_model=list[PropertyMapPinOut])
+def get_public_property_map_pins(
+    city_id: int | None = Query(default=None, gt=0),
+    area_id: int | None = Query(default=None, gt=0),
+    jurisdiction: LegalJurisdiction | None = Query(default=None),
+    property_type: PropertyType | None = Query(default=None),
+    occupancy_preference: OccupancyPreference | None = Query(default=None),
+    electricity_meter: MeterType | None = Query(default=None),
+    min_rent: float | None = Query(default=None, ge=0),
+    max_rent: float | None = Query(default=None, ge=0),
+    bedrooms: int | None = Query(default=None, ge=0),
+    is_furnished: bool | None = Query(default=None),
+    min_lat: float | None = Query(default=None, ge=-90.0, le=90.0),
+    max_lat: float | None = Query(default=None, ge=-90.0, le=90.0),
+    min_lng: float | None = Query(default=None, ge=-180.0, le=180.0),
+    max_lng: float | None = Query(default=None, ge=-180.0, le=180.0),
+    limit: int = Query(default=2000, ge=1, le=5000),
+) -> list[PropertyMapPinOut]:
+    """Return lightweight `(id, latitude, longitude, rent_amount)` pins for all matching active listings."""
+    return list_property_map_pins(
+        _require_db(),
+        city_id=city_id,
+        area_id=area_id,
+        jurisdiction=jurisdiction,
+        property_type=property_type,
+        occupancy_preference=occupancy_preference,
+        electricity_meter=electricity_meter,
+        min_rent=min_rent,
+        max_rent=max_rent,
+        bedrooms=bedrooms,
+        is_furnished=is_furnished,
+        min_lat=min_lat,
+        max_lat=max_lat,
+        min_lng=min_lng,
+        max_lng=max_lng,
+        limit=limit,
+    )
+
+
 @router.get("/mine", response_model=list[PropertySummaryOut])
 def get_my_properties(
     current_user: AuthenticatedUser = Depends(require_role("landlord")),
@@ -118,9 +161,12 @@ def get_my_properties(
 
 
 @router.get("/{property_id}", response_model=PropertyDetailOut)
-def get_property(property_id: str) -> PropertyDetailOut:
+def get_property(
+    property_id: str,
+    current_user: AuthenticatedUser | None = Depends(get_optional_current_user),
+) -> PropertyDetailOut:
     """Fetch complete property details, image gallery, coordinates, and owner info."""
-    return get_property_detail(_require_db(), property_id)
+    return get_property_detail(_require_db(), property_id, current_user=current_user)
 
 
 @router.post("", response_model=PropertyDetailOut, status_code=status.HTTP_201_CREATED)
@@ -152,8 +198,20 @@ def delete_property(
 
 
 # ---------------------------------------------------------------------------
-# Property Images (Cloudinary Metadata + Cleanup)
+# Property Images (Backend-Signed Cloudinary Uploads + Cleanup)
 # ---------------------------------------------------------------------------
+@router.post(
+    "/{property_id}/images/sign",
+    response_model=CloudinaryUploadSignatureOut,
+)
+def sign_property_image_upload(
+    property_id: str,
+    current_user: AuthenticatedUser = Depends(require_role("landlord")),
+) -> CloudinaryUploadSignatureOut:
+    """Issue a signed Cloudinary upload token scoped strictly to `rentillect/properties/{owner}/{property}`."""
+    return create_cloudinary_upload_signature(_require_db(), property_id, current_user.id)
+
+
 @router.post(
     "/{property_id}/images",
     response_model=PropertyImageOut,

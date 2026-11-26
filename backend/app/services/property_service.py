@@ -13,22 +13,27 @@ Cloudinary listing images. Enforces key Module 2 business invariants:
 from __future__ import annotations
 
 import math
+import time
 from typing import Any
 
 import cloudinary
 import cloudinary.uploader
+import cloudinary.utils
 from fastapi import HTTPException, status
 from supabase import Client
 
 from app.config import get_settings
+from app.models.profile import AuthenticatedUser
 from app.models.property import (
     AreaOut,
     CityOut,
+    CloudinaryUploadSignatureOut,
     PropertyCreateRequest,
     PropertyDetailOut,
     PropertyImageCreate,
     PropertyImageOut,
     PropertyListResponse,
+    PropertyMapPinOut,
     PropertyOwnerSummary,
     PropertySummaryOut,
     PropertyUpdateRequest,
@@ -151,8 +156,8 @@ def _hydrate_summary(
     return PropertySummaryOut.model_validate(enriched)
 
 
-def search_properties(
-    sb: Client,
+def _apply_public_property_filters(
+    query: Any,
     *,
     city_id: int | None = None,
     area_id: int | None = None,
@@ -164,12 +169,8 @@ def search_properties(
     max_rent: float | None = None,
     bedrooms: int | None = None,
     is_furnished: bool | None = None,
-    page: int = 1,
-    page_size: int = 12,
-) -> PropertyListResponse:
-    """Paginated public discovery search over `status='active'` properties."""
-    query = sb.table("properties").select("*", count="exact").eq("status", "active")
-
+) -> Any:
+    """Apply shared public discovery filters to a PostgREST query on `properties`."""
     if city_id is not None:
         query = query.eq("city_id", city_id)
     if area_id is not None:
@@ -190,6 +191,39 @@ def search_properties(
         query = query.gte("bedrooms", bedrooms)
     if is_furnished is not None:
         query = query.eq("is_furnished", is_furnished)
+    return query
+
+
+def search_properties(
+    sb: Client,
+    *,
+    city_id: int | None = None,
+    area_id: int | None = None,
+    jurisdiction: str | None = None,
+    property_type: str | None = None,
+    occupancy_preference: str | None = None,
+    electricity_meter: str | None = None,
+    min_rent: float | None = None,
+    max_rent: float | None = None,
+    bedrooms: int | None = None,
+    is_furnished: bool | None = None,
+    page: int = 1,
+    page_size: int = 12,
+) -> PropertyListResponse:
+    """Paginated public discovery search over `status='active'` properties."""
+    query = _apply_public_property_filters(
+        sb.table("properties").select("*", count="exact").eq("status", "active"),
+        city_id=city_id,
+        area_id=area_id,
+        jurisdiction=jurisdiction,
+        property_type=property_type,
+        occupancy_preference=occupancy_preference,
+        electricity_meter=electricity_meter,
+        min_rent=min_rent,
+        max_rent=max_rent,
+        bedrooms=bedrooms,
+        is_furnished=is_furnished,
+    )
 
     start = (page - 1) * page_size
     end = start + page_size - 1
@@ -210,6 +244,99 @@ def search_properties(
     )
 
 
+def list_property_map_pins(
+    sb: Client,
+    *,
+    city_id: int | None = None,
+    area_id: int | None = None,
+    jurisdiction: str | None = None,
+    property_type: str | None = None,
+    occupancy_preference: str | None = None,
+    electricity_meter: str | None = None,
+    min_rent: float | None = None,
+    max_rent: float | None = None,
+    bedrooms: int | None = None,
+    is_furnished: bool | None = None,
+    min_lat: float | None = None,
+    max_lat: float | None = None,
+    min_lng: float | None = None,
+    max_lng: float | None = None,
+    limit: int = 2000,
+) -> list[PropertyMapPinOut]:
+    """Return lightweight `(id, latitude, longitude, rent_amount)` pins across all pages.
+
+    Avoids joining `cities`, `areas`, or `property_images` so thousands of matching
+    properties can be plotted on the MapLibre WebGL clustered canvas in milliseconds.
+    """
+    lat_lo = max(-90.0, min_lat) if min_lat is not None else -90.0
+    lat_hi = min(90.0, max_lat) if max_lat is not None else 90.0
+    lng_lo = max(-180.0, min_lng) if min_lng is not None else -180.0
+    lng_hi = min(180.0, max_lng) if max_lng is not None else 180.0
+    if lat_lo > lat_hi or lng_lo > lng_hi:
+        return []
+
+    chunk_size = 1000
+    rows: list[dict[str, Any]] = []
+    offset = 0
+    while offset < limit:
+        batch_end = min(offset + chunk_size - 1, limit - 1)
+        query = _apply_public_property_filters(
+            sb.table("properties")
+            .select("id,latitude,longitude,rent_amount")
+            .eq("status", "active")
+            .gte("latitude", lat_lo)
+            .lte("latitude", lat_hi)
+            .gte("longitude", lng_lo)
+            .lte("longitude", lng_hi),
+            city_id=city_id,
+            area_id=area_id,
+            jurisdiction=jurisdiction,
+            property_type=property_type,
+            occupancy_preference=occupancy_preference,
+            electricity_meter=electricity_meter,
+            min_rent=min_rent,
+            max_rent=max_rent,
+            bedrooms=bedrooms,
+            is_furnished=is_furnished,
+        )
+        batch = (
+            query.order("created_at", desc=True)
+            .range(offset, batch_end)
+            .execute()
+            .data
+            or []
+        )
+        rows.extend(batch)
+        if len(batch) < (batch_end - offset + 1):
+            break
+        offset += chunk_size
+
+    pins: list[PropertyMapPinOut] = []
+    for row in rows:
+        lat = row.get("latitude")
+        lng = row.get("longitude")
+        rent = row.get("rent_amount")
+        if lat is None or lng is None or rent is None:
+            continue
+        try:
+            lat_f = float(lat)
+            lng_f = float(lng)
+            rent_f = float(rent)
+        except (TypeError, ValueError):
+            continue
+        if not (math.isfinite(lat_f) and math.isfinite(lng_f) and math.isfinite(rent_f)):
+            continue
+        pins.append(
+            PropertyMapPinOut(
+                id=str(row["id"]),
+                latitude=lat_f,
+                longitude=lng_f,
+                rent_amount=rent_f,
+            )
+        )
+    return pins
+
+
 def list_my_properties(sb: Client, owner_id: str) -> list[PropertySummaryOut]:
     """Return every property owned by the current landlord across all statuses."""
     res = (
@@ -224,7 +351,36 @@ def list_my_properties(sb: Client, owner_id: str) -> list[PropertySummaryOut]:
     return [_hydrate_summary(r, city_map, area_map, images_map) for r in rows]
 
 
-def get_property_detail(sb: Client, property_id: str) -> PropertyDetailOut:
+def _can_view_non_active_property(
+    sb: Client,
+    row: dict[str, Any],
+    current_user: AuthenticatedUser | None,
+) -> bool:
+    """Return True iff caller is the owner, an admin, or a tenant on a lease for this property."""
+    if current_user is None:
+        return False
+    if str(row["owner_id"]) == str(current_user.id):
+        return True
+    if "admin" in current_user.roles:
+        return True
+    lease_rows = (
+        sb.table("leases")
+        .select("id")
+        .eq("property_id", str(row["id"]))
+        .eq("tenant_id", str(current_user.id))
+        .limit(1)
+        .execute()
+    ).data or []
+    return bool(lease_rows)
+
+
+def get_property_detail(
+    sb: Client,
+    property_id: str,
+    *,
+    current_user: AuthenticatedUser | None = None,
+    bypass_visibility: bool = False,
+) -> PropertyDetailOut:
     """Return full property details, ordered gallery images, and owner contact info."""
     res = sb.table("properties").select("*").eq("id", property_id).limit(1).execute()
     rows = res.data or []
@@ -235,6 +391,16 @@ def get_property_detail(sb: Client, property_id: str) -> PropertyDetailOut:
         )
 
     row = rows[0]
+    if (
+        not bypass_visibility
+        and str(row.get("status") or "") != "active"
+        and not _can_view_non_active_property(sb, row, current_user)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Property not found.",
+        )
+
     city_map, area_map, images_map = _lookup_maps(sb, [row])
     summary = _hydrate_summary(row, city_map, area_map, images_map)
     imgs = [PropertyImageOut.model_validate(i) for i in images_map.get(str(row["id"]), [])]
@@ -285,7 +451,7 @@ def create_property(
             detail="Unable to create property listing.",
         )
 
-    return get_property_detail(sb, str(inserted.data[0]["id"]))
+    return get_property_detail(sb, str(inserted.data[0]["id"]), bypass_visibility=True)
 
 
 def _get_owned_property_row(sb: Client, property_id: str, owner_id: str) -> dict[str, Any]:
@@ -317,10 +483,14 @@ def update_property(
     update_data = payload.model_dump(exclude_unset=True, mode="json")
 
     if not update_data:
-        return get_property_detail(sb, property_id)
+        return get_property_detail(sb, property_id, bypass_visibility=True)
 
-    # Occupied properties cannot be manually flipped back to draft/delisted via edit
-    if existing.get("status") == "occupied" and update_data.get("status") in ("draft", "delisted"):
+    # Occupied properties cannot have their status mutated while a lease is active
+    if (
+        existing.get("status") == "occupied"
+        and "status" in update_data
+        and update_data.get("status") != "occupied"
+    ):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Cannot change status of an occupied property with an active lease.",
@@ -337,7 +507,7 @@ def update_property(
         update_data["jurisdiction"] = area["jurisdiction"]
 
     sb.table("properties").update(update_data).eq("id", property_id).execute()
-    return get_property_detail(sb, property_id)
+    return get_property_detail(sb, property_id, bypass_visibility=True)
 
 
 def delist_property(sb: Client, property_id: str, owner_id: str) -> PropertySummaryOut:
@@ -360,6 +530,46 @@ def delist_property(sb: Client, property_id: str, owner_id: str) -> PropertySumm
     return _hydrate_summary(row, city_map, area_map, images_map)
 
 
+def _expected_cloudinary_folder(owner_id: str, property_id: str) -> str:
+    """Return the owner- and property-scoped Cloudinary folder prefix."""
+    return f"rentillect/properties/{owner_id}/{property_id}"
+
+
+def create_cloudinary_upload_signature(
+    sb: Client,
+    property_id: str,
+    owner_id: str,
+) -> CloudinaryUploadSignatureOut:
+    """Issue a signed Cloudinary upload payload scoped strictly to this listing."""
+    _get_owned_property_row(sb, property_id, owner_id)
+    settings = get_settings()
+    if not (
+        settings.cloudinary_cloud_name
+        and settings.cloudinary_api_key
+        and settings.cloudinary_api_secret
+        and "<cloud-name>" not in settings.cloudinary_cloud_name
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Cloudinary signed uploads are not configured on the server.",
+        )
+
+    folder = _expected_cloudinary_folder(owner_id, property_id)
+    timestamp = int(time.time())
+    signature = cloudinary.utils.api_sign_request(
+        {"folder": folder, "timestamp": timestamp},
+        settings.cloudinary_api_secret,
+    )
+    return CloudinaryUploadSignatureOut(
+        cloud_name=settings.cloudinary_cloud_name,
+        api_key=settings.cloudinary_api_key,
+        timestamp=timestamp,
+        signature=signature,
+        folder=folder,
+        upload_url=f"https://api.cloudinary.com/v1_1/{settings.cloudinary_cloud_name}/image/upload",
+    )
+
+
 def add_property_image(
     sb: Client,
     property_id: str,
@@ -368,6 +578,38 @@ def add_property_image(
 ) -> PropertyImageOut:
     """Attach a Cloudinary photo to an owned property (first image defaults `is_cover=True`)."""
     _get_owned_property_row(sb, property_id, owner_id)
+
+    settings = get_settings()
+    if (
+        settings.cloudinary_cloud_name
+        and "<cloud-name>" not in settings.cloudinary_cloud_name
+    ):
+        expected_url_prefix = f"https://res.cloudinary.com/{settings.cloudinary_cloud_name}/"
+        if not payload.cloudinary_url.startswith(expected_url_prefix):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="cloudinary_url must belong to the configured Rentillect Cloudinary account.",
+            )
+
+    expected_prefix = f"{_expected_cloudinary_folder(owner_id, property_id)}/"
+    if not payload.cloudinary_public_id.startswith(expected_prefix):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Image asset must be uploaded into this property's authorized Cloudinary folder.",
+        )
+
+    duplicate_rows = (
+        sb.table("property_images")
+        .select("id")
+        .eq("cloudinary_public_id", payload.cloudinary_public_id)
+        .limit(1)
+        .execute()
+    ).data or []
+    if duplicate_rows:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This Cloudinary image asset is already attached to a listing.",
+        )
 
     existing_imgs = (
         sb.table("property_images")
@@ -389,7 +631,16 @@ def add_property_image(
         "is_cover": is_cover,
         "display_order": payload.display_order if payload.display_order else len(existing_imgs),
     }
-    inserted = sb.table("property_images").insert(record).execute()
+    try:
+        inserted = sb.table("property_images").insert(record).execute()
+    except Exception as exc:
+        msg = str(exc).lower()
+        if "23505" in msg or "duplicate" in msg or "unique" in msg:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This Cloudinary image asset is already attached to a listing.",
+            ) from exc
+        raise
     if not inserted.data:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -442,13 +693,28 @@ def delete_property_image(
         )
 
     img = img_res.data[0]
-    try:
-        _destroy_cloudinary_asset(str(img["cloudinary_public_id"]))
-    except Exception as exc:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="Failed to delete image from Cloudinary storage.",
-        ) from exc
+    public_id = str(img["cloudinary_public_id"])
+    expected_prefix = f"{_expected_cloudinary_folder(owner_id, property_id)}/"
+
+    # Defense-in-depth: never destroy a Cloudinary asset referenced by another listing
+    shared_refs = (
+        sb.table("property_images")
+        .select("id,property_id")
+        .eq("cloudinary_public_id", public_id)
+        .execute()
+    ).data or []
+    referenced_elsewhere = any(str(r.get("property_id")) != str(property_id) for r in shared_refs)
+
+    if not referenced_elsewhere and (
+        public_id.startswith(expected_prefix) or len(shared_refs) <= 1
+    ):
+        try:
+            _destroy_cloudinary_asset(public_id)
+        except Exception as exc:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="Failed to delete image from Cloudinary storage.",
+            ) from exc
 
     sb.table("property_images").delete().eq("id", img_id).eq("property_id", property_id).execute()
 

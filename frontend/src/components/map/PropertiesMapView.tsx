@@ -3,36 +3,62 @@
 /**
  * Rentillect — MapLibre GL Discovery Atlas (Phase 2 / Module 2)
  *
- * Displays active Pakistani properties as interactive PKR price pins
- * (e.g., "PKR 115k") synchronized with the discovery ledger list. Clicking a
- * pin selects the listing and opens a crisp Pure Deed preview card with
- * direct navigation to `/properties/[id]`.
+ * Renders all matching Pakistani properties on a single GPU-accelerated WebGL
+ * GeoJSON source with Web-Worker Supercluster clustering:
+ *   - Zoomed out / dense areas: Chinar Forest cluster circles with listing counts.
+ *   - Zoomed in / individual homes: compact, clutter-free circle dots (+ collision-
+ *     checked compact PKR labels at street zoom >= 14).
+ *   - Hover / selection: a 0–2 feature GPU highlight layer + one reusable MapLibre
+ *     Popup price pill (zero per-property DOM markers, zero transform collisions).
+ *   - Off-page pin clicks: loads full listing preview details on demand and caches
+ *     them locally so clicking any clustered dot across all pages opens a rich card.
  */
 
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   LngLatBounds,
   MAP_STYLE_URL,
   MapLibreMap,
-  Marker,
   NavigationControl,
+  Popup,
+  type GeoJSONSource,
+  type MapLayerMouseEvent,
 } from "@/lib/maplibre";
-import { MapPin, X } from "lucide-react";
+import { Loader2, MapPin, X } from "lucide-react";
 
-import { formatPKR } from "@/lib/api";
+import { fetchPropertyById, formatPKR } from "@/lib/api";
+import {
+  buildHighlightGeoJson,
+  buildPropertiesGeoJson,
+  isMappableProperty,
+  type MappablePin,
+} from "@/lib/mapGeoJson";
 import {
   formatAreaSize,
   formatCompactPKR,
   getPropertyTypeLabel,
 } from "@/lib/propertyMeta";
 import { JurisdictionSeal } from "@/components/properties/JurisdictionSeal";
-import type { PropertySummary } from "@/types";
+import type { PropertyMapPin, PropertySummary } from "@/types";
 
 const DEFAULT_CENTER: [number, number] = [73.0479, 33.6844];
 
+const SOURCE_ID = "rentillect-properties";
+const HIGHLIGHT_SOURCE_ID = "rentillect-property-highlight";
+
+const LAYER_CLUSTER_HALO = "property-clusters-halo";
+const LAYER_CLUSTERS = "property-clusters";
+const LAYER_CLUSTER_COUNT = "property-cluster-count";
+const LAYER_DOTS = "property-dots";
+const LAYER_PRICE_LABELS = "property-price-labels";
+const LAYER_HIGHLIGHT_HALO = "property-highlight-halo";
+const LAYER_HIGHLIGHT_DOT = "property-highlight-dot";
+
 interface PropertiesMapViewProps {
   properties: PropertySummary[];
+  /** Optional all-pages lightweight pin feed (`GET /api/v1/properties/map-pins`). */
+  pins?: PropertyMapPin[];
   activePropertyId: string | null;
   hoveredPropertyId: string | null;
   onSelectProperty: (id: string | null) => void;
@@ -40,36 +66,178 @@ interface PropertiesMapViewProps {
 
 export function PropertiesMapView({
   properties,
+  pins,
   activePropertyId,
   hoveredPropertyId,
   onSelectProperty,
 }: PropertiesMapViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const markersRef = useRef<
-    Map<string, { marker: Marker; el: HTMLButtonElement }>
-  >(new Map());
+  const styleReadyRef = useRef(false);
+  const popupRef = useRef<Popup | null>(null);
+  const popupElRef = useRef<HTMLDivElement | null>(null);
+  const mapHoveredIdRef = useRef<string | null>(null);
+  const previewCacheRef = useRef<Map<string, PropertySummary>>(new Map());
+
+  const [fetchedPreview, setFetchedPreview] = useState<PropertySummary | null>(
+    null
+  );
+  const [loadingPreviewId, setLoadingPreviewId] = useState<string | null>(null);
+
   const onSelectRef = useRef(onSelectProperty);
   onSelectRef.current = onSelectProperty;
 
-  const mappable = useMemo(
-    () =>
-      properties.filter(
-        (p) =>
-          typeof p.latitude === "number" &&
-          typeof p.longitude === "number" &&
-          Number.isFinite(p.latitude) &&
-          Number.isFinite(p.longitude)
-      ),
-    [properties]
+  const activeIdRef = useRef(activePropertyId);
+  activeIdRef.current = activePropertyId;
+
+  const hoveredIdRef = useRef(hoveredPropertyId);
+  hoveredIdRef.current = hoveredPropertyId;
+
+  const propertiesById = useMemo(() => {
+    const index = new Map<string, PropertySummary>();
+    for (const prop of properties) {
+      index.set(prop.id, prop);
+      previewCacheRef.current.set(prop.id, prop);
+    }
+    return index;
+  }, [properties]);
+
+  const pinSourceList = pins ?? properties;
+
+  const mappablePins = useMemo<MappablePin[]>(
+    () => pinSourceList.filter(isMappableProperty),
+    [pinSourceList]
   );
 
-  const selectedProperty = useMemo(
-    () => mappable.find((p) => p.id === activePropertyId) ?? null,
-    [mappable, activePropertyId]
+  const mappableById = useMemo(() => {
+    const index = new Map<string, MappablePin>();
+    for (const pin of mappablePins) {
+      index.set(pin.id, pin);
+    }
+    return index;
+  }, [mappablePins]);
+
+  const mappableByIdRef = useRef(mappableById);
+  mappableByIdRef.current = mappableById;
+
+  const propertiesGeoJson = useMemo(
+    () => buildPropertiesGeoJson(mappablePins),
+    [mappablePins]
+  );
+  const propertiesGeoJsonRef = useRef(propertiesGeoJson);
+  propertiesGeoJsonRef.current = propertiesGeoJson;
+
+  const selectedPin = useMemo(
+    () => (activePropertyId ? mappableById.get(activePropertyId) ?? null : null),
+    [mappableById, activePropertyId]
   );
 
-  // Initialize MapLibre GL once
+  // Hydrate preview card on demand when user clicks a map pin that is on another page
+  useEffect(() => {
+    if (!activePropertyId || !selectedPin) {
+      setFetchedPreview(null);
+      setLoadingPreviewId(null);
+      return;
+    }
+
+    const fromPage = propertiesById.get(activePropertyId);
+    if (fromPage) {
+      setFetchedPreview(null);
+      setLoadingPreviewId(null);
+      return;
+    }
+
+    const cached = previewCacheRef.current.get(activePropertyId);
+    if (cached) {
+      setFetchedPreview(cached);
+      setLoadingPreviewId(null);
+      return;
+    }
+
+    let cancelled = false;
+    setFetchedPreview(null);
+    setLoadingPreviewId(activePropertyId);
+
+    fetchPropertyById(activePropertyId)
+      .then((detail) => {
+        if (cancelled) return;
+        previewCacheRef.current.set(detail.id, detail);
+        setFetchedPreview(detail);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setFetchedPreview(null);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoadingPreviewId((prev) =>
+            prev === activePropertyId ? null : prev
+          );
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activePropertyId, selectedPin, propertiesById]);
+
+  const selectedProperty = useMemo<PropertySummary | null>(() => {
+    if (!activePropertyId || !selectedPin) return null;
+    const fromPage = propertiesById.get(activePropertyId);
+    if (fromPage) return fromPage;
+    if (fetchedPreview && fetchedPreview.id === activePropertyId) {
+      return fetchedPreview;
+    }
+    return null;
+  }, [activePropertyId, selectedPin, propertiesById, fetchedPreview]);
+
+  // Sync the 0–2 feature GPU highlight layer + single floating price pill popup
+  const syncHighlight = useCallback(() => {
+    const map = mapRef.current;
+    if (!map || !styleReadyRef.current) return;
+
+    const effectiveHoveredId = hoveredIdRef.current ?? mapHoveredIdRef.current;
+    const activeId = activeIdRef.current;
+    const byId = mappableByIdRef.current;
+
+    const highlightSource = map.getSource(HIGHLIGHT_SOURCE_ID) as
+      | GeoJSONSource
+      | undefined;
+    if (highlightSource) {
+      highlightSource.setData(
+        buildHighlightGeoJson(byId, activeId, effectiveHoveredId)
+      );
+    }
+
+    const popup = popupRef.current;
+    const pillEl = popupElRef.current;
+    if (!popup || !pillEl) return;
+
+    const focusId = effectiveHoveredId ?? activeId;
+    const focusPin = focusId ? byId.get(focusId) ?? null : null;
+
+    if (!focusPin) {
+      popup.remove();
+      return;
+    }
+
+    const isSelectedFocus = focusPin.id === activeId;
+    pillEl.textContent = formatCompactPKR(focusPin.rent_amount);
+    pillEl.className = isSelectedFocus
+      ? "rounded-full border border-white/90 bg-[#B45309] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-white shadow-md whitespace-nowrap"
+      : "rounded-full border border-white/90 bg-[#13201B] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-white shadow-md whitespace-nowrap";
+
+    popup.setLngLat([focusPin.longitude, focusPin.latitude]);
+    if (!popup.isOpen()) {
+      popup.addTo(map);
+    }
+  }, []);
+
+  const syncHighlightRef = useRef(syncHighlight);
+  syncHighlightRef.current = syncHighlight;
+
+  // Initialize MapLibre GL once with WebGL clustered sources and layers
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
@@ -79,108 +247,359 @@ export function PropertiesMapView({
       center: DEFAULT_CENTER,
       zoom: 10.5,
     });
-    map.addControl(new NavigationControl({ showCompass: false }), "top-right");
-    mapRef.current = map;
+    const isMobileViewport =
+      typeof window !== "undefined" && window.innerWidth < 640;
+    map.addControl(
+      new NavigationControl({ showCompass: false }),
+      isMobileViewport ? "bottom-right" : "top-right"
+    );
 
-    const markers = markersRef.current;
+    const pillEl = document.createElement("div");
+    const popup = new Popup({
+      closeButton: false,
+      closeOnClick: false,
+      anchor: "bottom",
+      offset: 13,
+      className: "rentillect-price-popup",
+    }).setDOMContent(pillEl);
+
+    mapRef.current = map;
+    popupRef.current = popup;
+    popupElRef.current = pillEl;
+    styleReadyRef.current = false;
+
+    const onLoad = () => {
+      if (mapRef.current !== map) return;
+
+      map.addSource(SOURCE_ID, {
+        type: "geojson",
+        data: propertiesGeoJsonRef.current,
+        cluster: true,
+        clusterMaxZoom: 13,
+        clusterRadius: 44,
+      });
+
+      map.addSource(HIGHLIGHT_SOURCE_ID, {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      });
+
+      // 1. Subtle outer halo behind cluster circles
+      map.addLayer({
+        id: LAYER_CLUSTER_HALO,
+        type: "circle",
+        source: SOURCE_ID,
+        filter: ["has", "point_count"],
+        paint: {
+          "circle-color": "#0F3D2E",
+          "circle-opacity": 0.16,
+          "circle-radius": [
+            "step",
+            ["get", "point_count"],
+            21,
+            10,
+            25,
+            50,
+            29,
+          ],
+        },
+      });
+
+      // 2. Crisp Chinar Forest cluster circles
+      map.addLayer({
+        id: LAYER_CLUSTERS,
+        type: "circle",
+        source: SOURCE_ID,
+        filter: ["has", "point_count"],
+        paint: {
+          "circle-color": [
+            "step",
+            ["get", "point_count"],
+            "#0F3D2E",
+            10,
+            "#154C3A",
+            50,
+            "#13201B",
+          ],
+          "circle-radius": [
+            "step",
+            ["get", "point_count"],
+            14,
+            10,
+            17,
+            50,
+            21,
+          ],
+          "circle-stroke-width": 2,
+          "circle-stroke-color": "#FFFFFF",
+        },
+      });
+
+      // 3. Cluster listing count
+      map.addLayer({
+        id: LAYER_CLUSTER_COUNT,
+        type: "symbol",
+        source: SOURCE_ID,
+        filter: ["has", "point_count"],
+        layout: {
+          "text-field": ["get", "point_count_abbreviated"],
+          "text-font": ["Open Sans Bold", "Montserrat SemiBold"],
+          "text-size": 12,
+          "text-allow-overlap": true,
+        },
+        paint: {
+          "text-color": "#FFFFFF",
+        },
+      });
+
+      // 4. Individual unclustered properties rendered as small clean dots
+      map.addLayer({
+        id: LAYER_DOTS,
+        type: "circle",
+        source: SOURCE_ID,
+        filter: ["!", ["has", "point_count"]],
+        paint: {
+          "circle-color": "#0F3D2E",
+          "circle-radius": [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            5,
+            5.5,
+            11,
+            6.5,
+            15,
+            8,
+          ],
+          "circle-stroke-width": 2,
+          "circle-stroke-color": "#FFFFFF",
+          "circle-opacity": 0.96,
+        },
+      });
+
+      // 5. Collision-checked compact PKR labels at street-level zoom only
+      map.addLayer({
+        id: LAYER_PRICE_LABELS,
+        type: "symbol",
+        source: SOURCE_ID,
+        minzoom: 14,
+        filter: ["!", ["has", "point_count"]],
+        layout: {
+          "text-field": ["get", "priceLabel"],
+          "text-font": ["Open Sans Bold", "Montserrat SemiBold"],
+          "text-size": 11,
+          "text-offset": [0, -1.35],
+          "text-anchor": "bottom",
+          "text-allow-overlap": false,
+          "text-padding": 6,
+        },
+        paint: {
+          "text-color": "#0F3D2E",
+          "text-halo-color": "#FFFFFF",
+          "text-halo-width": 1.8,
+        },
+      });
+
+      // 6. Active / hovered dot outer halo (always on top, even over clusters)
+      map.addLayer({
+        id: LAYER_HIGHLIGHT_HALO,
+        type: "circle",
+        source: HIGHLIGHT_SOURCE_ID,
+        paint: {
+          "circle-color": [
+            "match",
+            ["get", "state"],
+            "selected",
+            "#B45309",
+            "#13201B",
+          ],
+          "circle-opacity": [
+            "match",
+            ["get", "state"],
+            "selected",
+            0.26,
+            0.18,
+          ],
+          "circle-radius": [
+            "match",
+            ["get", "state"],
+            "selected",
+            16,
+            14,
+          ],
+        },
+      });
+
+      // 7. Active / hovered dot core
+      map.addLayer({
+        id: LAYER_HIGHLIGHT_DOT,
+        type: "circle",
+        source: HIGHLIGHT_SOURCE_ID,
+        paint: {
+          "circle-color": [
+            "match",
+            ["get", "state"],
+            "selected",
+            "#B45309",
+            "#13201B",
+          ],
+          "circle-radius": [
+            "match",
+            ["get", "state"],
+            "selected",
+            9.5,
+            8.5,
+          ],
+          "circle-stroke-width": 2.5,
+          "circle-stroke-color": "#FFFFFF",
+        },
+      });
+
+      styleReadyRef.current = true;
+      syncHighlightRef.current();
+
+      // Cluster click -> smoothly expand cluster
+      map.on("click", LAYER_CLUSTERS, async (ev: MapLayerMouseEvent) => {
+        const feature = ev.features?.[0];
+        if (!feature || feature.geometry.type !== "Point") return;
+        const clusterId = feature.properties?.cluster_id;
+        if (typeof clusterId !== "number") return;
+
+        const source = map.getSource(SOURCE_ID) as GeoJSONSource | undefined;
+        if (!source) return;
+
+        try {
+          const expansionZoom = await source.getClusterExpansionZoom(clusterId);
+          const [lng, lat] = feature.geometry.coordinates as [number, number];
+          map.easeTo({
+            center: [lng, lat],
+            zoom: Math.min(expansionZoom + 0.5, 16),
+            duration: 450,
+          });
+        } catch {
+          // Cluster may have been replaced by a concurrent filter change
+        }
+      });
+
+      // Individual dot or highlighted dot click -> select listing
+      const handleDotClick = (ev: MapLayerMouseEvent) => {
+        const id = ev.features?.[0]?.properties?.id;
+        if (typeof id === "string") {
+          onSelectRef.current(id);
+        }
+      };
+      map.on("click", LAYER_DOTS, handleDotClick);
+      map.on("click", LAYER_HIGHLIGHT_DOT, handleDotClick);
+
+      // Pointer cursor & GPU hover preview for dots (zero React re-renders)
+      const handleDotHover = (ev: MapLayerMouseEvent) => {
+        map.getCanvas().style.cursor = "pointer";
+        const id = ev.features?.[0]?.properties?.id;
+        if (typeof id === "string" && mapHoveredIdRef.current !== id) {
+          mapHoveredIdRef.current = id;
+          syncHighlightRef.current();
+        }
+      };
+      const handleDotLeave = () => {
+        map.getCanvas().style.cursor = "";
+        if (mapHoveredIdRef.current !== null) {
+          mapHoveredIdRef.current = null;
+          syncHighlightRef.current();
+        }
+      };
+
+      map.on("mouseenter", LAYER_DOTS, handleDotHover);
+      map.on("mousemove", LAYER_DOTS, handleDotHover);
+      map.on("mouseleave", LAYER_DOTS, handleDotLeave);
+
+      map.on("mouseenter", LAYER_CLUSTERS, () => {
+        map.getCanvas().style.cursor = "pointer";
+      });
+      map.on("mouseleave", LAYER_CLUSTERS, () => {
+        map.getCanvas().style.cursor = "";
+      });
+      map.on("mouseenter", LAYER_HIGHLIGHT_DOT, () => {
+        map.getCanvas().style.cursor = "pointer";
+      });
+      map.on("mouseleave", LAYER_HIGHLIGHT_DOT, () => {
+        map.getCanvas().style.cursor = "";
+      });
+    };
+
+    map.on("load", onLoad);
+
     return () => {
-      markers.forEach(({ marker }) => marker.remove());
-      markers.clear();
+      styleReadyRef.current = false;
+      mapHoveredIdRef.current = null;
+      popup.remove();
+      popupRef.current = null;
+      popupElRef.current = null;
       map.remove();
       mapRef.current = null;
     };
   }, []);
 
-  // Sync PKR price markers whenever the filtered property list updates
+  // Push updated GeoJSON features and fit camera whenever filtered pin set changes
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
-    markersRef.current.forEach(({ marker }) => marker.remove());
-    markersRef.current.clear();
+    if (styleReadyRef.current) {
+      const source = map.getSource(SOURCE_ID) as GeoJSONSource | undefined;
+      source?.setData(propertiesGeoJson);
+      syncHighlight();
+    }
 
-    mappable.forEach((prop) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.textContent = formatCompactPKR(prop.rent_amount);
-      btn.setAttribute("aria-label", `${prop.title}, ${formatPKR(prop.rent_amount)}`);
-      btn.className =
-        "cursor-pointer rounded-full border border-white/80 bg-[#0F3D2E] px-2.5 py-1 text-xs font-semibold tabular-nums text-white shadow-sm transition-transform focus:outline-none focus:ring-2 focus:ring-[#1F5C48]";
-
-      btn.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        onSelectRef.current(prop.id);
-      });
-
-      const marker = new Marker({ element: btn })
-        .setLngLat([prop.longitude as number, prop.latitude as number])
-        .addTo(map);
-
-      markersRef.current.set(prop.id, { marker, el: btn });
-    });
-
-    if (mappable.length === 1) {
+    if (mappablePins.length === 1) {
       map.flyTo({
-        center: [mappable[0].longitude as number, mappable[0].latitude as number],
+        center: [mappablePins[0].longitude, mappablePins[0].latitude],
         zoom: 13.5,
         duration: 650,
       });
-    } else if (mappable.length > 1) {
+    } else if (mappablePins.length > 1) {
       const bounds = new LngLatBounds();
-      mappable.forEach((p) =>
-        bounds.extend([p.longitude as number, p.latitude as number])
-      );
-      map.fitBounds(bounds, { padding: 64, maxZoom: 13.5, duration: 700 });
-    }
-  }, [mappable]);
-
-  // Highlight active / hovered marker and fly to selected property
-  useEffect(() => {
-    markersRef.current.forEach(({ el }, id) => {
-      const isSelected = id === activePropertyId;
-      const isHovered = id === hoveredPropertyId;
-
-      if (isSelected) {
-        el.style.backgroundColor = "#B45309";
-        el.style.color = "#FFFFFF";
-        el.style.transform = "scale(1.12)";
-        el.style.zIndex = "30";
-      } else if (isHovered) {
-        el.style.backgroundColor = "#13201B";
-        el.style.color = "#FFFFFF";
-        el.style.transform = "scale(1.08)";
-        el.style.zIndex = "20";
-      } else {
-        el.style.backgroundColor = "#0F3D2E";
-        el.style.color = "#FFFFFF";
-        el.style.transform = "scale(1)";
-        el.style.zIndex = "10";
-      }
-    });
-
-    if (selectedProperty && mapRef.current) {
-      mapRef.current.easeTo({
-        center: [selectedProperty.longitude as number, selectedProperty.latitude as number],
-        duration: 450,
+      mappablePins.forEach((p) => bounds.extend([p.longitude, p.latitude]));
+      map.fitBounds(bounds, {
+        padding: { top: 68, right: 68, bottom: 76, left: 40 },
+        maxZoom: 13.5,
+        duration: 700,
       });
     }
-  }, [activePropertyId, hoveredPropertyId, selectedProperty]);
+  }, [mappablePins, propertiesGeoJson, syncHighlight]);
+
+  // Update GPU highlight + floating price pill when selection or list hover changes
+  useEffect(() => {
+    syncHighlight();
+  }, [activePropertyId, hoveredPropertyId, syncHighlight]);
+
+  // Pan smoothly ONLY when the selected pin changes (never on card hover)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!selectedPin || !map) return;
+
+    const currentZoom = map.getZoom();
+    map.easeTo({
+      center: [selectedPin.longitude, selectedPin.latitude],
+      ...(currentZoom < 11 ? { zoom: 12.5 } : {}),
+      duration: 450,
+    });
+  }, [selectedPin]);
 
   return (
     <div className="relative h-full w-full min-h-[420px] overflow-hidden rounded-lg border border-[#D5DED8] bg-[#e9efeb]">
       <div
         ref={containerRef}
         className="h-full w-full"
-        aria-label="Interactive MapLibre GL rental property map"
+        aria-label="Interactive rental property map"
       />
 
-      {mappable.length === 0 && (
+      {mappablePins.length === 0 && (
         <div className="pointer-events-none absolute inset-x-4 top-4 rounded-md border border-[#D5DED8] bg-white/95 px-3.5 py-2.5 text-xs text-[#4C5E56]">
           No pinned listings match these filters yet. Adjust your city, budget, or utility filters to view markers.
         </div>
       )}
 
-      {selectedProperty && (
+      {selectedProperty ? (
         <div className="absolute inset-x-4 bottom-4 z-20 mx-auto max-w-md rounded-lg border border-[#D5DED8] bg-white shadow-lg overflow-hidden">
           <div className="flex gap-3.5 p-3.5">
             <div className="h-24 w-28 shrink-0 overflow-hidden rounded-md bg-[#eef2ef]">
@@ -202,7 +621,7 @@ export function PropertiesMapView({
               <div className="flex items-start justify-between gap-2">
                 <p className="font-heading text-base font-semibold tabular-nums text-[#0F3D2E]">
                   {formatPKR(selectedProperty.rent_amount)}
-                  <span className="text-xs font-normal text-[#4C5E56]"> / mo</span>
+                  <span className="text-xs font-normal text-[#4C5E56]"> / month</span>
                 </p>
                 <button
                   type="button"
@@ -244,6 +663,45 @@ export function PropertiesMapView({
             </Link>
           </div>
         </div>
+      ) : (
+        selectedPin && (
+          <div className="absolute inset-x-4 bottom-4 z-20 mx-auto max-w-md rounded-lg border border-[#D5DED8] bg-white shadow-lg overflow-hidden">
+            <div className="flex items-center justify-between gap-3 px-3.5 py-3">
+              <div className="min-w-0 space-y-1">
+                <p className="font-heading text-base font-semibold tabular-nums text-[#0F3D2E]">
+                  {formatPKR(selectedPin.rent_amount)}
+                  <span className="text-xs font-normal text-[#4C5E56]"> / month</span>
+                </p>
+                <p className="flex items-center gap-1.5 text-xs text-[#4C5E56]">
+                  {loadingPreviewId === selectedPin.id ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0F3D2E]" aria-hidden="true" />
+                      <span>Loading listing preview...</span>
+                    </>
+                  ) : (
+                    <span>Open full listing dossier for details.</span>
+                  )}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Link
+                  href={`/properties/${selectedPin.id}`}
+                  className="rounded-md bg-[#0F3D2E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1F5C48]"
+                >
+                  View listing
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => onSelectProperty(null)}
+                  aria-label="Close property preview"
+                  className="rounded p-1 text-[#4C5E56] hover:bg-[#eef2ef] hover:text-[#13201B]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )
       )}
     </div>
   );

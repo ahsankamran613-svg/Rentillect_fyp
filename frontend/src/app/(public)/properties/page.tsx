@@ -8,7 +8,7 @@
  * and responsive Split / Grid / Map layout controls.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Columns2, LayoutGrid, Loader2, Map as MapIcon, RotateCcw } from "lucide-react";
 
 import { PropertiesMapView } from "@/components/map/PropertiesMapView";
@@ -17,21 +17,23 @@ import { PublicHeader } from "@/components/shell/PublicHeader";
 import {
   fetchAreasByCity,
   fetchCities,
+  fetchPropertyMapPins,
   fetchPublicProperties,
 } from "@/lib/api";
 import {
+  ELECTRICITY_METER_OPTIONS,
   JURISDICTION_META,
-  METER_OPTIONS,
   OCCUPANCY_OPTIONS,
   PROPERTY_TYPE_OPTIONS,
 } from "@/lib/propertyMeta";
 import type {
   Area,
   City,
+  ElectricityMeterType,
   LegalJurisdiction,
-  MeterType,
   OccupancyPreference,
   PropertyListResponse,
+  PropertyMapPin,
   PropertySearchFilters,
   PropertyType,
 } from "@/types";
@@ -59,12 +61,25 @@ export default function PropertiesDiscoveryPage() {
   const [maxRentInput, setMaxRentInput] = useState("");
 
   const [data, setData] = useState<PropertyListResponse | null>(null);
+  const [mapPins, setMapPins] = useState<PropertyMapPin[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const [viewMode, setViewMode] = useState<"split" | "grid" | "map">("split");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+
+  const handleSelectProperty = useCallback((id: string) => {
+    setActiveId(id);
+  }, []);
+
+  const handleHoverStart = useCallback((id: string) => {
+    setHoveredId(id);
+  }, []);
+
+  const handleHoverEnd = useCallback((id: string) => {
+    setHoveredId((prev) => (prev === id ? null : prev));
+  }, []);
 
   useEffect(() => {
     fetchCities()
@@ -92,15 +107,59 @@ export default function PropertiesDiscoveryPage() {
     };
   }, [filters.city_id]);
 
+  const mapPinFilters = useMemo(
+    () => ({
+      city_id: filters.city_id,
+      area_id: filters.area_id,
+      jurisdiction: filters.jurisdiction,
+      property_type: filters.property_type,
+      occupancy_preference: filters.occupancy_preference,
+      electricity_meter: filters.electricity_meter,
+      min_rent: filters.min_rent,
+      max_rent: filters.max_rent,
+      bedrooms: filters.bedrooms,
+      is_furnished: filters.is_furnished,
+    }),
+    [
+      filters.city_id,
+      filters.area_id,
+      filters.jurisdiction,
+      filters.property_type,
+      filters.occupancy_preference,
+      filters.electricity_meter,
+      filters.min_rent,
+      filters.max_rent,
+      filters.bedrooms,
+      filters.is_furnished,
+    ]
+  );
+
+  // Fetch lightweight all-pages map pins only when non-pagination filters change
+  useEffect(() => {
+    let active = true;
+    fetchPropertyMapPins(mapPinFilters)
+      .then((pins) => {
+        if (!active) return;
+        setMapPins(pins);
+        setActiveId((prev) =>
+          prev && pins.some((pin) => pin.id === prev) ? prev : null
+        );
+      })
+      .catch(() => {
+        // Non-fatal: map gracefully falls back to the current page's listings
+        if (active) setMapPins(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [mapPinFilters]);
+
   const loadProperties = useCallback(async (nextFilters: PropertySearchFilters) => {
     setLoading(true);
     setError(null);
     try {
       const res = await fetchPublicProperties(nextFilters);
       setData(res);
-      setActiveId((prev) =>
-        prev && res.items.some((item) => item.id === prev) ? prev : null
-      );
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Could not load property listings."
@@ -191,7 +250,7 @@ export default function PropertiesDiscoveryPage() {
             </select>
 
             <select
-              aria-label="Filter by legal regime"
+              aria-label="Filter by city or Cantt rent law"
               value={filters.jurisdiction ?? ""}
               onChange={(e) =>
                 updateFilter(
@@ -201,7 +260,7 @@ export default function PropertiesDiscoveryPage() {
               }
               className={SELECT_CLASS}
             >
-              <option value="">All legal regimes</option>
+              <option value="">All cities &amp; Cantt areas</option>
               {LOCAL_JURISDICTIONS.map((jur) => (
                 <option key={jur} value={jur}>
                   {JURISDICTION_META[jur].label}
@@ -253,13 +312,13 @@ export default function PropertiesDiscoveryPage() {
               onChange={(e) =>
                 updateFilter(
                   "electricity_meter",
-                  (e.target.value || undefined) as MeterType | undefined
+                  (e.target.value || undefined) as ElectricityMeterType | undefined
                 )
               }
               className={SELECT_CLASS}
             >
               <option value="">Any electricity meter</option>
-              {METER_OPTIONS.map((opt) => (
+              {ELECTRICITY_METER_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
                 </option>
@@ -341,8 +400,8 @@ export default function PropertiesDiscoveryPage() {
             </h1>
             <p className="text-xs text-[#4C5E56] tabular-nums">
               {loading
-                ? "Searching active listings..."
-                : `${total} active ${total === 1 ? "listing" : "listings"} across seeded Pakistani jurisdictions`}
+                ? "Searching available properties..."
+                : `${total} available ${total === 1 ? "property" : "properties"} across Pakistan`}
             </p>
           </div>
 
@@ -353,6 +412,7 @@ export default function PropertiesDiscoveryPage() {
           >
             <button
               type="button"
+              aria-pressed={viewMode === "split"}
               onClick={() => setViewMode("split")}
               className={`hidden lg:inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium ${
                 viewMode === "split"
@@ -361,10 +421,11 @@ export default function PropertiesDiscoveryPage() {
               }`}
             >
               <Columns2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Split atlas
+              Split view
             </button>
             <button
               type="button"
+              aria-pressed={viewMode === "grid"}
               onClick={() => setViewMode("grid")}
               className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium ${
                 viewMode === "grid"
@@ -377,6 +438,7 @@ export default function PropertiesDiscoveryPage() {
             </button>
             <button
               type="button"
+              aria-pressed={viewMode === "map"}
               onClick={() => setViewMode("map")}
               className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium ${
                 viewMode === "map"
@@ -445,10 +507,9 @@ export default function PropertiesDiscoveryPage() {
                       key={prop.id}
                       property={prop}
                       isSelected={activeId === prop.id}
-                      onSelect={() => setActiveId(prop.id)}
-                      onHoverChange={(hovering) =>
-                        setHoveredId(hovering ? prop.id : null)
-                      }
+                      onSelect={handleSelectProperty}
+                      onHoverStart={handleHoverStart}
+                      onHoverEnd={handleHoverEnd}
                     />
                   ))}
                 </div>
@@ -486,17 +547,18 @@ export default function PropertiesDiscoveryPage() {
             </div>
           )}
 
-          {/* MapLibre GL Sticky Atlas */}
+          {/* Interactive Property Map */}
           {viewMode !== "grid" && (
             <div
               className={
                 viewMode === "split"
-                  ? "lg:col-span-6 lg:sticky lg:top-[76px] lg:h-[calc(100vh-148px)] lg:min-h-[440px]"
+                  ? "hidden lg:block lg:col-span-6 lg:sticky lg:top-[76px] lg:h-[calc(100vh-148px)] lg:min-h-[440px]"
                   : "h-[calc(100vh-220px)] min-h-[500px]"
               }
             >
               <PropertiesMapView
                 properties={items}
+                pins={mapPins ?? undefined}
                 activePropertyId={activeId}
                 hoveredPropertyId={hoveredId}
                 onSelectProperty={setActiveId}

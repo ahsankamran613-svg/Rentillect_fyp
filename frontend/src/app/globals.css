@@ -88,3 +88,26 @@
     letter-spacing: -0.02em;
   }
 }
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Frameless MapLibre GL floating price pill for active/hovered WebGL dots */
+.rentillect-price-popup {
+  pointer-events: none !important;
+  z-index: 15;
+}
+.rentillect-price-popup .maplibregl-popup-content {
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  border-radius: 9999px;
+}
+.rentillect-price-popup .maplibregl-popup-tip {
+  display: none;
+}

@@ -11,7 +11,10 @@ import {
   Map as MapLibreMap,
   Marker,
   NavigationControl,
+  Popup,
   setWorkerUrl,
+  type GeoJSONSource,
+  type MapLayerMouseEvent,
 } from "maplibre-gl";
 
 if (typeof window !== "undefined") {
@@ -22,4 +25,5 @@ export const MAP_STYLE_URL =
   process.env.NEXT_PUBLIC_MAP_STYLE_URL ||
   "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json";
 
-export { LngLatBounds, MapLibreMap, Marker, NavigationControl };
+export { LngLatBounds, MapLibreMap, Marker, NavigationControl, Popup };
+export type { GeoJSONSource, MapLayerMouseEvent };

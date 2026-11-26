@@ -34,6 +34,7 @@ export type OccupancyPreference =
   | "family_only"
   | "bachelors_only"
   | "female_only";
+export type ElectricityMeterType = "separate" | "shared" | "none";
 export type MeterType = "separate" | "shared" | "lpg_cylinder" | "none";
 
 export interface Profile {
@@ -142,7 +143,7 @@ export interface PropertySummary {
   bathrooms: number;
   is_furnished: boolean;
   occupancy_preference: OccupancyPreference;
-  electricity_meter: MeterType;
+  electricity_meter: ElectricityMeterType;
   gas_meter: MeterType;
   amenities: string[];
   available_from: string | null;
@@ -156,6 +157,13 @@ export interface PropertySummary {
 export interface PropertyDetail extends PropertySummary {
   images: PropertyImage[];
   owner: PropertyOwnerSummary | null;
+}
+
+export interface PropertyMapPin {
+  id: string;
+  latitude: number;
+  longitude: number;
+  rent_amount: number;
 }
 
 export interface PropertyListResponse {
@@ -172,7 +180,7 @@ export interface PropertySearchFilters {
   jurisdiction?: LegalJurisdiction;
   property_type?: PropertyType;
   occupancy_preference?: OccupancyPreference;
-  electricity_meter?: MeterType;
+  electricity_meter?: ElectricityMeterType;
   min_rent?: number;
   max_rent?: number;
   bedrooms?: number;
@@ -204,7 +212,7 @@ export interface PropertyPayload {
   bathrooms: number;
   is_furnished: boolean;
   occupancy_preference: OccupancyPreference;
-  electricity_meter: MeterType;
+  electricity_meter: ElectricityMeterType;
   gas_meter: MeterType;
   amenities: string[];
   available_from?: string | null;
@@ -215,6 +223,15 @@ export interface PropertyImagePayload {
   cloudinary_public_id: string;
   is_cover?: boolean;
   display_order?: number;
+}
+
+export interface CloudinaryUploadSignature {
+  cloud_name: string;
+  api_key: string;
+  timestamp: number;
+  signature: string;
+  folder: string;
+  upload_url: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -339,6 +356,8 @@ export interface TenancyApplication {
   property: ApplicationPropertySummary | null;
   applicant: ApplicantProfileSummary | null;
   verifications: VerificationSummary[];
+  lease_id?: string | null;
+  lease_status?: string | null;
 
   created_at: string | null;
   updated_at: string | null;
