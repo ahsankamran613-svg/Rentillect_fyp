@@ -10,6 +10,8 @@
 
 import { useRef, useState } from "react";
 import {
+  AlertTriangle,
+  BrainCircuit,
   CheckCircle2,
   Download,
   ExternalLink,
@@ -18,6 +20,8 @@ import {
   FileText,
   Loader2,
   Lock,
+  RefreshCw,
+  ShieldCheck,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -27,6 +31,7 @@ import {
   deleteLeaseVaultDocument,
   formatPKR,
   generateLeaseNotice,
+  ingestLeaseAI,
   uploadLeaseVaultDocument,
   uploadSignedLease,
 } from "@/lib/api";
@@ -43,12 +48,24 @@ import type {
   VaultDocCategory,
 } from "@/types";
 
+type AiIndexingState =
+  | { status: "idle" }
+  | { status: "indexing" }
+  | {
+      status: "indexed";
+      clausesStored: number;
+      piiRedactions: number;
+      ocrPages: number;
+    }
+  | { status: "failed"; error: string };
+
 interface LeaseAgreementVaultTabProps {
   lease: LeaseDetail;
   currentUserId: string;
   isLandlord: boolean;
   onRefresh: () => Promise<void>;
   onBanner: (message: string) => void;
+  onOpenAiTab?: () => void;
 }
 
 export function LeaseAgreementVaultTab({
@@ -57,12 +74,16 @@ export function LeaseAgreementVaultTab({
   isLandlord,
   onRefresh,
   onBanner,
+  onOpenAiTab,
 }: LeaseAgreementVaultTabProps) {
   const signedInputRef = useRef<HTMLInputElement | null>(null);
   const vaultFileRef = useRef<HTMLInputElement | null>(null);
 
   const [uploadingSigned, setUploadingSigned] = useState(false);
   const [signedError, setSignedError] = useState<string | null>(null);
+  const [aiIndexing, setAiIndexing] = useState<AiIndexingState>({
+    status: "idle",
+  });
 
   // Official Notices generator state
   const [noticeType, setNoticeType] = useState<NoticeType>(
@@ -104,12 +125,34 @@ export function LeaseAgreementVaultTab({
     return session.access_token;
   }
 
+  async function runPostUploadAiIndexing(tokenOverride?: string) {
+    setAiIndexing({ status: "indexing" });
+    try {
+      const token = tokenOverride ?? (await getToken());
+      const res = await ingestLeaseAI(token, lease.id);
+      setAiIndexing({
+        status: "indexed",
+        clausesStored: res.clauses_stored,
+        piiRedactions: res.total_pii_redactions,
+        ocrPages: res.ocr_pages_count,
+      });
+    } catch (err) {
+      const detail =
+        err instanceof ApiError || err instanceof Error
+          ? err.message
+          : "Smart Lease AI indexing did not finish. The legal ML service may still be waking up.";
+      setAiIndexing({ status: "failed", error: detail });
+    }
+  }
+
   async function handleSignedFileChange(file: File | null) {
     if (!file) return;
     setUploadingSigned(true);
     setSignedError(null);
+    let activeToken: string | null = null;
     try {
       const token = await getToken();
+      activeToken = token;
       const result = await uploadSignedLease(token, lease.id, file);
       await onRefresh();
       onBanner(
@@ -121,9 +164,15 @@ export function LeaseAgreementVaultTab({
           ? err.message
           : "Could not upload signed lease PDF."
       );
+      return;
     } finally {
       setUploadingSigned(false);
       if (signedInputRef.current) signedInputRef.current.value = "";
+    }
+
+    // Drive Smart Lease AI indexing explicitly from the client (Vercel serverless-safe)
+    if (activeToken) {
+      await runPostUploadAiIndexing(activeToken);
     }
   }
 
@@ -314,8 +363,8 @@ export function LeaseAgreementVaultTab({
                   <div className="rounded-md border border-dashed border-[#0F3D2E]/35 bg-[#F7F8F6] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
                     <div className="text-xs text-[#3e5048]">
                       {lease.signed_pdf_url
-                        ? "Need to replace the executed copy? Upload a revised signed PDF."
-                        : "Ready to activate? Upload the scanned or digital signed E-Stamp PDF (max 15 MB)."}
+                        ? "Need to replace the executed copy? Upload a revised signed PDF (max 4 MB)."
+                        : "Ready to activate? Upload the scanned or digital signed E-Stamp PDF (max 4 MB)."}
                     </div>
                     <input
                       ref={signedInputRef}
@@ -347,6 +396,102 @@ export function LeaseAgreementVaultTab({
                     </button>
                   </div>
                 )}
+
+              {/* Inline Smart Lease AI Indexing Status Banner (Serverless-Safe) */}
+              {aiIndexing.status === "indexing" && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="flex flex-wrap items-start justify-between gap-3 rounded-md border border-[#0F3D2E]/25 bg-[#EDF4F0] px-4 py-3 text-xs text-[#0F3D2E]"
+                >
+                  <div className="flex items-start gap-2.5 max-w-[64ch]">
+                    <Loader2
+                      className="h-4 w-4 shrink-0 animate-spin mt-0.5"
+                      aria-hidden="true"
+                    />
+                    <div className="space-y-0.5">
+                      <p className="font-semibold">
+                        Indexing lease clauses for Smart Lease AI...
+                      </p>
+                      <p className="text-[#2c5244] leading-relaxed">
+                        Your lease is already active. Scrubbing CNIC and IBAN
+                        identifiers and embedding clauses for statutory audit
+                        and Q&amp;A.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {aiIndexing.status === "indexed" && (
+                <div
+                  role="status"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#0F3D2E]/30 bg-[#EDF4F0] px-4 py-3 text-xs text-[#0F3D2E]"
+                >
+                  <div className="flex items-start gap-2.5 max-w-[60ch]">
+                    <ShieldCheck
+                      className="h-4 w-4 shrink-0 mt-0.5"
+                      aria-hidden="true"
+                    />
+                    <div className="space-y-0.5">
+                      <p className="font-semibold">
+                        Smart Lease AI indexing complete
+                      </p>
+                      <p className="tabular-nums text-[#2c5244]">
+                        Indexed {aiIndexing.clausesStored} clauses with{" "}
+                        {aiIndexing.piiRedactions} personal identifiers redacted
+                        {aiIndexing.ocrPages > 0
+                          ? ` (${aiIndexing.ocrPages} scanned page${aiIndexing.ocrPages === 1 ? "" : "s"} OCR-transcribed)`
+                          : ""}
+                        .
+                      </p>
+                    </div>
+                  </div>
+
+                  {onOpenAiTab && (
+                    <button
+                      type="button"
+                      onClick={onOpenAiTab}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#0F3D2E] bg-white px-3 py-1.5 text-xs font-medium text-[#0F3D2E] hover:bg-[#0F3D2E] hover:text-white transition-colors"
+                    >
+                      <BrainCircuit className="h-3.5 w-3.5" aria-hidden="true" />
+                      Open Smart Lease AI
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {aiIndexing.status === "failed" && (
+                <div
+                  role="alert"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#B45309]/40 bg-[#FFFBEB] px-4 py-3 text-xs text-[#92400E]"
+                >
+                  <div className="flex items-start gap-2.5 max-w-[58ch]">
+                    <AlertTriangle
+                      className="h-4 w-4 shrink-0 text-[#B45309] mt-0.5"
+                      aria-hidden="true"
+                    />
+                    <div className="space-y-0.5">
+                      <p className="font-semibold text-[#78350F]">
+                        Lease activated, but Smart Lease AI indexing paused
+                      </p>
+                      <p className="leading-relaxed">
+                        {aiIndexing.error} Retry once the legal ML service
+                        finishes warming up.
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => void runPostUploadAiIndexing()}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[#B45309]/50 bg-white px-3 py-1.5 text-xs font-medium text-[#78350F] hover:bg-[#FEF3C7] transition-colors shrink-0"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Retry AI Indexing
+                  </button>
+                </div>
+              )}
 
               {signedError && (
                 <div
@@ -672,7 +817,7 @@ export function LeaseAgreementVaultTab({
                 htmlFor="vault-file"
                 className="block text-xs font-medium text-[#13201B]"
               >
-                PDF or image (max 15 MB)
+                PDF or photo (max 4 MB; photos auto-optimized)
               </label>
               <input
                 id="vault-file"

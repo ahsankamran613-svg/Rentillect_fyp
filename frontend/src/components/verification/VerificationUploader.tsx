@@ -133,7 +133,10 @@ export function VerificationUploader({
         setFailures((prev) => ({
           ...prev,
           [docType]: {
-            message: "Upload failed. Check your connection and try again.",
+            message:
+              err instanceof Error && err.message
+                ? err.message
+                : "Upload failed. Check your connection and try again.",
             issues: [],
           },
         }));

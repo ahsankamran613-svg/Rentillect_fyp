@@ -98,6 +98,10 @@ async def post_upload_signed_lease(
     lease_id: str,
     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
+    defer_ai: bool = Query(
+        default=False,
+        description="Skip post-response BackgroundTasks so the frontend invokes /ai/ingest explicitly.",
+    ),
     current_user: AuthenticatedUser = Depends(require_role("landlord")),
 ) -> SignedLeaseUploadResponse:
     """Upload executed E-Stamp Lease PDF, activate tenancy, and schedule N rent rows."""
@@ -110,6 +114,7 @@ async def post_upload_signed_lease(
         file_bytes=file_bytes,
         filename=file.filename or "signed_lease.pdf",
         background_tasks=background_tasks,
+        defer_ai=defer_ai,
     )
 
 

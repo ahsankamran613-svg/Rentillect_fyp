@@ -17,10 +17,14 @@ from app.dependencies import SuspendedAccountError
 from app.routers import (
     admin,
     applications,
+    chat,
     compliance,
+    disputes,
     health,
     lease_ai,
     leases,
+    maintenance,
+    payments,
     profiles,
     properties,
     verifications,
@@ -67,6 +71,10 @@ def create_app() -> FastAPI:
     application.include_router(leases.router, prefix="/api/v1")
     application.include_router(lease_ai.router, prefix="/api/v1")
     application.include_router(compliance.router, prefix="/api/v1")
+    application.include_router(payments.router, prefix="/api/v1")
+    application.include_router(maintenance.router, prefix="/api/v1")
+    application.include_router(chat.router, prefix="/api/v1")
+    application.include_router(disputes.router, prefix="/api/v1")
     application.include_router(admin.router, prefix="/api/v1")
     return application
 

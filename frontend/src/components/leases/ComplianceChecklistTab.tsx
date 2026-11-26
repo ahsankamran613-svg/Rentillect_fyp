@@ -94,7 +94,7 @@ export function ComplianceChecklistTab({
       onBanner(`Uploaded proof and completed "${step.title}".`);
     } catch (err) {
       setError(
-        err instanceof ApiError
+        err instanceof ApiError || err instanceof Error
           ? err.message
           : "Could not upload proof document."
       );

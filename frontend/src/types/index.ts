@@ -650,3 +650,457 @@ export interface LeaseAIStateResponse {
   cached_audit: LeaseAuditResponse | null;
   qa_history: LeaseQAMessage[];
 }
+
+// ---------------------------------------------------------------------------
+// Phase 6: Rent Ledger, Handover, Security Settlement & Maintenance (M7 & M8)
+// ---------------------------------------------------------------------------
+export type PaymentStatus =
+  | "unpaid"
+  | "pending_verification"
+  | "paid"
+  | "overdue"
+  | "waived";
+
+export type PaymentMethod =
+  | "ibft"
+  | "raast"
+  | "easypaisa_jazzcash"
+  | "crossed_cheque"
+  | "cash";
+
+export type HandoverType = "move_in" | "move_out";
+export type SettlementStatus = "draft" | "proposed" | "accepted" | "settled";
+
+export interface RentPayment {
+  id: string;
+  lease_id: string;
+  period_month: number;
+  period_year: number;
+  due_date: string;
+  amount: number;
+  status: PaymentStatus;
+  is_past_due: boolean;
+  payment_method: PaymentMethod | null;
+  transaction_ref: string | null;
+  proof_slip_path: string | null;
+  proof_slip_url: string | null;
+  receipt_document_id: string | null;
+  receipt_pdf_url: string | null;
+  submitted_at: string | null;
+  verified_by: string | null;
+  verified_at: string | null;
+  notes: string | null;
+}
+
+export interface LeasePaymentsResponse {
+  lease_id: string;
+  monthly_rent: number;
+  total_expected: number;
+  total_paid: number;
+  total_pending_verification: number;
+  total_unpaid: number;
+  paid_count: number;
+  total_count: number;
+  payments: RentPayment[];
+}
+
+export interface PaymentVerifyResponse {
+  payment: RentPayment;
+  receipt_document_id: string | null;
+  receipt_pdf_url: string | null;
+  chat_message_id: string | null;
+}
+
+export interface UtilityHandover {
+  id: string;
+  lease_id: string;
+  handover_type: HandoverType;
+  electricity_meter_reading: number | null;
+  electricity_photo_path: string | null;
+  electricity_photo_url: string | null;
+  gas_meter_reading: number | null;
+  gas_photo_path: string | null;
+  gas_photo_url: string | null;
+  pending_utility_dues: number;
+  property_condition_notes: string | null;
+  recorded_by: string;
+  recorded_by_name: string | null;
+  confirmed_by: string | null;
+  confirmed_by_name: string | null;
+  confirmed_at: string | null;
+  created_at: string | null;
+}
+
+export interface LeaseHandoversResponse {
+  lease_id: string;
+  move_in: UtilityHandover | null;
+  move_out: UtilityHandover | null;
+  electricity_units_consumed: number | null;
+  gas_units_consumed: number | null;
+}
+
+export interface OtherDeductionItem {
+  reason: string;
+  amount: number;
+}
+
+export interface SettlementMaintenanceItem {
+  ticket_id: string;
+  description: string;
+  category: string | null;
+  actual_cost: number;
+}
+
+export interface SecuritySettlement {
+  id: string;
+  lease_id: string;
+  held_deposit: number;
+  unpaid_rent_deduction: number;
+  utility_dues_deduction: number;
+  maintenance_deduction: number;
+  other_deductions: OtherDeductionItem[];
+  total_deductions: number;
+  net_refundable: number;
+  shortfall_amount: number;
+  status: SettlementStatus;
+  settlement_pdf_id: string | null;
+  settlement_pdf_url: string | null;
+  settled_at: string | null;
+  maintenance_items: SettlementMaintenanceItem[];
+  dispute_id: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface SettlementPreview {
+  lease_id: string;
+  held_deposit: number;
+  unpaid_rent_deduction: number;
+  unpaid_periods_count: number;
+  utility_dues_deduction: number;
+  has_move_out_handover: boolean;
+  maintenance_deduction: number;
+  maintenance_items: SettlementMaintenanceItem[];
+  net_refundable_preview: number;
+  shortfall_preview: number;
+  settlement: SecuritySettlement | null;
+}
+
+export interface LeaseRenewPayload {
+  duration_months?: number;
+  annual_increment_pct?: number;
+  start_date?: string;
+  payment_due_day?: number;
+  notice_period_days?: number;
+}
+
+export type MaintenanceCategory =
+  | "plumbing"
+  | "electrical"
+  | "hvac_ac"
+  | "structural_seepage"
+  | "gas_geyser"
+  | "carpentry"
+  | "general";
+
+export type UrgencyLevel = "low" | "medium" | "high" | "emergency";
+export type RepairResponsibility = "landlord" | "tenant" | "shared";
+export type TicketStatus =
+  | "triaging"
+  | "awaiting_approval"
+  | "approved"
+  | "in_progress"
+  | "completed"
+  | "rejected";
+
+export interface Vendor {
+  id: string;
+  name: string;
+  phone: string;
+  specialty: MaintenanceCategory;
+  city_id: number;
+  service_areas: string[];
+  visit_fee_pkr: number;
+  rating: number;
+  is_available: boolean;
+  serves_property_area: boolean;
+}
+
+export interface CitedRepairClause {
+  clause_index: number;
+  clause_heading: string | null;
+  excerpt: string;
+}
+
+export interface CitedRepairStatute {
+  statute_name: string;
+  section_number: string;
+  title: string;
+}
+
+export interface MaintenanceTicket {
+  id: string;
+  lease_id: string;
+  property_id: string;
+  reported_by: string;
+  reported_by_name: string | null;
+  description: string;
+  photo_paths: string[];
+  photo_urls: string[];
+  category: MaintenanceCategory | null;
+  urgency: UrgencyLevel | null;
+  responsibility: RepairResponsibility | null;
+  responsibility_reasoning: string | null;
+  estimated_cost_min: number | null;
+  estimated_cost_max: number | null;
+  recommended_vendor_id: string | null;
+  assigned_vendor_id: string | null;
+  recommended_vendor: Vendor | null;
+  assigned_vendor: Vendor | null;
+  matched_vendors: Vendor[];
+  approval_draft: string | null;
+  status: TicketStatus;
+  approved_by: string | null;
+  approved_at: string | null;
+  actual_cost: number | null;
+  deduct_from_security: boolean;
+  cited_clauses: CitedRepairClause[];
+  cited_statutes: CitedRepairStatute[];
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface TicketDecisionPayload {
+  action: "approve" | "reject" | "start_work" | "complete";
+  assigned_vendor_id?: string | null;
+  actual_cost?: number | null;
+  deduct_from_security?: boolean | null;
+  notes?: string | null;
+}
+
+// ---------------------------------------------------------------------------
+// Phase 7: Context-Aware Chat, Evidence Export, Disputes & Admin (M9 + Admin)
+// ---------------------------------------------------------------------------
+export type ChatMessageType =
+  | "text"
+  | "payment_card"
+  | "maintenance_card"
+  | "notice_card"
+  | "system_event";
+
+export type AttachmentTag =
+  | "payment_proof"
+  | "utility_bill"
+  | "repair_photo"
+  | "document";
+
+export type DisputeCategory =
+  | "security_deposit"
+  | "rent_payment"
+  | "maintenance_liability"
+  | "illegal_eviction_or_utility_cut"
+  | "fraudulent_listing_or_id"
+  | "other";
+
+export type DisputeStatus =
+  | "open"
+  | "under_mediation"
+  | "resolved"
+  | "dismissed";
+
+export type LawCategory =
+  | "rent_increase"
+  | "eviction"
+  | "security_deposit"
+  | "maintenance"
+  | "utilities"
+  | "registration_stamp"
+  | "police_verification"
+  | "rent_receipts"
+  | "subletting"
+  | "dispute_resolution";
+
+export interface ChatParticipantSummary {
+  id: string;
+  full_name: string;
+  phone: string | null;
+  role: "landlord" | "tenant";
+}
+
+export interface ChatRoom {
+  id: string;
+  property_id: string;
+  property_title: string | null;
+  property_area: string | null;
+  property_city: string | null;
+  jurisdiction: LegalJurisdiction | string | null;
+  lease_id: string | null;
+  lease_status: LeaseStatus | string | null;
+  landlord_id: string;
+  tenant_id: string;
+  counterparty: ChatParticipantSummary;
+  last_message_at: string | null;
+  last_message_preview: string | null;
+  last_message_type: ChatMessageType | null;
+  unread_count: number;
+  created_at: string | null;
+}
+
+export interface ChatMessage {
+  id: string;
+  room_id: string;
+  sender_id: string;
+  sender_name: string | null;
+  message_type: ChatMessageType;
+  content: string | null;
+  action_payload: Record<string, unknown> | null;
+  attachment_path: string | null;
+  attachment_url: string | null;
+  attachment_tag: AttachmentTag | string | null;
+  is_read: boolean;
+  created_at: string | null;
+}
+
+export interface ChatMessagesResponse {
+  room_id: string;
+  messages: ChatMessage[];
+  total: number;
+  has_more: boolean;
+}
+
+export interface ChatSearchResponse {
+  room_id: string;
+  query: string;
+  matches: ChatMessage[];
+  total: number;
+}
+
+export interface EvidenceExportResponse {
+  room_id: string;
+  lease_id: string | null;
+  vault_document_id: string | null;
+  storage_path: string;
+  signed_url: string | null;
+  filename: string;
+  compiled_at: string;
+  sections_included: string[];
+}
+
+export interface DisputeCreatePayload {
+  lease_id?: string | null;
+  room_id?: string | null;
+  property_id?: string | null;
+  against_user_id?: string | null;
+  category: DisputeCategory;
+  description: string;
+  attach_evidence_pdf?: boolean;
+}
+
+export interface Dispute {
+  id: string;
+  lease_id: string | null;
+  property_id: string | null;
+  property_title: string | null;
+  jurisdiction: LegalJurisdiction | string | null;
+  raised_by: string;
+  raised_by_name: string | null;
+  against_user_id: string;
+  against_user_name: string | null;
+  category: DisputeCategory;
+  description: string;
+  evidence_pdf_path: string | null;
+  evidence_pdf_url: string | null;
+  status: DisputeStatus;
+  assigned_admin_id: string | null;
+  assigned_admin_name: string | null;
+  resolution_notes: string | null;
+  resolved_at: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface AdminOverviewStats {
+  status: string;
+  admin_id: string;
+  roles: string[];
+  open_disputes_count: number;
+  under_mediation_count: number;
+  suspended_users_count: number;
+  vendors_count: number;
+  laws_count: number;
+}
+
+export interface AdminUser {
+  id: string;
+  full_name: string;
+  cnic: string | null;
+  phone: string | null;
+  account_status: AccountStatus;
+  suspension_reason: string | null;
+  roles: string[];
+  properties_count: number;
+  active_leases_count: number;
+  disputes_count: number;
+  created_at: string | null;
+}
+
+export interface AdminProperty {
+  id: string;
+  owner_id: string;
+  owner_name: string | null;
+  title: string;
+  property_type: string;
+  status: string;
+  city_name: string | null;
+  area_name: string | null;
+  jurisdiction: string;
+  rent_amount: number;
+  created_at: string | null;
+}
+
+export interface AdminVendor {
+  id: string;
+  name: string;
+  phone: string;
+  specialty: MaintenanceCategory;
+  city_id: number;
+  city_name: string | null;
+  service_areas: string[];
+  visit_fee_pkr: number;
+  rating: number;
+  is_available: boolean;
+  created_at: string | null;
+}
+
+export interface AdminVendorPayload {
+  name: string;
+  phone: string;
+  specialty: MaintenanceCategory;
+  city_id: number;
+  service_areas: string[];
+  visit_fee_pkr: number;
+  rating: number;
+  is_available: boolean;
+}
+
+export interface AdminLawProvision {
+  id: number;
+  jurisdiction: LegalJurisdiction;
+  statute_name: string;
+  section_number: string;
+  title: string;
+  category: LawCategory;
+  content: string;
+  is_precedent: boolean;
+  has_embedding: boolean;
+}
+
+export interface AdminLawPayload {
+  jurisdiction: LegalJurisdiction;
+  statute_name: string;
+  section_number: string;
+  title: string;
+  category: LawCategory;
+  content: string;
+  is_precedent: boolean;
+}

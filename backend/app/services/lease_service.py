@@ -19,6 +19,7 @@ from dateutil.relativedelta import relativedelta
 from fastapi import BackgroundTasks, HTTPException, status
 from supabase import Client
 
+from app.config import get_settings
 from app.models.application import GuarantorInput
 from app.models.lease import (
     LeaseCreateRequest,
@@ -108,6 +109,20 @@ def generate_rent_schedule(
             }
         )
     return rows
+
+
+def should_queue_ai_background(*, env: str, defer_ai: bool = False) -> bool:
+    """Return True when signed-lease AI ingestion may run in FastAPI BackgroundTasks.
+
+    On Vercel Serverless (`ENV=production`), post-response in-memory BackgroundTasks
+    can be frozen or terminated as soon as the HTTP response finishes. Production
+    therefore skips background execution and returns `ai_ingestion_queued=False` so
+    the frontend drives `POST /api/v1/leases/{id}/ai/ingest` explicitly. Callers can
+    also pass `defer_ai=True` in any environment to avoid duplicate indexing runs.
+    """
+    if defer_ai:
+        return False
+    return env.strip().lower() != "production"
 
 
 def trigger_lease_ai_ingestion_hook(lease_id: str) -> None:
@@ -574,6 +589,7 @@ def upload_signed_lease_pdf(
     file_bytes: bytes,
     filename: str,
     background_tasks: BackgroundTasks | None = None,
+    defer_ai: bool = False,
 ) -> SignedLeaseUploadResponse:
     """Activate a lease upon signed E-Stamp PDF upload and schedule N monthly rent rows."""
     res = sb.table("leases").select("*").eq("id", lease_id).limit(1).execute()
@@ -706,14 +722,17 @@ def upload_signed_lease_pdf(
         },
     )
 
-    if background_tasks is not None:
+    settings = get_settings()
+    ai_ingestion_queued = False
+    if should_queue_ai_background(env=settings.env, defer_ai=defer_ai) and background_tasks is not None:
         background_tasks.add_task(trigger_lease_ai_ingestion_hook, lease_id)
+        ai_ingestion_queued = True
 
     detail = hydrate_lease_detail(sb, lease, caller_id=landlord_id)
     return SignedLeaseUploadResponse(
         lease=detail,
         rent_payments_generated=generated_count,
-        ai_ingestion_queued=True,
+        ai_ingestion_queued=ai_ingestion_queued,
     )
 
 

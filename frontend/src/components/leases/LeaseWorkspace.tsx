@@ -13,7 +13,7 @@
  *   5. Maintenance (M6 slot)
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -22,6 +22,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   FileText,
+  MessageSquare,
   Receipt,
   Wrench,
 } from "lucide-react";
@@ -32,9 +33,10 @@ import {
   formatLeaseDate,
   LEASE_STATUS_META,
 } from "@/lib/leaseMeta";
-import { JURISDICTION_META } from "@/lib/propertyMeta";
 import type { LeaseDetail } from "@/types";
 import { SmartLeaseAITab } from "@/components/lease-ai/SmartLeaseAITab";
+import { MaintenanceTab } from "@/components/maintenance/MaintenanceTab";
+import { RentHandoverTab } from "@/components/payments/RentHandoverTab";
 import { ComplianceChecklistTab } from "./ComplianceChecklistTab";
 import { LeaseAgreementVaultTab } from "./LeaseAgreementVaultTab";
 
@@ -63,9 +65,23 @@ export function LeaseWorkspace({
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("agreement");
   const [banner, setBanner] = useState<string | null>(null);
 
+  // Sync deep-link tab query param (used by clickable Chat event cards)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const raw = new URLSearchParams(window.location.search).get("tab");
+    if (
+      raw === "agreement" ||
+      raw === "compliance" ||
+      raw === "ai" ||
+      raw === "payments" ||
+      raw === "maintenance"
+    ) {
+      setActiveTab(raw);
+    }
+  }, []);
+
   const isLandlord = lease.landlord_id === currentUserId;
   const statusMeta = LEASE_STATUS_META[lease.status];
-  const lawMeta = JURISDICTION_META[lease.jurisdiction];
   const compliancePct =
     lease.compliance_total > 0
       ? Math.round((lease.compliance_completed / lease.compliance_total) * 100)
@@ -198,6 +214,14 @@ export function LeaseWorkspace({
                 />
               </div>
             </div>
+
+            <Link
+              href={`/${isLandlord ? "landlord" : "tenant"}/chat${lease.chat_room_id ? `?room=${encodeURIComponent(lease.chat_room_id)}` : ""}`}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 text-xs font-medium text-[#13201B] hover:border-[#0F3D2E] hover:text-[#0F3D2E]"
+            >
+              <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+              Open tenancy chat
+            </Link>
           </div>
         </div>
 
@@ -285,6 +309,7 @@ export function LeaseWorkspace({
           isLandlord={isLandlord}
           onRefresh={onRefresh}
           onBanner={setBanner}
+          onOpenAiTab={() => setActiveTab("ai")}
         />
       )}
 
@@ -301,36 +326,21 @@ export function LeaseWorkspace({
       )}
 
       {activeTab === "payments" && (
-        <section className="rounded-lg border border-[#D5DED8] bg-white p-6 space-y-3">
-          <div className="flex items-center gap-2 text-[#0F3D2E]">
-            <Receipt className="h-5 w-5" aria-hidden="true" />
-            <h2 className="font-heading text-base font-semibold text-[#13201B]">
-              Rent ledger, utility handover &amp; security settlement (Milestone M6)
-            </h2>
-          </div>
-          <p className="text-sm text-[#4C5E56] max-w-[68ch] leading-relaxed">
-            {lease.payments_count > 0
-              ? `${lease.payments_count} monthly rent schedule rows (${formatPKR(lease.monthly_rent)}/mo, due Day ${lease.payment_due_day}) are already generated in the database for this ${lease.duration_months}-month lease. Proof slip uploads, official rent receipts, utility meter handovers, and security deposit settlement activate in Phase 6.`
-              : `Upload the signed E-Stamp lease PDF to automatically generate all ${lease.duration_months} monthly rent rows for Phase 6 rent tracking.`}
-          </p>
-        </section>
+        <RentHandoverTab
+          lease={lease}
+          currentUserId={currentUserId}
+          isLandlord={isLandlord}
+          onRefreshLease={onRefresh}
+          onBanner={setBanner}
+        />
       )}
 
       {activeTab === "maintenance" && (
-        <section className="rounded-lg border border-[#D5DED8] bg-white p-6 space-y-3">
-          <div className="flex items-center gap-2 text-[#0F3D2E]">
-            <Wrench className="h-5 w-5" aria-hidden="true" />
-            <h2 className="font-heading text-base font-semibold text-[#13201B]">
-              Autonomous maintenance &amp; repair triage (Milestone M6)
-            </h2>
-          </div>
-          <p className="text-sm text-[#4C5E56] max-w-[68ch] leading-relaxed">
-            In Phase 6, repair tickets filed here will cross-check your lease
-            clauses and {lawMeta.shortStatute} to determine landlord or tenant
-            liability and recommend verified technicians in{" "}
-            {lease.property?.area_name || lease.property?.city_name || "your area"}.
-          </p>
-        </section>
+        <MaintenanceTab
+          lease={lease}
+          isLandlord={isLandlord}
+          onBanner={setBanner}
+        />
       )}
     </div>
   );

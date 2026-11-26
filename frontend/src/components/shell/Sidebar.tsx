@@ -41,7 +41,7 @@ const LANDLORD_NAV: NavItem[] = [
   { label: "Properties", href: "/landlord/properties", icon: Building2 },
   { label: "Applications", href: "/landlord/applications", icon: UserCheck },
   { label: "Leases & Vault", href: "/landlord/leases", icon: FileText },
-  { label: "Messages", href: "/landlord/chat", icon: MessageSquare, soon: true },
+  { label: "Messages", href: "/landlord/chat", icon: MessageSquare },
   { label: "Profile & Bank", href: "/profile", icon: UserCircle },
 ];
 
@@ -50,14 +50,14 @@ const TENANT_NAV: NavItem[] = [
   { label: "Browse Listings", href: "/properties", icon: Building2 },
   { label: "My Applications", href: "/tenant/applications", icon: UserCheck },
   { label: "My Lease", href: "/tenant/lease", icon: FileText },
-  { label: "Messages", href: "/tenant/chat", icon: MessageSquare, soon: true },
+  { label: "Messages", href: "/tenant/chat", icon: MessageSquare },
   { label: "Profile & CNIC", href: "/profile", icon: UserCircle },
 ];
 
 const ADMIN_NAV: NavItem[] = [
   { label: "Disputes", href: "/admin/disputes", icon: Scale },
-  { label: "Users & Trust", href: "/admin/users", icon: Users, soon: true },
-  { label: "Master Data", href: "/admin/master-data", icon: Database, soon: true },
+  { label: "Moderation", href: "/admin/moderation", icon: Users },
+  { label: "Master catalog", href: "/admin/catalog", icon: Database },
 ];
 
 interface SidebarProps {

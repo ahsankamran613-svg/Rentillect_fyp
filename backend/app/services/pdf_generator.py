@@ -720,3 +720,529 @@ def generate_renewal_offer_pdf(
         story.append(Paragraph(f"<b>Additional Notes:</b> {_safe(custom_notes)}", styles["body"]))
 
     return _render_pdf(story, title)
+
+
+# ---------------------------------------------------------------------------
+# Template 5: Official Statutory Rent Receipt PDF (Phase 6 / Module 7)
+# ---------------------------------------------------------------------------
+PAYMENT_METHOD_LABELS: dict[str, str] = {
+    "ibft": "Bank Transfer (IBFT)",
+    "raast": "Raast Instant Payment",
+    "easypaisa_jazzcash": "EasyPaisa / JazzCash",
+    "crossed_cheque": "Crossed Cheque",
+    "cash": "Cash (Acknowledged)",
+}
+
+
+def generate_rent_receipt_pdf(
+    *,
+    receipt_number: str,
+    lease_id: str,
+    jurisdiction: str,
+    period_label: str,
+    due_date: date | str,
+    amount: float,
+    payment_method: str | None,
+    transaction_ref: str | None,
+    submitted_at: str | None,
+    verified_at: str | None,
+    landlord: dict[str, Any],
+    tenant: dict[str, Any],
+    prop: dict[str, Any],
+    notes: str | None = None,
+) -> bytes:
+    """Generate an Official Statutory Rent Receipt PDF once Landlord verifies payment."""
+    styles = _build_styles()
+    law = _law_meta(jurisdiction)
+    title = f"Official Rent Receipt — {period_label}"
+    prop_location = ", ".join(
+        p for p in [prop.get("street_address"), prop.get("area_name"), prop.get("city_name")] if p
+    )
+    method_label = PAYMENT_METHOD_LABELS.get(str(payment_method or ""), "Verified Transfer")
+
+    story: list[Any] = [
+        Paragraph("RENTILLECT — OFFICIAL STATUTORY RENT RECEIPT", styles["brand"]),
+        Paragraph(escape(title), styles["title"]),
+        Paragraph(
+            f"Receipt No: {escape(receipt_number)}  |  Lease Ref: {escape(lease_id[:8].upper())}  |  "
+            f"Governing Statute: {escape(law['statute'])}",
+            styles["subtitle"],
+        ),
+        HRFlowable(width="100%", thickness=1, color=CHINAR_FOREST, spaceAfter=8),
+        Paragraph(
+            f"This certifies that <b>{_safe(landlord.get('full_name'))}</b> (Landlord) has received and verified "
+            f"full monthly rent of <b>{_format_pkr(amount)}</b> from <b>{_safe(tenant.get('full_name'))}</b> (Tenant) "
+            f"for the rental period <b>{escape(period_label)}</b> in respect of the residential premises listed below.",
+            styles["body"],
+        ),
+        Paragraph("Payment & Statutory Record", styles["section"]),
+        _kv_table(
+            [
+                ("Receipt Number", escape(receipt_number)),
+                ("Rental Period", escape(period_label)),
+                ("Scheduled Due Date", _format_date(due_date)),
+                ("Amount Received", f"<b>{_format_pkr(amount)}</b>"),
+                ("Payment Channel", escape(method_label)),
+                ("Transaction / Cheque Ref", _safe(transaction_ref, "Recorded on slip")),
+                ("Slip Submitted On", _format_date(submitted_at)),
+                ("Verified On", _format_date(verified_at or date.today())),
+            ],
+            styles,
+        ),
+        Paragraph("Parties & Premises", styles["section"]),
+        _kv_table(
+            [
+                ("Premises", f"{_safe(prop.get('title'))}, {_safe(prop_location)}"),
+                ("Landlord", f"{_safe(landlord.get('full_name'))} — CNIC {_safe(landlord.get('cnic'))}"),
+                (
+                    "Landlord Bank / IBAN",
+                    f"{_safe(landlord.get('bank_name'), 'Not Provided')} | IBAN: {_safe(landlord.get('iban'), 'Not Provided')}",
+                ),
+                ("Tenant", f"{_safe(tenant.get('full_name'))} — CNIC {_safe(tenant.get('cnic'))}"),
+            ],
+            styles,
+        ),
+    ]
+
+    if notes:
+        story.append(Spacer(1, 6))
+        story.append(Paragraph(f"<b>Verification Notes:</b> {_safe(notes)}", styles["body"]))
+
+    story.append(Spacer(1, 8))
+    story.append(
+        Paragraph(
+            f"Issued digitally in compliance with statutory rent receipt duties under {escape(law['statute'])}. "
+            "Retain this receipt in your Lease Vault as primary payment proof for Rent Controller or tribunal proceedings.",
+            styles["small"],
+        )
+    )
+    return _render_pdf(story, title)
+
+
+# ---------------------------------------------------------------------------
+# Template 6: Security Deposit Settlement Statement PDF (Phase 6 / Module 7)
+# ---------------------------------------------------------------------------
+def generate_security_settlement_pdf(
+    *,
+    settlement_id: str,
+    lease_id: str,
+    jurisdiction: str,
+    status_label: str,
+    held_deposit: float,
+    unpaid_rent_deduction: float,
+    utility_dues_deduction: float,
+    maintenance_deduction: float,
+    maintenance_items: list[dict[str, Any]],
+    other_deductions: list[dict[str, Any]],
+    total_deductions: float,
+    net_refundable: float,
+    shortfall_amount: float,
+    landlord: dict[str, Any],
+    tenant: dict[str, Any],
+    prop: dict[str, Any],
+) -> bytes:
+    """Generate a formal Security Deposit Settlement Statement PDF with itemized accounting."""
+    styles = _build_styles()
+    law = _law_meta(jurisdiction)
+    title = "Security Deposit Settlement Statement"
+    prop_location = ", ".join(
+        p for p in [prop.get("street_address"), prop.get("area_name"), prop.get("city_name")] if p
+    )
+
+    story: list[Any] = [
+        Paragraph("RENTILLECT — MOVE-OUT SECURITY SETTLEMENT STATEMENT", styles["brand"]),
+        Paragraph(title, styles["title"]),
+        Paragraph(
+            f"Statement Ref: {escape(settlement_id[:8].upper())}  |  Lease Ref: {escape(lease_id[:8].upper())}  |  "
+            f"Status: {escape(status_label.title())}  |  Date: {_format_date(date.today())}",
+            styles["subtitle"],
+        ),
+        HRFlowable(width="100%", thickness=1, color=CHINAR_FOREST, spaceAfter=8),
+        _kv_table(
+            [
+                ("Premises", f"{_safe(prop.get('title'))}, {_safe(prop_location)}"),
+                ("Governing Statute", escape(law["statute"])),
+                ("Landlord", f"{_safe(landlord.get('full_name'))} — CNIC {_safe(landlord.get('cnic'))}"),
+                ("Tenant", f"{_safe(tenant.get('full_name'))} — CNIC {_safe(tenant.get('cnic'))}"),
+            ],
+            styles,
+        ),
+        Paragraph("1. Deposit Reconciliation Ledger", styles["section"]),
+    ]
+
+    ledger_rows: list[list[Any]] = [
+        [
+            Paragraph("<b>Line Item</b>", styles["small"]),
+            Paragraph("<b>Category</b>", styles["small"]),
+            Paragraph("<b>Amount (PKR)</b>", styles["small"]),
+        ],
+        [
+            Paragraph("Refundable Security Deposit Held", styles["body"]),
+            Paragraph("Credit", styles["small"]),
+            Paragraph(f"<b>{_format_pkr(held_deposit)}</b>", styles["body"]),
+        ],
+        [
+            Paragraph("Less: Unpaid / Overdue Rent", styles["body"]),
+            Paragraph("Rent Ledger", styles["small"]),
+            Paragraph(f"- {_format_pkr(unpaid_rent_deduction)}", styles["body"]),
+        ],
+        [
+            Paragraph("Less: Pending Utility Dues (Move-Out Handover)", styles["body"]),
+            Paragraph("Utility Handover", styles["small"]),
+            Paragraph(f"- {_format_pkr(utility_dues_deduction)}", styles["body"]),
+        ],
+        [
+            Paragraph("Less: Tenant-Liable Completed Repairs", styles["body"]),
+            Paragraph("Maintenance", styles["small"]),
+            Paragraph(f"- {_format_pkr(maintenance_deduction)}", styles["body"]),
+        ],
+    ]
+
+    for item in other_deductions:
+        ledger_rows.append(
+            [
+                Paragraph(f"Less: {_safe(item.get('reason'), 'Other deduction')}", styles["body"]),
+                Paragraph("Itemized", styles["small"]),
+                Paragraph(f"- {_format_pkr(item.get('amount', 0))}", styles["body"]),
+            ]
+        )
+
+    ledger_rows.extend(
+        [
+            [
+                Paragraph("<b>Total Verified Deductions</b>", styles["body"]),
+                Paragraph("Subtotal", styles["small"]),
+                Paragraph(f"<b>{_format_pkr(total_deductions)}</b>", styles["body"]),
+            ],
+            [
+                Paragraph("<b>NET REFUNDABLE TO TENANT</b>", styles["body"]),
+                Paragraph("Final Payout", styles["small"]),
+                Paragraph(f"<b>{_format_pkr(net_refundable)}</b>", styles["body"]),
+            ],
+        ]
+    )
+
+    ledger_table = Table(ledger_rows, colWidths=[96 * mm, 36 * mm, 42 * mm])
+    ledger_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), LIMESTONE_BG),
+                ("BACKGROUND", (0, -1), (-1, -1), LIMESTONE_BG),
+                ("GRID", (0, 0), (-1, -1), 0.4, BORDER_MIST),
+                ("LINEABOVE", (0, -1), (-1, -1), 1.2, CHINAR_FOREST),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
+    story.append(ledger_table)
+
+    if shortfall_amount > 0:
+        story.append(Spacer(1, 6))
+        story.append(
+            Paragraph(
+                f"Notice: Total verified deductions ({_format_pkr(total_deductions)}) exceed the held security deposit "
+                f"({_format_pkr(held_deposit)}). Net refundable payout is clamped at PKR 0, leaving an uncovered "
+                f"balance of {_format_pkr(shortfall_amount)} subject to mutual settlement.",
+                styles["amber"],
+            )
+        )
+
+    if maintenance_items:
+        story.append(Paragraph("2. Synced Tenant-Liable Maintenance Breakdown", styles["section"]))
+        m_rows: list[list[Any]] = [
+            [
+                Paragraph("<b>Ticket Ref</b>", styles["small"]),
+                Paragraph("<b>Repair Description</b>", styles["small"]),
+                Paragraph("<b>Actual Cost</b>", styles["small"]),
+            ]
+        ]
+        for mt in maintenance_items:
+            tid = str(mt.get("ticket_id", ""))[:8].upper()
+            m_rows.append(
+                [
+                    Paragraph(escape(tid), styles["small"]),
+                    Paragraph(_safe(mt.get("description")), styles["body"]),
+                    Paragraph(_format_pkr(mt.get("actual_cost", 0)), styles["body"]),
+                ]
+            )
+        m_table = Table(m_rows, colWidths=[28 * mm, 108 * mm, 38 * mm])
+        m_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), LIMESTONE_BG),
+                    ("GRID", (0, 0), (-1, -1), 0.4, BORDER_MIST),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
+        story.append(m_table)
+
+    story.append(Spacer(1, 10))
+    story.append(
+        Paragraph(
+            "Both parties may review and confirm this statement in Rentillect. Any unresolved disagreement regarding "
+            "deductions may be escalated directly to Platform Mediation with this statement attached.",
+            styles["small"],
+        )
+    )
+    return _render_pdf(story, title)
+
+
+# ---------------------------------------------------------------------------
+# Template 7: Chronological Tenancy & Dispute Evidence Dossier PDF (Phase 7 / M9)
+# ---------------------------------------------------------------------------
+def generate_dispute_evidence_pdf(
+    *,
+    room_id: str,
+    lease: dict[str, Any] | None,
+    jurisdiction: str,
+    landlord: dict[str, Any],
+    tenant: dict[str, Any],
+    prop: dict[str, Any],
+    compliance_steps: list[dict[str, Any]],
+    rent_payments: list[dict[str, Any]],
+    maintenance_tickets: list[dict[str, Any]],
+    chat_messages: list[dict[str, Any]],
+    compiled_at: str,
+) -> bytes:
+    """Compile an authoritative Chronological Tenancy & Dispute Evidence PDF.
+
+    Combines Lease summary, Jurisdiction Compliance Checklist status, Rent Payment
+    ledger, Maintenance ticket history, and Timestamped Chat archive into one
+    tamper-evident mediation dossier for Rentillect Admin or Rent Controller review.
+    """
+    styles = _build_styles()
+    law = _law_meta(jurisdiction)
+    title = "Chronological Tenancy & Dispute Evidence Dossier"
+    prop_location = ", ".join(
+        p for p in [prop.get("street_address"), prop.get("area_name"), prop.get("city_name")] if p
+    )
+    lease_ref = str(lease["id"])[:8].upper() if lease and lease.get("id") else "PRE-LEASE"
+
+    story: list[Any] = [
+        Paragraph("RENTILLECT — CHRONOLOGICAL TENANCY & DISPUTE EVIDENCE DOSSIER", styles["brand"]),
+        Paragraph(title, styles["title"]),
+        Paragraph(
+            f"Room Ref: {escape(room_id[:8].upper())}  |  Lease Ref: {escape(lease_ref)}  |  "
+            f"Compiled: {_format_date(compiled_at)}  |  Governing Statute: {escape(law['statute'])}",
+            styles["subtitle"],
+        ),
+        HRFlowable(width="100%", thickness=1, color=CHINAR_FOREST, spaceAfter=8),
+    ]
+
+    # 1. Lease Summary & Contracting Parties
+    story.append(Paragraph("1. Tenancy & Contracting Parties Summary", styles["section"]))
+    summary_rows: list[tuple[str, str]] = [
+        ("Premises", f"{_safe(prop.get('title'))} — {_safe(prop_location)}"),
+        ("Legal Jurisdiction", f"{escape(jurisdiction.upper())} ({escape(law['statute'])})"),
+        (
+            "Landlord",
+            f"{_safe(landlord.get('full_name'))} | CNIC: {_safe(landlord.get('cnic'))} | Phone: {_safe(landlord.get('phone'))}",
+        ),
+        (
+            "Tenant",
+            f"{_safe(tenant.get('full_name'))} | CNIC: {_safe(tenant.get('cnic'))} | Phone: {_safe(tenant.get('phone'))}",
+        ),
+    ]
+    if lease:
+        summary_rows.extend(
+            [
+                ("Lease Status & Term", f"{_safe(str(lease.get('status', '')).title())} ({_format_date(lease.get('start_date'))} to {_format_date(lease.get('end_date'))})"),
+                (
+                    "Monthly Rent / Security",
+                    f"{_format_pkr(lease.get('monthly_rent'))} / mo  |  Held Deposit: {_format_pkr(lease.get('security_deposit'))}",
+                ),
+            ]
+        )
+    else:
+        summary_rows.append(("Lease Status", "No executed lease linked yet (Pre-lease inquiry thread)"))
+    story.append(_kv_table(summary_rows, styles))
+
+    # 2. Compliance Checklist Status
+    story.append(Paragraph("2. Statutory Compliance Checklist Status", styles["section"]))
+    if compliance_steps:
+        comp_rows: list[list[Any]] = [
+            [
+                Paragraph("<b>Statutory Step</b>", styles["small"]),
+                Paragraph("<b>Legal Reference</b>", styles["small"]),
+                Paragraph("<b>Status</b>", styles["small"]),
+            ]
+        ]
+        for step in compliance_steps:
+            done_text = (
+                f"Completed ({_format_date(step.get('completed_at'))})"
+                if step.get("is_completed")
+                else "Pending"
+            )
+            comp_rows.append(
+                [
+                    Paragraph(_safe(step.get("title")), styles["body"]),
+                    Paragraph(_safe(step.get("legal_reference"), "Statutory requirement"), styles["small"]),
+                    Paragraph(escape(done_text), styles["small"]),
+                ]
+            )
+        comp_table = Table(comp_rows, colWidths=[66 * mm, 72 * mm, 36 * mm])
+        comp_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), LIMESTONE_BG),
+                    ("GRID", (0, 0), (-1, -1), 0.4, BORDER_MIST),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 5),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
+        story.append(comp_table)
+    else:
+        story.append(Paragraph("No statutory compliance checklist records are linked to this thread.", styles["small"]))
+
+    # 3. Rent Payment Ledger
+    story.append(Paragraph("3. Rent Payment Ledger", styles["section"]))
+    if rent_payments:
+        pay_rows: list[list[Any]] = [
+            [
+                Paragraph("<b>Period</b>", styles["small"]),
+                Paragraph("<b>Amount</b>", styles["small"]),
+                Paragraph("<b>Channel / Ref</b>", styles["small"]),
+                Paragraph("<b>Status</b>", styles["small"]),
+            ]
+        ]
+        for p in rent_payments:
+            period_str = f"{int(p.get('period_month') or 1):02d}/{p.get('period_year')}"
+            channel = PAYMENT_METHOD_LABELS.get(str(p.get("payment_method") or ""), "—")
+            ref = str(p.get("transaction_ref") or "—")
+            pay_rows.append(
+                [
+                    Paragraph(escape(period_str), styles["small"]),
+                    Paragraph(_format_pkr(p.get("amount")), styles["body"]),
+                    Paragraph(f"{escape(channel)} ({escape(ref)})", styles["small"]),
+                    Paragraph(escape(str(p.get("status", "unpaid")).replace("_", " ").title()), styles["small"]),
+                ]
+            )
+        pay_table = Table(pay_rows, colWidths=[26 * mm, 36 * mm, 74 * mm, 38 * mm])
+        pay_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), LIMESTONE_BG),
+                    ("GRID", (0, 0), (-1, -1), 0.4, BORDER_MIST),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 5),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
+        story.append(pay_table)
+    else:
+        story.append(Paragraph("No scheduled monthly rent ledger entries recorded yet.", styles["small"]))
+
+    # 4. Maintenance & Repair Log
+    story.append(Paragraph("4. Maintenance & Repair Ticket Log", styles["section"]))
+    if maintenance_tickets:
+        mt_rows: list[list[Any]] = [
+            [
+                Paragraph("<b>Category / Liability</b>", styles["small"]),
+                Paragraph("<b>Complaint & Reasoning</b>", styles["small"]),
+                Paragraph("<b>Status / Cost</b>", styles["small"]),
+            ]
+        ]
+        for t in maintenance_tickets:
+            cat = str(t.get("category") or "general").replace("_", " ").title()
+            resp = str(t.get("responsibility") or "pending").title()
+            cost_str = (
+                _format_pkr(t.get("actual_cost"))
+                if t.get("actual_cost") is not None
+                else "Pending"
+            )
+            deduct_note = " (Deduct from security)" if t.get("deduct_from_security") else ""
+            mt_rows.append(
+                [
+                    Paragraph(f"<b>{escape(cat)}</b><br/>{escape(resp)} liable", styles["small"]),
+                    Paragraph(_safe(t.get("description")), styles["body"]),
+                    Paragraph(
+                        f"{escape(str(t.get('status', '')).replace('_', ' ').title())}<br/>{escape(cost_str)}{escape(deduct_note)}",
+                        styles["small"],
+                    ),
+                ]
+            )
+        mt_table = Table(mt_rows, colWidths=[40 * mm, 92 * mm, 42 * mm])
+        mt_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), LIMESTONE_BG),
+                    ("GRID", (0, 0), (-1, -1), 0.4, BORDER_MIST),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 5),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
+        story.append(mt_table)
+    else:
+        story.append(Paragraph("No maintenance tickets recorded for this tenancy.", styles["small"]))
+
+    # 5. Timestamped Chat Archive
+    story.append(Paragraph("5. Timestamped Communication & Event Log", styles["section"]))
+    if chat_messages:
+        msg_rows: list[list[Any]] = [
+            [
+                Paragraph("<b>Timestamp (UTC)</b>", styles["small"]),
+                Paragraph("<b>Sender & Type</b>", styles["small"]),
+                Paragraph("<b>Message / Structured Event</b>", styles["small"]),
+            ]
+        ]
+        for m in chat_messages[-150:]:
+            ts = str(m.get("created_at") or "")[:19].replace("T", " ")
+            sender_name = str(m.get("sender_name") or "Participant")
+            m_type = str(m.get("message_type") or "text").replace("_", " ").title()
+            body = str(m.get("content") or "")
+            if m.get("attachment_tag"):
+                body = f"{body} [Attachment: {m['attachment_tag']}]".strip()
+            msg_rows.append(
+                [
+                    Paragraph(escape(ts or "—"), styles["small"]),
+                    Paragraph(f"<b>{escape(sender_name)}</b><br/>{escape(m_type)}", styles["small"]),
+                    Paragraph(_safe(body, "(Attachment only)"), styles["body"]),
+                ]
+            )
+        msg_table = Table(msg_rows, colWidths=[34 * mm, 40 * mm, 100 * mm])
+        msg_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), LIMESTONE_BG),
+                    ("GRID", (0, 0), (-1, -1), 0.4, BORDER_MIST),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 5),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
+        story.append(msg_table)
+    else:
+        story.append(Paragraph("No chat messages recorded in this room.", styles["small"]))
+
+    story.append(Spacer(1, 10))
+    story.append(
+        Paragraph(
+            "Certification: This chronological dossier was compiled directly from Rentillect's verified tenancy records "
+            "for dispute mediation or Rent Controller submission under the Electronic Transactions Ordinance, 2002.",
+            styles["small"],
+        )
+    )
+    return _render_pdf(story, title)

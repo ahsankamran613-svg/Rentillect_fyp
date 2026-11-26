@@ -37,6 +37,7 @@ from app.services.lease_service import (
     compute_duration_months,
     compute_lease_end_date,
     generate_rent_schedule,
+    should_queue_ai_background,
 )
 from app.services.pdf_generator import (
     generate_lease_draft_pdf,
@@ -538,6 +539,7 @@ def phase4_env(monkeypatch: pytest.MonkeyPatch) -> tuple[TestClient, FakeSupabas
 
     monkeypatch.setattr("app.config.get_settings", lambda: test_settings)
     monkeypatch.setattr("app.dependencies.get_settings", lambda: test_settings)
+    monkeypatch.setattr("app.services.lease_service.get_settings", lambda: test_settings)
     monkeypatch.setattr("app.dependencies.get_supabase_admin", lambda: fake_db)
     monkeypatch.setattr("app.routers.leases.get_supabase_admin", lambda: fake_db)
     monkeypatch.setattr("app.routers.compliance.get_supabase_admin", lambda: fake_db)
@@ -861,3 +863,83 @@ def test_twelve_month_lease_seeds_sub_registrar_warning_and_12_rent_rows(
     assert signed_res.status_code == 200
     assert signed_res.json()["rent_payments_generated"] == 12
     assert len(db.tables["rent_payments"]) == 12
+
+
+# ---------------------------------------------------------------------------
+# 6. Phase 8A Parameterized Tests: Serverless-Safe Signed Lease AI Ingestion
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize(
+    ("env_name", "defer_ai", "expected_queued"),
+    [
+        ("development", False, True),
+        ("test", False, True),
+        ("production", False, False),
+        ("PRODUCTION", False, False),
+        ("development", True, False),
+        ("test", True, False),
+        ("production", True, False),
+    ],
+)
+def test_should_queue_ai_background_matrix(
+    env_name: str,
+    defer_ai: bool,
+    expected_queued: bool,
+) -> None:
+    """Production and explicit defer_ai skip post-response BackgroundTasks."""
+    assert should_queue_ai_background(env=env_name, defer_ai=defer_ai) is expected_queued
+
+
+@pytest.mark.parametrize(
+    ("env_name", "query_string", "expected_queued"),
+    [
+        ("production", "", False),
+        ("development", "?defer_ai=true", False),
+        ("development", "", True),
+    ],
+)
+def test_upload_signed_lease_serverless_ai_flag(
+    phase4_env: tuple[TestClient, FakeSupabase, dict[str, str]],
+    monkeypatch: pytest.MonkeyPatch,
+    env_name: str,
+    query_string: str,
+    expected_queued: bool,
+) -> None:
+    """Signed upload atomically activates lease and only queues BackgroundTasks when safe."""
+    client, db, ids = phase4_env
+    landlord_hdr = {"Authorization": f"Bearer {_make_token(ids['landlord_id'])}"}
+
+    override_settings = Settings(
+        env=env_name,
+        supabase_url="https://test.supabase.co",
+        supabase_service_role_key="service-role-test",
+        supabase_jwt_secret=TEST_JWT_SECRET,
+    )
+    monkeypatch.setattr("app.services.lease_service.get_settings", lambda: override_settings)
+
+    hook_calls: list[str] = []
+    monkeypatch.setattr(
+        "app.services.lease_service.trigger_lease_ai_ingestion_hook",
+        lambda lease_id: hook_calls.append(lease_id),
+    )
+
+    create_res = client.post(
+        "/api/v1/leases",
+        headers=landlord_hdr,
+        json={"application_id": ids["app_id"], "duration_months": 3, "start_date": "2026-04-01"},
+    )
+    assert create_res.status_code == 201
+    lease_id = create_res.json()["id"]
+
+    signed_res = client.post(
+        f"/api/v1/leases/{lease_id}/upload-signed{query_string}",
+        headers=landlord_hdr,
+        files={"file": ("signed_3m.pdf", b"%PDF-1.4 serverless test", "application/pdf")},
+    )
+    assert signed_res.status_code == 200, signed_res.text
+    body = signed_res.json()
+    assert body["lease"]["status"] == "active"
+    assert body["rent_payments_generated"] == 3
+    assert body["ai_ingestion_queued"] is expected_queued
+    assert len(hook_calls) == (1 if expected_queued else 0)
+    prop_row = next(p for p in db.tables["properties"] if p["id"] == ids["property_id"])
+    assert prop_row["status"] == "occupied"

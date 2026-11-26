@@ -7,24 +7,48 @@
  */
 
 import type {
+  AdminLawPayload,
+  AdminLawProvision,
+  AdminOverviewStats,
+  AdminProperty,
+  AdminUser,
+  AdminVendor,
+  AdminVendorPayload,
   ApplicationCreatePayload,
   ApplicationStatusUpdatePayload,
   Area,
+  AttachmentTag,
+  ChatMessage,
+  ChatMessagesResponse,
+  ChatRoom,
+  ChatSearchResponse,
   City,
   ComplianceStep,
   ClauseSearchResponse,
+  Dispute,
+  DisputeCreatePayload,
+  EvidenceExportResponse,
   GrantRoleResponse,
+  HandoverType,
   LeaseAIStateResponse,
   LeaseAuditResponse,
   LeaseCreatePayload,
   LeaseDetail,
+  LeaseHandoversResponse,
   LeaseIngestResponse,
+  LeasePaymentsResponse,
   LeaseQAMessage,
   LeaseQAResponse,
+  LeaseRenewPayload,
   LeaseSummary,
   LeaseSummaryResponse,
+  MaintenanceCategory,
+  MaintenanceTicket,
   NoticeGeneratePayload,
   NoticeGenerateResponse,
+  OtherDeductionItem,
+  PaymentMethod,
+  PaymentVerifyResponse,
   Profile,
   ProfileMeResponse,
   ProfileUpdatePayload,
@@ -35,14 +59,26 @@ import type {
   PropertyPayload,
   PropertySearchFilters,
   PropertySummary,
+  RentPayment,
+  SecuritySettlement,
+  SettlementPreview,
   SignedLeaseUploadResponse,
   TenancyApplication,
   TenantVerification,
+  TicketDecisionPayload,
+  UtilityHandover,
   VaultDocCategory,
   VaultDocument,
+  Vendor,
   VerificationDocType,
   VerificationOverridePayload,
 } from "@/types";
+import {
+  assertUploadPayloadSize,
+  compressImageForUpload,
+  prepareFilesForUpload,
+  prepareSingleFileForUpload,
+} from "@/lib/fileUpload";
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
@@ -362,9 +398,10 @@ export async function uploadVerificationDocument(
   documentType: VerificationDocType,
   file: File
 ): Promise<TenantVerification> {
+  const preparedFile = await prepareSingleFileForUpload(file);
   const form = new FormData();
   form.append("document_type", documentType);
-  form.append("file", file);
+  form.append("file", preparedFile);
 
   return apiRequest<TenantVerification>(
     `/applications/${encodeURIComponent(applicationId)}/verifications`,
@@ -442,12 +479,15 @@ export async function fetchLeaseDetail(
 export async function uploadSignedLease(
   token: string,
   leaseId: string,
-  file: File
+  file: File,
+  deferAi = true
 ): Promise<SignedLeaseUploadResponse> {
+  assertUploadPayloadSize([file]);
   const form = new FormData();
   form.append("file", file);
+  const qs = deferAi ? "?defer_ai=true" : "";
   return apiRequest<SignedLeaseUploadResponse>(
-    `/leases/${encodeURIComponent(leaseId)}/upload-signed`,
+    `/leases/${encodeURIComponent(leaseId)}/upload-signed${qs}`,
     {
       method: "POST",
       token,
@@ -477,9 +517,10 @@ export async function updateComplianceStep(
   options: { is_completed: boolean; file?: File | null; proof_document_id?: string | null }
 ): Promise<ComplianceStep> {
   if (options.file) {
+    const preparedFile = await prepareSingleFileForUpload(options.file);
     const form = new FormData();
     form.append("is_completed", String(options.is_completed));
-    form.append("file", options.file);
+    form.append("file", preparedFile);
     return apiRequest<ComplianceStep>(
       `/compliance/${encodeURIComponent(stepId)}`,
       {
@@ -522,10 +563,11 @@ export async function uploadLeaseVaultDocument(
   title: string,
   file: File
 ): Promise<VaultDocument> {
+  const preparedFile = await prepareSingleFileForUpload(file);
   const form = new FormData();
   form.append("category", category);
   form.append("title", title);
-  form.append("file", file);
+  form.append("file", preparedFile);
   return apiRequest<VaultDocument>(
     `/leases/${encodeURIComponent(leaseId)}/vault`,
     {
@@ -651,6 +693,529 @@ export async function runLeaseAIAudit(
       token,
     }
   );
+}
+
+// ---------------------------------------------------------------------------
+// Phase 6: Rent Ledger, Handovers, Security Settlement & Maintenance (M7 & M8)
+// ---------------------------------------------------------------------------
+export async function fetchLeasePayments(
+  token: string,
+  leaseId: string
+): Promise<LeasePaymentsResponse> {
+  return apiRequest<LeasePaymentsResponse>(
+    `/leases/${encodeURIComponent(leaseId)}/payments`,
+    { method: "GET", token }
+  );
+}
+
+export async function submitRentPaymentProof(
+  token: string,
+  paymentId: string,
+  payload: {
+    payment_method: PaymentMethod;
+    transaction_ref?: string;
+    notes?: string;
+    file: File;
+  }
+): Promise<RentPayment> {
+  const preparedFile = await prepareSingleFileForUpload(payload.file);
+  const formData = new FormData();
+  formData.append("payment_method", payload.payment_method);
+  if (payload.transaction_ref) {
+    formData.append("transaction_ref", payload.transaction_ref);
+  }
+  if (payload.notes) {
+    formData.append("notes", payload.notes);
+  }
+  formData.append("file", preparedFile);
+
+  return apiRequest<RentPayment>(
+    `/payments/${encodeURIComponent(paymentId)}/submit-proof`,
+    { method: "POST", token, body: formData }
+  );
+}
+
+export async function verifyRentPayment(
+  token: string,
+  paymentId: string,
+  payload: { action: "approve" | "reject"; notes?: string }
+): Promise<PaymentVerifyResponse> {
+  return apiRequest<PaymentVerifyResponse>(
+    `/payments/${encodeURIComponent(paymentId)}/verify`,
+    { method: "POST", token, body: JSON.stringify(payload) }
+  );
+}
+
+export async function fetchLeaseHandovers(
+  token: string,
+  leaseId: string
+): Promise<LeaseHandoversResponse> {
+  return apiRequest<LeaseHandoversResponse>(
+    `/leases/${encodeURIComponent(leaseId)}/handovers`,
+    { method: "GET", token }
+  );
+}
+
+export async function recordLeaseHandover(
+  token: string,
+  leaseId: string,
+  payload: {
+    handover_type: HandoverType;
+    electricity_meter_reading?: number | null;
+    gas_meter_reading?: number | null;
+    pending_utility_dues?: number;
+    property_condition_notes?: string;
+    electricity_photo?: File | null;
+    gas_photo?: File | null;
+  }
+): Promise<UtilityHandover> {
+  const formData = new FormData();
+  formData.append("handover_type", payload.handover_type);
+  if (
+    payload.electricity_meter_reading !== undefined &&
+    payload.electricity_meter_reading !== null
+  ) {
+    formData.append(
+      "electricity_meter_reading",
+      String(payload.electricity_meter_reading)
+    );
+  }
+  if (
+    payload.gas_meter_reading !== undefined &&
+    payload.gas_meter_reading !== null
+  ) {
+    formData.append("gas_meter_reading", String(payload.gas_meter_reading));
+  }
+  formData.append(
+    "pending_utility_dues",
+    String(payload.pending_utility_dues ?? 0)
+  );
+  if (payload.property_condition_notes) {
+    formData.append("property_condition_notes", payload.property_condition_notes);
+  }
+  const [preparedElecPhoto, preparedGasPhoto] = await Promise.all([
+    payload.electricity_photo
+      ? compressImageForUpload(payload.electricity_photo)
+      : Promise.resolve(null),
+    payload.gas_photo
+      ? compressImageForUpload(payload.gas_photo)
+      : Promise.resolve(null),
+  ]);
+  assertUploadPayloadSize([preparedElecPhoto, preparedGasPhoto]);
+
+  if (preparedElecPhoto) {
+    formData.append("electricity_photo", preparedElecPhoto);
+  }
+  if (preparedGasPhoto) {
+    formData.append("gas_photo", preparedGasPhoto);
+  }
+
+  return apiRequest<UtilityHandover>(
+    `/leases/${encodeURIComponent(leaseId)}/handovers`,
+    { method: "POST", token, body: formData }
+  );
+}
+
+export async function confirmLeaseHandover(
+  token: string,
+  handoverId: string
+): Promise<UtilityHandover> {
+  return apiRequest<UtilityHandover>(
+    `/handovers/${encodeURIComponent(handoverId)}/confirm`,
+    { method: "PATCH", token }
+  );
+}
+
+export async function renewLeaseAgreement(
+  token: string,
+  leaseId: string,
+  payload: LeaseRenewPayload
+): Promise<LeaseDetail> {
+  return apiRequest<LeaseDetail>(
+    `/leases/${encodeURIComponent(leaseId)}/renew`,
+    { method: "POST", token, body: JSON.stringify(payload) }
+  );
+}
+
+export async function fetchSecuritySettlement(
+  token: string,
+  leaseId: string
+): Promise<SettlementPreview> {
+  return apiRequest<SettlementPreview>(
+    `/leases/${encodeURIComponent(leaseId)}/settlement`,
+    { method: "GET", token }
+  );
+}
+
+export async function proposeSecuritySettlement(
+  token: string,
+  leaseId: string,
+  payload: {
+    other_deductions: OtherDeductionItem[];
+    status: "draft" | "proposed";
+  }
+): Promise<SecuritySettlement> {
+  return apiRequest<SecuritySettlement>(
+    `/leases/${encodeURIComponent(leaseId)}/settlement`,
+    { method: "POST", token, body: JSON.stringify(payload) }
+  );
+}
+
+export async function respondSecuritySettlement(
+  token: string,
+  settlementId: string,
+  payload: { action: "accept" | "escalate" | "settle"; reason?: string }
+): Promise<SecuritySettlement> {
+  return apiRequest<SecuritySettlement>(
+    `/settlements/${encodeURIComponent(settlementId)}/respond`,
+    { method: "PATCH", token, body: JSON.stringify(payload) }
+  );
+}
+
+export async function fetchLeaseTickets(
+  token: string,
+  leaseId: string
+): Promise<MaintenanceTicket[]> {
+  return apiRequest<MaintenanceTicket[]>(
+    `/leases/${encodeURIComponent(leaseId)}/tickets`,
+    { method: "GET", token }
+  );
+}
+
+export async function createLeaseTicket(
+  token: string,
+  leaseId: string,
+  payload: { description: string; photos?: File[] }
+): Promise<MaintenanceTicket> {
+  const preparedPhotos = await prepareFilesForUpload(payload.photos ?? []);
+  const formData = new FormData();
+  formData.append("description", payload.description);
+  for (const photo of preparedPhotos) {
+    formData.append("photos", photo);
+  }
+  return apiRequest<MaintenanceTicket>(
+    `/leases/${encodeURIComponent(leaseId)}/tickets`,
+    { method: "POST", token, body: formData }
+  );
+}
+
+export async function fetchLeaseCityVendors(
+  token: string,
+  leaseId: string,
+  specialty?: MaintenanceCategory
+): Promise<Vendor[]> {
+  const qs = specialty ? `?specialty=${encodeURIComponent(specialty)}` : "";
+  return apiRequest<Vendor[]>(
+    `/leases/${encodeURIComponent(leaseId)}/vendors${qs}`,
+    { method: "GET", token }
+  );
+}
+
+export async function decideMaintenanceTicket(
+  token: string,
+  ticketId: string,
+  payload: TicketDecisionPayload
+): Promise<MaintenanceTicket> {
+  return apiRequest<MaintenanceTicket>(
+    `/tickets/${encodeURIComponent(ticketId)}/decision`,
+    { method: "PATCH", token, body: JSON.stringify(payload) }
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Phase 7: Context-Aware Chat, Evidence Export, Disputes & Admin (M9 + Admin)
+// ---------------------------------------------------------------------------
+export async function fetchChatRooms(token: string): Promise<ChatRoom[]> {
+  return apiRequest<ChatRoom[]>("/chat/rooms", { method: "GET", token });
+}
+
+export async function createOrGetChatRoom(
+  token: string,
+  payload: {
+    property_id: string;
+    landlord_id?: string | null;
+    tenant_id?: string | null;
+    lease_id?: string | null;
+  }
+): Promise<ChatRoom> {
+  return apiRequest<ChatRoom>("/chat/rooms", {
+    method: "POST",
+    token,
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchChatMessages(
+  token: string,
+  roomId: string,
+  limit = 100
+): Promise<ChatMessagesResponse> {
+  return apiRequest<ChatMessagesResponse>(
+    `/chat/rooms/${encodeURIComponent(roomId)}/messages?limit=${limit}`,
+    { method: "GET", token }
+  );
+}
+
+export async function sendChatMessage(
+  token: string,
+  roomId: string,
+  payload: {
+    content?: string;
+    attachment_tag?: AttachmentTag;
+    file?: File | null;
+  }
+): Promise<ChatMessage> {
+  if (payload.file) {
+    const preparedFile = await prepareSingleFileForUpload(payload.file);
+    const formData = new FormData();
+    if (payload.content) {
+      formData.append("content", payload.content);
+    }
+    if (payload.attachment_tag) {
+      formData.append("attachment_tag", payload.attachment_tag);
+    }
+    formData.append("file", preparedFile);
+    return apiRequest<ChatMessage>(
+      `/chat/rooms/${encodeURIComponent(roomId)}/messages`,
+      { method: "POST", token, body: formData }
+    );
+  }
+  return apiRequest<ChatMessage>(
+    `/chat/rooms/${encodeURIComponent(roomId)}/messages`,
+    {
+      method: "POST",
+      token,
+      body: JSON.stringify({ content: payload.content ?? "" }),
+    }
+  );
+}
+
+export async function searchChatMessages(
+  token: string,
+  roomId: string,
+  query: string
+): Promise<ChatSearchResponse> {
+  return apiRequest<ChatSearchResponse>(
+    `/chat/rooms/${encodeURIComponent(roomId)}/search?q=${encodeURIComponent(query)}`,
+    { method: "GET", token }
+  );
+}
+
+export async function exportChatEvidencePdf(
+  token: string,
+  roomId: string
+): Promise<EvidenceExportResponse> {
+  return apiRequest<EvidenceExportResponse>(
+    `/chat/rooms/${encodeURIComponent(roomId)}/export-evidence`,
+    { method: "POST", token }
+  );
+}
+
+export async function createDispute(
+  token: string,
+  payload: DisputeCreatePayload
+): Promise<Dispute> {
+  return apiRequest<Dispute>("/disputes", {
+    method: "POST",
+    token,
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchMyDisputes(token: string): Promise<Dispute[]> {
+  return apiRequest<Dispute[]>("/disputes/mine", { method: "GET", token });
+}
+
+export async function fetchAdminOverview(
+  token: string
+): Promise<AdminOverviewStats> {
+  return apiRequest<AdminOverviewStats>("/admin/overview", {
+    method: "GET",
+    token,
+  });
+}
+
+export async function fetchAdminDisputes(
+  token: string,
+  statusFilter?: string
+): Promise<Dispute[]> {
+  const qs =
+    statusFilter && statusFilter !== "all"
+      ? `?status=${encodeURIComponent(statusFilter)}`
+      : "";
+  return apiRequest<Dispute[]>(`/admin/disputes${qs}`, {
+    method: "GET",
+    token,
+  });
+}
+
+export async function updateAdminDispute(
+  token: string,
+  disputeId: string,
+  payload: {
+    status: "under_mediation" | "resolved" | "dismissed";
+    resolution_notes?: string;
+  }
+): Promise<Dispute> {
+  return apiRequest<Dispute>(
+    `/admin/disputes/${encodeURIComponent(disputeId)}`,
+    { method: "PATCH", token, body: JSON.stringify(payload) }
+  );
+}
+
+export async function fetchAdminUsers(
+  token: string,
+  params?: { search?: string; account_status?: string }
+): Promise<AdminUser[]> {
+  const sp = new URLSearchParams();
+  if (params?.search) sp.set("search", params.search);
+  if (params?.account_status && params.account_status !== "all") {
+    sp.set("account_status", params.account_status);
+  }
+  const qs = sp.toString();
+  return apiRequest<AdminUser[]>(`/admin/users${qs ? `?${qs}` : ""}`, {
+    method: "GET",
+    token,
+  });
+}
+
+export async function updateAdminUserStatus(
+  token: string,
+  userId: string,
+  payload: {
+    account_status: "active" | "suspended";
+    suspension_reason?: string;
+  }
+): Promise<AdminUser> {
+  return apiRequest<AdminUser>(
+    `/admin/users/${encodeURIComponent(userId)}/status`,
+    { method: "PATCH", token, body: JSON.stringify(payload) }
+  );
+}
+
+export async function fetchAdminProperties(
+  token: string,
+  params?: { status?: string; search?: string }
+): Promise<AdminProperty[]> {
+  const sp = new URLSearchParams();
+  if (params?.status && params.status !== "all") sp.set("status", params.status);
+  if (params?.search) sp.set("search", params.search);
+  const qs = sp.toString();
+  return apiRequest<AdminProperty[]>(
+    `/admin/properties${qs ? `?${qs}` : ""}`,
+    { method: "GET", token }
+  );
+}
+
+export async function delistAdminProperty(
+  token: string,
+  propertyId: string,
+  reason?: string
+): Promise<AdminProperty> {
+  return apiRequest<AdminProperty>(
+    `/admin/properties/${encodeURIComponent(propertyId)}/delist`,
+    { method: "PATCH", token, body: JSON.stringify({ reason }) }
+  );
+}
+
+export async function fetchAdminVendors(
+  token: string,
+  params?: { city_id?: number; specialty?: string }
+): Promise<AdminVendor[]> {
+  const sp = new URLSearchParams();
+  if (params?.city_id) sp.set("city_id", String(params.city_id));
+  if (params?.specialty && params.specialty !== "all") {
+    sp.set("specialty", params.specialty);
+  }
+  const qs = sp.toString();
+  return apiRequest<AdminVendor[]>(`/admin/vendors${qs ? `?${qs}` : ""}`, {
+    method: "GET",
+    token,
+  });
+}
+
+export async function createAdminVendor(
+  token: string,
+  payload: AdminVendorPayload
+): Promise<AdminVendor> {
+  return apiRequest<AdminVendor>("/admin/vendors", {
+    method: "POST",
+    token,
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateAdminVendor(
+  token: string,
+  vendorId: string,
+  payload: Partial<AdminVendorPayload>
+): Promise<AdminVendor> {
+  return apiRequest<AdminVendor>(
+    `/admin/vendors/${encodeURIComponent(vendorId)}`,
+    { method: "PATCH", token, body: JSON.stringify(payload) }
+  );
+}
+
+export async function deleteAdminVendor(
+  token: string,
+  vendorId: string
+): Promise<{ deleted: boolean; id: string }> {
+  return apiRequest<{ deleted: boolean; id: string }>(
+    `/admin/vendors/${encodeURIComponent(vendorId)}`,
+    { method: "DELETE", token }
+  );
+}
+
+export async function fetchAdminLaws(
+  token: string,
+  params?: { jurisdiction?: string; category?: string; search?: string }
+): Promise<AdminLawProvision[]> {
+  const sp = new URLSearchParams();
+  if (params?.jurisdiction && params.jurisdiction !== "all") {
+    sp.set("jurisdiction", params.jurisdiction);
+  }
+  if (params?.category && params.category !== "all") {
+    sp.set("category", params.category);
+  }
+  if (params?.search) sp.set("search", params.search);
+  const qs = sp.toString();
+  return apiRequest<AdminLawProvision[]>(`/admin/laws${qs ? `?${qs}` : ""}`, {
+    method: "GET",
+    token,
+  });
+}
+
+export async function createAdminLaw(
+  token: string,
+  payload: AdminLawPayload
+): Promise<AdminLawProvision> {
+  return apiRequest<AdminLawProvision>("/admin/laws", {
+    method: "POST",
+    token,
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateAdminLaw(
+  token: string,
+  lawId: number,
+  payload: Partial<AdminLawPayload>
+): Promise<AdminLawProvision> {
+  return apiRequest<AdminLawProvision>(`/admin/laws/${lawId}`, {
+    method: "PATCH",
+    token,
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteAdminLaw(
+  token: string,
+  lawId: number
+): Promise<{ deleted: boolean; id: number }> {
+  return apiRequest<{ deleted: boolean; id: number }>(`/admin/laws/${lawId}`, {
+    method: "DELETE",
+    token,
+  });
 }
 
 /**

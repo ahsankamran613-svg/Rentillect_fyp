@@ -502,35 +502,111 @@ Test `POST /ai/audit` against **10 labeled ground-truth Pakistani leases** (2 Pu
 
 ---
 
-### Phase 8 — Milestone M8: Free Cloud Deployment, QA & Viva Polish
+### Phase 8 — Milestone M8: All-Vercel Free Cloud Deployment, QA & Viva Polish
 
-#### Free Deployment Checklist
-1. **Modal.com:** `modal deploy modal_ml/app.py` → verify `/embed` and `/rerank` respond with `200 OK` using `X-Modal-Secret`.
-2. **Render (Free Web Service):**
-   - Root directory: `backend`
-   - Build command: `pip install -r requirements.txt`
-   - Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-   - Verify container RAM stays **< 200MB** (well inside Render's 512MB limit).
-3. **Vercel (Free Hobby):**
-   - Root directory: `frontend`, add `NEXT_PUBLIC_*` env vars pointing to Render URL & Supabase.
-   - Add Vercel production URL to Supabase **Auth Redirect URLs** and Render `CORS_ORIGINS`.
-4. **Polish & Demo Personas:**
-   - Clean Landing Page (`/`), loading skeletons, empty states, `error.tsx`/`not-found.tsx`, mobile responsiveness.
-   - Run `003_demo_accounts_and_listings.py` seeding 4 crisp demo accounts (Islamabad Landlord, Rawalpindi Cantt Landlord, Dual-Role Tenant/Landlord, Admin) + 25 realistic listings across all 6 jurisdictions.
+> **Deployment Architecture:** Both **Next.js 15 Frontend** and **FastAPI Backend** deploy to **Vercel Hobby (Fluid Compute — 2 GB RAM, 300s max duration, zero 15-minute sleep delays)** as two isolated Vercel projects from the same GitHub monorepo, alongside **Modal.com** (2-Stage Legal ML), **Supabase** (Postgres + pgvector + Auth + Private Storage + Realtime), and **Cloudinary** (Public Listing Photos).
 
-#### Final 12-Step E2E Viva Acceptance Test
+#### Part 8A — Vercel Serverless Readiness Adjustments (Pre-Deployment Code Changes)
+1. **Split Production vs. Dev Python Dependencies (`backend/`):**
+   - Remove `pytest` and `pytest-asyncio` from `backend/requirements.txt` and move them into a new `backend/requirements-dev.txt` (which includes `-r requirements.txt`) so test packages are never bundled into the Vercel Python function.
+   - Keep production bundle comfortably under Vercel's **500 MB** Python limit (`opencv-python-headless` + `pymupdf` + `numpy` + `reportlab` + `google-genai` ≈ ~330–380 MB).
+2. **Add Vercel Backend Configuration (`backend/vercel.json` & `backend/.vercelignore`):**
+   - Configure Vercel's native FastAPI ASGI entrypoint (`app` exported in `backend/app/main.py`) with Fluid Compute `maxDuration: 300` (5 minutes — ample headroom for Modal cold starts + Gemini Vision OCR / multi-clause Lease Audits) and bundle exclusions:
+     ```json
+     {
+       "$schema": "https://openapi.vercel.sh/vercel.json",
+       "functions": {
+         "app/main.py": {
+           "maxDuration": 300,
+           "excludeFiles": "{tests/**,.venv/**,.pytest_cache/**,**/*.md,requirements-dev.txt}"
+         }
+       }
+     }
+     ```
+   - Add `backend/.vercelignore` excluding `.venv/`, `tests/`, `.pytest_cache/`, `__pycache__/`, `.env`, and `*.pyc`.
+   - *Safety Fallback:* If Linux wheels in Vercel's build log approach 500 MB, set `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` in the Backend Vercel project's Environment Variables (raises Python Fluid Compute bundle cap to **5 GB**).
+3. **Replace Serverless-Unreliable `BackgroundTasks` on Signed Lease Upload:**
+   - **Why:** On Vercel Serverless, post-response in-memory FastAPI `BackgroundTasks` (`lease_service.py` → `trigger_lease_ai_ingestion_hook`) can be frozen/terminated immediately after the HTTP response returns.
+   - **Backend Adjustment (`backend/app/services/lease_service.py` & `backend/app/routers/leases.py`):** Support a query/flag or clean non-blocking behavior where `POST /api/v1/leases/{id}/upload-signed` completes atomic lease activation (uploads signed PDF, activates lease, marks property `occupied`, creates `N` rent schedule rows) without depending on post-response background execution in production (`ENV=production` skips `BackgroundTasks` and returns `ai_ingestion_queued=False` so the client drives ingestion explicitly; local tests remain green).
+   - **Frontend Adjustment (`frontend/src/components/leases/`):** Immediately after `upload-signed` succeeds, automatically invoke `POST /api/v1/leases/{id}/ai/ingest` and display a clear inline *"Indexing lease clauses for Smart Lease AI..."* status banner with a manual **"Retry AI Indexing"** button if Modal/Gemini is still waking up.
+4. **Enforce & Optimize for Vercel Hobby's 4.5 MB Request Body Limit:**
+   - **Why:** Vercel Hobby Functions reject any inbound HTTP request body `> 4.5 MB` with `413 FUNCTION_PAYLOAD_TOO_LARGE` (Vercel's 20 MiB beta requires 4 GB RAM, which is Pro-only).
+   - **Client-Side Upload Guard & Image Compression (`frontend/src/lib/fileUpload.ts`):**
+     - Add `compressImageForUpload(file, { maxDimension: 1600, quality: 0.85 })` using HTML Canvas to compress large phone photos (6–12 MB) down to ~250–600 KB while preserving crispness well above OpenCV's `500×300` resolution & Laplacian blur (`>= 80.0`) thresholds.
+     - Apply compression automatically before uploading CNIC/income proof images, move-in/move-out meter photos, payment proof images, maintenance ticket photos, and chat image attachments.
+     - Enforce a pre-upload payload guard (`MAX_DIRECT_UPLOAD_BYTES = 4 * 1024 * 1024` — `4 MB` total per multipart request, leaving safe multipart boundary headroom below Vercel's 4.5 MB limit) across PDF uploads (signed leases, vault docs, compliance proofs) and multi-photo forms, surfacing a clear validation error before sending.
+   - **Parameterized Tests:** Add `frontend/src/__tests__/fileUpload.test.ts` (`Vitest` + `it.each`) verifying single-file and multi-file size validation boundaries and MIME-type bypass rules (PDFs passed through untouched, images compressed).
+
+#### Part 8B — Step-by-Step Free Cloud Deployment Checklist
+1. **Modal.com (2-Stage Legal ML Microservice):**
+   - Run `modal deploy modal_ml/app.py` and verify via `python modal_ml/verify_deployment.py` that both `/embed` and `/rerank` respond `200 OK` with `X-Modal-Secret`.
+   - Confirm `rental_law_provisions` is fully seeded in Supabase `pgvector` via `database/seeds/004_seed_law_embeddings.py`.
+2. **Vercel Project 1 — FastAPI Backend (`rentillect-api`):**
+   - Import the GitHub repository in Vercel → set **Root Directory** to `backend` → confirm **Fluid Compute** is enabled (default on Vercel Hobby, giving **2 GB RAM / 1 vCPU** and **300s maxDuration**).
+   - Configure **Production Environment Variables** matching [backend/app/config.py](file:///d:/Rentillect_fyp/backend/app/config.py):
+     - `ENV=production`
+     - `CORS_ORIGINS=https://<frontend-domain>.vercel.app` *(update once Project 2 URL is assigned)*
+     - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET`
+     - `GEMINI_API_KEY`, `GEMINI_OCR_API_KEY` *(optional)*, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS`
+     - `MODAL_ML_URL`, `MODAL_API_SECRET`
+     - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+     - *(Optional if bundle approaches 500 MB)* `VERCEL_SUPPORT_LARGE_FUNCTIONS=1`
+   - Deploy and verify `GET https://<backend-domain>.vercel.app/api/v1/health` returns `{"status": "ok", "db": "connected", "cities_count": 6}`.
+3. **Vercel Project 2 — Next.js 15 Frontend (`rentillect-web`):**
+   - Import the same GitHub repository as a second Vercel project → set **Root Directory** to `frontend` → **Framework Preset** = `Next.js`.
+   - Configure **Production Environment Variables**:
+     - `NEXT_PUBLIC_SUPABASE_URL`
+     - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+     - `NEXT_PUBLIC_API_URL=https://<backend-domain>.vercel.app/api/v1`
+     - `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`
+     - `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET=rentillect-listings`
+     - `NEXT_PUBLIC_MAP_STYLE_URL=https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json`
+   - Deploy and confirm the live production URL `https://<frontend-domain>.vercel.app` loads cleanly.
+4. **Cross-Service CORS, Auth & Storage Wiring:**
+   - Update `CORS_ORIGINS` on **Vercel Project 1 (`rentillect-api`)** to the exact live `https://<frontend-domain>.vercel.app` URL (no trailing slash) and trigger a redeploy.
+   - In **Supabase Dashboard → Authentication → URL Configuration**, set **Site URL** to `https://<frontend-domain>.vercel.app` and add `https://<frontend-domain>.vercel.app/**` to **Redirect URLs**.
+   - Verify Supabase Realtime replication is active on `chat_messages` and all 4 private storage buckets (`verification-docs`, `leases`, `vault`, `chat-attachments`) enforce RLS policies.
+
+#### Part 8C — UI/UX Polish, 1-Click Demo Login & Showcase Seeding
+1. **Frontend Polish, Resilience & Mobile Audit:**
+   - Polish Landing Page (`frontend/src/app/page.tsx`) with clear Pakistani rental lifecycle overview, live property search CTA, and role-aware entry links.
+   - Add graceful error boundaries (`frontend/src/app/error.tsx`, `frontend/src/app/not-found.tsx`, `frontend/src/app/(dashboard)/error.tsx`) and loading skeletons (`loading.tsx`) across public discovery and dashboard routes.
+   - Audit empty states and mobile responsiveness (`375px` to `1440px`) across `AppShell`/Sidebar, Property Creation Wizard, MapLibre split view, Lease Workspace tabs, Realtime Chat split view, and the 3-screen Admin Console.
+   - Confirm `npm test` (Vitest) and `npm run build` succeed with zero TypeScript or build warnings.
+2. **1-Click "Try Live Demo" Login Panel (`frontend/src/app/(public)/login/page.tsx`):**
+   - Below the standard email/password form, add a compact **"Explore Live Demo"** card with 1-click sign-in buttons for **Demo Landlord**, **Demo Tenant**, and **Demo Dual-Role** (so examiners and evaluators can immediately inspect the entire lifecycle without manually completing signup/onboarding).
+   - **Security Guardrail:** **Never** expose a public 1-click button or hardcoded credentials for **Admin** on `/login` — keep Admin manual-login only so public visitors cannot suspend demo accounts or mutate master laws/vendors.
+3. **Demo Personas, Showcase Tenancy & 50 Listings Seed (`database/seeds/003_demo_accounts_and_listings.py`):**
+   - Author an idempotent Python seed script (with a `--reset` CLI flag to cleanly wipe and re-seed demo records in seconds before the viva) using the Supabase Admin Auth API + service-role client:
+     - **4 Distinct Demo Accounts** (complete Pakistani profiles with valid 13-digit CNICs, `+92` mobile numbers, addresses, and PK IBANs):
+       1. **Demo Landlord** (`landlord@demo.rentillect.pk`) — Pure landlord view owning listings across Islamabad & Rawalpindi Cantt + active showcase tenancy + 1 pending applicant ready to inspect in the Screening & CNIC Verification drawer.
+       2. **Demo Tenant** (`tenant@demo.rentillect.pk`) — Pure tenant view linked to the active showcase tenancy so visitors can immediately test Smart Lease AI Q&A/Audit, view rent receipts, file maintenance complaints, chat live, or apply to any of the other 49 listings.
+       3. **Demo Dual-Role** (`dual@demo.rentillect.pk`) — Both `landlord` & `tenant` roles enabled to showcase the `Landlord ⇄ Tenant` role switcher and self-dealing guard without cluttering single-role demo views.
+       4. **Admin** (preserved/verified alongside `000_seed_admin.py`) — Pre-seeded with 1 sample escalated dispute (with attached Evidence PDF) so `/admin/disputes` is immediately demonstrable.
+     - **1 Pre-Populated Showcase Active Tenancy** (between Demo Landlord & Demo Tenant):
+       - Active 11-month lease with signed PDF, partially completed jurisdiction compliance checklist, rent ledger (paid + upcoming rows + generated receipt), sample maintenance ticket, sample Realtime chat thread, and **pre-indexed `lease_clauses` + embeddings** so Smart Lease AI Q&A and Audit work on the very first click.
+     - **50 Realistic Pakistani Listings** covering **all 45 seeded areas** across all 6 cities & 6 legal jurisdictions (`islamabad`, `punjab`, `sindh`, `kpk`, `balochistan`, `cantonment`), with at least 1 listing in every seeded area plus 5 extra listings in high-traffic sectors (e.g., Islamabad F-7/E-11, Rawalpindi Cantt, Lahore DHA, Karachi Clifton Cantt), authentic Marla/Kanal/Sq.Yd specs, separate/shared utility meters, realistic PKR rents, accurate sector coordinates, and a curated set of ~15–20 Cloudinary-hosted property photos mapped cleanly by property type.
+
+#### Part 8D — Final 12-Step E2E Viva Acceptance Test (On Live Vercel Stack)
 1. Dual-role signup & role switcher (`Landlord ⇄ Tenant`) + self-dealing rejection.
 2. List Upper Portion in **Rawalpindi Cantt** → verify `cantonment` tag + MapLibre GL pin.
 3. Public filter & MapLibre GL discovery → Tenant applies with 2 guarantors.
-4. Upload blurry CNIC → OpenCV rejects; upload clean Smart CNIC → Gemini Vision + RapidFuzz verifies & boosts Fit Score.
+4. Upload blurry CNIC → OpenCV rejects; upload clean Smart CNIC (auto-compressed `< 4 MB` client-side) → Gemini Vision + RapidFuzz verifies & boosts Fit Score.
 5. Landlord accepts → 1-click **11-Month *Kiraya Nama* PDF** pre-filled with CNICs, IBAN, witnesses & Cantonments Act.
 6. Verify jurisdiction checklist adapts (Cantonment vs. Punjab PRPA Sec. 5/9 vs. Sindh 48-hr TRUST).
-7. Upload photographed stamp-paper lease PDF → PII scrubbed → clauses embedded via Modal → **Lease vs. Law Audit** flags planted violations with exact Act & Section citations.
+7. Upload photographed stamp-paper lease PDF (`<= 4 MB`) → frontend chains `/ai/ingest` with live indexing status → PII scrubbed → clauses embedded via Modal → **Lease vs. Law Audit** flags planted violations with exact Act & Section citations.
 8. Ask Roman Urdu question in Lease Q&A → grounded response with clause citation + Semantic Clause Highlight.
 9. Record Move-In Electricity/Gas meter readings → Tenant uploads IBFT rent slip → Landlord verifies → **Official Rent Receipt PDF** downloads.
 10. Tenant reports *"roof seepage"* → Maintenance Agent reads M6 lease + law, assigns **Landlord** responsibility, matches local sector technician, Landlord approves.
 11. Tenant triggers Move-Out Settlement → Security Deposit calculator auto-deducts tenant-liable repair & exports Settlement PDF.
 12. Escalate dispute with M9 **Evidence PDF** → Admin logs in at `/login` → resolves mediation in `/admin/disputes`.
+
+#### Milestone M8 Gate
+- [ ] All backend `pytest` suites and frontend `Vitest` suites (including `fileUpload.test.ts`) pass with zero failures; `next build` succeeds cleanly.
+- [ ] Both Vercel projects (`rentillect-api` + `rentillect-web`) and Modal ML are live over HTTPS with verified health check, CORS, Supabase Auth redirects, and Realtime chat across 2 live browser sessions.
+- [ ] `003_demo_accounts_and_listings.py` seeds all 4 demo accounts, the pre-populated showcase tenancy (including pre-indexed AI clauses & sample dispute), and **50 listings across all 45 seeded areas** cleanly; `--reset` restores the showcase state idempotently.
+- [ ] `/login` 1-click demo buttons sign into Demo Landlord, Demo Tenant, and Demo Dual-Role cleanly while keeping Admin manual-login only.
+- [ ] All 12 E2E Viva Acceptance Test steps pass on the live Vercel production URL with zero `413`, `502`, or CORS errors.
 
 ---
 
@@ -545,5 +621,5 @@ flowchart TD
     P4 --> P5["Phase 5 (M5)\nColab 2-Stage ML, Modal & Smart Lease AI"]
     P5 --> P6["Phase 6 (M6)\nRent Ledger, Settlement & Maintenance Agent"]
     P6 --> P7["Phase 7 (M7)\nRealtime Chat, Evidence PDF & Admin Desk"]
-    P7 --> P8["Phase 8 (M8)\nVercel + Render + Modal Deploy & Viva QA"]
+    P7 --> P8["Phase 8 (M8)\nAll-Vercel + Modal Deploy & Viva QA"]
 ```

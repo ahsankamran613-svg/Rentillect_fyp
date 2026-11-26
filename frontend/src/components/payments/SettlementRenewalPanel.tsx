@@ -1,0 +1,596 @@
+"use client";
+
+/**
+ * Rentillect — Security Deposit Reconciliation & Lease Renewal Panel
+ * (Phase 6 / Module 7)
+ *
+ * Signature element of the Rent & Handover tab: a double-ruled institutional
+ * Deposit Reconciliation Statement that live-syncs unpaid rent, move-out utility
+ * dues, and Module 8 tenant-liable completed repairs, computes clamped Net
+ * Refundable PKR, exports a ReportLab Statement PDF, supports Tenant accept or
+ * Dispute escalation, and includes a Chained Lease Renewal drawer for Landlords.
+ */
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  Download,
+  Loader2,
+  Plus,
+  RefreshCw,
+  Scale,
+  Trash2,
+} from "lucide-react";
+
+import { formatPKR } from "@/lib/api";
+import {
+  calculateRenewedRent,
+  calculateSettlementPreview,
+  SETTLEMENT_STATUS_META,
+} from "@/lib/phase6Meta";
+import type {
+  LeaseDetail,
+  LeaseRenewPayload,
+  OtherDeductionItem,
+  SettlementPreview,
+} from "@/types";
+
+interface SettlementRenewalPanelProps {
+  lease: LeaseDetail;
+  preview: SettlementPreview;
+  isLandlord: boolean;
+  onProposeSettlement: (payload: {
+    other_deductions: OtherDeductionItem[];
+    status: "draft" | "proposed";
+  }) => Promise<void>;
+  onRespondSettlement: (
+    settlementId: string,
+    payload: { action: "accept" | "escalate" | "settle"; reason?: string }
+  ) => Promise<void>;
+  onRenewLease: (payload: LeaseRenewPayload) => Promise<LeaseDetail>;
+}
+
+export function SettlementRenewalPanel({
+  lease,
+  preview,
+  isLandlord,
+  onProposeSettlement,
+  onRespondSettlement,
+  onRenewLease,
+}: SettlementRenewalPanelProps) {
+  const router = useRouter();
+  const existing = preview.settlement;
+
+  const [otherItems, setOtherItems] = useState<OtherDeductionItem[]>(
+    existing?.other_deductions ?? []
+  );
+  const [newReason, setNewReason] = useState("");
+  const [newAmount, setNewAmount] = useState("");
+  const [escalateOpen, setEscalateOpen] = useState(false);
+  const [escalateReason, setEscalateReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Lease renewal form state (Landlord only)
+  const [renewalMonths, setRenewalMonths] = useState(
+    String(lease.duration_months || 11)
+  );
+  const [incrementPct, setIncrementPct] = useState(
+    String(lease.annual_increment_pct ?? 10)
+  );
+  const [renewBusy, setRenewBusy] = useState(false);
+  const [renewError, setRenewError] = useState<string | null>(null);
+
+  const liveMath = calculateSettlementPreview({
+    heldDeposit: preview.held_deposit,
+    unpaidRent: preview.unpaid_rent_deduction,
+    utilityDues: preview.utility_dues_deduction,
+    maintenanceDeduction: preview.maintenance_deduction,
+    otherDeductions: otherItems,
+  });
+
+  const isLocked = existing?.status === "settled";
+  const projectedRent = calculateRenewedRent(
+    lease.monthly_rent,
+    Number(incrementPct) || 0
+  );
+
+  function addCustomDeduction() {
+    const clean = newReason.trim();
+    const amt = Number(newAmount);
+    if (clean.length < 2 || !Number.isFinite(amt) || amt <= 0) {
+      setError("Enter a deduction description and positive PKR amount.");
+      return;
+    }
+    setOtherItems((prev) => [...prev, { reason: clean, amount: Math.round(amt) }]);
+    setNewReason("");
+    setNewAmount("");
+    setError(null);
+  }
+
+  async function handlePropose(targetStatus: "draft" | "proposed") {
+    setBusy(true);
+    setError(null);
+    try {
+      await onProposeSettlement({
+        other_deductions: otherItems,
+        status: targetStatus,
+      });
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not generate settlement statement."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleRespond(action: "accept" | "escalate" | "settle") {
+    if (!existing) return;
+    if (action === "escalate" && escalateReason.trim().length < 10) {
+      setError(
+        "Explain which deduction you are disputing (at least 10 characters)."
+      );
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await onRespondSettlement(existing.id, {
+        action,
+        reason: action === "escalate" ? escalateReason.trim() : undefined,
+      });
+      if (action === "escalate") {
+        setEscalateOpen(false);
+        setEscalateReason("");
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not update settlement."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleRenewSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setRenewBusy(true);
+    setRenewError(null);
+    try {
+      const created = await onRenewLease({
+        duration_months: Number(renewalMonths) || 11,
+        annual_increment_pct: Number(incrementPct) || 0,
+      });
+      router.push(`/landlord/leases/${created.id}`);
+    } catch (err) {
+      setRenewError(
+        err instanceof Error ? err.message : "Could not create renewal lease."
+      );
+    } finally {
+      setRenewBusy(false);
+    }
+  }
+
+  const statusMeta = existing ? SETTLEMENT_STATUS_META[existing.status] : null;
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-12 items-start">
+      {/* Left 7 Columns: Signature Double-Ruled Deposit Reconciliation Statement */}
+      <section className="lg:col-span-7 rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#E6ECE8] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="font-heading text-base font-semibold text-[#13201B]">
+              Security deposit reconciliation statement
+            </h3>
+            <p className="text-xs text-[#4C5E56]">
+              Auto-synced from rent ledger, move-out meters, and tenant-liable repairs
+            </p>
+          </div>
+          {statusMeta && (
+            <span
+              className={`rounded border px-2.5 py-0.5 text-xs font-medium ${statusMeta.badgeClass}`}
+            >
+              {statusMeta.label}
+            </span>
+          )}
+        </div>
+
+        <div className="divide-y divide-[#E6ECE8] text-xs">
+          {/* Credit Line */}
+          <div className="px-5 py-3.5 flex items-center justify-between bg-[#F7F8F6]">
+            <div>
+              <p className="font-semibold text-[#13201B]">
+                Refundable security deposit held
+              </p>
+              <p className="text-[11px] text-[#4C5E56]">
+                Recorded on lease agreement
+              </p>
+            </div>
+            <span className="font-heading text-base font-semibold tabular-nums text-[#0F3D2E]">
+              {formatPKR(preview.held_deposit)}
+            </span>
+          </div>
+
+          {/* Unpaid Rent */}
+          <div className="px-5 py-3 flex items-center justify-between">
+            <div>
+              <p className="font-medium text-[#13201B]">Less: Unpaid rent</p>
+              <p className="text-[11px] text-[#4C5E56]">
+                {preview.unpaid_periods_count === 0
+                  ? "All scheduled rent periods verified paid"
+                  : `${preview.unpaid_periods_count} unpaid or pending period${preview.unpaid_periods_count === 1 ? "" : "s"}`}
+              </p>
+            </div>
+            <span className="font-medium tabular-nums text-[#13201B]">
+              - {formatPKR(preview.unpaid_rent_deduction)}
+            </span>
+          </div>
+
+          {/* Pending Utility Dues */}
+          <div className="px-5 py-3 flex items-center justify-between">
+            <div>
+              <p className="font-medium text-[#13201B]">
+                Less: Move-out utility dues
+              </p>
+              <p className="text-[11px] text-[#4C5E56]">
+                {preview.has_move_out_handover
+                  ? "Pulled from move-out meter handover"
+                  : "Record a move-out handover if utility bills remain unpaid"}
+              </p>
+            </div>
+            <span className="font-medium tabular-nums text-[#13201B]">
+              - {formatPKR(preview.utility_dues_deduction)}
+            </span>
+          </div>
+
+          {/* Synced Module 8 Tenant-Liable Maintenance */}
+          <div className="px-5 py-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="font-medium text-[#13201B]">
+                  Less: Tenant-liable completed repairs
+                </p>
+                <p className="text-[11px] text-[#4C5E56]">
+                  Synced automatically from Maintenance tickets flagged for deposit deduction
+                </p>
+              </div>
+              <span className="font-medium tabular-nums text-[#13201B]">
+                - {formatPKR(preview.maintenance_deduction)}
+              </span>
+            </div>
+
+            {preview.maintenance_items.length > 0 && (
+              <ul className="rounded border border-[#E6ECE8] bg-[#F7F8F6] divide-y divide-[#E6ECE8]">
+                {preview.maintenance_items.map((item) => (
+                  <li
+                    key={item.ticket_id}
+                    className="px-3 py-2 flex items-center justify-between gap-3 text-[11px]"
+                  >
+                    <span className="text-[#3e5048] truncate">
+                      {item.description}
+                    </span>
+                    <span className="font-medium tabular-nums text-[#13201B] shrink-0">
+                      {formatPKR(item.actual_cost)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          {/* Custom Itemized Deductions */}
+          <div className="px-5 py-3 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <p className="font-medium text-[#13201B]">
+                Less: Other itemized deductions
+              </p>
+              <span className="font-medium tabular-nums text-[#13201B]">
+                - {formatPKR(liveMath.otherTotal)}
+              </span>
+            </div>
+
+            {otherItems.length > 0 && (
+              <ul className="space-y-1.5">
+                {otherItems.map((item, idx) => (
+                  <li
+                    key={`${item.reason}-${idx}`}
+                    className="flex items-center justify-between gap-2 rounded border border-[#E6ECE8] bg-[#F7F8F6] px-3 py-1.5 text-[11px]"
+                  >
+                    <span className="text-[#13201B]">{item.reason}</span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="font-medium tabular-nums text-[#13201B]">
+                        {formatPKR(item.amount)}
+                      </span>
+                      {isLandlord && !isLocked && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOtherItems((prev) =>
+                              prev.filter((_, i) => i !== idx)
+                            )
+                          }
+                          aria-label={`Remove ${item.reason}`}
+                          className="text-[#72857d] hover:text-[#B91C1C]"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {isLandlord && !isLocked && (
+              <div className="flex flex-wrap sm:flex-nowrap gap-2 pt-1">
+                <input
+                  type="text"
+                  value={newReason}
+                  onChange={(e) => setNewReason(e.target.value)}
+                  placeholder="Deduction reason (e.g. Missing gate remote)"
+                  className="flex-1 min-w-[160px] rounded-md border border-[#CBD6CF] px-2.5 py-1.5 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  step="100"
+                  value={newAmount}
+                  onChange={(e) => setNewAmount(e.target.value)}
+                  placeholder="PKR"
+                  className="w-28 rounded-md border border-[#CBD6CF] px-2.5 py-1.5 text-xs tabular-nums text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={addCustomDeduction}
+                  className="inline-flex items-center gap-1 rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 text-xs font-medium text-[#13201B] hover:border-[#0F3D2E]"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  Add
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Double-Ruled Net Refundable Total */}
+          <div className="px-5 py-4 bg-[#EDF4F0]/70 border-t-2 border-[#0F3D2E] flex items-center justify-between">
+            <div>
+              <p className="font-heading text-sm font-semibold text-[#0F3D2E]">
+                Net refundable to tenant
+              </p>
+              <p className="text-[11px] text-[#3e5048]">
+                Total deductions: {formatPKR(liveMath.totalDeductions)}
+              </p>
+            </div>
+            <span className="font-heading text-xl font-bold tabular-nums text-[#0F3D2E]">
+              {formatPKR(liveMath.netRefundable)}
+            </span>
+          </div>
+        </div>
+
+        {liveMath.shortfall > 0 && (
+          <div className="px-5 py-3 border-t border-[#B45309]/25 bg-[#FFFBEB] flex items-start gap-2 text-xs text-[#92400E]">
+            <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <span>
+              Total deductions exceed the held security deposit. Net refund is
+              clamped at PKR 0, leaving an uncovered balance of{" "}
+              <strong className="tabular-nums">
+                {formatPKR(liveMath.shortfall)}
+              </strong>
+              .
+            </span>
+          </div>
+        )}
+      </section>
+
+      {/* Right 5 Columns: Settlement Actions + Chained Lease Renewal */}
+      <div className="lg:col-span-5 space-y-5">
+        <section className="rounded-lg border border-[#D5DED8] bg-white p-5 space-y-4">
+          <h4 className="font-heading text-sm font-semibold text-[#13201B]">
+            Settlement actions &amp; statement PDF
+          </h4>
+
+          {error && (
+            <div className="flex items-start gap-2 rounded border border-[#B91C1C]/30 bg-[#FEF2F2] p-3 text-xs text-[#991B1B]">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          {existing?.settlement_pdf_url && (
+            <a
+              href={existing.settlement_pdf_url}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-[#0F3D2E]/35 bg-[#EDF4F0] px-4 py-2 text-xs font-medium text-[#0F3D2E] hover:bg-[#e1ece6]"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              Download settlement statement PDF
+            </a>
+          )}
+
+          {existing?.dispute_id && (
+            <div className="rounded-md border border-[#B45309]/35 bg-[#FFFBEB] p-3 text-xs text-[#92400E] flex items-start gap-2">
+              <Scale className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>
+                Escalated to Platform Mediation (Ref:{" "}
+                <strong className="tabular-nums">
+                  {existing.dispute_id.slice(0, 8).toUpperCase()}
+                </strong>
+                ). The Settlement PDF is attached for review.
+              </span>
+            </div>
+          )}
+
+          {/* Landlord Controls */}
+          {isLandlord && !isLocked && (
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handlePropose("proposed")}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#194d3b] disabled:opacity-60"
+              >
+                {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {existing
+                  ? "Recompute & update settlement statement"
+                  : "Generate & propose settlement statement"}
+              </button>
+
+              {existing &&
+                (existing.status === "accepted" || existing.status === "proposed") && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void handleRespond("settle")}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-[#0F3D2E] bg-white px-4 py-2 text-xs font-medium text-[#0F3D2E] hover:bg-[#EDF4F0] disabled:opacity-60"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    Mark refund settled
+                  </button>
+                )}
+            </div>
+          )}
+
+          {/* Tenant Controls */}
+          {!isLandlord && existing && existing.status === "proposed" && (
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handleRespond("accept")}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#194d3b] disabled:opacity-60"
+              >
+                {busy ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                Accept settlement statement
+              </button>
+
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setEscalateOpen((v) => !v)}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-[#B91C1C]/35 bg-white px-4 py-2 text-xs font-medium text-[#991B1B] hover:bg-[#FEF2F2]"
+              >
+                <Scale className="h-3.5 w-3.5" aria-hidden="true" />
+                Escalate deposit dispute
+              </button>
+
+              {escalateOpen && (
+                <div className="rounded-md border border-[#E6ECE8] bg-[#F7F8F6] p-3 space-y-2">
+                  <textarea
+                    rows={3}
+                    value={escalateReason}
+                    onChange={(e) => setEscalateReason(e.target.value)}
+                    placeholder="Specify which deduction is inaccurate so Admin Mediation can review this statement..."
+                    className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void handleRespond("escalate")}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-[#B91C1C] px-3 py-2 text-xs font-medium text-white hover:bg-[#991B1B] disabled:opacity-60"
+                  >
+                    Submit dispute to Admin Mediation
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {!isLandlord && !existing && (
+            <p className="text-xs text-[#4C5E56] leading-relaxed">
+              The itemized balance on the left updates live as rent, move-out
+              meters, and maintenance tickets are logged. Once the landlord
+              proposes the final statement, you can accept it or escalate a
+              dispute here.
+            </p>
+          )}
+        </section>
+
+        {/* Chained Lease Renewal Section (Landlord only, Active/Expired) */}
+        {isLandlord &&
+          (lease.status === "active" || lease.status === "expired") && (
+            <form
+              onSubmit={handleRenewSubmit}
+              className="rounded-lg border border-[#D5DED8] bg-white p-5 space-y-3.5"
+            >
+              <div className="flex items-center gap-2">
+                <RefreshCw
+                  className="h-4 w-4 text-[#0F3D2E]"
+                  aria-hidden="true"
+                />
+                <h4 className="font-heading text-sm font-semibold text-[#13201B]">
+                  Chain lease renewal
+                </h4>
+              </div>
+              <p className="text-xs text-[#4C5E56] leading-relaxed">
+                Draft a linked renewal lease starting on{" "}
+                <strong className="font-medium text-[#13201B]">
+                  {lease.end_date}
+                </strong>
+                , carrying forward your held security deposit and seeding a fresh
+                compliance checklist.
+              </p>
+
+              {renewError && (
+                <p className="text-xs text-[#991B1B]">{renewError}</p>
+              )}
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="block text-xs font-medium text-[#13201B]">
+                    Renewal term (months)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="60"
+                    value={renewalMonths}
+                    onChange={(e) => setRenewalMonths(e.target.value)}
+                    className="w-full rounded-md border border-[#CBD6CF] px-3 py-2 text-xs tabular-nums text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-xs font-medium text-[#13201B]">
+                    Rent escalation (%)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="50"
+                    step="0.5"
+                    value={incrementPct}
+                    onChange={(e) => setIncrementPct(e.target.value)}
+                    className="w-full rounded-md border border-[#CBD6CF] px-3 py-2 text-xs tabular-nums text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="rounded-md border border-[#E6ECE8] bg-[#F7F8F6] px-3.5 py-2.5 flex items-center justify-between text-xs">
+                <span className="text-[#4C5E56]">Revised monthly rent</span>
+                <span className="font-heading font-semibold tabular-nums text-[#0F3D2E]">
+                  {formatPKR(projectedRent)}/mo
+                </span>
+              </div>
+
+              <button
+                type="submit"
+                disabled={renewBusy}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-[#0F3D2E] bg-white px-4 py-2 text-xs font-medium text-[#0F3D2E] hover:bg-[#EDF4F0] disabled:opacity-60"
+              >
+                {renewBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                Draft chained renewal lease
+              </button>
+            </form>
+          )}
+      </div>
+    </div>
+  );
+}
