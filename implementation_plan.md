@@ -1,9 +1,9 @@
 # Rentillect — Complete Engineering Implementation Plan
 
-> **Workspace:** `d:\Rentillect_fyp` (Clean Rebuild)  
+> **Workspace:** `d:\Rentillect_fyp` (Clean Rebuild — Completed & Deployed)  
 > **Scope:** 9 Interconnected Pakistani Rental Lifecycle Modules + Lean Admin Mediation Console  
-> **Stack:** Next.js 15 + MapLibre GL JS (Vercel) • Lightweight FastAPI (Render — Zero PyTorch) • 2-Stage Legal ML Service (Modal.com) • Supabase (`PostgreSQL + pgvector(768) + Auth + Private Storage + Realtime`) • Cloudinary  
-> **Schema Reference:** [schema_design.md](file:///d:/Rentillect_fyp/schema_design.md)
+> **Stack:** Next.js 15 + MapLibre GL JS (Vercel — `https://rentillect-web.vercel.app`) • Lightweight FastAPI (Vercel Fluid Compute — `https://rentillect-api.vercel.app`, Zero PyTorch) • 2-Stage Legal ML Service (Modal.com T4 GPU) • Supabase (`PostgreSQL + pgvector(768) + Auth + Private Storage + Realtime`) • Cloudinary  
+> **Schema Reference:** [schema_design.md](file:///d:/Rentillect_fyp/schema_design.md) • **Modules Overview:** [Project_Description_and_Modules.md](file:///d:/Rentillect_fyp/Project_Description_and_Modules.md)
 
 ---
 
@@ -13,8 +13,8 @@
 flowchart LR
     UI["Next.js 15 + MapLibre GL\n(Vercel — Free)"]
     SB["Supabase\n(Postgres + pgvector + Auth\n+ 4 Private Buckets + Realtime)"]
-    API["Lightweight FastAPI\n(Render — Free 512MB RAM\nZero PyTorch / Zero EasyOCR)"]
-    ML["2-Stage Legal ML Service\n(Modal.com — $30/mo Free\nScales to Zero)"]
+    API["Lightweight FastAPI\n(Vercel Fluid Compute — 2GB RAM\nZero PyTorch / Zero EasyOCR)"]
+    ML["2-Stage Legal ML Service\n(Modal.com — T4 GPU\nScales to Zero)"]
     GEM["Google Gemini API\n(google-genai SDK:\nVision OCR + Structured JSON)"]
     CLD["Cloudinary\n(Public Listing Photos)"]
 
@@ -56,7 +56,9 @@ SUPABASE_URL=https://<project>.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=<service-role-key>
 SUPABASE_JWT_SECRET=<jwt-secret>
 GEMINI_API_KEY=<ai-studio-key>
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_OCR_API_KEY=<optional-separate-ocr-ai-studio-key>
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_FALLBACK_MODELS=gemini-3.1-flash-lite,gemini-3.5-flash
 MODAL_ML_URL=https://<workspace>--rentillect-ml-api.modal.run
 MODAL_API_SECRET=<shared-random-secret>
 CLOUDINARY_CLOUD_NAME=<cloud-name>
@@ -73,10 +75,10 @@ RERANKER_REPO=<your-hf-user>/rentillect-pak-legal-reranker
 ```
 
 ### Exact Dependencies
-* **`backend/requirements.txt` (Render Free < 200MB RAM):**
-  `fastapi`, `uvicorn[standard]`, `pydantic>=2.9`, `pydantic-settings`, `supabase`, `PyJWT[crypto]`, `httpx`, `python-multipart`, `python-dateutil`, `google-genai`, `opencv-python-headless`, `numpy`, `rapidfuzz`, `pymupdf`, `reportlab`, `cloudinary`, `pytest`, `pytest-asyncio`
+* **`backend/requirements.txt` (Vercel Fluid Compute — Zero PyTorch):**
+  `fastapi`, `uvicorn[standard]`, `pydantic>=2.9`, `pydantic-settings`, `supabase`, `PyJWT[crypto]`, `httpx`, `python-multipart`, `python-dateutil`, `google-genai`, `opencv-python-headless`, `numpy`, `rapidfuzz`, `pymupdf`, `reportlab`, `cloudinary` (`pytest` and `pytest-asyncio` live in `backend/requirements-dev.txt`)
 * **`modal_ml/requirements.txt` (Modal.com Only):**
-  `fastapi`, `torch`, `sentence-transformers`, `transformers`, `huggingface-hub`
+  `fastapi`, `torch`, `sentence-transformers`, `transformers`, `huggingface-hub`, `sentencepiece`
 * **`frontend/package.json`:**
   `next@15`, `react`, `typescript`, `tailwindcss`, `shadcn/ui` (Radix + `class-variance-authority` + `clsx` + `tailwind-merge`), `@supabase/supabase-js`, `@supabase/ssr`, `react-hook-form`, `@hookform/resolvers`, `zod`, `@tanstack/react-query`, `zustand`, `maplibre-gl`, `lucide-react`, `react-markdown`, `vitest` (devDependency for parameterized unit tests)
 
@@ -87,13 +89,17 @@ RERANKER_REPO=<your-hf-user>/rentillect-pak-legal-reranker
 ```text
 d:\Rentillect_fyp\
 ├── .gitignore
+├── README.md
+├── Project_Description_and_Modules.md
 ├── schema_design.md
 ├── implementation_plan.md
 ├── database\
 │   ├── migrations\
 │   │   ├── 001_initial_schema.sql
-│   │   └── 002_rls_policies.sql
+│   │   ├── 002_rls_policies.sql
+│   │   └── 003_harden_rls_policies.sql
 │   ├── seeds\
+│   │   ├── 000_seed_admin.py
 │   │   ├── 001_cities_areas_jurisdictions.sql
 │   │   ├── 002_vendors.sql
 │   │   ├── 003_demo_accounts_and_listings.py
@@ -104,27 +110,35 @@ d:\Rentillect_fyp\
 │   ├── 02_generate_pairs.py
 │   ├── 03_train_bi_encoder.ipynb
 │   ├── 04_train_reranker.ipynb
-│   └── 05_evaluate_ablation.py
+│   ├── 05_evaluate_ablation.py
+│   ├── 06_benchmark_lease_audit.py
+│   └── adversarial_contracts.py
 ├── modal_ml\
 │   ├── app.py
+│   ├── verify_deployment.py
 │   └── requirements.txt
+├── scripts\
+│   └── verify_e2e_viva.py
 ├── backend\
+│   ├── vercel.json / .vercelignore / requirements.txt / requirements-dev.txt
 │   ├── app\
 │   │   ├── main.py
 │   │   ├── config.py
+│   │   ├── db.py
 │   │   ├── dependencies.py
 │   │   ├── models\          (profile, property, application, verification, lease, compliance,
 │   │   │                     lease_ai, payment, maintenance, chat, admin)
 │   │   ├── routers\         (health, profiles, properties, applications, verifications, leases,
 │   │   │                     compliance, lease_ai, payments, maintenance, chat, disputes, admin)
 │   │   └── services\        (profile_service, property_service, application_service,
-│   │                         quality_gate, verification_service, lease_service, compliance_service,
-│   │                         pdf_generator, pii_scrubber, pdf_ingestor, modal_client, gemini_client,
-│   │                         legal_retriever, lease_analyzer, payment_service, maintenance_agent,
+│   │                         quality_gate, verification_service, file_validation, lease_service,
+│   │                         compliance_service, vault_service, pdf_generator, pii_scrubber,
+│   │                         pdf_ingestor, modal_client, gemini_client, legal_retriever,
+│   │                         lease_analyzer, payment_service, maintenance_agent,
 │   │                         chat_service, admin_service)
-│   ├── tests\
-│   └── requirements.txt
+│   └── tests\               (11 parameterized pytest suites including test_audit_regressions.py)
 └── frontend\
+    ├── .env.local.example
     └── src\
         ├── middleware.ts
         ├── app\
@@ -132,9 +146,11 @@ d:\Rentillect_fyp\
         │   └── (dashboard)\ layout.tsx, profile/, landlord/*, tenant/*, admin/*
         ├── components\      ui/, shell/, map/, properties/, applications/, verification/,
         │                    leases/, lease-ai/, payments/, maintenance/, chat/, admin/
-        ├── lib\             supabase/client.ts, supabase/server.ts, api.ts, validators.ts
+        ├── lib\             supabase/client.ts, supabase/server.ts, api.ts, validators.ts,
+        │                    mapGeoJson.ts, maplibre.ts, fileUpload.ts, demoAccounts.ts, *Meta.ts
         ├── stores\          useAuthStore.ts
-        └── types\           index.ts
+        ├── types\           index.ts
+        └── __tests__\       (11 parameterized Vitest suites including audit_regressions.test.ts)
 ```
 
 ---
@@ -241,6 +257,7 @@ All automated tests must be **data-driven / parameterized** rather than duplicat
 | `GET /api/v1/locations/cities` | Public | Returns cities with `center_lat`, `center_lng`. |
 | `GET /api/v1/locations/cities/{city_id}/areas` | Public | Returns areas with `jurisdiction`, `center_lat`, `center_lng`. |
 | `GET /api/v1/properties` | Public | Paginated search (`city_id`, `area_id`, `jurisdiction`, `property_type`, `occupancy_preference`, `electricity_meter`, `min_rent`, `max_rent`, `bedrooms`, `is_furnished`). Returns `status='active'` with cover image & area/city names. |
+| `GET /api/v1/properties/map-pins` | Public | Lightweight unpaginated coordinate + PKR price pin payload for WebGL clustered MapLibre GL discovery (`mapGeoJson.ts`). |
 | `GET /api/v1/properties/{id}` | Public | Full property details + images + owner name/phone + `jurisdiction` + coordinates. |
 | `GET /api/v1/properties/mine` | Landlord | All listings owned by current landlord (any status). |
 | `POST /api/v1/properties` | Landlord | Creates listing. **Server-side rule:** looks up `areas.jurisdiction` by `area_id` and writes `properties.jurisdiction` automatically (ignores any client value). |
@@ -253,7 +270,7 @@ All automated tests must be **data-driven / parameterized** rather than duplicat
 | Route / Component | Purpose |
 |---|---|
 | `components/map/MapPinPicker.tsx` | **MapLibre GL JS** map (`basemaps.cartocdn.com/gl/voyager-gl-style/style.json`). Automatically `flyTo`s when user selects City → Area; draggable marker updates `latitude`/`longitude`. |
-| `components/map/PropertiesMapView.tsx` | Full interactive MapLibre GL discovery map with PKR price markers (`PKR 115k`) synced with property cards + popup preview. |
+| `components/map/PropertiesMapView.tsx` | Full interactive MapLibre GL discovery map with **WebGL clustered property dots** (`mapGeoJson.ts`), PKR price pins synced with property cards, and popup previews. |
 | `/landlord/properties` | Landlord's property inventory with status badges (`active`, `occupied`, `draft`, `delisted`) & quick links. |
 | `/landlord/properties/new` & `[id]/edit` | Clean 4-step Zod-validated wizard: **1. Type & Pakistani Specs** (*Upper/Lower Portion, House, Flat, Annex, Hostel; Marla/Kanal/Sq.Yd; Separate/Shared Elec & Gas meters; Occupancy Preference*) → **2. Location & Map Pin** (auto-displays detected Legal Regime badge, e.g., *Cantonments Rent Restriction Act, 1963*) → **3. Rent & Terms** (*Rent PKR, Security Months, Advance Months, Society Maintenance Fee, Amenities*) → **4. Cloudinary Photos**. |
 | `/properties` & `/properties/[id]` | Public discovery grid + Split Map view + Property Detail page (gallery lightbox, meter & amenity badges, jurisdiction tag, MapLibre map, **"Apply for Tenancy"** CTA). |
@@ -374,8 +391,8 @@ When a lease is drafted (defaulting to `application.intended_months` / 11 months
 
 #### Part 5A — Colab Pro 2-Stage Fine-Tuning (`ml_training/`)
 1. **Legal Corpus Construction (`01_build_legal_corpus.py`):**
-   - Collect all authentic primary statute PDFs into `database/laws/` (Punjab PRPA 2009 + PITRA 2015, Sindh SRPO 1979 + SITRA 2015, Islamabad IRRO 2001 + 2021 Amendment, KP WP-1959 + Security Act 2014, Balochistan 1959, **Cantonments Rent Restriction Act 1963**, Transfer of Property Act 1882 Sec. 105–116, Registration Act 1908 Sec. 17/49, Stamp Act 1899 + key Supreme Court precedents *2024 SCMR 1560*, *PLD 2009 SC 453*).
-   - Chunk at the **individual statutory section level** → **120–180 structured JSON chunks** (`{id, jurisdiction, statute_name, section_number, title, category, content, is_precedent}`).
+   - Collect all authentic primary statute PDFs into `database/laws/` (Punjab PRPA 2009 + PITRA 2015, Sindh SRPO 1979 + SITRA 2015, Islamabad IRRO 2001 + 2021 Amendment, KP WP-1959 + Security Act 2014, Balochistan 1959 + Security Act 2015, **Cantonments Rent Restriction Act 1963**, Transfer of Property Act 1882 Sec. 105–116, Registration Act 1908 Sec. 17/49, Stamp Act 1899, Contract Act 1872, Illegal Dispossession Act 2005, Specific Relief Act 1877, Qanun-e-Shahadat 1984, ETO 2002 + key Supreme Court precedents).
+   - Chunk at the **individual statutory section level** → **248 structured JSON chunks** (`{id, jurisdiction, statute_name, section_number, title, category, content, is_precedent}`).
 2. **Contrastive Dataset with Hard Negatives (`02_generate_pairs.py`):**
    - Build **1,500–2,000 query–section pairs** covering **English legal phrasing + colloquial Roman Urdu** (*"bijli ka meter kat sakta hai?", "kiraya kitna barh sakta hai?", "11 mahine ke baad security refund"*).
    - For every query, explicitly mine **cross-jurisdiction hard negatives** (e.g., an Islamabad eviction query gets Punjab PRPA Sec. 15 and Sindh SRPO Sec. 15 as hard negatives!).
@@ -396,30 +413,31 @@ When a lease is drafted (defaulting to `application.intended_months` / 11 months
    - Save exact `MRR@5`, `NDCG@5`, `Recall@1`, `Recall@3` tables + publication-ready plots for Chapter 4 of your FYP report.
 
 #### Part 5B — Modal.com ML Microservice (`modal_ml/app.py`)
-* Deployed via `modal deploy modal_ml/app.py` (CPU container with cached HF weights in a Modal Volume so cold starts stay ~3–5s; scales to zero = <\$1/mo out of \$30 free credit).
-* Secured via `X-Modal-Secret` header.
+* Deployed via `modal deploy modal_ml/app.py` on an **Nvidia T4 GPU container (`gpu="T4"`, fp16, `scaledown_window=180`)** with cached HF weights in a Modal Volume (`rentillect-hf-cache`) so inference is sub-second while scaling to zero when idle.
+* Secured via `X-Modal-Secret` header (constant-time comparison).
 * **2 Endpoints:**
   - `POST /embed`: `{ "texts": ["..."], "mode": "query" | "passage" }` → prepends `"query: "` or `"passage: "`, returns `{ "embeddings": [[768 floats], ...] }`.
   - `POST /rerank`: `{ "query": "...", "passages": ["..."], "top_k": 3 }` → returns `{ "results": [{"index": 2, "score": 0.94}, ...] }`.
-* Run `database/seeds/004_seed_law_embeddings.py` to embed all 120–180 statutory chunks via Modal `/embed` and insert them into `rental_law_provisions` in Supabase `pgvector`.
+* Run `database/seeds/004_seed_law_embeddings.py` to embed all **248 statutory chunks** via Modal `/embed` and insert them into `rental_law_provisions` in Supabase `pgvector`.
 
 #### Part 5C — FastAPI Smart Lease AI (4 Clean Modular Services)
 1. **`pii_scrubber.py`:** Redacts Pakistani 13-digit CNICs, `+92`/landline phones, emails, PK IBANs, party names, and street/house numbers before storing `lease_clauses` or calling Gemini.
 2. **`pdf_ingestor.py`:**
    - Extracts text per page using `PyMuPDF` (`fitz`).
-   - **Scanned Stamp-Paper Detection:** If a page yields `< 50 characters` of digital text, renders page at 200 DPI PNG and transcribes via `gemini-2.5-flash` Vision.
+   - **Scanned Stamp-Paper Detection:** If a page yields `< 50 characters` of digital text, renders page at 200 DPI PNG and transcribes via Gemini Vision (using dedicated `GEMINI_OCR_API_KEY` if configured, with ordered model fallback chain).
    - Splits into numbered clauses, scrubs PII via `pii_scrubber`, calls Modal `/embed` (`mode="passage"`), and stores rows in `lease_clauses`.
 3. **`legal_retriever.py`:**
    - Calls Modal `/embed` (`mode="query"`) → calls Supabase RPC `match_law_provisions(embedding, lease.jurisdiction, 10)` → sends Top-10 to Modal `/rerank` → returns Top-3 verified statutory sections!
-4. **`lease_analyzer.py` (Strict Pydantic Structured Outputs — ZERO Fake Fallbacks):**
-   - `POST /api/v1/leases/{id}/ai/ingest`: Runs `pdf_ingestor` (also triggered automatically on signed PDF upload).
+4. **`lease_analyzer.py` (Strict Pydantic Structured Outputs — ZERO Fake Fallbacks, Works on Both Draft & Signed Leases):**
+   - `GET /api/v1/leases/{id}/ai/state`: Returns cached Smart Lease AI state & anonymized clauses with zero LLM cost.
+   - `POST /api/v1/leases/{id}/ai/ingest`: Runs `pdf_ingestor` on draft or signed PDF (also chained automatically on signed PDF upload).
    - `GET /api/v1/leases/{id}/ai/summary`: Generates/caches **3-Pillar Pakistani Rule Brief** (`financials`, `tenure_and_exit`, `restrictions_and_repairs`).
    - `POST /api/v1/leases/{id}/ai/search-clauses`: Semantic search via Modal `/embed` + `match_lease_clauses` RPC → highlights exact clauses in the UI.
-   - `POST /api/v1/leases/{id}/ai/qa`: Bilingual **English / Roman Urdu** Q&A grounded strictly in anonymized `lease_clauses` + top-3 retrieved statutes; rejects off-topic/prompt-injection queries; persists to `lease_qa_messages`.
+   - `GET/POST /api/v1/leases/{id}/ai/qa`: Private per-party bilingual **English / Roman Urdu** Q&A grounded strictly in anonymized `lease_clauses` + top-3 retrieved statutes; rejects off-topic/prompt-injection queries; persists to `lease_qa_messages`.
    - `POST /api/v1/leases/{id}/ai/audit`: Extracts key risk clauses from `lease_clauses`, retrieves exact Top-3 jurisdiction-filtered statutes per clause via `legal_retriever`, runs Gemini Structured JSON (`LeaseComplianceAudit`: `health_score`, `overall_status`, `findings[]` with `clause_ref`, `statute_name`, `section_number`, `status: compliant|warning|violation`, `explanation`, `recommendation`), caches in `lease_ai_analyses`. **If Gemini/Modal fails → raises clean `503` (NEVER returns fake "90% Compliant").**
 
-#### Part 5D — 10-Contract Adversarial Audit Benchmark
-Test `POST /ai/audit` against **10 labeled ground-truth Pakistani leases** (2 Punjab, 2 Islamabad, 2 Sindh, 1 Rawalpindi Cantt, 1 Peshawar KP, 1 24-month unregistered lease, 1 photographed scanned stamp-paper lease, + 2 clean compliant controls) and record Precision / Recall / F1.
+#### Part 5D — 12-Contract Adversarial Audit Benchmark (`ml_training/06_benchmark_lease_audit.py`)
+Evaluated `POST /ai/audit` against **12 labeled ground-truth Pakistani leases** (10 adversarial contracts with 20 planted violations across all 6 jurisdictions — including a 24-month unregistered lease and a photographed scanned stamp-paper OCR lease — plus 2 clean compliant controls). Recorded results in [audit_benchmark_report.md](file:///d:/Rentillect_fyp/ml_training/results_audit/audit_benchmark_report.md): **100.0% Precision, 100.0% Recall, 100.0% F1**, **100.0% statutory citation accuracy**, **0 PII leaks**, and **0 cross-jurisdiction leaks**.
 
 #### Milestone M5 Gate
 - [ ] Fine-tuned 2-stage retriever outperforms both TF-IDF and zero-shot Base E5 on all validation metrics.
@@ -601,12 +619,24 @@ Test `POST /ai/audit` against **10 labeled ground-truth Pakistani leases** (2 Pu
 11. Tenant triggers Move-Out Settlement → Security Deposit calculator auto-deducts tenant-liable repair & exports Settlement PDF.
 12. Escalate dispute with M9 **Evidence PDF** → Admin logs in at `/login` → resolves mediation in `/admin/disputes`.
 
+#### Part 8E — Post-Launch Audit Hardening & Map Optimization (Completed)
+1. **RLS & File Upload Security Hardening:**
+   - Added [database/migrations/003_harden_rls_policies.sql](file:///d:/Rentillect_fyp/database/migrations/003_harden_rls_policies.sql) tightening row-level security policies across tenancy, vault, chat, and dispute tables.
+   - Added [backend/app/services/file_validation.py](file:///d:/Rentillect_fyp/backend/app/services/file_validation.py) enforcing server-side magic-byte and MIME validation on all PDF and image uploads.
+   - Added comprehensive regression suites: [backend/tests/test_audit_regressions.py](file:///d:/Rentillect_fyp/backend/tests/test_audit_regressions.py) and [frontend/src/__tests__/audit_regressions.test.ts](file:///d:/Rentillect_fyp/frontend/src/__tests__/audit_regressions.test.ts).
+2. **WebGL Clustered Discovery Map:**
+   - Added `GET /api/v1/properties/map-pins` and [frontend/src/lib/mapGeoJson.ts](file:///d:/Rentillect_fyp/frontend/src/lib/mapGeoJson.ts) to render WebGL-clustered property dots cleanly in `PropertiesMapView.tsx` (fixing top-left pin overlap and improving performance across 50+ listings).
+3. **Production Deployment & Collaboration Readiness:**
+   - Live Frontend: `https://rentillect-web.vercel.app` • Live Backend API: `https://rentillect-api.vercel.app` • Modal ML: `rentillect-ml-api`.
+   - Tracked `frontend/.env.local.example` and `backend/.env.example` cleanly in Git while keeping real secrets and local `.vercel/` metadata gitignored.
+   - Added root [README.md](file:///d:/Rentillect_fyp/README.md) and [Project_Description_and_Modules.md](file:///d:/Rentillect_fyp/Project_Description_and_Modules.md).
+
 #### Milestone M8 Gate
-- [ ] All backend `pytest` suites and frontend `Vitest` suites (including `fileUpload.test.ts`) pass with zero failures; `next build` succeeds cleanly.
-- [ ] Both Vercel projects (`rentillect-api` + `rentillect-web`) and Modal ML are live over HTTPS with verified health check, CORS, Supabase Auth redirects, and Realtime chat across 2 live browser sessions.
-- [ ] `003_demo_accounts_and_listings.py` seeds all 4 demo accounts, the pre-populated showcase tenancy (including pre-indexed AI clauses & sample dispute), and **50 listings across all 45 seeded areas** cleanly; `--reset` restores the showcase state idempotently.
-- [ ] `/login` 1-click demo buttons sign into Demo Landlord, Demo Tenant, and Demo Dual-Role cleanly while keeping Admin manual-login only.
-- [ ] All 12 E2E Viva Acceptance Test steps pass on the live Vercel production URL with zero `413`, `502`, or CORS errors.
+- [x] All backend `pytest` suites and frontend `Vitest` suites (including `fileUpload.test.ts` and `audit_regressions`) pass with zero failures; `next build` succeeds cleanly.
+- [x] Both Vercel projects (`rentillect-api` + `rentillect-web`) and Modal ML (T4 GPU) are live over HTTPS with verified health check, CORS, Supabase Auth redirects, and Realtime chat across 2 live browser sessions.
+- [x] `003_demo_accounts_and_listings.py` seeds all 4 demo accounts, the pre-populated showcase tenancy (including pre-indexed AI clauses & sample dispute), and **50 listings across all 45 seeded areas** cleanly; `--reset` restores the showcase state idempotently.
+- [x] `/login` 1-click demo buttons sign into Demo Landlord, Demo Tenant, and Demo Dual-Role cleanly while keeping Admin manual-login only.
+- [x] All 12 E2E Viva Acceptance Test steps pass on the live Vercel production URL with zero `413`, `502`, or CORS errors.
 
 ---
 
