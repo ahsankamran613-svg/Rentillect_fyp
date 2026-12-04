@@ -175,6 +175,7 @@ export interface PropertyListResponse {
 }
 
 export interface PropertySearchFilters {
+  search?: string;
   city_id?: number;
   area_id?: number;
   jurisdiction?: LegalJurisdiction;

@@ -13,6 +13,7 @@ Cloudinary listing images. Enforces key Module 2 business invariants:
 from __future__ import annotations
 
 import math
+import re
 import time
 from typing import Any
 
@@ -234,8 +235,16 @@ def _apply_public_property_filters(
     max_rent: float | None = None,
     bedrooms: int | None = None,
     is_furnished: bool | None = None,
+    search: str | None = None,
 ) -> Any:
     """Apply shared public discovery filters to a PostgREST query on `properties`."""
+    if search:
+        sanitized = re.sub(r"[,()*%\\]", " ", search).strip()
+        if sanitized:
+            pattern = f"*{sanitized}*"
+            query = query.or_(
+                f"title.ilike.{pattern},description.ilike.{pattern},street_address.ilike.{pattern}"
+            )
     if city_id is not None:
         query = query.eq("city_id", city_id)
     if area_id is not None:
@@ -272,6 +281,7 @@ def search_properties(
     max_rent: float | None = None,
     bedrooms: int | None = None,
     is_furnished: bool | None = None,
+    search: str | None = None,
     page: int = 1,
     page_size: int = 12,
 ) -> PropertyListResponse:
@@ -290,6 +300,7 @@ def search_properties(
         max_rent=max_rent,
         bedrooms=bedrooms,
         is_furnished=is_furnished,
+        search=search,
     )
 
     start = (page - 1) * page_size
@@ -324,6 +335,7 @@ def list_property_map_pins(
     max_rent: float | None = None,
     bedrooms: int | None = None,
     is_furnished: bool | None = None,
+    search: str | None = None,
     min_lat: float | None = None,
     max_lat: float | None = None,
     min_lng: float | None = None,
@@ -365,6 +377,7 @@ def list_property_map_pins(
             max_rent=max_rent,
             bedrooms=bedrooms,
             is_furnished=is_furnished,
+            search=search,
         )
         batch = (
             query.order("created_at", desc=True)

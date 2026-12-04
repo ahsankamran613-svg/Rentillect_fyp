@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Columns2, LayoutGrid, Loader2, Map as MapIcon, RotateCcw, Scale } from "lucide-react";
+import { Columns2, LayoutGrid, Loader2, Map as MapIcon, RotateCcw, Scale, Search, X } from "lucide-react";
 
 import { PropertyDiscoveryCard } from "@/components/properties/PropertyDiscoveryCard";
 import { PublicHeader } from "@/components/shell/PublicHeader";
@@ -69,8 +69,19 @@ export default function PropertiesDiscoveryPage() {
     page: 1,
     page_size: 12,
   });
+  const [searchInput, setSearchInput] = useState("");
   const [minRentInput, setMinRentInput] = useState("");
   const [maxRentInput, setMaxRentInput] = useState("");
+
+  useEffect(() => {
+    const trimmed = searchInput.trim() || undefined;
+    const timer = setTimeout(() => {
+      setFilters((prev) =>
+        prev.search === trimmed ? prev : { ...prev, search: trimmed, page: 1 }
+      );
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
 
   const [viewMode, setViewMode] = useState<"split" | "grid" | "map">("split");
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -103,6 +114,7 @@ export default function PropertiesDiscoveryPage() {
 
   const mapPinFilters = useMemo(
     () => ({
+      search: filters.search,
       city_id: filters.city_id,
       area_id: filters.area_id,
       jurisdiction: filters.jurisdiction,
@@ -115,6 +127,7 @@ export default function PropertiesDiscoveryPage() {
       is_furnished: filters.is_furnished,
     }),
     [
+      filters.search,
       filters.city_id,
       filters.area_id,
       filters.jurisdiction,
@@ -179,7 +192,15 @@ export default function PropertiesDiscoveryPage() {
     }));
   }
 
+  function applySearchNow() {
+    const trimmed = searchInput.trim() || undefined;
+    setFilters((prev) =>
+      prev.search === trimmed ? prev : { ...prev, search: trimmed, page: 1 }
+    );
+  }
+
   function clearFilters() {
+    setSearchInput("");
     setMinRentInput("");
     setMaxRentInput("");
     setFilters({ page: 1, page_size: 12 });
@@ -198,6 +219,38 @@ export default function PropertiesDiscoveryPage() {
         className="border-b border-border bg-white"
       >
         <div className="mx-auto max-w-[1440px] px-5 py-3.5 sm:px-6 space-y-3">
+          {/* Keyword Search Bar */}
+          <div className="relative max-w-2xl">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              aria-label="Search rental listings"
+              placeholder="Search listings by title, street, sector, or keyword (e.g. DHA Phase 5, upper portion, solar)..."
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") applySearchNow();
+              }}
+              className="w-full rounded-lg border border-input bg-background/50 py-2 pl-9 pr-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/15 transition-colors"
+            />
+            {searchInput && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchInput("");
+                  setFilters((prev) => ({ ...prev, search: undefined, page: 1 }));
+                }}
+                aria-label="Clear search query"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
           {/* One-Click City & Cantonment Quick-Jump Pills */}
           <div
             className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"

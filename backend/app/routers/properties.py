@@ -92,6 +92,7 @@ def list_public_properties(
     max_rent: float | None = Query(default=None, ge=0),
     bedrooms: int | None = Query(default=None, ge=0),
     is_furnished: bool | None = Query(default=None),
+    search: str | None = Query(default=None, max_length=120),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=12, ge=1, le=50),
 ) -> PropertyListResponse:
@@ -108,6 +109,7 @@ def list_public_properties(
         max_rent=max_rent,
         bedrooms=bedrooms,
         is_furnished=is_furnished,
+        search=search,
         page=page,
         page_size=page_size,
     )
@@ -125,6 +127,7 @@ def get_public_property_map_pins(
     max_rent: float | None = Query(default=None, ge=0),
     bedrooms: int | None = Query(default=None, ge=0),
     is_furnished: bool | None = Query(default=None),
+    search: str | None = Query(default=None, max_length=120),
     min_lat: float | None = Query(default=None, ge=-90.0, le=90.0),
     max_lat: float | None = Query(default=None, ge=-90.0, le=90.0),
     min_lng: float | None = Query(default=None, ge=-180.0, le=180.0),
@@ -144,6 +147,7 @@ def get_public_property_map_pins(
         max_rent=max_rent,
         bedrooms=bedrooms,
         is_furnished=is_furnished,
+        search=search,
         min_lat=min_lat,
         max_lat=max_lat,
         min_lng=min_lng,
