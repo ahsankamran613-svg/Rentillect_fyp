@@ -62,7 +62,7 @@ export function MapPinPicker({
     map.addControl(new NavigationControl({ showCompass: false }), "top-right");
 
     const marker = new Marker({
-      color: "#0F3D2E",
+      color: "#1D4ED8",
       draggable: !readOnly,
     })
       .setLngLat([initialLng, initialLat])
@@ -118,14 +118,14 @@ export function MapPinPicker({
     <div className="space-y-2">
       <div
         ref={containerRef}
-        className={`w-full overflow-hidden rounded-lg border border-[#D5DED8] bg-[#e9efeb] ${heightClassName}`}
+        className={`w-full overflow-hidden rounded-xl border border-border bg-muted ${heightClassName}`}
         aria-label={readOnly ? "Property location map" : "Interactive property map pin picker"}
       />
       {!readOnly && (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4C5E56]">
-          <span>Click anywhere on the map or drag the green pin to set the exact street location.</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span>Click anywhere on the map or drag the pin to set the exact street location.</span>
           {latitude != null && longitude != null && (
-            <span className="tabular-nums font-medium text-[#13201B]">
+            <span className="font-mono tabular-nums font-medium text-foreground">
               {latitude.toFixed(5)}, {longitude.toFixed(5)}
             </span>
           )}

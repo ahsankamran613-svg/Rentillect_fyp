@@ -39,7 +39,7 @@ import type {
 } from "@/types";
 
 const SELECT_CLASS =
-  "rounded-md border border-[#CBD6CF] bg-white px-2.5 py-2 text-xs font-medium text-[#13201B] focus:border-[#0F3D2E] focus:outline-none";
+  "rounded-md border border-input bg-white px-2.5 py-2 text-xs font-medium text-foreground focus:border-primary focus:outline-none";
 
 const LOCAL_JURISDICTIONS: LegalJurisdiction[] = [
   "islamabad",
@@ -206,13 +206,13 @@ export default function PropertiesDiscoveryPage() {
   const total = data?.total ?? 0;
 
   return (
-    <div className="min-h-screen bg-[#F7F8F6] text-[#13201B] flex flex-col">
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
       <PublicHeader />
 
       {/* Filter Bar */}
       <section
         aria-label="Property search filters"
-        className="border-b border-[#D5DED8] bg-white"
+        className="border-b border-border bg-white"
       >
         <div className="mx-auto max-w-[1440px] px-5 py-3.5 sm:px-6 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -239,7 +239,7 @@ export default function PropertiesDiscoveryPage() {
               onChange={(e) =>
                 updateFilter("area_id", e.target.value ? Number(e.target.value) : undefined)
               }
-              className={`${SELECT_CLASS} disabled:bg-[#F7F8F6] disabled:text-[#8ea098]`}
+              className={`${SELECT_CLASS} disabled:bg-background disabled:text-muted-foreground`}
             >
               <option value="">All sectors</option>
               {areas.map((a) => (
@@ -349,9 +349,9 @@ export default function PropertiesDiscoveryPage() {
                 onChange={(e) => setMinRentInput(e.target.value)}
                 onBlur={applyRentRange}
                 onKeyDown={(e) => e.key === "Enter" && applyRentRange()}
-                className="w-24 rounded-md border border-[#CBD6CF] bg-white px-2.5 py-2 text-xs tabular-nums text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                className="w-24 rounded-md border border-input bg-white px-2.5 py-2 text-xs tabular-nums text-foreground focus:border-primary focus:outline-none"
               />
-              <span className="text-xs text-[#7a8f85]">to</span>
+              <span className="text-xs text-muted-foreground">to</span>
               <input
                 type="number"
                 inputMode="numeric"
@@ -360,7 +360,7 @@ export default function PropertiesDiscoveryPage() {
                 onChange={(e) => setMaxRentInput(e.target.value)}
                 onBlur={applyRentRange}
                 onKeyDown={(e) => e.key === "Enter" && applyRentRange()}
-                className="w-24 rounded-md border border-[#CBD6CF] bg-white px-2.5 py-2 text-xs tabular-nums text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                className="w-24 rounded-md border border-input bg-white px-2.5 py-2 text-xs tabular-nums text-foreground focus:border-primary focus:outline-none"
               />
             </div>
 
@@ -372,8 +372,8 @@ export default function PropertiesDiscoveryPage() {
               }
               className={`rounded-md border px-2.5 py-2 text-xs font-medium transition-colors ${
                 filters.is_furnished
-                  ? "border-[#0F3D2E] bg-[#0F3D2E] text-white"
-                  : "border-[#CBD6CF] bg-white text-[#4C5E56] hover:bg-[#F7F8F6]"
+                  ? "border-primary bg-primary text-white"
+                  : "border-input bg-white text-muted-foreground hover:bg-background"
               }`}
             >
               Furnished
@@ -382,7 +382,7 @@ export default function PropertiesDiscoveryPage() {
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-xs font-medium text-[#4C5E56] hover:bg-[#F7F8F6] hover:text-[#13201B]"
+              className="inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Reset
@@ -395,10 +395,10 @@ export default function PropertiesDiscoveryPage() {
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-5 py-5 sm:px-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="font-heading text-xl font-semibold text-[#13201B]">
+            <h1 className="font-heading text-xl font-semibold text-foreground">
               Pakistani residential rentals
             </h1>
-            <p className="text-xs text-[#4C5E56] tabular-nums">
+            <p className="text-xs text-muted-foreground tabular-nums">
               {loading
                 ? "Searching available properties..."
                 : `${total} available ${total === 1 ? "property" : "properties"} across Pakistan`}
@@ -406,7 +406,7 @@ export default function PropertiesDiscoveryPage() {
           </div>
 
           <div
-            className="inline-flex rounded-md border border-[#D5DED8] bg-white p-0.5"
+            className="inline-flex rounded-md border border-border bg-white p-0.5"
             role="group"
             aria-label="Display mode"
           >
@@ -416,8 +416,8 @@ export default function PropertiesDiscoveryPage() {
               onClick={() => setViewMode("split")}
               className={`hidden lg:inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium ${
                 viewMode === "split"
-                  ? "bg-[#0F3D2E] text-white"
-                  : "text-[#4C5E56] hover:text-[#13201B]"
+                  ? "bg-primary text-white"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <Columns2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -429,8 +429,8 @@ export default function PropertiesDiscoveryPage() {
               onClick={() => setViewMode("grid")}
               className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium ${
                 viewMode === "grid"
-                  ? "bg-[#0F3D2E] text-white"
-                  : "text-[#4C5E56] hover:text-[#13201B]"
+                  ? "bg-primary text-white"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
@@ -442,8 +442,8 @@ export default function PropertiesDiscoveryPage() {
               onClick={() => setViewMode("map")}
               className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium ${
                 viewMode === "map"
-                  ? "bg-[#0F3D2E] text-white"
-                  : "text-[#4C5E56] hover:text-[#13201B]"
+                  ? "bg-primary text-white"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -455,7 +455,7 @@ export default function PropertiesDiscoveryPage() {
         {error && (
           <div
             role="alert"
-            className="rounded-lg border border-[#dc2626]/30 bg-white px-4 py-3 text-sm text-[#991b1b]"
+            className="rounded-lg border border-[var(--destructive)]/30 bg-white px-4 py-3 text-sm text-[var(--destructive-ink)]"
           >
             {error}
           </div>
@@ -474,22 +474,22 @@ export default function PropertiesDiscoveryPage() {
               }`}
             >
               {loading ? (
-                <div className="flex items-center gap-2.5 rounded-lg border border-[#D5DED8] bg-white p-8 text-sm text-[#4C5E56]">
-                  <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
+                <div className="flex items-center gap-2.5 rounded-lg border border-border bg-white p-8 text-sm text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin text-primary" />
                   <span>Loading verified Pakistani listings...</span>
                 </div>
               ) : items.length === 0 ? (
-                <div className="rounded-lg border border-[#D5DED8] bg-white p-10 text-center space-y-2.5">
-                  <h2 className="font-heading text-base font-semibold text-[#13201B]">
+                <div className="rounded-lg border border-border bg-white p-10 text-center space-y-2.5">
+                  <h2 className="font-heading text-base font-semibold text-foreground">
                     No active properties match your filters
                   </h2>
-                  <p className="text-sm text-[#4C5E56]">
+                  <p className="text-sm text-muted-foreground">
                     Widen your rent range or clear a utility or occupancy filter to see available homes.
                   </p>
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="mt-1 rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+                    className="mt-1 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
                   >
                     Reset filters
                   </button>
@@ -516,7 +516,7 @@ export default function PropertiesDiscoveryPage() {
               )}
 
               {data && data.total_pages > 1 && (
-                <div className="flex items-center justify-between pt-2 text-xs text-[#4C5E56]">
+                <div className="flex items-center justify-between pt-2 text-xs text-muted-foreground">
                   <span className="tabular-nums">
                     Page {data.page} of {data.total_pages}
                   </span>
@@ -527,7 +527,7 @@ export default function PropertiesDiscoveryPage() {
                       onClick={() =>
                         setFilters((p) => ({ ...p, page: Math.max(1, (p.page ?? 1) - 1) }))
                       }
-                      className="rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 font-medium text-[#13201B] hover:bg-[#F7F8F6] disabled:opacity-45"
+                      className="rounded-md border border-input bg-white px-3 py-1.5 font-medium text-foreground hover:bg-background disabled:opacity-45"
                     >
                       Previous
                     </button>
@@ -537,7 +537,7 @@ export default function PropertiesDiscoveryPage() {
                       onClick={() =>
                         setFilters((p) => ({ ...p, page: (p.page ?? 1) + 1 }))
                       }
-                      className="rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 font-medium text-[#13201B] hover:bg-[#F7F8F6] disabled:opacity-45"
+                      className="rounded-md border border-input bg-white px-3 py-1.5 font-medium text-foreground hover:bg-background disabled:opacity-45"
                     >
                       Next
                     </button>

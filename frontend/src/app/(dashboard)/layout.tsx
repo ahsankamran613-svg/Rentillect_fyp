@@ -100,15 +100,15 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   if (suspendedReason) {
     return (
-      <div className="min-h-screen bg-[#F7F8F6] flex items-center justify-center p-6">
-        <div className="w-full max-w-md rounded-lg border border-[#dc2626]/30 bg-white p-7 space-y-4">
-          <div className="flex items-center gap-2.5 text-[#991b1b]">
+      <div className="min-h-screen bg-background flex items-center justify-center p-6">
+        <div className="w-full max-w-md rounded-lg border border-[var(--destructive)]/30 bg-white p-7 space-y-4">
+          <div className="flex items-center gap-2.5 text-[var(--destructive-ink)]">
             <Ban className="h-5 w-5" aria-hidden="true" />
             <h1 className="font-heading text-lg font-semibold">
               Account suspended
             </h1>
           </div>
-          <p className="text-sm text-[#4C5E56] leading-relaxed">
+          <p className="text-sm text-muted-foreground leading-relaxed">
             {suspendedReason}
           </p>
           <button
@@ -119,7 +119,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               reset();
               router.push("/login");
             }}
-            className="rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
           >
             Sign out
           </button>
@@ -130,23 +130,23 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   if (loadError) {
     return (
-      <div className="min-h-screen bg-[#F7F8F6] flex items-center justify-center p-6">
-        <div className="w-full max-w-md rounded-lg border border-[#D5DED8] bg-white p-7 space-y-4">
-          <h1 className="font-heading text-lg font-semibold text-[#13201B]">
+      <div className="min-h-screen bg-background flex items-center justify-center p-6">
+        <div className="w-full max-w-md rounded-lg border border-border bg-white p-7 space-y-4">
+          <h1 className="font-heading text-lg font-semibold text-foreground">
             Unable to load workspace
           </h1>
-          <p className="text-sm text-[#4C5E56]">{loadError}</p>
+          <p className="text-sm text-muted-foreground">{loadError}</p>
           <div className="flex gap-3">
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
             >
               Try again
             </button>
             <Link
               href="/login"
-              className="rounded-md border border-[#CBD6CF] px-4 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+              className="rounded-md border border-input px-4 py-2 text-sm font-medium text-foreground hover:bg-background"
             >
               Sign in again
             </Link>
@@ -158,9 +158,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   if (!hydrated) {
     return (
-      <div className="min-h-screen bg-[#F7F8F6] flex items-center justify-center p-6">
-        <div className="flex items-center gap-2.5 text-sm text-[#4C5E56]">
-          <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
+      <div className="min-h-screen bg-background flex items-center justify-center p-6">
+        <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin text-primary" />
           <span>Loading your workspace…</span>
         </div>
       </div>
@@ -172,16 +172,16 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     const fallbackRoute = getDefaultRouteForRoles(roles);
     return (
       <AppShell>
-        <div className="rounded-lg border border-[#dc2626]/25 bg-white p-8 space-y-4">
-          <div className="flex items-center gap-2.5 text-[#991b1b]">
+        <div className="rounded-lg border border-[var(--destructive)]/25 bg-white p-8 space-y-4">
+          <div className="flex items-center gap-2.5 text-[var(--destructive-ink)]">
             <ShieldAlert className="h-5 w-5" aria-hidden="true" />
             <h1 className="font-heading text-xl font-semibold">
               403 — Access restricted
             </h1>
           </div>
-          <p className="text-sm text-[#4C5E56] max-w-lg leading-relaxed">
+          <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
             Your current account role does not have permission to open{" "}
-            <code className="rounded bg-[#F7F8F6] px-1.5 py-0.5 text-xs text-[#13201B]">
+            <code className="rounded bg-background px-1.5 py-0.5 text-xs text-foreground">
               {pathname}
             </code>
             .
@@ -189,14 +189,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <div className="flex flex-wrap gap-3 pt-1">
             <Link
               href={fallbackRoute}
-              className="rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
             >
               Return to your workspace
             </Link>
             {!pathname.startsWith("/admin") && (
               <Link
                 href="/profile"
-                className="rounded-md border border-[#CBD6CF] px-4 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+                className="rounded-md border border-input px-4 py-2 text-sm font-medium text-foreground hover:bg-background"
               >
                 Manage roles in Profile
               </Link>

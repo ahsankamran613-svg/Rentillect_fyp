@@ -273,32 +273,32 @@ export function LeaseAgreementVaultTab({
       {/* Left 7 Columns: Executed Lease Folio + Official Notices + Parties Ledger */}
       <div className="lg:col-span-7 space-y-6">
         {/* Executed Lease Documents */}
-        <section className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
-          <div className="border-b border-[#D5DED8] bg-[#F7F8F6] px-5 py-3.5 flex items-center justify-between gap-3">
+        <section className="rounded-lg border border-border bg-white overflow-hidden">
+          <div className="border-b border-border bg-background px-5 py-3.5 flex items-center justify-between gap-3">
             <div>
-              <h2 className="font-heading text-sm font-semibold text-[#13201B]">
+              <h2 className="font-heading text-sm font-semibold text-foreground">
                 Rental agreement documents
               </h2>
-              <p className="text-xs text-[#4C5E56]">
+              <p className="text-xs text-muted-foreground">
                 Print the pre-filled lease draft on stamp paper, sign with two
                 witnesses, then upload the signed PDF to start the tenancy.
               </p>
             </div>
           </div>
 
-          <div className="divide-y divide-[#E6ECE8]">
+          <div className="divide-y divide-[var(--divider)]">
             {/* Row 1: Dynamic-Term Draft PDF */}
             <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
               <div className="flex items-start gap-3 min-w-0">
                 <FileText
-                  className="h-5 w-5 shrink-0 text-[#0F3D2E] mt-0.5"
+                  className="h-5 w-5 shrink-0 text-primary mt-0.5"
                   aria-hidden="true"
                 />
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-[#13201B]">
+                  <p className="text-sm font-medium text-foreground">
                     {lease.duration_months}-Month Lease Draft (Auto-filled)
                   </p>
-                  <p className="text-xs text-[#4C5E56]">
+                  <p className="text-xs text-muted-foreground">
                     Includes verified CNIC details, landlord bank IBAN, local
                     rent-law terms, and two witness sections.
                   </p>
@@ -309,13 +309,13 @@ export function LeaseAgreementVaultTab({
                   href={lease.draft_pdf_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#0F3D2E] bg-white px-3.5 py-2 text-xs font-medium text-[#0F3D2E] hover:bg-[#EDF4F0]"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-primary bg-white px-3.5 py-2 text-xs font-medium text-primary hover:bg-[var(--primary-soft)]"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   Download draft PDF
                 </a>
               ) : (
-                <span className="text-xs text-[#4C5E56]">Draft unavailable</span>
+                <span className="text-xs text-muted-foreground">Draft unavailable</span>
               )}
             </div>
 
@@ -326,16 +326,16 @@ export function LeaseAgreementVaultTab({
                   <FileCheck2
                     className={`h-5 w-5 shrink-0 mt-0.5 ${
                       lease.signed_pdf_url
-                        ? "text-[#0F3D2E]"
-                        : "text-[#B45309]"
+                        ? "text-primary"
+                        : "text-[var(--brass)]"
                     }`}
                     aria-hidden="true"
                   />
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#13201B]">
+                    <p className="text-sm font-medium text-foreground">
                       Signed E-Stamp Lease Agreement
                     </p>
-                    <p className="text-xs text-[#4C5E56]">
+                    <p className="text-xs text-muted-foreground">
                       {lease.signed_at
                         ? `Activated on ${formatLeaseDate(lease.signed_at)} with ${lease.payments_count} monthly rent rows scheduled.`
                         : isLandlord
@@ -350,7 +350,7 @@ export function LeaseAgreementVaultTab({
                     href={lease.signed_pdf_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-md bg-[#0F3D2E] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1F5C48]"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)]"
                   >
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     View signed lease
@@ -361,8 +361,8 @@ export function LeaseAgreementVaultTab({
               {isLandlord &&
                 lease.status !== "terminated" &&
                 lease.status !== "expired" && (
-                  <div className="rounded-md border border-dashed border-[#0F3D2E]/35 bg-[#F7F8F6] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-                    <div className="text-xs text-[#3e5048]">
+                  <div className="rounded-md border border-dashed border-primary/35 bg-background px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div className="text-xs text-muted-foreground">
                       {lease.signed_pdf_url
                         ? "Need to replace the executed copy? Upload a revised signed PDF (max 4 MB)."
                         : "Ready to activate? Upload the scanned or digital signed E-Stamp PDF (max 4 MB)."}
@@ -382,7 +382,7 @@ export function LeaseAgreementVaultTab({
                       type="button"
                       disabled={uploadingSigned}
                       onClick={() => signedInputRef.current?.click()}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-[#0F3D2E] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
                     >
                       {uploadingSigned ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -403,7 +403,7 @@ export function LeaseAgreementVaultTab({
                 <div
                   role="status"
                   aria-live="polite"
-                  className="flex flex-wrap items-start justify-between gap-3 rounded-md border border-[#0F3D2E]/25 bg-[#EDF4F0] px-4 py-3 text-xs text-[#0F3D2E]"
+                  className="flex flex-wrap items-start justify-between gap-3 rounded-md border border-primary/25 bg-[var(--primary-soft)] px-4 py-3 text-xs text-primary"
                 >
                   <div className="flex items-start gap-2.5 max-w-[64ch]">
                     <Loader2
@@ -414,7 +414,7 @@ export function LeaseAgreementVaultTab({
                       <p className="font-semibold">
                         Indexing lease clauses for Smart Lease AI...
                       </p>
-                      <p className="text-[#2c5244] leading-relaxed">
+                      <p className="text-muted-foreground leading-relaxed">
                         Your lease is already active. Scrubbing CNIC and IBAN
                         identifiers and embedding clauses for statutory audit
                         and Q&amp;A.
@@ -427,7 +427,7 @@ export function LeaseAgreementVaultTab({
               {aiIndexing.status === "indexed" && (
                 <div
                   role="status"
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#0F3D2E]/30 bg-[#EDF4F0] px-4 py-3 text-xs text-[#0F3D2E]"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary/30 bg-[var(--primary-soft)] px-4 py-3 text-xs text-primary"
                 >
                   <div className="flex items-start gap-2.5 max-w-[60ch]">
                     <ShieldCheck
@@ -438,7 +438,7 @@ export function LeaseAgreementVaultTab({
                       <p className="font-semibold">
                         Smart Lease AI indexing complete
                       </p>
-                      <p className="tabular-nums text-[#2c5244]">
+                      <p className="tabular-nums text-muted-foreground">
                         Indexed {aiIndexing.clausesStored} clauses with{" "}
                         {aiIndexing.piiRedactions} personal identifiers redacted
                         {aiIndexing.ocrPages > 0
@@ -453,7 +453,7 @@ export function LeaseAgreementVaultTab({
                     <button
                       type="button"
                       onClick={onOpenAiTab}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[#0F3D2E] bg-white px-3 py-1.5 text-xs font-medium text-[#0F3D2E] hover:bg-[#0F3D2E] hover:text-white transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-primary bg-white px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary hover:text-white transition-colors"
                     >
                       <BrainCircuit className="h-3.5 w-3.5" aria-hidden="true" />
                       Open Smart Lease AI
@@ -465,15 +465,15 @@ export function LeaseAgreementVaultTab({
               {aiIndexing.status === "failed" && (
                 <div
                   role="alert"
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#B45309]/40 bg-[#FFFBEB] px-4 py-3 text-xs text-[#92400E]"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[var(--brass)]/40 bg-[var(--brass-soft)] px-4 py-3 text-xs text-[var(--brass-ink)]"
                 >
                   <div className="flex items-start gap-2.5 max-w-[58ch]">
                     <AlertTriangle
-                      className="h-4 w-4 shrink-0 text-[#B45309] mt-0.5"
+                      className="h-4 w-4 shrink-0 text-[var(--brass)] mt-0.5"
                       aria-hidden="true"
                     />
                     <div className="space-y-0.5">
-                      <p className="font-semibold text-[#78350F]">
+                      <p className="font-semibold text-[var(--brass-ink)]">
                         Lease activated, but Smart Lease AI indexing paused
                       </p>
                       <p className="leading-relaxed">
@@ -486,7 +486,7 @@ export function LeaseAgreementVaultTab({
                   <button
                     type="button"
                     onClick={() => void runPostUploadAiIndexing()}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[#B45309]/50 bg-white px-3 py-1.5 text-xs font-medium text-[#78350F] hover:bg-[#FEF3C7] transition-colors shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[var(--brass)]/50 bg-white px-3 py-1.5 text-xs font-medium text-[var(--brass-ink)] hover:bg-[#FEF3C7] transition-colors shrink-0"
                   >
                     <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                     Retry AI Indexing
@@ -497,7 +497,7 @@ export function LeaseAgreementVaultTab({
               {signedError && (
                 <div
                   role="alert"
-                  className="rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-3.5 py-2 text-xs text-[#991B1B]"
+                  className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-3.5 py-2 text-xs text-[var(--destructive-ink)]"
                 >
                   {signedError}
                 </div>
@@ -507,12 +507,12 @@ export function LeaseAgreementVaultTab({
         </section>
 
         {/* Official Legal Notices & Registration Packets */}
-        <section className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
-          <div className="border-b border-[#D5DED8] bg-[#F7F8F6] px-5 py-3.5">
-            <h2 className="font-heading text-sm font-semibold text-[#13201B]">
+        <section className="rounded-lg border border-border bg-white overflow-hidden">
+          <div className="border-b border-border bg-background px-5 py-3.5">
+            <h2 className="font-heading text-sm font-semibold text-foreground">
               Official notices and filing packets
             </h2>
-            <p className="text-xs text-[#4C5E56]">
+            <p className="text-xs text-muted-foreground">
               Generate print-ready Pakistani tenancy documents. Every generated
               PDF is archived in your vault and logged in lease messages.
             </p>
@@ -529,8 +529,8 @@ export function LeaseAgreementVaultTab({
                     onClick={() => setNoticeType(opt.value)}
                     className={`rounded-md border px-3 py-2.5 text-left transition-colors ${
                       selected
-                        ? "border-[#0F3D2E] bg-[#EDF4F0] text-[#0F3D2E]"
-                        : "border-[#D5DED8] bg-white text-[#13201B] hover:bg-[#F7F8F6]"
+                        ? "border-primary bg-[var(--primary-soft)] text-primary"
+                        : "border-border bg-white text-foreground hover:bg-background"
                     }`}
                   >
                     <p className="text-xs font-semibold leading-snug">
@@ -541,7 +541,7 @@ export function LeaseAgreementVaultTab({
               })}
             </div>
 
-            <p className="text-xs text-[#4C5E56] leading-relaxed max-w-[68ch]">
+            <p className="text-xs text-muted-foreground leading-relaxed max-w-[68ch]">
               {getNoticeTypeDescription(noticeType, lease.jurisdiction)}
             </p>
 
@@ -550,7 +550,7 @@ export function LeaseAgreementVaultTab({
                 <div className="space-y-1">
                   <label
                     htmlFor="vacate-date"
-                    className="block text-xs font-medium text-[#13201B]"
+                    className="block text-xs font-medium text-foreground"
                   >
                     Requested handover date
                   </label>
@@ -559,13 +559,13 @@ export function LeaseAgreementVaultTab({
                     type="date"
                     value={effectiveDate}
                     onChange={(e) => setEffectiveDate(e.target.value)}
-                    className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                    className="w-full rounded-md border border-input bg-white px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1">
                   <label
                     htmlFor="vacate-reason"
-                    className="block text-xs font-medium text-[#13201B]"
+                    className="block text-xs font-medium text-foreground"
                   >
                     Reason (optional)
                   </label>
@@ -575,7 +575,7 @@ export function LeaseAgreementVaultTab({
                     placeholder="e.g., End of term or personal residence"
                     value={noticeReason}
                     onChange={(e) => setNoticeReason(e.target.value)}
-                    className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                    className="w-full rounded-md border border-input bg-white px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
               </div>
@@ -586,7 +586,7 @@ export function LeaseAgreementVaultTab({
                 <div className="space-y-1">
                   <label
                     htmlFor="renewal-months"
-                    className="block text-xs font-medium text-[#13201B]"
+                    className="block text-xs font-medium text-foreground"
                   >
                     Renewal term (months)
                   </label>
@@ -597,13 +597,13 @@ export function LeaseAgreementVaultTab({
                     max={60}
                     value={renewalMonths}
                     onChange={(e) => setRenewalMonths(e.target.value)}
-                    className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 text-xs tabular-nums text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                    className="w-full rounded-md border border-input bg-white px-3 py-1.5 text-xs tabular-nums text-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1">
                   <label
                     htmlFor="renewal-inc"
-                    className="block text-xs font-medium text-[#13201B]"
+                    className="block text-xs font-medium text-foreground"
                   >
                     Yearly rent increase (%)
                   </label>
@@ -615,12 +615,12 @@ export function LeaseAgreementVaultTab({
                     step="0.5"
                     value={renewalIncrement}
                     onChange={(e) => setRenewalIncrement(e.target.value)}
-                    className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 text-xs tabular-nums text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                    className="w-full rounded-md border border-input bg-white px-3 py-1.5 text-xs tabular-nums text-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
-                <div className="rounded-md border border-[#D5DED8] bg-[#F7F8F6] px-3 py-1.5">
-                  <p className="text-[11px] text-[#4C5E56]">Proposed rent</p>
-                  <p className="text-xs font-semibold tabular-nums text-[#0F3D2E]">
+                <div className="rounded-md border border-border bg-background px-3 py-1.5">
+                  <p className="text-[11px] text-muted-foreground">Proposed rent</p>
+                  <p className="text-xs font-semibold tabular-nums text-primary">
                     {formatPKR(proposedRenewalRent)} / month
                   </p>
                 </div>
@@ -630,7 +630,7 @@ export function LeaseAgreementVaultTab({
             <div className="space-y-1">
               <label
                 htmlFor="notice-notes"
-                className="block text-xs font-medium text-[#13201B]"
+                className="block text-xs font-medium text-foreground"
               >
                 Additional notes (optional)
               </label>
@@ -640,14 +640,14 @@ export function LeaseAgreementVaultTab({
                 placeholder="Any specific filing or handover instructions"
                 value={noticeNotes}
                 onChange={(e) => setNoticeNotes(e.target.value)}
-                className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                className="w-full rounded-md border border-input bg-white px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
               />
             </div>
 
             {noticeError && (
               <div
                 role="alert"
-                className="rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-3 py-2 text-xs text-[#991B1B]"
+                className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-3 py-2 text-xs text-[var(--destructive-ink)]"
               >
                 {noticeError}
               </div>
@@ -657,7 +657,7 @@ export function LeaseAgreementVaultTab({
               <button
                 type="submit"
                 disabled={generatingNotice}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
               >
                 {generatingNotice ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -671,49 +671,49 @@ export function LeaseAgreementVaultTab({
         </section>
 
         {/* Parties & Two Witnesses Ledger */}
-        <section className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
-          <div className="border-b border-[#D5DED8] bg-[#F7F8F6] px-5 py-3">
-            <h2 className="font-heading text-sm font-semibold text-[#13201B]">
+        <section className="rounded-lg border border-border bg-white overflow-hidden">
+          <div className="border-b border-border bg-background px-5 py-3">
+            <h2 className="font-heading text-sm font-semibold text-foreground">
               Contracting parties and witnesses
             </h2>
           </div>
 
-          <div className="grid gap-px bg-[#D5DED8] sm:grid-cols-2">
+          <div className="grid gap-px bg-border sm:grid-cols-2">
             <div className="bg-white p-4 space-y-1">
-              <p className="text-xs font-medium text-[#4C5E56]">Landlord</p>
-              <p className="text-sm font-semibold text-[#13201B]">
+              <p className="text-xs font-medium text-muted-foreground">Landlord</p>
+              <p className="text-sm font-semibold text-foreground">
                 {lease.landlord?.full_name || "Landlord"}
               </p>
               {lease.landlord?.father_or_husband_name && (
-                <p className="text-xs text-[#4C5E56]">
+                <p className="text-xs text-muted-foreground">
                   Father / Husband: {lease.landlord.father_or_husband_name}
                 </p>
               )}
-              <p className="text-xs tabular-nums text-[#3e5048]">
+              <p className="text-xs tabular-nums text-muted-foreground">
                 CNIC: {lease.landlord?.cnic || "Not added"}
               </p>
               {lease.landlord?.iban && (
-                <p className="text-xs tabular-nums text-[#3e5048]">
+                <p className="text-xs tabular-nums text-muted-foreground">
                   {lease.landlord.bank_name || "Bank"}: {lease.landlord.iban}
                 </p>
               )}
             </div>
 
             <div className="bg-white p-4 space-y-1">
-              <p className="text-xs font-medium text-[#4C5E56]">Tenant</p>
-              <p className="text-sm font-semibold text-[#13201B]">
+              <p className="text-xs font-medium text-muted-foreground">Tenant</p>
+              <p className="text-sm font-semibold text-foreground">
                 {lease.tenant?.full_name || "Tenant"}
               </p>
               {lease.tenant?.father_or_husband_name && (
-                <p className="text-xs text-[#4C5E56]">
+                <p className="text-xs text-muted-foreground">
                   Father / Husband: {lease.tenant.father_or_husband_name}
                 </p>
               )}
-              <p className="text-xs tabular-nums text-[#3e5048]">
+              <p className="text-xs tabular-nums text-muted-foreground">
                 CNIC: {lease.tenant?.cnic || "Not added"}
               </p>
               {lease.tenant?.phone && (
-                <p className="text-xs tabular-nums text-[#3e5048]">
+                <p className="text-xs tabular-nums text-muted-foreground">
                   Phone: {lease.tenant.phone}
                 </p>
               )}
@@ -721,14 +721,14 @@ export function LeaseAgreementVaultTab({
 
             {lease.guarantors.map((w, idx) => (
               <div key={`${w.cnic}-${idx}`} className="bg-white p-4 space-y-1">
-                <p className="text-xs font-medium text-[#4C5E56]">
+                <p className="text-xs font-medium text-muted-foreground">
                   Witness {idx + 1} ({w.relation})
                 </p>
-                <p className="text-sm font-medium text-[#13201B]">{w.name}</p>
-                <p className="text-xs tabular-nums text-[#3e5048]">
+                <p className="text-sm font-medium text-foreground">{w.name}</p>
+                <p className="text-xs tabular-nums text-muted-foreground">
                   CNIC: {w.cnic}
                 </p>
-                <p className="text-xs tabular-nums text-[#4C5E56]">
+                <p className="text-xs tabular-nums text-muted-foreground">
                   {w.phone}
                 </p>
               </div>
@@ -738,15 +738,15 @@ export function LeaseAgreementVaultTab({
       </div>
 
       {/* Right 5 Columns: Private Document Vault */}
-      <aside className="lg:col-span-5 rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
-        <div className="border-b border-[#D5DED8] bg-[#F7F8F6] px-5 py-3.5 flex items-center justify-between gap-3">
+      <aside className="lg:col-span-5 rounded-lg border border-border bg-white overflow-hidden">
+        <div className="border-b border-border bg-background px-5 py-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Lock className="h-4 w-4 text-[#0F3D2E]" aria-hidden="true" />
+            <Lock className="h-4 w-4 text-primary" aria-hidden="true" />
             <div>
-              <h2 className="font-heading text-sm font-semibold text-[#13201B]">
+              <h2 className="font-heading text-sm font-semibold text-foreground">
                 Private document vault
               </h2>
-              <p className="text-[11px] text-[#4C5E56]">
+              <p className="text-[11px] text-muted-foreground">
                 Private files — only visible to landlord and tenant
               </p>
             </div>
@@ -758,7 +758,7 @@ export function LeaseAgreementVaultTab({
               setShowVaultUpload((prev) => !prev);
               setVaultError(null);
             }}
-            className="rounded-md border border-[#CBD6CF] bg-white px-2.5 py-1.5 text-xs font-medium text-[#13201B] hover:bg-[#EDF4F0]"
+            className="rounded-md border border-input bg-white px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-[var(--primary-soft)]"
           >
             {showVaultUpload ? "Close" : "Upload file"}
           </button>
@@ -767,12 +767,12 @@ export function LeaseAgreementVaultTab({
         {showVaultUpload && (
           <form
             onSubmit={handleVaultUpload}
-            className="border-b border-[#D5DED8] bg-[#F7F8F6]/70 p-4 space-y-3"
+            className="border-b border-border bg-background/70 p-4 space-y-3"
           >
             <div className="space-y-1">
               <label
                 htmlFor="vault-category"
-                className="block text-xs font-medium text-[#13201B]"
+                className="block text-xs font-medium text-foreground"
               >
                 Category
               </label>
@@ -782,7 +782,7 @@ export function LeaseAgreementVaultTab({
                 onChange={(e) =>
                   setVaultCategory(e.target.value as VaultDocCategory)
                 }
-                className="w-full rounded-md border border-[#CBD6CF] bg-white px-2.5 py-1.5 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                className="w-full rounded-md border border-input bg-white px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
               >
                 {VAULT_CATEGORY_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -795,7 +795,7 @@ export function LeaseAgreementVaultTab({
             <div className="space-y-1">
               <label
                 htmlFor="vault-title"
-                className="block text-xs font-medium text-[#13201B]"
+                className="block text-xs font-medium text-foreground"
               >
                 Document title
               </label>
@@ -806,14 +806,14 @@ export function LeaseAgreementVaultTab({
                 placeholder="e.g., Khidmat Markaz Police Receipt"
                 value={vaultTitle}
                 onChange={(e) => setVaultTitle(e.target.value)}
-                className="w-full rounded-md border border-[#CBD6CF] bg-white px-2.5 py-1.5 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                className="w-full rounded-md border border-input bg-white px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
               />
             </div>
 
             <div className="space-y-1">
               <label
                 htmlFor="vault-file"
-                className="block text-xs font-medium text-[#13201B]"
+                className="block text-xs font-medium text-foreground"
               >
                 PDF or photo (max 4 MB; photos auto-optimized)
               </label>
@@ -823,14 +823,14 @@ export function LeaseAgreementVaultTab({
                 type="file"
                 accept=".pdf,.png,.jpg,.jpeg,.webp"
                 onChange={(e) => setVaultFile(e.target.files?.[0] ?? null)}
-                className="block w-full text-xs text-[#4C5E56] file:mr-3 file:rounded file:border file:border-[#CBD6CF] file:bg-white file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-[#13201B]"
+                className="block w-full text-xs text-muted-foreground file:mr-3 file:rounded file:border file:border-input file:bg-white file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-foreground"
               />
             </div>
 
             <button
               type="submit"
               disabled={uploadingVault}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-[#0F3D2E] px-3 py-2 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
             >
               {uploadingVault ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -845,7 +845,7 @@ export function LeaseAgreementVaultTab({
         {vaultError && (
           <div
             role="alert"
-            className="mx-4 mt-3 rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-3 py-2 text-xs text-[#991B1B]"
+            className="mx-4 mt-3 rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-3 py-2 text-xs text-[var(--destructive-ink)]"
           >
             {vaultError}
           </div>
@@ -853,16 +853,16 @@ export function LeaseAgreementVaultTab({
 
         {lease.vault_documents.length === 0 ? (
           <div className="p-6 text-center space-y-2">
-            <p className="text-sm font-medium text-[#13201B]">
+            <p className="text-sm font-medium text-foreground">
               No vault records yet
             </p>
-            <p className="text-xs text-[#4C5E56]">
+            <p className="text-xs text-muted-foreground">
               Upload stamp receipts, police verification slips, or utility meter
               photos to keep an auditable tenancy record.
             </p>
           </div>
         ) : (
-          <ul className="divide-y divide-[#E6ECE8]">
+          <ul className="divide-y divide-[var(--divider)]">
             {lease.vault_documents.map((doc) => {
               const canDelete =
                 isLandlord || doc.uploaded_by === currentUserId;
@@ -874,11 +874,11 @@ export function LeaseAgreementVaultTab({
                   className="px-5 py-3.5 flex items-start justify-between gap-3"
                 >
                   <div className="min-w-0 space-y-1">
-                    <p className="text-xs font-semibold text-[#13201B] truncate">
+                    <p className="text-xs font-semibold text-foreground truncate">
                       {doc.title}
                     </p>
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#4C5E56]">
-                      <span className="rounded border border-[#D5DED8] bg-[#F7F8F6] px-1.5 py-0.5 text-[#2c5244]">
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                      <span className="rounded border border-border bg-background px-1.5 py-0.5 text-muted-foreground">
                         {getVaultCategoryLabel(doc.category)}
                       </span>
                       {doc.created_at && (
@@ -893,7 +893,7 @@ export function LeaseAgreementVaultTab({
                         href={doc.signed_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="rounded border border-[#CBD6CF] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0F3D2E] hover:bg-[#EDF4F0]"
+                        className="rounded border border-input bg-white px-2.5 py-1 text-[11px] font-medium text-primary hover:bg-[var(--primary-soft)]"
                       >
                         Open
                       </a>
@@ -901,7 +901,7 @@ export function LeaseAgreementVaultTab({
                       <button
                         type="button"
                         onClick={() => void onRefresh()}
-                        className="rounded border border-[#CBD6CF] bg-[#F7F8F6] px-2.5 py-1 text-[11px] font-medium text-[#4C5E56] hover:text-[#13201B]"
+                        className="rounded border border-input bg-background px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
                         title="Refresh document link"
                       >
                         Retry link
@@ -912,7 +912,7 @@ export function LeaseAgreementVaultTab({
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleVaultDelete(doc.id, doc.title)}
-                        className="rounded p-1.5 text-[#4C5E56] hover:bg-[#FEF2F2] hover:text-[#991B1B] disabled:opacity-50"
+                        className="rounded p-1.5 text-muted-foreground hover:bg-[var(--destructive-soft)] hover:text-[var(--destructive-ink)] disabled:opacity-50"
                         title="Remove from vault"
                         aria-label={`Delete ${doc.title}`}
                       >
@@ -930,8 +930,8 @@ export function LeaseAgreementVaultTab({
           </ul>
         )}
 
-        <div className="border-t border-[#E6ECE8] bg-[#F7F8F6] px-5 py-3 flex items-center gap-2 text-[11px] text-[#4C5E56]">
-          <CheckCircle2 className="h-3.5 w-3.5 text-[#0F3D2E] shrink-0" />
+        <div className="border-t border-[var(--divider)] bg-background px-5 py-3 flex items-center gap-2 text-[11px] text-muted-foreground">
+          <CheckCircle2 className="h-3.5 w-3.5 text-[var(--jade)] shrink-0" />
           <span>
             {lease.vault_documents.length} private file
             {lease.vault_documents.length === 1 ? "" : "s"} — only visible to

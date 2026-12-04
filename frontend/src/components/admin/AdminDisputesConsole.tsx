@@ -169,12 +169,12 @@ export function AdminDisputesConsole() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D5DED8] pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold text-[#13201B]">
+          <h1 className="font-heading text-2xl font-semibold text-foreground">
             Disputes mediation queue
           </h1>
-          <p className="text-sm text-[#4C5E56]">
+          <p className="text-sm text-muted-foreground">
             Review escalated tenancy cases, inspect chronological evidence
             packets, and record formal mediation outcomes.
           </p>
@@ -182,15 +182,15 @@ export function AdminDisputesConsole() {
 
         {overview && (
           <div className="flex flex-wrap items-center gap-4 text-xs">
-            <div className="rounded-md border border-[#D5DED8] bg-white px-3.5 py-2">
-              <span className="text-[#4C5E56]">Open queue: </span>
-              <strong className="tabular-nums text-[#92400E]">
+            <div className="rounded-md border border-border bg-white px-3.5 py-2">
+              <span className="text-muted-foreground">Open queue: </span>
+              <strong className="tabular-nums text-[var(--brass-ink)]">
                 {overview.open_disputes_count}
               </strong>
             </div>
-            <div className="rounded-md border border-[#D5DED8] bg-white px-3.5 py-2">
-              <span className="text-[#4C5E56]">Under mediation: </span>
-              <strong className="tabular-nums text-[#0F3D2E]">
+            <div className="rounded-md border border-border bg-white px-3.5 py-2">
+              <span className="text-muted-foreground">Under mediation: </span>
+              <strong className="tabular-nums text-primary">
                 {overview.under_mediation_count}
               </strong>
             </div>
@@ -199,7 +199,7 @@ export function AdminDisputesConsole() {
       </header>
 
       {/* Filter Rail */}
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-[#D5DED8] pb-3">
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-border pb-3">
         {STATUS_TABS.map((tab) => {
           const active = statusFilter === tab.key;
           return (
@@ -209,8 +209,8 @@ export function AdminDisputesConsole() {
               onClick={() => setStatusFilter(tab.key)}
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                 active
-                  ? "bg-[#0F3D2E] text-white"
-                  : "bg-white border border-[#D5DED8] text-[#4C5E56] hover:text-[#13201B]"
+                  ? "bg-primary text-white"
+                  : "bg-white border border-border text-muted-foreground hover:text-foreground"
               }`}
             >
               {tab.label}
@@ -220,14 +220,14 @@ export function AdminDisputesConsole() {
       </div>
 
       {error && (
-        <div className="flex items-start gap-2.5 rounded-md border border-[#B91C1C]/30 bg-[#FEF2F2] px-4 py-3 text-xs text-[#991B1B]">
+        <div className="flex items-start gap-2.5 rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       {banner && (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-[#0F3D2E]/25 bg-[#EDF4F0] px-4 py-2.5 text-xs text-[#0F3D2E]">
+        <div className="flex items-center justify-between gap-3 rounded-md border border-primary/25 bg-[var(--primary-soft)] px-4 py-2.5 text-xs text-primary">
           <span className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             {banner}
@@ -243,17 +243,17 @@ export function AdminDisputesConsole() {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center rounded-lg border border-[#D5DED8] bg-white py-16 text-xs text-[#4C5E56] gap-2">
-          <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
+        <div className="flex items-center justify-center rounded-lg border border-border bg-white py-16 text-xs text-muted-foreground gap-2">
+          <Loader2 className="h-4 w-4 animate-spin text-primary" />
           Loading mediation docket...
         </div>
       ) : disputes.length === 0 ? (
-        <section className="rounded-lg border border-[#D5DED8] bg-white p-10 text-center space-y-2">
-          <Scale className="mx-auto h-6 w-6 text-[#72857D]" aria-hidden="true" />
-          <h2 className="font-heading text-base font-semibold text-[#13201B]">
+        <section className="rounded-lg border border-border bg-white p-10 text-center space-y-2">
+          <Scale className="mx-auto h-6 w-6 text-muted-foreground" aria-hidden="true" />
+          <h2 className="font-heading text-base font-semibold text-foreground">
             No disputes in this queue
           </h2>
-          <p className="text-xs text-[#4C5E56] max-w-md mx-auto">
+          <p className="text-xs text-muted-foreground max-w-md mx-auto">
             Escalated security deposit, rent receipt, maintenance liability, or
             unlawful eviction cases appear here with their compiled evidence
             packets.
@@ -262,15 +262,15 @@ export function AdminDisputesConsole() {
       ) : (
         <div className="grid gap-5 lg:grid-cols-12 items-start">
           {/* Left 5 Columns: Case Docket List */}
-          <aside className="lg:col-span-5 rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
-            <div className="border-b border-[#E6ECE8] bg-[#F7F8F6] px-4 py-2.5 flex items-center justify-between text-xs">
-              <span className="font-semibold text-[#13201B]">Case docket</span>
-              <span className="tabular-nums text-[#4C5E56]">
+          <aside className="lg:col-span-5 rounded-lg border border-border bg-white overflow-hidden">
+            <div className="border-b border-[var(--divider)] bg-background px-4 py-2.5 flex items-center justify-between text-xs">
+              <span className="font-semibold text-foreground">Case docket</span>
+              <span className="tabular-nums text-muted-foreground">
                 {disputes.length} case{disputes.length === 1 ? "" : "s"}
               </span>
             </div>
 
-            <ul className="divide-y divide-[#E6ECE8]">
+            <ul className="divide-y divide-[var(--divider)]">
               {disputes.map((d) => {
                 const isSelected = d.id === selectedId;
                 const sMeta = DISPUTE_STATUS_META[d.status as DisputeStatus];
@@ -281,12 +281,12 @@ export function AdminDisputesConsole() {
                       onClick={() => setSelectedId(d.id)}
                       className={`w-full text-left px-4 py-3.5 transition-colors border-l-[3px] space-y-1.5 ${
                         isSelected
-                          ? "border-l-[#0F3D2E] bg-[#F7F8F6]"
-                          : "border-l-transparent hover:bg-[#FAFBF9]"
+                          ? "border-l-[var(--brass)] bg-[var(--brass-soft)]/50"
+                          : "border-l-transparent hover:bg-background"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-heading text-xs font-semibold tabular-nums text-[#13201B]">
+                        <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
                           CASE-{d.id.slice(0, 8).toUpperCase()}
                         </span>
                         <span
@@ -296,16 +296,16 @@ export function AdminDisputesConsole() {
                         </span>
                       </div>
 
-                      <p className="text-sm font-medium text-[#13201B] truncate">
+                      <p className="text-sm font-medium text-foreground truncate">
                         {DISPUTE_CATEGORY_META[d.category]?.label || d.category}
                       </p>
 
-                      <p className="text-xs text-[#4C5E56] truncate">
+                      <p className="text-xs text-muted-foreground truncate">
                         {d.raised_by_name || "Complainant"} vs.{" "}
                         {d.against_user_name || "Counterparty"}
                       </p>
 
-                      <div className="flex items-center justify-between gap-2 text-[11px] text-[#63756D]">
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
                         <span className="truncate">
                           {d.property_title || "Tenancy record"}
                         </span>
@@ -322,11 +322,11 @@ export function AdminDisputesConsole() {
 
           {/* Right 7 Columns: Selected Case Dossier */}
           {selected && (
-            <section className="lg:col-span-7 rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
-              <div className="border-b border-[#E6ECE8] px-6 py-4 flex flex-wrap items-start justify-between gap-3">
+            <section className="lg:col-span-7 rounded-lg border border-border bg-white overflow-hidden">
+              <div className="border-b border-[var(--divider)] px-6 py-4 flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-heading text-lg font-semibold text-[#13201B]">
+                    <h2 className="font-heading text-lg font-semibold text-foreground">
                       {DISPUTE_CATEGORY_META[selected.category]?.label ||
                         selected.category}
                     </h2>
@@ -336,7 +336,7 @@ export function AdminDisputesConsole() {
                       />
                     )}
                   </div>
-                  <p className="text-xs text-[#4C5E56] tabular-nums">
+                  <p className="text-xs text-muted-foreground tabular-nums">
                     Reference CASE-{selected.id.slice(0, 8).toUpperCase()} ·
                     Filed {formatChatTimestamp(selected.created_at)}
                   </p>
@@ -353,22 +353,22 @@ export function AdminDisputesConsole() {
 
               <div className="p-6 space-y-5">
                 {/* Parties & Premises Table */}
-                <dl className="grid gap-3 rounded-md border border-[#E6ECE8] bg-[#F7F8F6] p-4 sm:grid-cols-2 text-xs">
+                <dl className="grid gap-3 rounded-md border border-[var(--divider)] bg-background p-4 sm:grid-cols-2 text-xs">
                   <div>
-                    <dt className="text-[#4C5E56]">Raised by</dt>
-                    <dd className="mt-0.5 font-semibold text-[#13201B]">
+                    <dt className="text-muted-foreground">Raised by</dt>
+                    <dd className="mt-0.5 font-semibold text-foreground">
                       {selected.raised_by_name || selected.raised_by}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#4C5E56]">Filed against</dt>
-                    <dd className="mt-0.5 font-semibold text-[#13201B]">
+                    <dt className="text-muted-foreground">Filed against</dt>
+                    <dd className="mt-0.5 font-semibold text-foreground">
                       {selected.against_user_name || selected.against_user_id}
                     </dd>
                   </div>
                   <div className="sm:col-span-2">
-                    <dt className="text-[#4C5E56]">Premises</dt>
-                    <dd className="mt-0.5 font-medium text-[#13201B]">
+                    <dt className="text-muted-foreground">Premises</dt>
+                    <dd className="mt-0.5 font-medium text-foreground">
                       {selected.property_title || "Linked tenancy property"}
                     </dd>
                   </div>
@@ -376,26 +376,26 @@ export function AdminDisputesConsole() {
 
                 {/* Statement of Dispute */}
                 <div className="space-y-1.5">
-                  <h3 className="text-xs font-semibold text-[#13201B]">
+                  <h3 className="text-xs font-semibold text-foreground">
                     Statement of dispute
                   </h3>
-                  <p className="text-sm text-[#13201B] leading-relaxed whitespace-pre-wrap max-w-[70ch]">
+                  <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap max-w-[70ch]">
                     {selected.description}
                   </p>
                 </div>
 
                 {/* Chronological Evidence Dossier Box */}
-                <div className="rounded-md border border-[#0F3D2E]/25 bg-[#EDF4F0] p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="rounded-md border border-primary/25 bg-[var(--primary-soft)] p-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-start gap-2.5">
                     <FileText
-                      className="h-4 w-4 text-[#0F3D2E] mt-0.5 shrink-0"
+                      className="h-4 w-4 text-primary mt-0.5 shrink-0"
                       aria-hidden="true"
                     />
                     <div className="text-xs">
-                      <p className="font-semibold text-[#0F3D2E]">
+                      <p className="font-semibold text-primary">
                         Attached chronological evidence dossier
                       </p>
-                      <p className="text-[#3E5C50] mt-0.5">
+                      <p className="text-muted-foreground mt-0.5">
                         {selected.evidence_pdf_url
                           ? "Compiled snapshot of lease summary, compliance checklist, rent ledger, repairs, and chat history."
                           : "No evidence PDF snapshot was attached to this case."}
@@ -408,7 +408,7 @@ export function AdminDisputesConsole() {
                       href={selected.evidence_pdf_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-md bg-[#0F3D2E] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1F5C48]"
+                      className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)]"
                     >
                       Inspect evidence PDF
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -419,13 +419,13 @@ export function AdminDisputesConsole() {
                 {/* Mediation Decision Form */}
                 <form
                   onSubmit={handleSaveDecision}
-                  className="border-t border-[#E6ECE8] pt-5 space-y-4"
+                  className="border-t border-[var(--divider)] pt-5 space-y-4"
                 >
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-1.5">
                       <label
                         htmlFor="mediation-status"
-                        className="block text-xs font-semibold text-[#13201B]"
+                        className="block text-xs font-semibold text-foreground"
                       >
                         Mediation status
                       </label>
@@ -440,7 +440,7 @@ export function AdminDisputesConsole() {
                               | "dismissed"
                           )
                         }
-                        className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                        className="w-full rounded-md border border-input bg-white px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                       >
                         <option value="under_mediation">Under mediation</option>
                         <option value="resolved">Resolved</option>
@@ -450,10 +450,10 @@ export function AdminDisputesConsole() {
 
                     {selected.resolved_at && (
                       <div className="space-y-1 text-xs">
-                        <span className="block font-semibold text-[#13201B]">
+                        <span className="block font-semibold text-foreground">
                           Last closed on
                         </span>
-                        <span className="block pt-1.5 tabular-nums text-[#4C5E56]">
+                        <span className="block pt-1.5 tabular-nums text-muted-foreground">
                           {formatChatTimestamp(selected.resolved_at)}
                         </span>
                       </div>
@@ -463,7 +463,7 @@ export function AdminDisputesConsole() {
                   <div className="space-y-1.5">
                     <label
                       htmlFor="resolution-notes"
-                      className="block text-xs font-semibold text-[#13201B]"
+                      className="block text-xs font-semibold text-foreground"
                     >
                       Mediator resolution notes
                     </label>
@@ -473,7 +473,7 @@ export function AdminDisputesConsole() {
                       value={resolutionNotes}
                       onChange={(e) => setResolutionNotes(e.target.value)}
                       placeholder="Record factual findings from the evidence PDF and the agreed settlement or directive..."
-                      className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-sm text-[#13201B] leading-relaxed focus:border-[#0F3D2E] focus:outline-none"
+                      className="w-full rounded-md border border-input bg-white px-3 py-2 text-sm text-foreground leading-relaxed focus:border-primary focus:outline-none"
                     />
                   </div>
 
@@ -481,7 +481,7 @@ export function AdminDisputesConsole() {
                     <button
                       type="submit"
                       disabled={saving}
-                      className="inline-flex items-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
                     >
                       {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                       Save mediation decision

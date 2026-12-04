@@ -5,8 +5,8 @@
  *
  * Signature visual element of the Tenancy Correspondence stream: renders
  * `payment_card`, `maintenance_card`, `notice_card`, and `system_event` records
- * as crisp hairline-bordered docket slips with a Chinar Forest / Seal Amber
- * vertical spine and direct click-through links to the Lease Workspace tab.
+ * as crisp hairline-bordered docket slips with a domain-coded Jade / Brass /
+ * Cobalt vertical spine and direct click-through links to the Lease Workspace tab.
  */
 
 import Link from "next/link";
@@ -35,12 +35,20 @@ export function ChatEventCard({
   const isNotice = message.message_type === "notice_card";
 
   const spineColor = isPayment
-    ? "border-l-[#0F3D2E]"
+    ? "border-l-[var(--jade)]"
     : isMaintenance
-      ? "border-l-[#B45309]"
+      ? "border-l-[var(--brass)]"
       : isNotice
-        ? "border-l-[#1F5C48]"
-        : "border-l-[#72857D]";
+        ? "border-l-primary"
+        : "border-l-muted-foreground";
+
+  const iconColor = isPayment
+    ? "text-[var(--jade)]"
+    : isMaintenance
+      ? "text-[var(--brass)]"
+      : isNotice
+        ? "text-primary"
+        : "text-muted-foreground";
 
   const kindLabel = isPayment
     ? "Rent & deposit"
@@ -81,41 +89,41 @@ export function ChatEventCard({
   return (
     <div className="my-2.5 flex justify-center min-w-0">
       <article
-        className={`w-full max-w-xl min-w-0 overflow-hidden rounded-md border border-[#D5DED8] border-l-[3px] ${spineColor} bg-white px-4 py-3`}
+        className={`w-full max-w-xl min-w-0 overflow-hidden rounded-lg border border-border border-l-[3px] ${spineColor} bg-card shadow-xs px-4 py-3`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[#EEF2EF]">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#13201B]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--divider)]">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-foreground">
             <Icon
-              className="h-3.5 w-3.5 text-[#0F3D2E] shrink-0"
+              className={`h-3.5 w-3.5 shrink-0 ${iconColor}`}
               aria-hidden="true"
             />
             <span>{kindLabel}</span>
             {statusText && (
-              <span className="rounded border border-[#D5DED8] bg-[#F7F8F6] px-2 py-0.5 text-[11px] font-medium capitalize text-[#4C5E56]">
+              <span className="rounded border border-border bg-background px-2 py-0.5 text-[11px] font-medium capitalize text-muted-foreground">
                 {statusText}
               </span>
             )}
           </div>
-          <time className="text-[11px] tabular-nums text-[#63756D]">
+          <time className="text-[11px] tabular-nums text-muted-foreground">
             {formatChatTimestamp(message.created_at)}
           </time>
         </div>
 
-        <p className="mt-2 text-sm text-[#13201B] leading-relaxed break-words">
+        <p className="mt-2 text-sm text-foreground leading-relaxed break-words">
           {message.content || "Tenancy update recorded."}
         </p>
 
         <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex flex-wrap items-center gap-3 text-[#4C5E56]">
+          <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
             {message.sender_name && <span>Logged by {message.sender_name}</span>}
             {amountVal !== null && (
-              <span className="font-semibold tabular-nums text-[#0F3D2E]">
+              <span className="font-semibold tabular-nums text-primary">
                 {formatPKR(amountVal)}
               </span>
             )}
             {typeof payload.transaction_ref === "string" &&
               payload.transaction_ref && (
-                <span className="tabular-nums text-[#4C5E56]">
+                <span className="tabular-nums text-muted-foreground">
                   Ref {payload.transaction_ref}
                 </span>
               )}
@@ -124,7 +132,7 @@ export function ChatEventCard({
           {targetHref && (
             <Link
               href={targetHref}
-              className="font-medium text-[#0F3D2E] underline underline-offset-4 hover:text-[#1F5C48]"
+              className="font-medium text-primary underline underline-offset-4 hover:text-[var(--primary-hover)]"
             >
               {actionLabel}
             </Link>

@@ -22,14 +22,14 @@ export default function DashboardError({ error, reset }: DashboardErrorProps) {
   }, [error]);
 
   return (
-    <div className="rounded-lg border border-[#D5DED8] bg-white p-7 space-y-4">
-      <div className="flex items-center gap-2.5 text-[#991b1b]">
+    <div className="rounded-lg border border-border bg-white p-7 space-y-4">
+      <div className="flex items-center gap-2.5 text-[var(--destructive-ink)]">
         <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />
-        <h1 className="font-heading text-lg font-semibold text-[#13201B]">
+        <h1 className="font-heading text-lg font-semibold text-foreground">
           Workspace view encountered an error
         </h1>
       </div>
-      <p className="text-sm text-[#4C5E56] max-w-xl leading-relaxed">
+      <p className="text-sm text-muted-foreground max-w-xl leading-relaxed">
         {error.message ||
           "We could not render this workspace panel. You can retry loading it or return to your profile."}
       </p>
@@ -37,14 +37,14 @@ export default function DashboardError({ error, reset }: DashboardErrorProps) {
         <button
           type="button"
           onClick={reset}
-          className="inline-flex items-center gap-1.5 rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+          className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           Retry section
         </button>
         <Link
           href="/profile"
-          className="rounded-md border border-[#CBD6CF] bg-white px-4 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+          className="rounded-md border border-input bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-background"
         >
           Open profile
         </Link>

@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * Rentillect — Authenticated AppShell (Phase 1 / Module 1)
+ * Rentillect — Authenticated AppShell (Civic Navy & Multani Cobalt)
  *
- * Wraps all protected dashboard routes with the Chinar Forest sidebar rail,
- * responsive mobile navigation drawer, and clean Margalla Limestone canvas.
+ * Wraps all protected dashboard routes with the Deep Civic Navy sidebar rail,
+ * responsive mobile navigation drawer, and Warm Travertine canvas.
  */
 
 import { useState, type ReactNode } from "react";
@@ -19,7 +19,7 @@ export function AppShell({ children }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#F7F8F6] text-[#13201B] flex">
+    <div className="min-h-screen bg-background text-foreground flex">
       {/* Desktop fixed left rail */}
       <div className="hidden lg:block lg:fixed lg:inset-y-0 lg:left-0 lg:w-64 lg:z-30">
         <Sidebar />
@@ -29,7 +29,7 @@ export function AppShell({ children }: AppShellProps) {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-[#0d1f18]/50"
+            className="fixed inset-0 bg-[#0B1324]/55 backdrop-blur-[1px]"
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
@@ -39,7 +39,7 @@ export function AppShell({ children }: AppShellProps) {
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation menu"
-              className="absolute right-2 top-2 rounded-md p-1.5 text-[#dbe9e2] hover:bg-[#194d3b]"
+              className="absolute right-2 top-2 rounded-md p-1.5 text-[#CBD5E1] hover:bg-[var(--navy-muted)] hover:text-white"
             >
               <X className="h-5 w-5" />
             </button>
@@ -49,17 +49,17 @@ export function AppShell({ children }: AppShellProps) {
 
       {/* Main workspace column */}
       <div className="flex flex-1 flex-col lg:pl-64 min-w-0">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[#D5DED8] bg-white px-4 py-3 lg:hidden">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-card px-4 py-3 shadow-xs lg:hidden">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
-            className="inline-flex items-center gap-2 rounded-md border border-[#D5DED8] px-2.5 py-1.5 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+            className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-2.5 py-1.5 text-sm font-medium text-foreground hover:bg-muted"
           >
             <Menu className="h-4 w-4" />
             Menu
           </button>
-          <span className="font-heading text-base font-semibold text-[#0F3D2E]">
+          <span className="font-heading text-base font-semibold text-[var(--navy)]">
             Rentillect
           </span>
         </header>

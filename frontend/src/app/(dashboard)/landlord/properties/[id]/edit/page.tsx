@@ -61,33 +61,33 @@ export default function EditPropertyPage() {
 
   return (
     <div className="space-y-6">
-      <header className="border-b border-[#D5DED8] pb-5 space-y-2">
+      <header className="border-b border-border pb-5 space-y-2">
         <Link
           href="/landlord/properties"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4C5E56] hover:text-[#0F3D2E]"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-primary"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Back to your properties
         </Link>
-        <h1 className="font-heading text-2xl font-semibold text-[#13201B]">
+        <h1 className="font-heading text-2xl font-semibold text-foreground">
           Edit property listing
         </h1>
-        <p className="text-sm text-[#4C5E56]">
+        <p className="text-sm text-muted-foreground">
           Changing the sector or locality automatically updates the local rent law for this area.
         </p>
       </header>
 
       {loading ? (
-        <div className="flex items-center gap-2.5 py-12 text-sm text-[#4C5E56]">
-          <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
+        <div className="flex items-center gap-2.5 py-12 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin text-primary" />
           <span>Loading property details...</span>
         </div>
       ) : error || !property ? (
-        <div className="rounded-lg border border-[#dc2626]/30 bg-white p-6 space-y-3">
-          <p className="text-sm text-[#991b1b]">{error || "Property not found."}</p>
+        <div className="rounded-lg border border-[var(--destructive)]/30 bg-white p-6 space-y-3">
+          <p className="text-sm text-[var(--destructive-ink)]">{error || "Property not found."}</p>
           <Link
             href="/landlord/properties"
-            className="inline-block rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+            className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
           >
             Return to properties
           </Link>

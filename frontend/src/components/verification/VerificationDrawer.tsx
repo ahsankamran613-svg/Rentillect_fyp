@@ -5,7 +5,7 @@
  *
  * Signature landlord review surface pairing private signed-URL CNIC/income
  * imagery with a field-by-field reconciliation ledger (Profile vs Gemini OCR)
- * highlighting matches in Chinar Forest green and mismatches in Stamp Crimson.
+ * highlighting matches in Verified Jade and mismatches in Crimson.
  * Includes manual override controls and an always-enabled acceptance action.
  */
 
@@ -184,24 +184,24 @@ export function VerificationDrawer({
       role="dialog"
       aria-modal="true"
       aria-labelledby="verification-drawer-title"
-      className="fixed inset-0 z-50 flex justify-end bg-[#13201B]/55"
+      className="fixed inset-0 z-50 flex justify-end bg-[var(--navy)]/55"
     >
       <div
         className="flex-1"
         onClick={onClose}
         aria-hidden="true"
       />
-      <aside className="relative flex h-full w-full max-w-4xl flex-col border-l border-[#D5DED8] bg-[#F7F8F6] text-[#13201B]">
+      <aside className="relative flex h-full w-full max-w-4xl flex-col border-l border-border bg-background text-foreground">
         {/* Header */}
-        <header className="flex items-start justify-between gap-4 border-b border-[#D5DED8] bg-white px-6 py-4">
+        <header className="flex items-start justify-between gap-4 border-b border-border bg-white px-6 py-4">
           <div className="space-y-0.5 min-w-0">
             <h2
               id="verification-drawer-title"
-              className="font-heading text-lg font-semibold text-[#13201B] truncate"
+              className="font-heading text-lg font-semibold text-foreground truncate"
             >
               {applicant?.full_name || "Applicant"} — CNIC Check
             </h2>
-            <p className="text-xs text-[#4C5E56] truncate">
+            <p className="text-xs text-muted-foreground truncate">
               {application.property?.title}
               {applicant?.cnic ? ` (Profile CNIC ${applicant.cnic})` : ""}
             </p>
@@ -210,14 +210,14 @@ export function VerificationDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close verification drawer"
-            className="rounded-md p-1.5 text-[#4C5E56] hover:bg-[#EEF2EF] hover:text-[#13201B]"
+            className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
         </header>
 
         {/* Document Slot Tabs */}
-        <div className="flex flex-wrap gap-1 border-b border-[#D5DED8] bg-white px-6">
+        <div className="flex flex-wrap gap-1 border-b border-border bg-white px-6">
           {DOC_TABS.map((docType) => {
             const found = verifications.find((v) => v.document_type === docType);
             const active = activeDoc === docType;
@@ -231,8 +231,8 @@ export function VerificationDrawer({
                 }}
                 className={`inline-flex items-center gap-2 border-b-2 px-3 py-3 text-xs font-medium transition-colors ${
                   active
-                    ? "border-[#0F3D2E] text-[#0F3D2E]"
-                    : "border-transparent text-[#4C5E56] hover:text-[#13201B]"
+                    ? "border-primary text-primary"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <span>{VERIFICATION_DOC_META[docType].title.replace("NADRA Smart ", "")}</span>
@@ -247,29 +247,29 @@ export function VerificationDrawer({
           {loadError && (
             <div
               role="alert"
-              className="rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-4 py-3 text-xs font-medium text-[#991B1B]"
+              className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs font-medium text-[var(--destructive-ink)]"
             >
               {loadError}
             </div>
           )}
 
           {overrideFeedback && (
-            <div className="rounded-md border border-[#0F3D2E]/25 bg-[#EDF4F0] px-4 py-2.5 text-xs font-medium text-[#0F3D2E]">
+            <div className="rounded-md border border-primary/25 bg-[var(--primary-soft)] px-4 py-2.5 text-xs font-medium text-primary">
               {overrideFeedback}
             </div>
           )}
 
           {loading ? (
-            <div className="flex items-center gap-2.5 rounded-lg border border-[#D5DED8] bg-white p-10 text-sm text-[#4C5E56]">
-              <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
+            <div className="flex items-center gap-2.5 rounded-lg border border-border bg-white p-10 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin text-primary" />
               <span>Loading CNIC photos and details...</span>
             </div>
           ) : !currentDoc ? (
-            <div className="rounded-lg border border-[#D5DED8] bg-white p-8 space-y-2">
-              <p className="font-heading text-sm font-semibold text-[#13201B]">
+            <div className="rounded-lg border border-border bg-white p-8 space-y-2">
+              <p className="font-heading text-sm font-semibold text-foreground">
                 {VERIFICATION_DOC_META[activeDoc].title} not uploaded yet
               </p>
-              <p className="text-xs text-[#4C5E56] max-w-[58ch]">
+              <p className="text-xs text-muted-foreground max-w-[58ch]">
                 The tenant has not uploaded this document yet. You can still
                 shortlist or accept the application and collect physical copies
                 at Kiraya Nama signing.
@@ -279,9 +279,9 @@ export function VerificationDrawer({
             <div className="grid gap-6 lg:grid-cols-12 items-start">
               {/* Left Pane: Signed Private Document Photo */}
               <div className="lg:col-span-6 space-y-3">
-                <div className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
-                  <div className="flex items-center justify-between border-b border-[#E6ECE8] px-4 py-2.5">
-                    <span className="text-xs font-medium text-[#13201B]">
+                <div className="rounded-lg border border-border bg-white overflow-hidden">
+                  <div className="flex items-center justify-between border-b border-[var(--divider)] px-4 py-2.5">
+                    <span className="text-xs font-medium text-foreground">
                       Private document photo
                     </span>
                     {currentDoc.signed_url && (
@@ -289,7 +289,7 @@ export function VerificationDrawer({
                         href={currentDoc.signed_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#0F3D2E] hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
                       >
                         Full view
                         <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -297,7 +297,7 @@ export function VerificationDrawer({
                     )}
                   </div>
 
-                  <div className="bg-[#13201B] flex items-center justify-center min-h-[260px] max-h-[380px] overflow-hidden">
+                  <div className="bg-[var(--navy)] flex items-center justify-center min-h-[260px] max-h-[380px] overflow-hidden">
                     {currentDoc.signed_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -306,13 +306,13 @@ export function VerificationDrawer({
                         className="w-full h-full max-h-[380px] object-contain"
                       />
                     ) : (
-                      <p className="p-6 text-xs text-[#9fc2b3]">
+                      <p className="p-6 text-xs text-[#94A8C9]">
                         Signed preview unavailable.
                       </p>
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E6ECE8] bg-[#F7F8F6] px-4 py-2 text-[11px] tabular-nums text-[#4C5E56]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--divider)] bg-background px-4 py-2 text-[11px] tabular-nums text-muted-foreground">
                     <span>
                       Photo quality:{" "}
                       {currentDoc.quality_passed ? "Clear" : "Needs clearer photo"}
@@ -327,24 +327,24 @@ export function VerificationDrawer({
                 </div>
 
                 {/* Witnesses Snapshot */}
-                <div className="rounded-lg border border-[#D5DED8] bg-white p-4 space-y-2.5">
-                  <h3 className="font-heading text-xs font-semibold text-[#13201B]">
+                <div className="rounded-lg border border-border bg-white p-4 space-y-2.5">
+                  <h3 className="font-heading text-xs font-semibold text-foreground">
                     Submitted Kiraya Nama witnesses ({application.guarantors.length})
                   </h3>
-                  <div className="divide-y divide-[#E6ECE8] text-xs">
+                  <div className="divide-y divide-[var(--divider)] text-xs">
                     {application.guarantors.map((g, idx) => (
                       <div
                         key={`${g.cnic}-${idx}`}
                         className="py-2 first:pt-0 last:pb-0 flex flex-wrap items-center justify-between gap-2"
                       >
                         <div>
-                          <p className="font-medium text-[#13201B]">
+                          <p className="font-medium text-foreground">
                             {g.name}{" "}
-                            <span className="font-normal text-[#4C5E56]">
+                            <span className="font-normal text-muted-foreground">
                               ({g.relation})
                             </span>
                           </p>
-                          <p className="tabular-nums text-[11px] text-[#4C5E56]">
+                          <p className="tabular-nums text-[11px] text-muted-foreground">
                             CNIC {g.cnic}, {g.phone}
                           </p>
                         </div>
@@ -356,9 +356,9 @@ export function VerificationDrawer({
 
               {/* Right Pane: Side-by-Side Field Reconciliation Ledger */}
               <div className="lg:col-span-6 space-y-4">
-                <div className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6ECE8] px-4 py-3">
-                    <h3 className="font-heading text-sm font-semibold text-[#13201B]">
+                <div className="rounded-lg border border-border bg-white overflow-hidden">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--divider)] px-4 py-3">
+                    <h3 className="font-heading text-sm font-semibold text-foreground">
                       Profile vs CNIC comparison
                     </h3>
                     <VerdictBadge
@@ -368,7 +368,7 @@ export function VerificationDrawer({
                   </div>
 
                   {currentDoc.cross_ref_scores?.reason && (
-                    <div className="border-b border-[#E6ECE8] bg-[#F7F8F6] px-4 py-2 text-xs text-[#4C5E56]">
+                    <div className="border-b border-[var(--divider)] bg-background px-4 py-2 text-xs text-muted-foreground">
                       {currentDoc.cross_ref_scores.reason}
                     </div>
                   )}
@@ -392,19 +392,19 @@ export function VerificationDrawer({
                 </div>
 
                 {/* Landlord Manual Override Controls */}
-                <div className="rounded-lg border border-[#D5DED8] bg-white p-4 space-y-3">
+                <div className="rounded-lg border border-border bg-white p-4 space-y-3">
                   <div className="space-y-0.5">
-                    <h3 className="font-heading text-sm font-semibold text-[#13201B]">
+                    <h3 className="font-heading text-sm font-semibold text-foreground">
                       Landlord manual override
                     </h3>
-                    <p className="text-xs text-[#4C5E56]">
+                    <p className="text-xs text-muted-foreground">
                       Confirm or reject this document after visually inspecting
                       the photo. Recalculates the Advisory Fit Score immediately.
                     </p>
                   </div>
 
                   {currentDoc.review_notes && (
-                    <p className="rounded border border-[#E6ECE8] bg-[#F7F8F6] px-3 py-2 text-xs text-[#4C5E56]">
+                    <p className="rounded border border-[var(--divider)] bg-background px-3 py-2 text-xs text-muted-foreground">
                       Previous note: {currentDoc.review_notes}
                     </p>
                   )}
@@ -414,7 +414,7 @@ export function VerificationDrawer({
                     value={reviewNotes}
                     onChange={(e) => setReviewNotes(e.target.value)}
                     placeholder="Optional inspection note (e.g. Verified against physical smart card)..."
-                    className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-xs text-[#13201B] placeholder:text-[#4C5E56]/60 focus:border-[#0F3D2E] focus:outline-none"
+                    className="w-full rounded-md border border-input bg-white px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none"
                   />
 
                   <div className="flex flex-wrap items-center gap-2.5">
@@ -422,7 +422,7 @@ export function VerificationDrawer({
                       type="button"
                       disabled={overriding !== null}
                       onClick={() => void handleOverride("verified")}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-[#0F3D2E] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
                     >
                       {overriding === "verified" ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -435,7 +435,7 @@ export function VerificationDrawer({
                       type="button"
                       disabled={overriding !== null}
                       onClick={() => void handleOverride("rejected")}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[#991B1B]/35 bg-[#FEF2F2] px-3.5 py-2 text-xs font-medium text-[#991B1B] hover:bg-[#FEE2E2] disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[var(--destructive)]/35 bg-[var(--destructive-soft)] px-3.5 py-2 text-xs font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)] disabled:opacity-60"
                     >
                       {overriding === "rejected" ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -452,7 +452,7 @@ export function VerificationDrawer({
         </div>
 
         {/* Always-Enabled Decision Footer (Zero Gatekeeping) */}
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D5DED8] bg-white px-6 py-4">
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-white px-6 py-4">
           <div className="flex items-center gap-2">
             {application.status !== "shortlisted" &&
               application.status !== "accepted" &&
@@ -461,7 +461,7 @@ export function VerificationDrawer({
                   type="button"
                   disabled={isActionBusy}
                   onClick={() => onChangeStatus(application, "shortlisted")}
-                  className="rounded-md border border-[#CBD6CF] bg-white px-3.5 py-2 text-xs font-medium text-[#13201B] hover:bg-[#F7F8F6] disabled:opacity-60"
+                  className="rounded-md border border-input bg-white px-3.5 py-2 text-xs font-medium text-foreground hover:bg-background disabled:opacity-60"
                 >
                   Shortlist
                 </button>
@@ -474,7 +474,7 @@ export function VerificationDrawer({
                   type="button"
                   disabled={isActionBusy}
                   onClick={() => onChangeStatus(application, "rejected")}
-                  className="rounded-md border border-[#991B1B]/30 bg-white px-3.5 py-2 text-xs font-medium text-[#991B1B] hover:bg-[#FEF2F2] disabled:opacity-60"
+                  className="rounded-md border border-[var(--destructive)]/30 bg-white px-3.5 py-2 text-xs font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)] disabled:opacity-60"
                 >
                   Decline
                 </button>
@@ -485,7 +485,7 @@ export function VerificationDrawer({
             <Link
               href={`/landlord/leases/${application.lease_id}`}
               onClick={onClose}
-              className="inline-flex items-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5C48]"
+              className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)]"
             >
               {application.lease_status === "active"
                 ? "Open active lease"
@@ -496,7 +496,7 @@ export function VerificationDrawer({
               type="button"
               disabled={isActionBusy || application.status === "withdrawn"}
               onClick={() => onAcceptApplication(application)}
-              className="inline-flex items-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
             >
               {isActionBusy && (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -600,8 +600,8 @@ function CnicReconciliationTable({
   ];
 
   return (
-    <div className="divide-y divide-[#E6ECE8] text-xs">
-      <div className="grid grid-cols-12 bg-[#F7F8F6] px-4 py-2 font-medium text-[#4C5E56]">
+    <div className="divide-y divide-[var(--divider)] text-xs">
+      <div className="grid grid-cols-12 bg-background px-4 py-2 font-medium text-muted-foreground">
         <span className="col-span-3">Field</span>
         <span className="col-span-4">Profile record</span>
         <span className="col-span-5">Auto-read from CNIC</span>
@@ -613,14 +613,22 @@ function CnicReconciliationTable({
             row.tone
           )}`}
         >
-          <span className="col-span-3 font-medium text-[#13201B]">
+          <span className="col-span-3 font-medium text-foreground">
             {row.field}
           </span>
-          <span className="col-span-4 break-words tabular-nums text-[#3e5048]">
+          <span
+            className={`col-span-4 break-words tabular-nums text-muted-foreground ${
+              row.field === "13-digit CNIC" ? "font-mono" : ""
+            }`}
+          >
             {row.profileVal}
           </span>
           <div className="col-span-5 space-y-1">
-            <p className="break-words font-medium tabular-nums text-[#13201B]">
+            <p
+              className={`break-words font-medium tabular-nums text-foreground ${
+                row.field === "13-digit CNIC" ? "font-mono" : ""
+              }`}
+            >
               {row.ocrVal}
             </p>
             {row.badge && (
@@ -667,8 +675,8 @@ function IncomeReconciliationTable({
       : "Not detected";
 
   return (
-    <div className="divide-y divide-[#E6ECE8] text-xs">
-      <div className="grid grid-cols-12 bg-[#F7F8F6] px-4 py-2 font-medium text-[#4C5E56]">
+    <div className="divide-y divide-[var(--divider)] text-xs">
+      <div className="grid grid-cols-12 bg-background px-4 py-2 font-medium text-muted-foreground">
         <span className="col-span-3">Field</span>
         <span className="col-span-4">Application</span>
         <span className="col-span-5">Extracted document</span>
@@ -713,11 +721,11 @@ function IncomeReconciliationTable({
 function toneRowClass(tone: "match" | "warn" | "mismatch" | "neutral"): string {
   switch (tone) {
     case "match":
-      return "bg-[#EDF4F0]/55";
+      return "bg-[var(--jade-soft)]/60";
     case "warn":
-      return "bg-[#FFFBEB]/80";
+      return "bg-[var(--brass-soft)]/80";
     case "mismatch":
-      return "bg-[#FEF2F2]/80";
+      return "bg-[var(--destructive-soft)]/80";
     default:
       return "bg-white";
   }
@@ -726,25 +734,25 @@ function toneRowClass(tone: "match" | "warn" | "mismatch" | "neutral"): string {
 function toneBadgeClass(tone: "match" | "warn" | "mismatch" | "neutral"): string {
   switch (tone) {
     case "match":
-      return "bg-[#0F3D2E] text-white";
+      return "bg-[var(--jade)] text-white";
     case "warn":
-      return "bg-[#B45309] text-white";
+      return "bg-[var(--brass)] text-white";
     case "mismatch":
-      return "bg-[#991B1B] text-white";
+      return "bg-[var(--destructive)] text-white";
     default:
-      return "bg-[#EEF2EF] text-[#4C5E56]";
+      return "bg-muted text-muted-foreground";
   }
 }
 
 function DocMiniDot({ status }: { status?: string }) {
   const color =
     status === "verified"
-      ? "bg-[#0F3D2E]"
+      ? "bg-[var(--jade)]"
       : status === "flagged"
-        ? "bg-[#B45309]"
+        ? "bg-[var(--brass)]"
         : status === "rejected"
-          ? "bg-[#991B1B]"
-          : "bg-[#CBD6CF]";
+          ? "bg-[var(--destructive)]"
+          : "bg-input";
   return <span className={`h-2 w-2 rounded-full ${color}`} aria-hidden="true" />;
 }
 
@@ -757,22 +765,22 @@ function VerdictBadge({
 }) {
   if (status === "verified") {
     return (
-      <span className="inline-flex items-center gap-1 rounded border border-[#0F3D2E]/25 bg-[#EDF4F0] px-2 py-0.5 text-[11px] font-medium text-[#0F3D2E]">
-        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1 rounded border border-[var(--jade)]/30 bg-[var(--jade-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--jade-ink)]">
+        <CheckCircle2 className="h-3.5 w-3.5 text-[var(--jade)]" aria-hidden="true" />
         Verified
       </span>
     );
   }
   if (status === "flagged") {
     return (
-      <span className="inline-flex items-center gap-1 rounded border border-[#B45309]/35 bg-[#FFFBEB] px-2 py-0.5 text-[11px] font-medium text-[#92400E]">
+      <span className="inline-flex items-center gap-1 rounded border border-[var(--brass)]/35 bg-[var(--brass-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--brass-ink)]">
         <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
         Visual check needed
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded border border-[#991B1B]/30 bg-[#FEF2F2] px-2 py-0.5 text-[11px] font-medium text-[#991B1B]">
+    <span className="inline-flex items-center gap-1 rounded border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--destructive-ink)]">
       <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
       {expired ? "Expired CNIC" : getVerificationStatusLabel(status)}
     </span>

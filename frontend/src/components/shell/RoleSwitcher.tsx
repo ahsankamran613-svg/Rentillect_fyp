@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * Rentillect — Dual-Role Workspace Switcher (Phase 1 / Module 1)
+ * Rentillect — Dual-Role Workspace Switcher (Civic Navy & Multani Cobalt)
  *
  * Rendered in the Sidebar header for users who hold both `landlord` and
- * `tenant` roles, letting them switch between `/landlord` and `/tenant`
- * without re-authenticating.
+ * `tenant` roles, with Cobalt active accent for Landlord and Verified Jade
+ * active accent for Tenant.
  */
 
 import { useRouter } from "next/navigation";
@@ -33,11 +33,11 @@ export function RoleSwitcher() {
 
   return (
     <div
-      className="rounded-lg border border-[#1e5240] bg-[#0a2d21] p-1"
+      className="rounded-lg border border-[var(--sidebar-border)] bg-[var(--navy-subtle)] p-1"
       role="group"
       aria-label="Switch active workspace view"
     >
-      <div className="flex items-center justify-between px-2 pb-1 pt-0.5 text-[11px] text-[#9fc2b3]">
+      <div className="flex items-center justify-between px-2 pb-1 pt-0.5 text-[11px] text-[#94A8C9]">
         <span>Workspace view</span>
         <ArrowLeftRight className="h-3 w-3 opacity-80" aria-hidden="true" />
       </div>
@@ -48,11 +48,16 @@ export function RoleSwitcher() {
           aria-pressed={activeView === "landlord"}
           className={`flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
             activeView === "landlord"
-              ? "bg-white text-[#0F3D2E]"
-              : "text-[#cfe2d9] hover:bg-[#164434] hover:text-white"
+              ? "bg-white text-[var(--navy)] shadow-xs"
+              : "text-[#CBD5E1] hover:bg-[var(--navy-muted)] hover:text-white"
           }`}
         >
-          <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+          <Building2
+            className={`h-3.5 w-3.5 ${
+              activeView === "landlord" ? "text-primary" : "text-[#94A8C9]"
+            }`}
+            aria-hidden="true"
+          />
           Landlord
         </button>
         <button
@@ -61,11 +66,16 @@ export function RoleSwitcher() {
           aria-pressed={activeView === "tenant"}
           className={`flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
             activeView === "tenant"
-              ? "bg-white text-[#0F3D2E]"
-              : "text-[#cfe2d9] hover:bg-[#164434] hover:text-white"
+              ? "bg-white text-[var(--navy)] shadow-xs"
+              : "text-[#CBD5E1] hover:bg-[var(--navy-muted)] hover:text-white"
           }`}
         >
-          <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+          <KeyRound
+            className={`h-3.5 w-3.5 ${
+              activeView === "tenant" ? "text-[var(--jade)]" : "text-[#94A8C9]"
+            }`}
+            aria-hidden="true"
+          />
           Tenant
         </button>
       </div>

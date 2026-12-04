@@ -1,24 +1,31 @@
 /**
- * Rentillect — Root Layout & Typography Setup (Phase 1 / Design System)
+ * Rentillect — Root Layout & Typography Setup (Civic Navy & Multani Cobalt)
  *
- * Loads Plus Jakarta Sans (architectural display/headings) and IBM Plex Sans
- * (institutional body & form legibility) via `next/font/google`.
+ * Loads Sora (architectural display/headings), Public Sans (institutional body,
+ * forms, and tabular data), and JetBrains Mono (CNICs, IBANs, clause numbers,
+ * and PII redaction tokens) via `next/font/google`.
  */
 
 import type { Metadata } from "next";
-import { IBM_Plex_Sans, Plus_Jakarta_Sans } from "next/font/google";
+import { JetBrains_Mono, Public_Sans, Sora } from "next/font/google";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
+const sora = Sora({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  display: "swap",
 });
 
-const ibmPlexSans = IBM_Plex_Sans({
+const publicSans = Public_Sans({
   variable: "--font-body",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-code",
+  subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -33,8 +40,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${plusJakarta.variable} ${ibmPlexSans.variable}`}>
-      <body className="min-h-screen bg-background text-foreground antialiased selection:bg-[#0F3D2E] selection:text-white">
+    <html
+      lang="en"
+      className={`${sora.variable} ${publicSans.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="min-h-screen bg-background text-foreground antialiased selection:bg-primary selection:text-primary-foreground">
         {children}
       </body>
     </html>

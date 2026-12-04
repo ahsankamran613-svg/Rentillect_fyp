@@ -1,13 +1,12 @@
 "use client";
 
 /**
- * Rentillect — Shared Login Page with 1-Click Live Demo Panel (Phase 1 + 8C)
+ * Rentillect — Shared Login Page with 1-Click Live Demo Panel
  *
  * Authenticates Landlord, Tenant, and Admin accounts via Supabase Auth,
  * resolves roles through FastAPI `GET /api/v1/profiles/me`, and routes each
- * user to their role-appropriate workspace. Includes a compact 1-click
- * "Explore Live Demo" card for Demo Landlord, Demo Tenant, and Demo Dual-Role
- * while strictly keeping Admin manual-login only.
+ * user to their role-appropriate workspace. Includes role-coded 1-click demo
+ * persona buttons while keeping Admin manual-login only.
  */
 
 import { Suspense, useState } from "react";
@@ -29,6 +28,40 @@ import {
   type LoginFormValues,
 } from "@/lib/validators";
 import { useAuthStore } from "@/stores/useAuthStore";
+
+function getDemoPersonaClasses(demo: DemoAccountSpec): {
+  card: string;
+  badge: string;
+  arrow: string;
+} {
+  const key = `${demo.id} ${demo.badge}`.toLowerCase();
+  if (key.includes("dual")) {
+    return {
+      card: "border-[var(--ai)]/25 bg-[var(--ai-soft)]/60 hover:border-[var(--ai)] hover:bg-[var(--ai-soft)]",
+      badge: "border-[var(--ai)]/30 bg-card text-[var(--ai-ink)]",
+      arrow: "text-[var(--ai)]",
+    };
+  }
+  if (key.includes("tenant")) {
+    return {
+      card: "border-[var(--jade)]/25 bg-[var(--jade-soft)]/60 hover:border-[var(--jade)] hover:bg-[var(--jade-soft)]",
+      badge: "border-[var(--jade)]/30 bg-card text-[var(--jade-ink)]",
+      arrow: "text-[var(--jade)]",
+    };
+  }
+  if (key.includes("admin")) {
+    return {
+      card: "border-[var(--brass)]/30 bg-[var(--brass-soft)]/70 hover:border-[var(--brass)] hover:bg-[var(--brass-soft)]",
+      badge: "border-[var(--brass)]/35 bg-card text-[var(--brass-ink)]",
+      arrow: "text-[var(--brass)]",
+    };
+  }
+  return {
+    card: "border-primary/25 bg-[var(--primary-soft)]/60 hover:border-primary hover:bg-[var(--primary-soft)]",
+    badge: "border-primary/30 bg-card text-primary",
+    arrow: "text-primary",
+  };
+}
 
 function LoginFormContent() {
   const router = useRouter();
@@ -101,7 +134,7 @@ function LoginFormContent() {
   const isBusy = isSubmitting || activeDemoId !== null;
 
   return (
-    <div className="min-h-screen flex bg-[#F7F8F6] text-[#13201B]">
+    <div className="min-h-screen flex bg-background text-foreground">
       <AuthLedgerPanel />
 
       <main className="flex-1 flex items-center justify-center px-5 py-10 sm:px-12">
@@ -109,17 +142,17 @@ function LoginFormContent() {
           <div className="space-y-2">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#0F3D2E] lg:hidden"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--navy)] lg:hidden"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded bg-[#0F3D2E] text-white text-xs font-bold">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--navy)] text-white text-xs font-bold">
                 R
               </span>
               Rentillect
             </Link>
-            <h2 className="font-heading text-2xl font-semibold text-[#13201B]">
+            <h2 className="font-heading text-2xl font-semibold text-foreground">
               Sign in to your account
             </h2>
-            <p className="text-sm text-[#4C5E56]">
+            <p className="text-sm text-muted-foreground">
               Use your email and password to open your Landlord, Tenant, or
               Admin workspace.
             </p>
@@ -128,7 +161,7 @@ function LoginFormContent() {
           {serverError && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-lg border border-[#dc2626]/30 bg-[#fef2f2] px-4 py-3 text-sm text-[#991b1b]"
+              className="flex items-start gap-2.5 rounded-xl border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
             >
               <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" aria-hidden="true" />
               <span>{serverError}</span>
@@ -138,12 +171,12 @@ function LoginFormContent() {
           <form
             onSubmit={handleSubmit(onSubmit)}
             noValidate
-            className="rounded-lg border border-[#D5DED8] bg-white p-6 space-y-5"
+            className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-5"
           >
             <div className="space-y-1.5">
               <label
                 htmlFor="email"
-                className="block text-sm font-medium text-[#13201B]"
+                className="block text-sm font-medium text-foreground"
               >
                 Email address
               </label>
@@ -153,17 +186,17 @@ function LoginFormContent() {
                 autoComplete="email"
                 placeholder="name@example.com"
                 {...register("email")}
-                className="w-full rounded-md border border-[#CBD6CF] bg-white px-3.5 py-2.5 text-sm text-[#13201B] placeholder:text-[#7c8e85] focus:border-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]/15"
+                className="w-full rounded-lg border border-input bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
               />
               {errors.email && (
-                <p className="text-xs text-[#B91C1C]">{errors.email.message}</p>
+                <p className="text-xs text-[var(--destructive)]">{errors.email.message}</p>
               )}
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-[#13201B]"
+                className="block text-sm font-medium text-foreground"
               >
                 Password
               </label>
@@ -173,10 +206,10 @@ function LoginFormContent() {
                 autoComplete="current-password"
                 placeholder="Enter your password"
                 {...register("password")}
-                className="w-full rounded-md border border-[#CBD6CF] bg-white px-3.5 py-2.5 text-sm text-[#13201B] placeholder:text-[#7c8e85] focus:border-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]/15"
+                className="w-full rounded-lg border border-input bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
               />
               {errors.password && (
-                <p className="text-xs text-[#B91C1C]">
+                <p className="text-xs text-[var(--destructive)]">
                   {errors.password.message}
                 </p>
               )}
@@ -185,7 +218,7 @@ function LoginFormContent() {
             <button
               type="submit"
               disabled={isBusy}
-              className="flex w-full items-center justify-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1F5C48] disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-xs transition-colors hover:bg-[var(--primary-hover)] disabled:opacity-60"
             >
               {isSubmitting && (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -198,15 +231,15 @@ function LoginFormContent() {
           <section
             id="demo"
             aria-label="Explore Live Demo accounts"
-            className="rounded-lg border border-[#CBD6CF] bg-white p-5 space-y-3.5"
+            className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-3.5"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-0.5">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F3D2E]">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ai)]">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Explore Live Demo</span>
                 </div>
-                <p className="text-xs text-[#4C5E56]">
+                <p className="text-xs text-muted-foreground">
                   Sign in with one click to explore sample listings, Smart Lease
                   AI, rent receipts, and live chat.
                 </p>
@@ -216,28 +249,31 @@ function LoginFormContent() {
             <div className="space-y-2">
               {DEMO_ACCOUNTS.map((demo) => {
                 const isLoadingThis = activeDemoId === demo.id;
+                const tone = getDemoPersonaClasses(demo);
                 return (
                   <button
                     key={demo.id}
                     type="button"
                     disabled={isBusy}
                     onClick={() => handleDemoSignIn(demo)}
-                    className="group flex w-full items-center justify-between gap-3 rounded-md border border-[#D5DED8] bg-[#F7F8F6] px-3.5 py-2.5 text-left transition-colors hover:border-[#0F3D2E] hover:bg-[#EDF4F0] disabled:opacity-60"
+                    className={`group flex w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors disabled:opacity-60 ${tone.card}`}
                   >
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-[#13201B]">
+                        <span className="text-sm font-semibold text-foreground">
                           {demo.label}
                         </span>
-                        <span className="rounded bg-white border border-[#D5DED8] px-1.5 py-0.5 text-[10px] font-medium text-[#0F3D2E]">
+                        <span
+                          className={`rounded-md border px-1.5 py-0.5 text-[10px] font-medium ${tone.badge}`}
+                        >
                           {demo.badge}
                         </span>
                       </div>
-                      <p className="text-xs text-[#4C5E56] leading-snug">
+                      <p className="text-xs text-muted-foreground leading-snug">
                         {demo.summary}
                       </p>
                     </div>
-                    <span className="shrink-0 text-[#0F3D2E]">
+                    <span className={`shrink-0 ${tone.arrow}`}>
                       {isLoadingThis ? (
                         <Loader2
                           className="h-4 w-4 animate-spin"
@@ -255,19 +291,19 @@ function LoginFormContent() {
               })}
             </div>
 
-            <p className="flex items-center gap-1.5 text-[11px] text-[#647870] pt-0.5">
-              <Shield className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground pt-0.5">
+              <Shield className="h-3 w-3 shrink-0 text-[var(--brass)]" aria-hidden="true" />
               <span>
                 Platform Administrators sign in manually using the form above.
               </span>
             </p>
           </section>
 
-          <p className="text-sm text-[#4C5E56]">
+          <p className="text-sm text-muted-foreground">
             New to Rentillect?{" "}
             <Link
               href="/signup"
-              className="font-medium text-[#0F3D2E] underline underline-offset-4 hover:text-[#1F5C48]"
+              className="font-medium text-primary underline underline-offset-4 hover:text-[var(--primary-hover)]"
             >
               Create an account
             </Link>
@@ -282,7 +318,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[#F7F8F6] text-sm text-[#4C5E56]">
+        <div className="min-h-screen flex items-center justify-center bg-background text-sm text-muted-foreground">
           Loading sign-in form…
         </div>
       }

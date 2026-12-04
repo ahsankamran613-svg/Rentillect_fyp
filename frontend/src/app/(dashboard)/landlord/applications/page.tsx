@@ -187,25 +187,25 @@ export default function LandlordApplicationsPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D5DED8] pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold text-[#13201B]">
+          <h1 className="font-heading text-2xl font-semibold text-foreground">
             Applicant screening &amp; CNIC verification
           </h1>
-          <p className="text-sm text-[#4C5E56]">
+          <p className="text-sm text-muted-foreground">
             Review applicant details and verify their CNIC before approving.
           </p>
         </div>
         <Link
           href="/landlord/properties"
-          className="rounded-md border border-[#CBD6CF] bg-white px-3.5 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+          className="rounded-md border border-input bg-white px-3.5 py-2 text-sm font-medium text-foreground hover:bg-background"
         >
           Manage listings
         </Link>
       </header>
 
       {/* Filter & Status Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D5DED8]">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border">
         <div className="flex flex-wrap gap-1 -mb-px" role="tablist">
           {STATUS_TABS.map((tab) => {
             const active = statusTab === tab.key;
@@ -218,8 +218,8 @@ export default function LandlordApplicationsPage() {
                 onClick={() => setStatusTab(tab.key)}
                 className={`border-b-2 px-3 py-2.5 text-xs font-medium transition-colors ${
                   active
-                    ? "border-[#0F3D2E] text-[#0F3D2E]"
-                    : "border-transparent text-[#4C5E56] hover:text-[#13201B]"
+                    ? "border-primary text-primary"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {tab.label}
@@ -237,7 +237,7 @@ export default function LandlordApplicationsPage() {
               id="property-filter"
               value={selectedPropertyId}
               onChange={(e) => setSelectedPropertyId(e.target.value)}
-              className="rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+              className="rounded-md border border-input bg-white px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
             >
               <option value="all">All properties ({applications.length})</option>
               {propertyOptions.map(([id, title]) => (
@@ -253,14 +253,14 @@ export default function LandlordApplicationsPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-4 py-3 text-sm text-[#991B1B]"
+          className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
         >
           {error}
         </div>
       )}
 
       {actionBanner && (
-        <div className="flex items-start gap-2.5 rounded-md border border-[#0F3D2E]/25 bg-[#EDF4F0] px-4 py-3 text-sm text-[#0F3D2E]">
+        <div className="flex items-start gap-2.5 rounded-md border border-primary/25 bg-[var(--primary-soft)] px-4 py-3 text-sm text-primary">
           <CheckCircle2
             className="h-4 w-4 shrink-0 mt-0.5"
             aria-hidden="true"
@@ -270,22 +270,22 @@ export default function LandlordApplicationsPage() {
       )}
 
       {loading ? (
-        <div className="flex items-center gap-2.5 rounded-lg border border-[#D5DED8] bg-white p-10 text-sm text-[#4C5E56]">
-          <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
+        <div className="flex items-center gap-2.5 rounded-lg border border-border bg-white p-10 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin text-primary" />
           <span>Loading applicants across your listings...</span>
         </div>
       ) : filteredApplications.length === 0 ? (
-        <section className="rounded-lg border border-[#D5DED8] bg-white p-10 space-y-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-md border border-[#D5DED8] bg-[#F7F8F6] text-[#0F3D2E]">
+        <section className="rounded-lg border border-border bg-white p-10 space-y-4">
+          <div className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-background text-primary">
             <Building2 className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="space-y-1 max-w-[56ch]">
-            <h2 className="font-heading text-base font-semibold text-[#13201B]">
+            <h2 className="font-heading text-base font-semibold text-foreground">
               {applications.length === 0
                 ? "No applicants yet"
                 : "No applicants match this filter"}
             </h2>
-            <p className="text-sm text-[#4C5E56]">
+            <p className="text-sm text-muted-foreground">
               {applications.length === 0
                 ? "Publish an active property listing so tenants can apply with their 2 witnesses and NADRA CNIC."
                 : "Switch status tabs or select All properties to view your remaining applicants."}
@@ -294,7 +294,7 @@ export default function LandlordApplicationsPage() {
           {applications.length === 0 && (
             <Link
               href="/landlord/properties"
-              className="inline-block rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+              className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
             >
               Review active listings
             </Link>
@@ -314,26 +314,26 @@ export default function LandlordApplicationsPage() {
             return (
               <article
                 key={app.id}
-                className="rounded-lg border border-[#D5DED8] bg-white p-5 sm:p-6 space-y-4"
+                className="rounded-lg border border-border bg-white p-5 sm:p-6 space-y-4"
               >
                 {/* Top Row: Applicant Identity + Muted Advisory Tie-Breaker Stamp */}
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-heading text-lg font-semibold text-[#13201B]">
+                      <h2 className="font-heading text-lg font-semibold text-foreground">
                         {app.applicant?.full_name || "Applicant"}
                       </h2>
                       <ApplicationStatusChip status={app.status} />
                     </div>
 
-                    <p className="text-xs text-[#4C5E56]">
+                    <p className="text-xs text-muted-foreground">
                       {app.property?.title || "Listing"}
                       {app.property?.area_name
                         ? ` — ${app.property.area_name}, ${app.property.city_name}`
                         : ""}
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#4C5E56] pt-0.5">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground pt-0.5">
                       <span>
                         {getIncomeSourceLabel(app.income_source)}
                         {app.employer_or_institution
@@ -362,15 +362,15 @@ export default function LandlordApplicationsPage() {
                     )}
                     {app.match_score != null && (
                       <div
-                        className="rounded-md border border-[#E6ECE8] bg-[#F7F8F6] px-3 py-1.5 text-right"
+                        className="rounded-md border border-[var(--divider)] bg-background px-3 py-1.5 text-right"
                         title="Guide score only — you can approve or decline any applicant"
                       >
-                        <p className="text-[11px] text-[#4C5E56]">
+                        <p className="text-[11px] text-muted-foreground">
                           Tenant readiness score
                         </p>
-                        <p className="text-xs font-medium tabular-nums text-[#2d3e36]">
+                        <p className="text-xs font-medium tabular-nums text-muted-foreground">
                           {app.match_score}/100{" "}
-                          <span className="font-normal text-[#4C5E56]">
+                          <span className="font-normal text-muted-foreground">
                             (guide only)
                           </span>
                         </p>
@@ -393,7 +393,7 @@ export default function LandlordApplicationsPage() {
                       <p className={`text-xs font-semibold ${cnicTone.title}`}>
                         {cnicLabel}
                       </p>
-                      <p className="text-[11px] text-[#4C5E56] truncate tabular-nums">
+                      <p className="text-[11px] text-muted-foreground truncate tabular-nums">
                         {app.applicant?.cnic
                           ? `CNIC ${app.applicant.cnic}`
                           : "Profile CNIC not added"}
@@ -405,30 +405,30 @@ export default function LandlordApplicationsPage() {
                   <div
                     className={`rounded-md border px-3.5 py-2.5 space-y-0.5 ${
                       rti.tone === "positive"
-                        ? "border-[#0F3D2E]/20 bg-[#EDF4F0]/60"
+                        ? "border-primary/20 bg-[var(--primary-soft)]/60"
                         : rti.tone === "neutral"
-                          ? "border-[#D5DED8] bg-[#F7F8F6]"
-                          : "border-[#B45309]/30 bg-[#FFFBEB]"
+                          ? "border-border bg-background"
+                          : "border-[var(--brass)]/30 bg-[var(--brass-soft)]"
                     }`}
                   >
-                    <p className="text-xs font-semibold tabular-nums text-[#13201B]">
+                    <p className="text-xs font-semibold tabular-nums text-foreground">
                       {rti.percent != null
                         ? `${rti.percent}% of income (${rti.context})`
                         : rti.label}
                     </p>
-                    <p className="text-[11px] text-[#4C5E56] tabular-nums">
+                    <p className="text-[11px] text-muted-foreground tabular-nums">
                       Monthly income: {formatPKR(app.monthly_income)} / month
                     </p>
                   </div>
 
                   {/* Chip 3: 2 Witnesses & Occupancy Alignment */}
-                  <div className="rounded-md border border-[#D5DED8] bg-[#F7F8F6] px-3.5 py-2.5">
-                    <p className="text-xs font-semibold text-[#13201B]">
+                  <div className="rounded-md border border-border bg-background px-3.5 py-2.5">
+                    <p className="text-xs font-semibold text-foreground">
                       {app.guarantors.length >= 2
                         ? "2 witnesses ready"
                         : `${app.guarantors.length} witness attached`}
                     </p>
-                    <p className="text-[11px] text-[#4C5E56] truncate">
+                    <p className="text-[11px] text-muted-foreground truncate">
                       {breakdown.occupancy_note
                         ? breakdown.occupancy_note
                         : "Matches listing occupancy preference"}
@@ -437,17 +437,17 @@ export default function LandlordApplicationsPage() {
                 </div>
 
                 {app.additional_notes && (
-                  <p className="max-w-[74ch] text-xs leading-relaxed text-[#3e5048] border-l-2 border-[#D5DED8] pl-3">
+                  <p className="max-w-[74ch] text-xs leading-relaxed text-muted-foreground border-l-2 border-border pl-3">
                     {app.additional_notes}
                   </p>
                 )}
 
                 {/* Action Footer — Always-Enabled Accept CTA */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E6ECE8] pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--divider)] pt-4">
                   <button
                     type="button"
                     onClick={() => setInspectAppId(app.id)}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[#0F3D2E] bg-white px-3.5 py-2 text-xs font-medium text-[#0F3D2E] hover:bg-[#EDF4F0]"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-primary bg-white px-3.5 py-2 text-xs font-medium text-primary hover:bg-[var(--primary-soft)]"
                   >
                     <FileSearch className="h-3.5 w-3.5" aria-hidden="true" />
                     Inspect verification ({app.verifications.length})
@@ -463,7 +463,7 @@ export default function LandlordApplicationsPage() {
                           onClick={() =>
                             void handleStatusChange(app, "shortlisted")
                           }
-                          className="rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-xs font-medium text-[#13201B] hover:bg-[#F7F8F6] disabled:opacity-60"
+                          className="rounded-md border border-input bg-white px-3 py-2 text-xs font-medium text-foreground hover:bg-background disabled:opacity-60"
                         >
                           Shortlist
                         </button>
@@ -479,7 +479,7 @@ export default function LandlordApplicationsPage() {
                           onClick={() =>
                             void handleStatusChange(app, "rejected")
                           }
-                          className="rounded-md border border-[#991B1B]/30 bg-white px-3 py-2 text-xs font-medium text-[#991B1B] hover:bg-[#FEF2F2] disabled:opacity-60"
+                          className="rounded-md border border-[var(--destructive)]/30 bg-white px-3 py-2 text-xs font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)] disabled:opacity-60"
                         >
                           Decline
                         </button>
@@ -488,7 +488,7 @@ export default function LandlordApplicationsPage() {
                     {hasLinkedLease ? (
                       <Link
                         href={`/landlord/leases/${app.lease_id}`}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5C48]"
+                        className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)]"
                       >
                         {app.lease_status === "active"
                           ? "Open active lease"
@@ -499,7 +499,7 @@ export default function LandlordApplicationsPage() {
                         type="button"
                         disabled={busy || app.status === "withdrawn"}
                         onClick={() => setDraftApp(app)}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
                       >
                         {busy && (
                           <Loader2
@@ -579,43 +579,43 @@ function getCnicChipTone(verificationPts?: number) {
   if (verificationPts === 25) {
     return {
       Icon: CheckCircle2,
-      box: "border-[#0F3D2E]/25 bg-[#EDF4F0]",
-      icon: "text-[#0F3D2E]",
-      title: "text-[#0F3D2E]",
+      box: "border-primary/25 bg-[var(--primary-soft)]",
+      icon: "text-primary",
+      title: "text-primary",
     };
   }
   if (verificationPts === 15) {
     return {
       Icon: AlertTriangle,
-      box: "border-[#B45309]/35 bg-[#FFFBEB]",
-      icon: "text-[#B45309]",
-      title: "text-[#92400E]",
+      box: "border-[var(--brass)]/35 bg-[var(--brass-soft)]",
+      icon: "text-[var(--brass)]",
+      title: "text-[var(--brass-ink)]",
     };
   }
   if (verificationPts === 0) {
     return {
       Icon: ShieldAlert,
-      box: "border-[#991B1B]/30 bg-[#FEF2F2]",
-      icon: "text-[#991B1B]",
-      title: "text-[#991B1B]",
+      box: "border-[var(--destructive)]/30 bg-[var(--destructive-soft)]",
+      icon: "text-[var(--destructive-ink)]",
+      title: "text-[var(--destructive-ink)]",
     };
   }
   return {
     Icon: Clock,
-    box: "border-[#D5DED8] bg-[#F7F8F6]",
-    icon: "text-[#4C5E56]",
-    title: "text-[#13201B]",
+    box: "border-border bg-background",
+    icon: "text-muted-foreground",
+    title: "text-foreground",
   };
 }
 
 function ApplicationStatusChip({ status }: { status: ApplicationStatus }) {
   const styles: Record<ApplicationStatus, string> = {
-    submitted: "border-[#D5DED8] bg-[#F7F8F6] text-[#4C5E56]",
-    verifying_docs: "border-[#B45309]/30 bg-[#FFFBEB] text-[#92400E]",
-    shortlisted: "border-[#0F3D2E]/25 bg-[#EDF4F0] text-[#0F3D2E]",
-    accepted: "border-[#0F3D2E] bg-[#0F3D2E] text-white",
-    rejected: "border-[#991B1B]/30 bg-[#FEF2F2] text-[#991B1B]",
-    withdrawn: "border-[#D5DED8] bg-[#F7F8F6] text-[#4C5E56]",
+    submitted: "border-border bg-background text-muted-foreground",
+    verifying_docs: "border-[var(--brass)]/30 bg-[var(--brass-soft)] text-[var(--brass-ink)]",
+    shortlisted: "border-primary/25 bg-[var(--primary-soft)] text-primary",
+    accepted: "border-primary bg-primary text-white",
+    rejected: "border-[var(--destructive)]/30 bg-[var(--destructive-soft)] text-[var(--destructive-ink)]",
+    withdrawn: "border-border bg-background text-muted-foreground",
   };
 
   return (

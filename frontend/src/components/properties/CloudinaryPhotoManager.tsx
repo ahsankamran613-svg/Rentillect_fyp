@@ -122,8 +122,8 @@ export function CloudinaryPhotoManager({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-dashed border-[#B7C7BE] bg-[#F7F8F6] p-6 text-center space-y-3">
-        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-md bg-white border border-[#D5DED8] text-[#0F3D2E]">
+      <div className="rounded-lg border border-dashed border-input bg-background p-6 text-center space-y-3">
+        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-md bg-white border border-border text-primary">
           {uploading ? (
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
           ) : (
@@ -131,10 +131,10 @@ export function CloudinaryPhotoManager({
           )}
         </div>
         <div className="space-y-1">
-          <p className="text-sm font-medium text-[#13201B]">
+          <p className="text-sm font-medium text-foreground">
             Upload property photos
           </p>
-          <p className="text-xs text-[#4C5E56]">
+          <p className="text-xs text-muted-foreground">
             JPG, PNG, or WebP up to 10 MB each. The first photo becomes the cover image automatically.
           </p>
         </div>
@@ -151,7 +151,7 @@ export function CloudinaryPhotoManager({
         />
         <label
           htmlFor="property-photo-upload"
-          className={`inline-flex cursor-pointer items-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48] ${
+          className={`inline-flex cursor-pointer items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] ${
             uploading ? "pointer-events-none opacity-60" : ""
           }`}
         >
@@ -163,7 +163,7 @@ export function CloudinaryPhotoManager({
       {error && (
         <div
           role="alert"
-          className="rounded-md border border-[#dc2626]/30 bg-[#fef2f2] px-4 py-3 text-sm text-[#991b1b]"
+          className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
         >
           {error}
         </div>
@@ -174,9 +174,9 @@ export function CloudinaryPhotoManager({
           {images.map((img) => (
             <div
               key={img.id}
-              className="group relative overflow-hidden rounded-lg border border-[#D5DED8] bg-white"
+              className="group relative overflow-hidden rounded-lg border border-border bg-white"
             >
-              <div className="aspect-[16/10] w-full bg-[#eef2ef]">
+              <div className="aspect-[16/10] w-full bg-muted">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={img.cloudinary_url}
@@ -187,19 +187,19 @@ export function CloudinaryPhotoManager({
 
               <div className="flex items-center justify-between px-3 py-2 text-xs">
                 {img.is_cover ? (
-                  <span className="inline-flex items-center gap-1 font-medium text-[#0F3D2E]">
+                  <span className="inline-flex items-center gap-1 font-medium text-primary">
                     <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                     Cover photo
                   </span>
                 ) : (
-                  <span className="text-[#4C5E56]">Gallery photo</span>
+                  <span className="text-muted-foreground">Gallery photo</span>
                 )}
 
                 <button
                   type="button"
                   onClick={() => handleDelete(img.id)}
                   disabled={deletingId === img.id}
-                  className="inline-flex items-center gap-1 rounded px-2 py-1 text-[#991b1b] hover:bg-[#fef2f2] disabled:opacity-50"
+                  className="inline-flex items-center gap-1 rounded px-2 py-1 text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)] disabled:opacity-50"
                 >
                   {deletingId === img.id ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -213,7 +213,7 @@ export function CloudinaryPhotoManager({
           ))}
         </div>
       ) : (
-        <p className="text-xs text-[#4C5E56]">
+        <p className="text-xs text-muted-foreground">
           No photos uploaded yet. You can upload photos now or return later from Edit property.
         </p>
       )}

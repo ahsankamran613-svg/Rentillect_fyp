@@ -343,25 +343,25 @@ export function AdminCatalogConsole() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D5DED8] pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold text-[#13201B]">
+          <h1 className="font-heading text-2xl font-semibold text-foreground">
             Master catalog
           </h1>
-          <p className="text-sm text-[#4C5E56]">
+          <p className="text-sm text-muted-foreground">
             Maintain verified Pakistani maintenance technicians and statutory
             rental law provisions powering Smart Lease AI.
           </p>
         </div>
 
-        <div className="flex items-center rounded-md border border-[#D5DED8] bg-white p-1">
+        <div className="flex items-center rounded-md border border-border bg-white p-1">
           <button
             type="button"
             onClick={() => setTab("vendors")}
             className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium ${
               tab === "vendors"
-                ? "bg-[#0F3D2E] text-white"
-                : "text-[#4C5E56] hover:text-[#13201B]"
+                ? "bg-primary text-white"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
@@ -372,8 +372,8 @@ export function AdminCatalogConsole() {
             onClick={() => setTab("laws")}
             className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium ${
               tab === "laws"
-                ? "bg-[#0F3D2E] text-white"
-                : "text-[#4C5E56] hover:text-[#13201B]"
+                ? "bg-primary text-white"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <BookOpenCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -383,14 +383,14 @@ export function AdminCatalogConsole() {
       </header>
 
       {error && (
-        <div className="flex items-start gap-2.5 rounded-md border border-[#B91C1C]/30 bg-[#FEF2F2] px-4 py-3 text-xs text-[#991B1B]">
+        <div className="flex items-start gap-2.5 rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       {banner && (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-[#0F3D2E]/25 bg-[#EDF4F0] px-4 py-2.5 text-xs text-[#0F3D2E]">
+        <div className="flex items-center justify-between gap-3 rounded-md border border-primary/25 bg-[var(--primary-soft)] px-4 py-2.5 text-xs text-primary">
           <span className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             {banner}
@@ -408,16 +408,16 @@ export function AdminCatalogConsole() {
       {tab === "vendors" ? (
         <div className="grid gap-6 lg:grid-cols-12 items-start">
           {/* Left 7 Cols: Vendor Directory */}
-          <section className="lg:col-span-7 rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
-            <div className="border-b border-[#E6ECE8] bg-[#F7F8F6] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#13201B]">
+          <section className="lg:col-span-7 rounded-lg border border-border bg-white overflow-hidden">
+            <div className="border-b border-[var(--divider)] bg-background px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-foreground">
                 Technician directory ({vendors.length})
               </span>
               <select
                 value={vendorCityFilter}
                 onChange={(e) => setVendorCityFilter(e.target.value)}
                 aria-label="Filter technicians by city"
-                className="rounded border border-[#CBD6CF] bg-white px-2.5 py-1 text-xs text-[#13201B]"
+                className="rounded border border-input bg-white px-2.5 py-1 text-xs text-foreground"
               >
                 <option value="all">All cities</option>
                 {cities.map((c) => (
@@ -429,16 +429,16 @@ export function AdminCatalogConsole() {
             </div>
 
             {loading ? (
-              <div className="flex items-center justify-center py-12 text-xs text-[#4C5E56] gap-2">
-                <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
+              <div className="flex items-center justify-center py-12 text-xs text-muted-foreground gap-2">
+                <Loader2 className="h-4 w-4 animate-spin text-primary" />
                 Loading technicians...
               </div>
             ) : vendors.length === 0 ? (
-              <div className="p-8 text-center text-xs text-[#4C5E56]">
+              <div className="p-8 text-center text-xs text-muted-foreground">
                 No verified technicians found for this filter.
               </div>
             ) : (
-              <ul className="divide-y divide-[#E6ECE8]">
+              <ul className="divide-y divide-[var(--divider)]">
                 {vendors.map((v) => (
                   <li
                     key={v.id}
@@ -446,24 +446,24 @@ export function AdminCatalogConsole() {
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-semibold text-[#13201B]">{v.name}</p>
-                        <span className="rounded border border-[#D5DED8] bg-[#F7F8F6] px-2 py-0.5 text-[11px] text-[#4C5E56]">
+                        <p className="font-semibold text-foreground">{v.name}</p>
+                        <span className="rounded border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground">
                           {MAINTENANCE_CATEGORY_META[v.specialty]?.label ||
                             v.specialty}
                         </span>
                         {!v.is_available && (
-                          <span className="rounded border border-[#B45309]/35 bg-[#FFFBEB] px-2 py-0.5 text-[11px] text-[#92400E]">
+                          <span className="rounded border border-[var(--brass)]/35 bg-[var(--brass-soft)] px-2 py-0.5 text-[11px] text-[var(--brass-ink)]">
                             Unavailable
                           </span>
                         )}
                       </div>
-                      <p className="text-[#4C5E56] tabular-nums">
+                      <p className="text-muted-foreground tabular-nums">
                         {v.phone} · {v.city_name || `City #${v.city_id}`} ·{" "}
                         {formatPKR(v.visit_fee_pkr)} visit · {v.rating.toFixed(1)}
                         /5
                       </p>
                       {v.service_areas.length > 0 && (
-                        <p className="text-[11px] text-[#63756D]">
+                        <p className="text-[11px] text-muted-foreground">
                           Sectors: {v.service_areas.join(", ")}
                         </p>
                       )}
@@ -473,7 +473,7 @@ export function AdminCatalogConsole() {
                       <button
                         type="button"
                         onClick={() => startEditVendor(v)}
-                        className="rounded border border-[#CBD6CF] p-1.5 text-[#4C5E56] hover:border-[#0F3D2E] hover:text-[#0F3D2E]"
+                        className="rounded border border-input p-1.5 text-muted-foreground hover:border-primary hover:text-primary"
                         aria-label={`Edit ${v.name}`}
                       >
                         <Pencil className="h-3.5 w-3.5" />
@@ -483,14 +483,14 @@ export function AdminCatalogConsole() {
                           <button
                             type="button"
                             onClick={() => void handleDeleteVendor(v.id)}
-                            className="rounded bg-[#B91C1C] px-2 py-1 text-[11px] font-medium text-white hover:bg-[#991B1B]"
+                            className="rounded bg-[var(--destructive)] px-2 py-1 text-[11px] font-medium text-white hover:bg-[var(--destructive)]"
                           >
                             Confirm
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteVendorId(null)}
-                            className="rounded border border-[#CBD6CF] px-2 py-1 text-[11px] text-[#4C5E56] hover:text-[#13201B]"
+                            className="rounded border border-input px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground"
                           >
                             Cancel
                           </button>
@@ -499,7 +499,7 @@ export function AdminCatalogConsole() {
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteVendorId(v.id)}
-                          className="rounded border border-[#CBD6CF] p-1.5 text-[#4C5E56] hover:border-[#B91C1C] hover:text-[#B91C1C]"
+                          className="rounded border border-input p-1.5 text-muted-foreground hover:border-[var(--destructive)] hover:text-[var(--destructive)]"
                           aria-label={`Delete ${v.name}`}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -515,17 +515,17 @@ export function AdminCatalogConsole() {
           {/* Right 5 Cols: Add / Edit Technician Form */}
           <form
             onSubmit={handleSaveVendor}
-            className="lg:col-span-5 rounded-lg border border-[#D5DED8] bg-white p-5 space-y-4"
+            className="lg:col-span-5 rounded-lg border border-border bg-white p-5 space-y-4"
           >
-            <div className="flex items-center justify-between border-b border-[#E6ECE8] pb-3">
-              <h2 className="font-heading text-sm font-semibold text-[#13201B]">
+            <div className="flex items-center justify-between border-b border-[var(--divider)] pb-3">
+              <h2 className="font-heading text-sm font-semibold text-foreground">
                 {editingVendorId ? "Edit technician" : "Add verified technician"}
               </h2>
               {editingVendorId && (
                 <button
                   type="button"
                   onClick={resetVendorForm}
-                  className="text-xs text-[#4C5E56] hover:text-[#13201B]"
+                  className="text-xs text-muted-foreground hover:text-foreground"
                 >
                   Cancel edit
                 </button>
@@ -534,7 +534,7 @@ export function AdminCatalogConsole() {
 
             <div className="space-y-3 text-xs">
               <div className="space-y-1">
-                <label className="font-semibold text-[#13201B]">
+                <label className="font-semibold text-foreground">
                   Business or technician name
                 </label>
                 <input
@@ -543,28 +543,28 @@ export function AdminCatalogConsole() {
                   value={vName}
                   onChange={(e) => setVName(e.target.value)}
                   placeholder="e.g. Margalla Waterproofing & Seepage Experts"
-                  className="w-full rounded-md border border-[#CBD6CF] px-3 py-2 text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                  className="w-full rounded-md border border-input px-3 py-2 text-foreground focus:border-primary focus:outline-none"
                 />
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <label className="font-semibold text-[#13201B]">Mobile</label>
+                  <label className="font-semibold text-foreground">Mobile</label>
                   <input
                     required
                     type="text"
                     value={vPhone}
                     onChange={(e) => setVPhone(e.target.value)}
                     placeholder="+923001234567"
-                    className="w-full rounded-md border border-[#CBD6CF] px-3 py-2 text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                    className="w-full rounded-md border border-input px-3 py-2 text-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="font-semibold text-[#13201B]">City</label>
+                  <label className="font-semibold text-foreground">City</label>
                   <select
                     value={vCityId}
                     onChange={(e) => setVCityId(Number(e.target.value))}
-                    className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-[#13201B]"
+                    className="w-full rounded-md border border-input bg-white px-3 py-2 text-foreground"
                   >
                     {cities.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -577,7 +577,7 @@ export function AdminCatalogConsole() {
 
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="space-y-1 sm:col-span-3">
-                  <label className="font-semibold text-[#13201B]">
+                  <label className="font-semibold text-foreground">
                     Specialty
                   </label>
                   <select
@@ -585,7 +585,7 @@ export function AdminCatalogConsole() {
                     onChange={(e) =>
                       setVSpecialty(e.target.value as MaintenanceCategory)
                     }
-                    className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-[#13201B]"
+                    className="w-full rounded-md border border-input bg-white px-3 py-2 text-foreground"
                   >
                     {SPECIALTIES.map((sp) => (
                       <option key={sp} value={sp}>
@@ -596,7 +596,7 @@ export function AdminCatalogConsole() {
                 </div>
 
                 <div className="space-y-1 sm:col-span-2">
-                  <label className="font-semibold text-[#13201B]">
+                  <label className="font-semibold text-foreground">
                     Visit fee (PKR)
                   </label>
                   <input
@@ -605,11 +605,11 @@ export function AdminCatalogConsole() {
                     step="100"
                     value={vFee}
                     onChange={(e) => setVFee(e.target.value)}
-                    className="w-full rounded-md border border-[#CBD6CF] px-3 py-2 tabular-nums text-[#13201B]"
+                    className="w-full rounded-md border border-input px-3 py-2 tabular-nums text-foreground"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="font-semibold text-[#13201B]">Rating</label>
+                  <label className="font-semibold text-foreground">Rating</label>
                   <input
                     type="number"
                     min="1"
@@ -617,13 +617,13 @@ export function AdminCatalogConsole() {
                     step="0.1"
                     value={vRating}
                     onChange={(e) => setVRating(e.target.value)}
-                    className="w-full rounded-md border border-[#CBD6CF] px-3 py-2 tabular-nums text-[#13201B]"
+                    className="w-full rounded-md border border-input px-3 py-2 tabular-nums text-foreground"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="font-semibold text-[#13201B]">
+                <label className="font-semibold text-foreground">
                   Service sectors (comma-separated)
                 </label>
                 <input
@@ -631,16 +631,16 @@ export function AdminCatalogConsole() {
                   value={vAreas}
                   onChange={(e) => setVAreas(e.target.value)}
                   placeholder="Rawalpindi Cantt, Chaklala Scheme III, Saddar Cantt"
-                  className="w-full rounded-md border border-[#CBD6CF] px-3 py-2 text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                  className="w-full rounded-md border border-input px-3 py-2 text-foreground focus:border-primary focus:outline-none"
                 />
               </div>
 
-              <label className="flex items-center gap-2 pt-1 text-[#13201B] cursor-pointer">
+              <label className="flex items-center gap-2 pt-1 text-foreground cursor-pointer">
                 <input
                   type="checkbox"
                   checked={vAvailable}
                   onChange={(e) => setVAvailable(e.target.checked)}
-                  className="h-3.5 w-3.5 accent-[#0F3D2E]"
+                  className="h-3.5 w-3.5 accent-primary"
                 />
                 <span>Available for immediate Module 8 ticket dispatch</span>
               </label>
@@ -649,7 +649,7 @@ export function AdminCatalogConsole() {
             <button
               type="submit"
               disabled={savingVendor}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
             >
               {savingVendor ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -663,16 +663,16 @@ export function AdminCatalogConsole() {
       ) : (
         <div className="grid gap-6 lg:grid-cols-12 items-start">
           {/* Left 7 Cols: Statutory Law Corpus */}
-          <section className="lg:col-span-7 rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
-            <div className="border-b border-[#E6ECE8] bg-[#F7F8F6] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#13201B]">
+          <section className="lg:col-span-7 rounded-lg border border-border bg-white overflow-hidden">
+            <div className="border-b border-[var(--divider)] bg-background px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-foreground">
                 Statutory provisions ({laws.length})
               </span>
               <select
                 value={lawJurisdictionFilter}
                 onChange={(e) => setLawJurisdictionFilter(e.target.value)}
                 aria-label="Filter laws by jurisdiction"
-                className="rounded border border-[#CBD6CF] bg-white px-2.5 py-1 text-xs text-[#13201B]"
+                className="rounded border border-input bg-white px-2.5 py-1 text-xs text-foreground"
               >
                 <option value="all">All 6 jurisdictions + Federal</option>
                 {JURISDICTION_FILTER_OPTIONS.map((opt) => (
@@ -684,16 +684,16 @@ export function AdminCatalogConsole() {
             </div>
 
             {loading ? (
-              <div className="flex items-center justify-center py-12 text-xs text-[#4C5E56] gap-2">
-                <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
+              <div className="flex items-center justify-center py-12 text-xs text-muted-foreground gap-2">
+                <Loader2 className="h-4 w-4 animate-spin text-primary" />
                 Loading legal corpus...
               </div>
             ) : laws.length === 0 ? (
-              <div className="p-8 text-center text-xs text-[#4C5E56]">
+              <div className="p-8 text-center text-xs text-muted-foreground">
                 No statutory provisions found for this jurisdiction filter.
               </div>
             ) : (
-              <ul className="divide-y divide-[#E6ECE8] max-h-[680px] overflow-y-auto">
+              <ul className="divide-y divide-[var(--divider)] max-h-[680px] overflow-y-auto">
                 {laws.map((law) => (
                   <li key={law.id} className="px-4 py-3.5 space-y-2 text-xs">
                     <div className="flex items-start justify-between gap-2">
@@ -702,17 +702,17 @@ export function AdminCatalogConsole() {
                           <JurisdictionSeal
                             jurisdiction={law.jurisdiction}
                           />
-                          <span className="font-semibold text-[#13201B]">
+                          <span className="font-semibold text-foreground">
                             {law.statute_name} — Sec. {law.section_number}
                           </span>
                           {law.has_embedding && (
-                            <span className="inline-flex items-center gap-1 rounded border border-[#0F3D2E]/25 bg-[#EDF4F0] px-1.5 py-0.5 text-[10px] font-medium text-[#0F3D2E]">
+                            <span className="inline-flex items-center gap-1 rounded border border-primary/25 bg-[var(--primary-soft)] px-1.5 py-0.5 text-[10px] font-medium text-primary">
                               <Cpu className="h-2.5 w-2.5" />
                               pgvector synced
                             </span>
                           )}
                         </div>
-                        <p className="font-medium text-[#13201B]">
+                        <p className="font-medium text-foreground">
                           {law.title}
                         </p>
                       </div>
@@ -721,7 +721,7 @@ export function AdminCatalogConsole() {
                         <button
                           type="button"
                           onClick={() => startEditLaw(law)}
-                          className="rounded border border-[#CBD6CF] p-1.5 text-[#4C5E56] hover:border-[#0F3D2E] hover:text-[#0F3D2E]"
+                          className="rounded border border-input p-1.5 text-muted-foreground hover:border-primary hover:text-primary"
                           aria-label={`Edit ${law.statute_name} ${law.section_number}`}
                         >
                           <Pencil className="h-3.5 w-3.5" />
@@ -731,14 +731,14 @@ export function AdminCatalogConsole() {
                             <button
                               type="button"
                               onClick={() => void handleDeleteLaw(law.id)}
-                              className="rounded bg-[#B91C1C] px-2 py-1 text-[11px] font-medium text-white hover:bg-[#991B1B]"
+                              className="rounded bg-[var(--destructive)] px-2 py-1 text-[11px] font-medium text-white hover:bg-[var(--destructive)]"
                             >
                               Confirm
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteLawId(null)}
-                              className="rounded border border-[#CBD6CF] px-2 py-1 text-[11px] text-[#4C5E56] hover:text-[#13201B]"
+                              className="rounded border border-input px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground"
                             >
                               Cancel
                             </button>
@@ -747,7 +747,7 @@ export function AdminCatalogConsole() {
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteLawId(law.id)}
-                            className="rounded border border-[#CBD6CF] p-1.5 text-[#4C5E56] hover:border-[#B91C1C] hover:text-[#B91C1C]"
+                            className="rounded border border-input p-1.5 text-muted-foreground hover:border-[var(--destructive)] hover:text-[var(--destructive)]"
                             aria-label={`Delete ${law.statute_name} ${law.section_number}`}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -756,7 +756,7 @@ export function AdminCatalogConsole() {
                       </div>
                     </div>
 
-                    <p className="text-[#4C5E56] leading-relaxed line-clamp-3">
+                    <p className="text-muted-foreground leading-relaxed line-clamp-3">
                       {law.content}
                     </p>
                   </li>
@@ -768,16 +768,16 @@ export function AdminCatalogConsole() {
           {/* Right 5 Cols: Add / Edit Legal Provision with Live Modal Embedding */}
           <form
             onSubmit={handleSaveLaw}
-            className="lg:col-span-5 rounded-lg border border-[#D5DED8] bg-white p-5 space-y-4"
+            className="lg:col-span-5 rounded-lg border border-border bg-white p-5 space-y-4"
           >
-            <div className="flex items-center justify-between border-b border-[#E6ECE8] pb-3">
+            <div className="flex items-center justify-between border-b border-[var(--divider)] pb-3">
               <div>
-                <h2 className="font-heading text-sm font-semibold text-[#13201B]">
+                <h2 className="font-heading text-sm font-semibold text-foreground">
                   {editingLawId !== null
                     ? "Edit statutory provision"
                     : "Add statutory provision"}
                 </h2>
-                <p className="text-[11px] text-[#4C5E56]">
+                <p className="text-[11px] text-muted-foreground">
                   Automatically embeds via Modal `/embed` into Supabase pgvector
                 </p>
               </div>
@@ -785,7 +785,7 @@ export function AdminCatalogConsole() {
                 <button
                   type="button"
                   onClick={resetLawForm}
-                  className="text-xs text-[#4C5E56] hover:text-[#13201B]"
+                  className="text-xs text-muted-foreground hover:text-foreground"
                 >
                   Cancel edit
                 </button>
@@ -795,7 +795,7 @@ export function AdminCatalogConsole() {
             <div className="space-y-3 text-xs">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <label className="font-semibold text-[#13201B]">
+                  <label className="font-semibold text-foreground">
                     Jurisdiction
                   </label>
                   <select
@@ -803,7 +803,7 @@ export function AdminCatalogConsole() {
                     onChange={(e) =>
                       setLJurisdiction(e.target.value as LegalJurisdiction)
                     }
-                    className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-[#13201B]"
+                    className="w-full rounded-md border border-input bg-white px-3 py-2 text-foreground"
                   >
                     {JURISDICTION_FILTER_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -814,7 +814,7 @@ export function AdminCatalogConsole() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-semibold text-[#13201B]">
+                  <label className="font-semibold text-foreground">
                     Category
                   </label>
                   <select
@@ -822,7 +822,7 @@ export function AdminCatalogConsole() {
                     onChange={(e) =>
                       setLCategory(e.target.value as LawCategory)
                     }
-                    className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-[#13201B]"
+                    className="w-full rounded-md border border-input bg-white px-3 py-2 text-foreground"
                   >
                     {LAW_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -835,7 +835,7 @@ export function AdminCatalogConsole() {
 
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="space-y-1 sm:col-span-2">
-                  <label className="font-semibold text-[#13201B]">
+                  <label className="font-semibold text-foreground">
                     Statute name
                   </label>
                   <input
@@ -844,25 +844,25 @@ export function AdminCatalogConsole() {
                     value={lStatute}
                     onChange={(e) => setLStatute(e.target.value)}
                     placeholder="e.g. Punjab Rented Premises Act, 2009"
-                    className="w-full rounded-md border border-[#CBD6CF] px-3 py-2 text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                    className="w-full rounded-md border border-input px-3 py-2 text-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-semibold text-[#13201B]">Section</label>
+                  <label className="font-semibold text-foreground">Section</label>
                   <input
                     required
                     type="text"
                     value={lSection}
                     onChange={(e) => setLSection(e.target.value)}
                     placeholder="e.g. 12(1)"
-                    className="w-full rounded-md border border-[#CBD6CF] px-3 py-2 text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                    className="w-full rounded-md border border-input px-3 py-2 text-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="font-semibold text-[#13201B]">
+                <label className="font-semibold text-foreground">
                   Section heading
                 </label>
                 <input
@@ -871,12 +871,12 @@ export function AdminCatalogConsole() {
                   value={lTitle}
                   onChange={(e) => setLTitle(e.target.value)}
                   placeholder="e.g. Obligations of landlord regarding structural repair"
-                  className="w-full rounded-md border border-[#CBD6CF] px-3 py-2 text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                  className="w-full rounded-md border border-input px-3 py-2 text-foreground focus:border-primary focus:outline-none"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="font-semibold text-[#13201B]">
+                <label className="font-semibold text-foreground">
                   Statutory text (min 20 characters)
                 </label>
                 <textarea
@@ -885,16 +885,16 @@ export function AdminCatalogConsole() {
                   value={lContent}
                   onChange={(e) => setLContent(e.target.value)}
                   placeholder="Paste verbatim statutory section text or Supreme Court precedent summary..."
-                  className="w-full rounded-md border border-[#CBD6CF] px-3 py-2 text-[#13201B] leading-relaxed focus:border-[#0F3D2E] focus:outline-none"
+                  className="w-full rounded-md border border-input px-3 py-2 text-foreground leading-relaxed focus:border-primary focus:outline-none"
                 />
               </div>
 
-              <label className="flex items-center gap-2 text-[#13201B] cursor-pointer">
+              <label className="flex items-center gap-2 text-foreground cursor-pointer">
                 <input
                   type="checkbox"
                   checked={lPrecedent}
                   onChange={(e) => setLPrecedent(e.target.checked)}
-                  className="h-3.5 w-3.5 accent-[#0F3D2E]"
+                  className="h-3.5 w-3.5 accent-primary"
                 />
                 <span>Supreme Court or High Court judicial precedent</span>
               </label>
@@ -903,7 +903,7 @@ export function AdminCatalogConsole() {
             <button
               type="submit"
               disabled={savingLaw}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
             >
               {savingLaw ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

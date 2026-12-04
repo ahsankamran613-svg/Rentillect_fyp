@@ -66,7 +66,7 @@ export function LeaseQAPanel({
           key={`cl-${citation.clause_index}-${idx}`}
           type="button"
           onClick={() => onInspectClause(citation.clause_index!)}
-          className="inline-flex items-center gap-1 rounded border border-[#0F3D2E]/30 bg-[#EDF4F0] px-2 py-0.5 text-[11px] font-medium text-[#0F3D2E] hover:bg-[#dcebe2]"
+          className="inline-flex items-center gap-1 rounded border border-[var(--ai)]/30 bg-[var(--ai-soft)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--ai-ink)] hover:bg-[var(--ai)]/15"
         >
           <BookOpen className="h-3 w-3" aria-hidden="true" />
           Clause {citation.clause_index}
@@ -79,7 +79,7 @@ export function LeaseQAPanel({
       return (
         <span
           key={`law-${idx}`}
-          className="inline-flex items-center gap-1 rounded border border-[#B45309]/35 bg-[#FFFBEB] px-2 py-0.5 text-[11px] font-medium text-[#92400E]"
+          className="inline-flex items-center gap-1 rounded border border-[var(--brass)]/35 bg-[var(--brass-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--brass-ink)]"
         >
           <Scale className="h-3 w-3" aria-hidden="true" />
           {[citation.statute_name, normalizedSection]
@@ -92,27 +92,27 @@ export function LeaseQAPanel({
   }
 
   return (
-    <section className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden flex flex-col">
-      <div className="border-b border-[#D5DED8] bg-[#F7F8F6] px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+    <section className="rounded-lg border border-border bg-white overflow-hidden flex flex-col">
+      <div className="border-b border-border bg-background px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="font-heading text-sm font-semibold text-[#13201B]">
+          <h3 className="font-heading text-sm font-semibold text-foreground">
             Ask your lease (English or Roman Urdu)
           </h3>
-          <p className="text-xs text-[#4C5E56]">
+          <p className="text-xs text-muted-foreground">
             Answers cite exact clauses from this agreement and {statuteName}.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded border border-[#D5DED8] bg-white px-2.5 py-1 text-[11px] font-medium text-[#2c5244]">
-          <Languages className="h-3.5 w-3.5 text-[#0F3D2E]" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1.5 rounded-md border border-[var(--ai)]/25 bg-[var(--ai-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--ai-ink)]">
+          <Languages className="h-3.5 w-3.5 text-[var(--ai)]" aria-hidden="true" />
           EN / Roman Urdu
         </span>
       </div>
 
       {/* Transcript Ledger */}
-      <div className="min-h-[320px] max-h-[480px] overflow-y-auto divide-y divide-[#E6ECE8]">
+      <div className="min-h-[320px] max-h-[480px] overflow-y-auto divide-y divide-[var(--divider)]">
         {messages.length === 0 ? (
           <div className="p-5 space-y-4">
-            <p className="text-xs text-[#4C5E56] max-w-[64ch] leading-relaxed">
+            <p className="text-xs text-muted-foreground max-w-[64ch] leading-relaxed">
               Ask any question about rent hikes, utility disconnections, notice
               periods, repairs, or security deposit refunds. Try a starter
               question below:
@@ -125,17 +125,17 @@ export function LeaseQAPanel({
                   type="button"
                   disabled={!hasSourcePdf || sending}
                   onClick={() => void onAsk(starter.question)}
-                  className="rounded-md border border-[#D5DED8] bg-[#F7F8F6] p-3 text-left transition-colors hover:border-[#0F3D2E]/40 hover:bg-[#EDF4F0]/60 disabled:opacity-50"
+                  className="rounded-lg border border-border bg-background p-3 text-left transition-colors hover:border-[var(--ai)]/40 hover:bg-[var(--ai-soft)]/60 disabled:opacity-50"
                 >
                   <div className="flex items-center justify-between gap-2 pb-1">
-                    <span className="text-xs font-semibold text-[#13201B]">
+                    <span className="text-xs font-semibold text-foreground">
                       {starter.label}
                     </span>
-                    <span className="rounded border border-[#D5DED8] bg-white px-1.5 py-0.5 text-[10px] text-[#4C5E56]">
+                    <span className="rounded border border-[var(--ai)]/25 bg-card px-1.5 py-0.5 text-[10px] font-medium text-[var(--ai-ink)]">
                       {starter.language}
                     </span>
                   </div>
-                  <p className="text-xs leading-relaxed text-[#4C5E56]">
+                  <p className="text-xs leading-relaxed text-muted-foreground">
                     {starter.question}
                   </p>
                 </button>
@@ -152,20 +152,20 @@ export function LeaseQAPanel({
               <div
                 key={msg.id}
                 className={`px-5 py-4 space-y-2 ${
-                  isUser ? "bg-[#F7F8F6]/70" : "bg-white"
+                  isUser ? "bg-background/70" : "bg-card"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
                     className={`text-xs font-semibold ${
-                      isUser ? "text-[#4C5E56]" : "text-[#0F3D2E]"
+                      isUser ? "text-muted-foreground" : "text-[var(--ai)]"
                     }`}
                   >
                     {isUser ? "Your question" : "Legal assistant"}
                   </span>
 
                   {isOffTopic && (
-                    <span className="inline-flex items-center gap-1 rounded border border-[#B45309]/35 bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-medium text-[#92400E]">
+                    <span className="inline-flex items-center gap-1 rounded border border-[var(--brass)]/35 bg-[var(--brass-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--brass-ink)]">
                       <ShieldAlert className="h-3 w-3" aria-hidden="true" />
                       Scope guard active
                     </span>
@@ -173,11 +173,11 @@ export function LeaseQAPanel({
                 </div>
 
                 {isUser ? (
-                  <p className="text-sm text-[#13201B] leading-relaxed max-w-[66ch]">
+                  <p className="text-sm text-foreground leading-relaxed max-w-[66ch]">
                     {msg.content}
                   </p>
                 ) : (
-                  <div className="prose prose-sm max-w-[66ch] text-xs leading-relaxed text-[#13201B] prose-p:my-1.5 prose-ul:my-1.5 prose-li:my-0.5 prose-strong:text-[#13201B]">
+                  <div className="prose prose-sm max-w-[66ch] text-xs leading-relaxed text-foreground prose-p:my-1.5 prose-ul:my-1.5 prose-li:my-0.5 prose-strong:text-foreground">
                     <ReactMarkdown>{msg.content}</ReactMarkdown>
                   </div>
                 )}
@@ -193,8 +193,8 @@ export function LeaseQAPanel({
         )}
 
         {sending && (
-          <div className="px-5 py-4 flex items-center gap-2 text-xs text-[#4C5E56]">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0F3D2E]" />
+          <div className="px-5 py-4 flex items-center gap-2 text-xs text-muted-foreground">
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--ai)]" />
             <span>Retrieving lease clauses and Pakistani statutes...</span>
           </div>
         )}
@@ -203,7 +203,7 @@ export function LeaseQAPanel({
       {error && (
         <div
           role="alert"
-          className="mx-5 my-3 rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#991B1B]"
+          className="mx-5 my-3 rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-3.5 py-2.5 text-xs text-[var(--destructive-ink)]"
         >
           {error}
         </div>
@@ -212,7 +212,7 @@ export function LeaseQAPanel({
       {/* Question Input Bar */}
       <form
         onSubmit={handleSubmit}
-        className="border-t border-[#D5DED8] bg-[#F7F8F6] p-3.5 flex items-center gap-2"
+        className="border-t border-border bg-background p-3.5 flex items-center gap-2"
       >
         <input
           type="text"
@@ -221,12 +221,12 @@ export function LeaseQAPanel({
           disabled={!hasSourcePdf || sending}
           placeholder="Ask in English or Roman Urdu (e.g., Kiraya kitna barh sakta hai?)"
           aria-label="Ask a question about this lease"
-          className="flex-1 rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-xs text-[#13201B] placeholder:text-[#6b7d75] focus:border-[#0F3D2E] focus:outline-none disabled:opacity-60"
+          className="flex-1 rounded-md border border-input bg-white px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-[var(--ai)] focus:outline-none disabled:opacity-60"
         />
         <button
           type="submit"
           disabled={!hasSourcePdf || sending || question.trim().length < 3}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-[#0F3D2E] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-50"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-[var(--ai)] px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--ai-ink)] disabled:opacity-50"
         >
           {sending ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />

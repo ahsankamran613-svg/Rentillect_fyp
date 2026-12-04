@@ -328,19 +328,19 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
                   onClick={() => canClick && setStep(item.id)}
                   className={`flex w-full items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-left transition-colors ${
                     isCurrent
-                      ? "border-[#0F3D2E] bg-[#0F3D2E] text-white"
+                      ? "border-primary bg-primary text-white"
                       : isDone
-                        ? "border-[#0F3D2E]/30 bg-white text-[#13201B] hover:bg-[#edf4f0]"
-                        : "border-[#D5DED8] bg-white text-[#7a8f85] cursor-not-allowed"
+                        ? "border-primary/30 bg-white text-foreground hover:bg-[var(--primary-soft)]"
+                        : "border-border bg-white text-muted-foreground cursor-not-allowed"
                   }`}
                 >
                   <span
                     className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums ${
                       isCurrent
-                        ? "bg-white text-[#0F3D2E]"
+                        ? "bg-white text-primary"
                         : isDone
-                          ? "bg-[#edf4f0] text-[#0F3D2E]"
-                          : "bg-[#eef2ef] text-[#7a8f85]"
+                          ? "bg-[var(--primary-soft)] text-primary"
+                          : "bg-muted text-muted-foreground"
                     }`}
                   >
                     {isDone && !isCurrent ? (
@@ -360,21 +360,21 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-[#dc2626]/30 bg-[#fef2f2] px-4 py-3 text-sm text-[#991b1b]"
+          className="rounded-lg border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
         >
           {error}
         </div>
       )}
 
       {saveNotice && (
-        <div className="rounded-lg border border-[#0F3D2E]/25 bg-[#edf4f0] px-4 py-3 text-sm text-[#0F3D2E]">
+        <div className="rounded-lg border border-primary/25 bg-[var(--primary-soft)] px-4 py-3 text-sm text-primary">
           {saveNotice}
         </div>
       )}
 
       <form
         onSubmit={handleSubmit(persistListing)}
-        className="rounded-lg border border-[#D5DED8] bg-white p-6 sm:p-7 space-y-6"
+        className="rounded-lg border border-border bg-white p-6 sm:p-7 space-y-6"
       >
         {step === 1 && (
           <StepSpecs
@@ -418,20 +418,20 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
           />
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E6ECE8] pt-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--divider)] pt-5">
           <div>
             {step > 1 ? (
               <button
                 type="button"
                 onClick={() => setStep((step - 1) as 1 | 2 | 3)}
-                className="rounded-md border border-[#CBD6CF] bg-white px-4 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+                className="rounded-md border border-input bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-background"
               >
                 Back
               </button>
             ) : (
               <Link
                 href="/landlord/properties"
-                className="rounded-md border border-[#CBD6CF] bg-white px-4 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+                className="rounded-md border border-input bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-background"
               >
                 Cancel
               </Link>
@@ -443,7 +443,7 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
               <button
                 type="button"
                 onClick={goNext}
-                className="rounded-md bg-[#0F3D2E] px-5 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+                className="rounded-md bg-primary px-5 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
               >
                 Continue
               </button>
@@ -453,7 +453,7 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-md bg-[#0F3D2E] px-5 py-2 text-sm font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                 {isEditMode ? "Save changes & manage photos" : "Save draft & add photos"}
@@ -468,7 +468,7 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
                       type="button"
                       disabled={publishing}
                       onClick={() => router.push("/landlord/properties")}
-                      className="rounded-md border border-[#CBD6CF] bg-white px-4 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6] disabled:opacity-60"
+                      className="rounded-md border border-input bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-background disabled:opacity-60"
                     >
                       Keep as draft
                     </button>
@@ -476,7 +476,7 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
                       type="button"
                       disabled={publishing}
                       onClick={() => void handlePublishListing()}
-                      className="inline-flex items-center gap-2 rounded-md bg-[#0F3D2E] px-5 py-2 text-sm font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
                     >
                       {publishing && (
                         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -488,14 +488,14 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
                   <>
                     <Link
                       href={`/properties/${savedPropertyId}`}
-                      className="rounded-md border border-[#CBD6CF] bg-white px-4 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+                      className="rounded-md border border-input bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-background"
                     >
                       View public listing
                     </Link>
                     <button
                       type="button"
                       onClick={() => router.push("/landlord/properties")}
-                      className="rounded-md bg-[#0F3D2E] px-5 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+                      className="rounded-md bg-primary px-5 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
                     >
                       Done
                     </button>

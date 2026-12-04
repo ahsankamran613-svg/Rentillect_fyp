@@ -138,8 +138,8 @@ export function MaintenanceTab({
 
   if (loading) {
     return (
-      <section className="rounded-lg border border-[#D5DED8] bg-white p-8 flex items-center justify-center gap-2.5 text-sm text-[#4C5E56]">
-        <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
+      <section className="rounded-lg border border-border bg-white p-8 flex items-center justify-center gap-2.5 text-sm text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin text-primary" />
         <span>Loading maintenance dispatch and local technician catalog...</span>
       </section>
     );
@@ -147,7 +147,7 @@ export function MaintenanceTab({
 
   if (loadError) {
     return (
-      <section className="rounded-lg border border-[#B91C1C]/30 bg-[#FEF2F2] p-5 flex flex-wrap items-center justify-between gap-3 text-sm text-[#991B1B]">
+      <section className="rounded-lg border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] p-5 flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--destructive-ink)]">
         <div className="flex items-start gap-2.5">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
           <span>{loadError}</span>
@@ -155,7 +155,7 @@ export function MaintenanceTab({
         <button
           type="button"
           onClick={() => void loadData()}
-          className="rounded-md border border-[#B91C1C]/40 bg-white px-3 py-1.5 text-xs font-medium text-[#991B1B] hover:bg-[#FEE2E2]"
+          className="rounded-md border border-[var(--destructive)]/40 bg-white px-3 py-1.5 text-xs font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)]"
         >
           Retry
         </button>
@@ -175,23 +175,23 @@ export function MaintenanceTab({
   return (
     <div className="space-y-5">
       {/* Top Action & Queue Summary Bar */}
-      <div className="rounded-lg border border-[#D5DED8] bg-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-lg border border-border bg-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-4 text-xs">
-          <span className="text-[#4C5E56]">
+          <span className="text-muted-foreground">
             Awaiting approval:{" "}
-            <strong className="font-semibold tabular-nums text-[#92400E]">
+            <strong className="font-semibold tabular-nums text-[var(--brass-ink)]">
               {awaitingCount}
             </strong>
           </span>
-          <span className="text-[#4C5E56]">
+          <span className="text-muted-foreground">
             Active repairs:{" "}
-            <strong className="font-semibold tabular-nums text-[#0F3D2E]">
+            <strong className="font-semibold tabular-nums text-primary">
               {activeCount}
             </strong>
           </span>
-          <span className="text-[#4C5E56]">
+          <span className="text-muted-foreground">
             Completed:{" "}
-            <strong className="font-semibold tabular-nums text-[#13201B]">
+            <strong className="font-semibold tabular-nums text-foreground">
               {completedCount}
             </strong>
           </span>
@@ -201,7 +201,7 @@ export function MaintenanceTab({
           <button
             type="button"
             onClick={() => setIntakeOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#0F3D2E] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#194d3b]"
+            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)]"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             Report repair issue
@@ -219,14 +219,14 @@ export function MaintenanceTab({
       )}
 
       {tickets.length === 0 ? (
-        <section className="rounded-lg border border-[#D5DED8] bg-white p-6 space-y-2.5">
-          <div className="flex items-center gap-2 text-[#0F3D2E]">
+        <section className="rounded-lg border border-border bg-white p-6 space-y-2.5">
+          <div className="flex items-center gap-2 text-primary">
             <Wrench className="h-4 w-4" aria-hidden="true" />
-            <h3 className="font-heading text-base font-semibold text-[#13201B]">
+            <h3 className="font-heading text-base font-semibold text-foreground">
               No maintenance tickets filed yet
             </h3>
           </div>
-          <p className="text-sm text-[#4C5E56] max-w-[65ch] leading-relaxed">
+          <p className="text-sm text-muted-foreground max-w-[65ch] leading-relaxed">
             {isLandlord
               ? `When your tenant reports a repair, Rentillect will inspect the lease clauses and ${lawMeta.shortStatute}, determine liability, and recommend verified technicians in ${areaLabel} for your approval.`
               : `Report any plumbing, electrical, gas geyser, AC, or ceiling seepage issue in English or Roman Urdu. Rentillect will cite your lease and ${lawMeta.shortStatute} and match a verified technician in ${areaLabel}.`}
@@ -236,7 +236,7 @@ export function MaintenanceTab({
               <button
                 type="button"
                 onClick={() => setIntakeOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#194d3b]"
+                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)]"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 Report first repair issue
@@ -247,13 +247,13 @@ export function MaintenanceTab({
       ) : (
         <div className="grid gap-5 lg:grid-cols-12 items-start">
           {/* Left 5 Columns: Hairline Ticket Queue Rail */}
-          <aside className="lg:col-span-5 rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
-            <div className="px-4 py-3 border-b border-[#E6ECE8] bg-[#F7F8F6]">
-              <h3 className="font-heading text-xs font-semibold text-[#13201B]">
+          <aside className="lg:col-span-5 rounded-lg border border-border bg-white overflow-hidden">
+            <div className="px-4 py-3 border-b border-[var(--divider)] bg-background">
+              <h3 className="font-heading text-xs font-semibold text-foreground">
                 Repair queue ({tickets.length})
               </h3>
             </div>
-            <ul className="divide-y divide-[#E6ECE8]">
+            <ul className="divide-y divide-[var(--divider)]">
               {tickets.map((t) => {
                 const isSelected = selected?.id === t.id;
                 const sMeta = TICKET_STATUS_META[t.status];
@@ -272,12 +272,12 @@ export function MaintenanceTab({
                       onClick={() => setSelectedId(t.id)}
                       className={`w-full text-left px-4 py-3.5 space-y-2 transition-colors ${
                         isSelected
-                          ? "bg-[#EDF4F0]/70 border-l-2 border-l-[#0F3D2E]"
-                          : "hover:bg-[#F7F8F6]"
+                          ? "bg-[var(--primary-soft)]/70 border-l-2 border-l-primary"
+                          : "hover:bg-background"
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <span className="text-[11px] font-medium text-[#4C5E56]">
+                        <span className="text-[11px] font-medium text-muted-foreground">
                           {catName}
                         </span>
                         <span
@@ -287,7 +287,7 @@ export function MaintenanceTab({
                         </span>
                       </div>
 
-                      <p className="text-xs font-medium text-[#13201B] line-clamp-2 leading-snug">
+                      <p className="text-xs font-medium text-foreground line-clamp-2 leading-snug">
                         {t.description}
                       </p>
 
@@ -308,7 +308,7 @@ export function MaintenanceTab({
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] font-semibold tabular-nums text-[#13201B]">
+                        <span className="text-[11px] font-semibold tabular-nums text-foreground">
                           {t.actual_cost !== null
                             ? formatPKR(t.actual_cost)
                             : formatEstimatedCostRange(

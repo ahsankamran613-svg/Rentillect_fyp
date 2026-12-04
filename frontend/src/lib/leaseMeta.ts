@@ -19,27 +19,31 @@ export const LEASE_STATUS_META: Record<
 > = {
   draft: {
     label: "Draft lease",
-    badgeClass: "border-[#B45309]/35 bg-[#FFFBEB] text-[#92400E]",
+    badgeClass:
+      "border-[var(--brass)]/35 bg-[var(--brass-soft)] text-[var(--brass-ink)]",
   },
   pending_signatures: {
     label: "Pending signatures",
-    badgeClass: "border-[#B45309]/35 bg-[#FFFBEB] text-[#92400E]",
+    badgeClass:
+      "border-[var(--brass)]/35 bg-[var(--brass-soft)] text-[var(--brass-ink)]",
   },
   active: {
     label: "Active lease",
-    badgeClass: "border-[#0F3D2E] bg-[#0F3D2E] text-white",
+    badgeClass: "border-[var(--jade)] bg-[var(--jade)] text-white",
   },
   renewed: {
     label: "Renewed",
-    badgeClass: "border-[#0F3D2E]/25 bg-[#EDF4F0] text-[#0F3D2E]",
+    badgeClass:
+      "border-[var(--jade)]/30 bg-[var(--jade-soft)] text-[var(--jade-ink)]",
   },
   expired: {
     label: "Expired",
-    badgeClass: "border-[#CBD6CF] bg-[#EEF2EF] text-[#4C5E56]",
+    badgeClass: "border-border bg-muted text-muted-foreground",
   },
   terminated: {
     label: "Terminated",
-    badgeClass: "border-[#991B1B]/30 bg-[#FEF2F2] text-[#991B1B]",
+    badgeClass:
+      "border-[var(--destructive)]/30 bg-[var(--destructive-soft)] text-[var(--destructive-ink)]",
   },
 };
 

@@ -119,21 +119,21 @@ export function DraftLeaseModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#13201B]/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--navy)]/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="draft-lease-title"
     >
-      <div className="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-lg border border-[#D5DED8] bg-white">
-        <div className="flex items-start justify-between gap-4 border-b border-[#D5DED8] bg-[#F7F8F6] px-6 py-4">
+      <div className="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-lg border border-border bg-white">
+        <div className="flex items-start justify-between gap-4 border-b border-border bg-background px-6 py-4">
           <div className="space-y-1">
             <h2
               id="draft-lease-title"
-              className="font-heading text-lg font-semibold text-[#13201B]"
+              className="font-heading text-lg font-semibold text-foreground"
             >
               Draft {durationMonths}-month lease agreement
             </h2>
-            <p className="text-xs text-[#4C5E56]">
+            <p className="text-xs text-muted-foreground">
               {application.applicant?.full_name || "Applicant"} —{" "}
               {application.property?.title || "Selected property"}
             </p>
@@ -141,7 +141,7 @@ export function DraftLeaseModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-[#4C5E56] hover:bg-[#E5EDE8] hover:text-[#13201B]"
+            className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
             aria-label="Close lease draft dialog"
           >
             <X className="h-4 w-4" />
@@ -159,9 +159,9 @@ export function DraftLeaseModal({
           )}
 
           {needsSubRegistrar && (
-            <div className="flex items-start gap-2.5 rounded-md border border-[#B45309]/40 bg-[#FFFBEB] p-3.5 text-xs text-[#92400E]">
+            <div className="flex items-start gap-2.5 rounded-md border border-[var(--brass)]/40 bg-[var(--brass-soft)] p-3.5 text-xs text-[var(--brass-ink)]">
               <AlertTriangle
-                className="h-4 w-4 shrink-0 mt-0.5 text-[#B45309]"
+                className="h-4 w-4 shrink-0 mt-0.5 text-[var(--brass)]"
                 aria-hidden="true"
               />
               <p className="leading-relaxed">
@@ -177,7 +177,7 @@ export function DraftLeaseModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="lease-duration"
-                className="block text-xs font-medium text-[#13201B]"
+                className="block text-xs font-medium text-foreground"
               >
                 Lease duration (1–60 months)
               </label>
@@ -189,14 +189,14 @@ export function DraftLeaseModal({
                 required
                 value={durationMonths}
                 onChange={(e) => handleDurationChange(e.target.value)}
-                className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-sm tabular-nums text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                className="w-full rounded-md border border-input bg-white px-3 py-2 text-sm tabular-nums text-foreground focus:border-primary focus:outline-none"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="lease-start"
-                className="block text-xs font-medium text-[#13201B]"
+                className="block text-xs font-medium text-foreground"
               >
                 Start date
               </label>
@@ -206,14 +206,14 @@ export function DraftLeaseModal({
                 required
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-sm tabular-nums text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                className="w-full rounded-md border border-input bg-white px-3 py-2 text-sm tabular-nums text-foreground focus:border-primary focus:outline-none"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="lease-rent"
-                className="block text-xs font-medium text-[#13201B]"
+                className="block text-xs font-medium text-foreground"
               >
                 Monthly rent (PKR)
               </label>
@@ -225,14 +225,14 @@ export function DraftLeaseModal({
                 required
                 value={monthlyRent}
                 onChange={(e) => setMonthlyRent(e.target.value)}
-                className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-sm tabular-nums text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                className="w-full rounded-md border border-input bg-white px-3 py-2 text-sm tabular-nums text-foreground focus:border-primary focus:outline-none"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="lease-deposit"
-                className="block text-xs font-medium text-[#13201B]"
+                className="block text-xs font-medium text-foreground"
               >
                 Refundable security deposit (PKR)
               </label>
@@ -244,14 +244,14 @@ export function DraftLeaseModal({
                 required
                 value={securityDeposit}
                 onChange={(e) => setSecurityDeposit(e.target.value)}
-                className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-sm tabular-nums text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                className="w-full rounded-md border border-input bg-white px-3 py-2 text-sm tabular-nums text-foreground focus:border-primary focus:outline-none"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="lease-advance"
-                className="block text-xs font-medium text-[#13201B]"
+                className="block text-xs font-medium text-foreground"
               >
                 Advance rent (PKR)
               </label>
@@ -263,14 +263,14 @@ export function DraftLeaseModal({
                 required
                 value={advanceRent}
                 onChange={(e) => setAdvanceRent(e.target.value)}
-                className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-sm tabular-nums text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                className="w-full rounded-md border border-input bg-white px-3 py-2 text-sm tabular-nums text-foreground focus:border-primary focus:outline-none"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="lease-increment"
-                className="block text-xs font-medium text-[#13201B]"
+                className="block text-xs font-medium text-foreground"
               >
                 Yearly rent increase (%)
               </label>
@@ -283,14 +283,14 @@ export function DraftLeaseModal({
                 required
                 value={annualIncrement}
                 onChange={(e) => setAnnualIncrement(e.target.value)}
-                className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-sm tabular-nums text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                className="w-full rounded-md border border-input bg-white px-3 py-2 text-sm tabular-nums text-foreground focus:border-primary focus:outline-none"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="lease-due-day"
-                className="block text-xs font-medium text-[#13201B]"
+                className="block text-xs font-medium text-foreground"
               >
                 Monthly due day (1–28)
               </label>
@@ -302,14 +302,14 @@ export function DraftLeaseModal({
                 required
                 value={paymentDueDay}
                 onChange={(e) => setPaymentDueDay(e.target.value)}
-                className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-sm tabular-nums text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                className="w-full rounded-md border border-input bg-white px-3 py-2 text-sm tabular-nums text-foreground focus:border-primary focus:outline-none"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="lease-notice"
-                className="block text-xs font-medium text-[#13201B]"
+                className="block text-xs font-medium text-foreground"
               >
                 Notice period (days)
               </label>
@@ -321,13 +321,13 @@ export function DraftLeaseModal({
                 required
                 value={noticePeriodDays}
                 onChange={(e) => setNoticePeriodDays(e.target.value)}
-                className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-sm tabular-nums text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                className="w-full rounded-md border border-input bg-white px-3 py-2 text-sm tabular-nums text-foreground focus:border-primary focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="rounded-md border border-[#D5DED8] bg-[#F7F8F6] px-4 py-3 text-xs text-[#3e5048] space-y-1">
-            <p className="font-medium text-[#13201B]">
+          <div className="rounded-md border border-border bg-background px-4 py-3 text-xs text-muted-foreground space-y-1">
+            <p className="font-medium text-foreground">
               What happens when you draft this lease
             </p>
             <p>
@@ -344,25 +344,25 @@ export function DraftLeaseModal({
           {error && (
             <div
               role="alert"
-              className="rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#991B1B]"
+              className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-3.5 py-2.5 text-xs text-[var(--destructive-ink)]"
             >
               {error}
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2.5 border-t border-[#E6ECE8] pt-4">
+          <div className="flex items-center justify-end gap-2.5 border-t border-[var(--divider)] pt-4">
             <button
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="rounded-md border border-[#CBD6CF] bg-white px-4 py-2 text-xs font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+              className="rounded-md border border-input bg-white px-4 py-2 text-xs font-medium text-foreground hover:bg-background"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
             >
               {submitting ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

@@ -85,25 +85,25 @@ export default function LandlordLeasesPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D5DED8] pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold text-[#13201B]">
+          <h1 className="font-heading text-2xl font-semibold text-foreground">
             Agreements &amp; Docs
           </h1>
-          <p className="text-sm text-[#4C5E56]">
+          <p className="text-sm text-muted-foreground">
             Draft rental agreements, track police &amp; local legal steps, and
             upload signed E-Stamp copies.
           </p>
         </div>
         <Link
           href="/landlord/applications"
-          className="rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
         >
           Draft from applicants
         </Link>
       </header>
 
-      <div className="flex flex-wrap gap-1 border-b border-[#D5DED8]" role="tablist">
+      <div className="flex flex-wrap gap-1 border-b border-border" role="tablist">
         {LEASE_TABS.map((item) => {
           const active = tab === item.key;
           return (
@@ -115,8 +115,8 @@ export default function LandlordLeasesPage() {
               onClick={() => setTab(item.key)}
               className={`-mb-px border-b-2 px-3.5 py-2.5 text-xs font-medium transition-colors ${
                 active
-                  ? "border-[#0F3D2E] text-[#0F3D2E]"
-                  : "border-transparent text-[#4C5E56] hover:text-[#13201B]"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               {item.label}
@@ -128,29 +128,29 @@ export default function LandlordLeasesPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-4 py-3 text-sm text-[#991B1B]"
+          className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
         >
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="flex items-center gap-2.5 rounded-lg border border-[#D5DED8] bg-white p-10 text-sm text-[#4C5E56]">
-          <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
+        <div className="flex items-center gap-2.5 rounded-lg border border-border bg-white p-10 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin text-primary" />
           <span>Loading your lease agreements...</span>
         </div>
       ) : filtered.length === 0 ? (
-        <section className="rounded-lg border border-[#D5DED8] bg-white p-10 space-y-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-md border border-[#D5DED8] bg-[#F7F8F6] text-[#0F3D2E]">
+        <section className="rounded-lg border border-border bg-white p-10 space-y-4">
+          <div className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-background text-primary">
             <FileText className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="space-y-1 max-w-[58ch]">
-            <h2 className="font-heading text-base font-semibold text-[#13201B]">
+            <h2 className="font-heading text-base font-semibold text-foreground">
               {leases.length === 0
                 ? "No leases drafted yet"
                 : "No leases match this status filter"}
             </h2>
-            <p className="text-sm text-[#4C5E56]">
+            <p className="text-sm text-muted-foreground">
               {leases.length === 0
                 ? "Accept an applicant from your screening queue to generate a pre-filled dynamic-term Lease PDF and statutory compliance checklist."
                 : "Switch tabs above to inspect your other draft or active leases."}
@@ -159,14 +159,14 @@ export default function LandlordLeasesPage() {
           {leases.length === 0 && (
             <Link
               href="/landlord/applications"
-              className="inline-block rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+              className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
             >
               Review tenancy applicants
             </Link>
           )}
         </section>
       ) : (
-        <section className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden divide-y divide-[#E6ECE8]">
+        <section className="rounded-lg border border-border bg-white overflow-hidden divide-y divide-[var(--divider)]">
           {filtered.map((lease) => {
             const statusMeta = LEASE_STATUS_META[lease.status];
             const pct =
@@ -179,7 +179,7 @@ export default function LandlordLeasesPage() {
             return (
               <article
                 key={lease.id}
-                className="p-5 sm:p-6 flex flex-wrap items-center justify-between gap-5 hover:bg-[#F7F8F6]/60 transition-colors"
+                className="p-5 sm:p-6 flex flex-wrap items-center justify-between gap-5 hover:bg-background/60 transition-colors"
               >
                 <div className="space-y-2 min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -190,7 +190,7 @@ export default function LandlordLeasesPage() {
                     </span>
                     <JurisdictionSeal jurisdiction={lease.jurisdiction} />
                     {lease.requires_sub_registrar && (
-                      <span className="inline-flex items-center gap-1 rounded border border-[#B45309]/35 bg-[#FFFBEB] px-2 py-0.5 text-[11px] font-medium text-[#92400E]">
+                      <span className="inline-flex items-center gap-1 rounded border border-[var(--brass)]/35 bg-[var(--brass-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--brass-ink)]">
                         <AlertTriangle className="h-3 w-3" aria-hidden="true" />
                         12+ mo Sub-Registrar
                       </span>
@@ -198,28 +198,28 @@ export default function LandlordLeasesPage() {
                   </div>
 
                   <div>
-                    <h2 className="font-heading text-base font-semibold text-[#13201B]">
+                    <h2 className="font-heading text-base font-semibold text-foreground">
                       {lease.property?.title || "Residential Lease"}
                     </h2>
-                    <p className="text-xs text-[#4C5E56]">
+                    <p className="text-xs text-muted-foreground">
                       {[lease.property?.area_name, lease.property?.city_name]
                         .filter(Boolean)
                         .join(", ")}
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-[#3e5048]">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted-foreground">
                     <span className="inline-flex items-center gap-1.5">
-                      <Users className="h-3.5 w-3.5 text-[#4C5E56]" />
+                      <Users className="h-3.5 w-3.5 text-muted-foreground" />
                       Tenant: {lease.tenant?.full_name || "Tenant"}
                     </span>
                     <span className="inline-flex items-center gap-1.5 tabular-nums">
-                      <Calendar className="h-3.5 w-3.5 text-[#4C5E56]" />
+                      <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
                       {lease.duration_months} months (
                       {formatLeaseDate(lease.start_date)} to{" "}
                       {formatLeaseDate(lease.end_date)})
                     </span>
-                    <span className="font-medium tabular-nums text-[#13201B]">
+                    <span className="font-medium tabular-nums text-foreground">
                       {formatPKR(lease.monthly_rent)} / month
                     </span>
                   </div>
@@ -228,14 +228,14 @@ export default function LandlordLeasesPage() {
                 <div className="flex items-center gap-5 shrink-0">
                   <div className="w-32 space-y-1">
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-[#4C5E56]">Compliance</span>
-                      <span className="font-semibold tabular-nums text-[#0F3D2E]">
+                      <span className="text-muted-foreground">Compliance</span>
+                      <span className="font-semibold tabular-nums text-primary">
                         {lease.compliance_completed}/{lease.compliance_total}
                       </span>
                     </div>
-                    <div className="h-1.5 w-full rounded-full bg-[#E6ECE8] overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#0F3D2E]"
+                        className="h-full rounded-full bg-primary"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -243,7 +243,7 @@ export default function LandlordLeasesPage() {
 
                   <Link
                     href={`/landlord/leases/${lease.id}`}
-                    className="rounded-md bg-[#0F3D2E] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#1F5C48]"
+                    className="rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)]"
                   >
                     Open workspace
                   </Link>

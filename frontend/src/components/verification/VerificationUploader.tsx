@@ -150,7 +150,7 @@ export function VerificationUploader({
 
   return (
     <div className="space-y-3">
-      <div className="divide-y divide-[#E6ECE8] rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
+      <div className="divide-y divide-[var(--divider)] rounded-lg border border-border bg-white overflow-hidden">
         {DOC_ORDER.map((docType) => {
           const meta = VERIFICATION_DOC_META[docType];
           const record = records[docType];
@@ -163,16 +163,16 @@ export function VerificationUploader({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-0.5 max-w-[54ch]">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h4 className="font-heading text-sm font-semibold text-[#13201B]">
+                    <h4 className="font-heading text-sm font-semibold text-foreground">
                       {meta.title}
                     </h4>
                     {meta.requiredForCnic && (
-                      <span className="rounded border border-[#D5DED8] bg-[#F7F8F6] px-1.5 py-0.5 text-[11px] font-medium text-[#4C5E56]">
+                      <span className="rounded border border-border bg-background px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                         Required for CNIC check
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-[#4C5E56]">{meta.subtitle}</p>
+                  <p className="text-xs text-muted-foreground">{meta.subtitle}</p>
                 </div>
 
                 <StatusStamp record={record} />
@@ -182,7 +182,7 @@ export function VerificationUploader({
               {failure && (
                 <div
                   role="alert"
-                  className="rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-3.5 py-3 text-xs text-[#991B1B] space-y-1.5"
+                  className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-3.5 py-3 text-xs text-[var(--destructive-ink)] space-y-1.5"
                 >
                   <div className="flex items-start gap-2 font-medium">
                     <ShieldAlert
@@ -192,7 +192,7 @@ export function VerificationUploader({
                     <span>{failure.message}</span>
                   </div>
                   {failure.issues.length > 1 && (
-                    <ul className="list-disc pl-6 space-y-0.5 text-[#7F1D1D]">
+                    <ul className="list-disc pl-6 space-y-0.5 text-[var(--destructive-ink)]">
                       {failure.issues.slice(1).map((issue) => (
                         <li key={issue}>{issue}</li>
                       ))}
@@ -200,7 +200,7 @@ export function VerificationUploader({
                   )}
                   {(failure.blurScore !== undefined ||
                     failure.glareScore !== undefined) && (
-                    <p className="pl-6 text-[11px] tabular-nums text-[#7F1D1D]/90">
+                    <p className="pl-6 text-[11px] tabular-nums text-[var(--destructive-ink)]/90">
                       Quality check stopped before AI scan
                       {failure.blurScore !== undefined
                         ? ` — Sharpness ${failure.blurScore.toFixed(0)} (min 80)`
@@ -222,8 +222,8 @@ export function VerificationUploader({
                   <div
                     className={`rounded-md border px-3.5 py-2.5 text-xs ${
                       record.status === "rejected" || record.is_cnic_expired
-                        ? "border-[#991B1B]/30 bg-[#FEF2F2] text-[#991B1B]"
-                        : "border-[#B45309]/35 bg-[#FFFBEB] text-[#92400E]"
+                        ? "border-[var(--destructive)]/30 bg-[var(--destructive-soft)] text-[var(--destructive-ink)]"
+                        : "border-[var(--brass)]/35 bg-[var(--brass-soft)] text-[var(--brass-ink)]"
                     }`}
                   >
                     <p className="font-medium">
@@ -242,9 +242,9 @@ export function VerificationUploader({
 
               {/* Verified Extraction Summary */}
               {record && record.status === "verified" && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#0F3D2E]/20 bg-[#EDF4F0] px-3.5 py-2 text-xs text-[#0F3D2E]">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--jade)]/30 bg-[var(--jade-soft)] px-3.5 py-2 text-xs text-[var(--jade-ink)]">
                   <span className="flex items-center gap-2 font-medium">
-                    <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--jade)]" aria-hidden="true" />
                     <span>
                       {record.cross_ref_scores?.reason ||
                         "Verified against your profile record."}
@@ -273,16 +273,16 @@ export function VerificationUploader({
                 }}
                 className={`flex flex-wrap items-center justify-between gap-3 rounded-md border border-dashed px-4 py-3 transition-colors ${
                   isDragOver
-                    ? "border-[#0F3D2E] bg-[#EDF4F0]"
-                    : "border-[#CBD6CF] bg-[#F7F8F6]"
+                    ? "border-primary bg-[var(--primary-soft)]"
+                    : "border-input bg-background"
                 } ${disabled ? "opacity-60" : ""}`}
               >
-                <div className="flex items-center gap-2.5 text-xs text-[#4C5E56]">
+                <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
                   {isUploading ? (
-                    <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E] shrink-0" />
+                    <Loader2 className="h-4 w-4 animate-spin text-primary shrink-0" />
                   ) : (
                     <UploadCloud
-                      className="h-4 w-4 text-[#0F3D2E] shrink-0"
+                      className="h-4 w-4 text-primary shrink-0"
                       aria-hidden="true"
                     />
                   )}
@@ -311,10 +311,10 @@ export function VerificationUploader({
                     htmlFor={`upload-${applicationId}-${docType}`}
                     className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
                       disabled || isUploading
-                        ? "pointer-events-none bg-[#D5DED8] text-[#4C5E56]"
+                        ? "pointer-events-none bg-border text-muted-foreground"
                         : record
-                          ? "border border-[#CBD6CF] bg-white text-[#13201B] hover:bg-[#EEF2EF]"
-                          : "bg-[#0F3D2E] text-white hover:bg-[#1F5C48]"
+                          ? "border border-input bg-white text-foreground hover:bg-muted"
+                          : "bg-primary text-white hover:bg-[var(--primary-hover)]"
                     }`}
                   >
                     {record ? (
@@ -333,7 +333,7 @@ export function VerificationUploader({
         })}
       </div>
 
-      <p className="text-[11px] text-[#4C5E56]">
+      <p className="text-[11px] text-muted-foreground">
         Stored privately and visible only to you and the landlord.
       </p>
     </div>
@@ -347,7 +347,7 @@ function StatusStamp({
 }) {
   if (!record) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded border border-[#D5DED8] bg-[#F7F8F6] px-2 py-0.5 text-xs font-medium text-[#4C5E56]">
+      <span className="inline-flex items-center gap-1.5 rounded border border-border bg-background px-2 py-0.5 text-xs font-medium text-muted-foreground">
         <Clock className="h-3.5 w-3.5" aria-hidden="true" />
         Not uploaded
       </span>
@@ -356,8 +356,8 @@ function StatusStamp({
 
   if (record.status === "verified") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded border border-[#0F3D2E]/25 bg-[#EDF4F0] px-2 py-0.5 text-xs font-medium text-[#0F3D2E]">
-        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1.5 rounded border border-[var(--jade)]/30 bg-[var(--jade-soft)] px-2 py-0.5 text-xs font-medium text-[var(--jade-ink)]">
+        <CheckCircle2 className="h-3.5 w-3.5 text-[var(--jade)]" aria-hidden="true" />
         {getVerificationStatusLabel(record.status)}
       </span>
     );
@@ -365,7 +365,7 @@ function StatusStamp({
 
   if (record.status === "flagged") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded border border-[#B45309]/35 bg-[#FFFBEB] px-2 py-0.5 text-xs font-medium text-[#92400E]">
+      <span className="inline-flex items-center gap-1.5 rounded border border-[var(--brass)]/35 bg-[var(--brass-soft)] px-2 py-0.5 text-xs font-medium text-[var(--brass-ink)]">
         <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
         {getVerificationStatusLabel(record.status)}
       </span>
@@ -373,7 +373,7 @@ function StatusStamp({
   }
 
   return (
-    <span className="inline-flex items-center gap-1.5 rounded border border-[#991B1B]/30 bg-[#FEF2F2] px-2 py-0.5 text-xs font-medium text-[#991B1B]">
+    <span className="inline-flex items-center gap-1.5 rounded border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-2 py-0.5 text-xs font-medium text-[var(--destructive-ink)]">
       <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
       {record.is_cnic_expired
         ? "Expired CNIC"

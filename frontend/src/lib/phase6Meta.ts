@@ -79,23 +79,26 @@ export const PAYMENT_STATUS_META: Record<
 > = {
   paid: {
     label: "Paid & verified",
-    badgeClass: "border-[#0F3D2E]/30 bg-[#EDF4F0] text-[#0F3D2E]",
+    badgeClass:
+      "border-[var(--jade)]/30 bg-[var(--jade-soft)] text-[var(--jade-ink)]",
   },
   pending_verification: {
     label: "Pending verification",
-    badgeClass: "border-[#B45309]/35 bg-[#FFFBEB] text-[#92400E]",
+    badgeClass:
+      "border-[var(--brass)]/35 bg-[var(--brass-soft)] text-[var(--brass-ink)]",
   },
   unpaid: {
     label: "Unpaid",
-    badgeClass: "border-[#D5DED8] bg-[#F7F8F6] text-[#4C5E56]",
+    badgeClass: "border-border bg-muted text-muted-foreground",
   },
   overdue: {
     label: "Overdue",
-    badgeClass: "border-[#B91C1C]/35 bg-[#FEF2F2] text-[#991B1B]",
+    badgeClass:
+      "border-[var(--destructive)]/35 bg-[var(--destructive-soft)] text-[var(--destructive-ink)]",
   },
   waived: {
     label: "Waived",
-    badgeClass: "border-[#CBD6CF] bg-[#EEF2EF] text-[#4C5E56]",
+    badgeClass: "border-border bg-muted text-muted-foreground",
   },
 };
 
@@ -105,19 +108,21 @@ export const SETTLEMENT_STATUS_META: Record<
 > = {
   draft: {
     label: "Draft calculation",
-    badgeClass: "border-[#D5DED8] bg-[#F7F8F6] text-[#4C5E56]",
+    badgeClass: "border-border bg-muted text-muted-foreground",
   },
   proposed: {
     label: "Proposed to tenant",
-    badgeClass: "border-[#B45309]/35 bg-[#FFFBEB] text-[#92400E]",
+    badgeClass:
+      "border-[var(--brass)]/35 bg-[var(--brass-soft)] text-[var(--brass-ink)]",
   },
   accepted: {
     label: "Accepted by tenant",
-    badgeClass: "border-[#1F5C48]/35 bg-[#EDF4F0] text-[#0F3D2E]",
+    badgeClass:
+      "border-[var(--jade)]/35 bg-[var(--jade-soft)] text-[var(--jade-ink)]",
   },
   settled: {
     label: "Refund settled",
-    badgeClass: "border-[#0F3D2E]/40 bg-[#0F3D2E] text-white",
+    badgeClass: "border-[var(--jade)] bg-[var(--jade)] text-white",
   },
 };
 
@@ -218,19 +223,22 @@ export const URGENCY_META: Record<
 > = {
   low: {
     label: "Low priority",
-    badgeClass: "border-[#D5DED8] bg-[#F7F8F6] text-[#4C5E56]",
+    badgeClass: "border-border bg-muted text-muted-foreground",
   },
   medium: {
     label: "Medium priority",
-    badgeClass: "border-[#B45309]/25 bg-[#FFFBEB] text-[#92400E]",
+    badgeClass:
+      "border-[var(--brass)]/30 bg-[var(--brass-soft)] text-[var(--brass-ink)]",
   },
   high: {
     label: "High priority",
-    badgeClass: "border-[#B45309]/45 bg-[#FEF3C7] text-[#92400E]",
+    badgeClass:
+      "border-[var(--brass)]/50 bg-[#FEF3C7] text-[var(--brass-ink)]",
   },
   emergency: {
     label: "Emergency",
-    badgeClass: "border-[#B91C1C]/40 bg-[#FEF2F2] text-[#991B1B]",
+    badgeClass:
+      "border-[var(--destructive)]/40 bg-[var(--destructive-soft)] text-[var(--destructive-ink)]",
   },
 };
 
@@ -240,17 +248,19 @@ export const RESPONSIBILITY_META: Record<
 > = {
   landlord: {
     label: "Landlord pays",
-    badgeClass: "border-[#0F3D2E]/30 bg-[#EDF4F0] text-[#0F3D2E]",
+    badgeClass: "border-primary/25 bg-[var(--primary-soft)] text-primary",
     summary: "Major or structural repair covered by the landlord under rent law.",
   },
   tenant: {
     label: "Tenant pays",
-    badgeClass: "border-[#B45309]/35 bg-[#FFFBEB] text-[#92400E]",
+    badgeClass:
+      "border-[var(--brass)]/35 bg-[var(--brass-soft)] text-[var(--brass-ink)]",
     summary: "Minor everyday upkeep or tenant-caused damage; can be adjusted from security deposit if landlord pays.",
   },
   shared: {
     label: "Shared cost",
-    badgeClass: "border-[#1F5C48]/30 bg-[#EEF2EF] text-[#13201B]",
+    badgeClass:
+      "border-[var(--ai)]/30 bg-[var(--ai-soft)] text-[var(--ai-ink)]",
     summary: "Cost split by mutual agreement between landlord and tenant.",
   },
 };
@@ -261,27 +271,31 @@ export const TICKET_STATUS_META: Record<
 > = {
   triaging: {
     label: "Analyzing",
-    badgeClass: "border-[#D5DED8] bg-[#F7F8F6] text-[#4C5E56]",
+    badgeClass:
+      "border-[var(--ai)]/30 bg-[var(--ai-soft)] text-[var(--ai-ink)]",
   },
   awaiting_approval: {
     label: "Awaiting landlord approval",
-    badgeClass: "border-[#B45309]/35 bg-[#FFFBEB] text-[#92400E]",
+    badgeClass:
+      "border-[var(--brass)]/35 bg-[var(--brass-soft)] text-[var(--brass-ink)]",
   },
   approved: {
     label: "Technician approved",
-    badgeClass: "border-[#1F5C48]/30 bg-[#EDF4F0] text-[#0F3D2E]",
+    badgeClass: "border-primary/30 bg-[var(--primary-soft)] text-primary",
   },
   in_progress: {
     label: "Repair in progress",
-    badgeClass: "border-[#0F3D2E]/35 bg-[#E5EDE8] text-[#0F3D2E]",
+    badgeClass:
+      "border-[var(--navy)]/25 bg-[var(--navy)]/10 text-[var(--navy)]",
   },
   completed: {
     label: "Completed",
-    badgeClass: "border-[#0F3D2E]/40 bg-[#0F3D2E] text-white",
+    badgeClass: "border-[var(--jade)] bg-[var(--jade)] text-white",
   },
   rejected: {
     label: "Rejected",
-    badgeClass: "border-[#B91C1C]/35 bg-[#FEF2F2] text-[#991B1B]",
+    badgeClass:
+      "border-[var(--destructive)]/35 bg-[var(--destructive-soft)] text-[var(--destructive-ink)]",
   },
 };
 

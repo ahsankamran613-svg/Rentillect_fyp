@@ -8,69 +8,138 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-body), "IBM Plex Sans", system-ui, sans-serif;
-  --font-heading: var(--font-display), "Plus Jakarta Sans", system-ui, sans-serif;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
+  --font-sans: var(--font-body), "Public Sans", system-ui, sans-serif;
+  --font-heading: var(--font-display), "Sora", system-ui, sans-serif;
+  --font-mono: var(--font-code), "JetBrains Mono", ui-monospace, monospace;
+
+  /* Core & Surface Tokens */
   --color-card: var(--card);
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-divider: var(--divider);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Brand & Interactive Tokens */
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  /* Structural Civic Navy Tokens */
+  --color-navy: var(--navy);
+  --color-navy-muted: var(--navy-muted);
+  --color-navy-border: var(--navy-border);
+  --color-navy-subtle: var(--navy-subtle);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Domain-Coded Semantic Accents */
+  --color-brass: var(--brass);
+  --color-brass-soft: var(--brass-soft);
+  --color-brass-ink: var(--brass-ink);
+  --color-jade: var(--jade);
+  --color-jade-soft: var(--jade-soft);
+  --color-jade-ink: var(--jade-ink);
+  --color-ai: var(--ai);
+  --color-ai-soft: var(--ai-soft);
+  --color-ai-ink: var(--ai-ink);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-ink: var(--destructive-ink);
+
+  /* Architectural Radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+
+  /* Architectural Elevation */
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-card-hover: 0 8px 20px -6px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.06);
 }
 
-/* Rentillect Palette: Margalla Limestone (#F7F8F6), Pure Deed (#FFFFFF),
-   Chinar Forest (#0F3D2E), Press Stamp (#1F5C48), Inkwell (#13201B),
-   Seal Amber (#B45309). */
+/* Rentillect Palette — Civic Navy & Multani Cobalt:
+   Warm Travertine (#F6F5F0), Pure Surface (#FFFFFF), Subtle Well (#EFEDE6),
+   Deep Civic Navy (#13213C), Multani Cobalt (#1D4ED8), Burnished Brass (#B4690E),
+   Verified Jade (#0F766E), Royal Indigo (#4F46E5), Crimson (#BE123C). */
 :root {
-  --background: #f7f8f6;
-  --foreground: #13201b;
+  --background: #f6f5f0;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #13201b;
+  --card-foreground: #0f172a;
   --popover: #ffffff;
-  --popover-foreground: #13201b;
-  --primary: #0f3d2e;
+  --popover-foreground: #0f172a;
+  --surface-subtle: #efede6;
+  --divider: #ebe8e0;
+
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
   --primary-foreground: #ffffff;
-  --secondary: #ebf0ec;
-  --secondary-foreground: #13201b;
-  --muted: #eef2ef;
-  --muted-foreground: #4c5e56;
-  --accent: #e5ede8;
-  --accent-foreground: #0f3d2e;
-  --destructive: #b91c1c;
-  --border: #d5ded8;
-  --input: #cbd6cf;
-  --ring: #1f5c48;
+  --primary-soft: #eff6ff;
+
+  --secondary: #efede6;
+  --secondary-foreground: #0f172a;
+  --muted: #efede6;
+  --muted-foreground: #475569;
+  --accent: #eff6ff;
+  --accent-foreground: #1d4ed8;
+
+  --border: #dfdcd2;
+  --input: #cbc7bb;
+  --ring: #1d4ed8;
   --radius: 0.5rem;
-  --sidebar: #0f3d2e;
-  --sidebar-foreground: #f2f6f3;
+
+  /* Civic Navy Structural Anchor */
+  --navy: #13213c;
+  --navy-muted: #1c3054;
+  --navy-border: #1f3358;
+  --navy-subtle: #0c172b;
+
+  /* Sidebar Rail (Deep Civic Navy) */
+  --sidebar: #13213c;
+  --sidebar-foreground: #f1f5f9;
   --sidebar-primary: #ffffff;
-  --sidebar-primary-foreground: #0f3d2e;
-  --sidebar-accent: #194d3b;
+  --sidebar-primary-foreground: #13213c;
+  --sidebar-accent: #1c3054;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1e5240;
-  --sidebar-ring: #7fb49e;
+  --sidebar-border: #1f3358;
+  --sidebar-ring: #60a5fa;
+
+  /* Burnished Brass — Cantonment Seals, Statutory Deadlines, Pending, Admin */
+  --brass: #b4690e;
+  --brass-soft: #fef7e6;
+  --brass-ink: #854d0e;
+
+  /* Verified Jade — Verified CNICs, Paid Receipts, Active Leases, Tenant */
+  --jade: #0f766e;
+  --jade-soft: #ecfaf7;
+  --jade-ink: #115e59;
+
+  /* Royal Indigo — Smart Lease AI, Bilingual Q&A, PII Redaction, AI Triage */
+  --ai: #4f46e5;
+  --ai-soft: #eef2ff;
+  --ai-ink: #3730a3;
+
+  /* Crimson — Law Conflicts, Overdue Rent, Emergency Repairs, Destructive */
+  --destructive: #be123c;
+  --destructive-soft: #fff1f2;
+  --destructive-ink: #9f1239;
 }
 
 @layer base {
@@ -79,6 +148,7 @@
   }
   body {
     @apply bg-background text-foreground font-sans;
+    caret-color: var(--primary);
   }
   h1,
   h2,
@@ -87,6 +157,39 @@
     font-family: var(--font-heading);
     letter-spacing: -0.02em;
   }
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+}
+
+/* Crisp tabular numeral alignment for PKR amounts, CNICs, and meter readings */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle architectural scrollbar theming */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--surface-subtle);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--input);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
 }
 
 .no-scrollbar {

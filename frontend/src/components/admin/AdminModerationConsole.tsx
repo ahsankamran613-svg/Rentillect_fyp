@@ -213,18 +213,18 @@ export function AdminModerationConsole() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D5DED8] pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold text-[#13201B]">
+          <h1 className="font-heading text-2xl font-semibold text-foreground">
             Trust and moderation
           </h1>
-          <p className="text-sm text-[#4C5E56]">
+          <p className="text-sm text-muted-foreground">
             Suspend or reinstate fraudulent accounts and delist misrepresented
             property listings.
           </p>
         </div>
 
-        <div className="flex items-center rounded-md border border-[#D5DED8] bg-white p-1">
+        <div className="flex items-center rounded-md border border-border bg-white p-1">
           <button
             type="button"
             onClick={() => {
@@ -234,8 +234,8 @@ export function AdminModerationConsole() {
             }}
             className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium ${
               tab === "users"
-                ? "bg-[#0F3D2E] text-white"
-                : "text-[#4C5E56] hover:text-[#13201B]"
+                ? "bg-primary text-white"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <Users className="h-3.5 w-3.5" aria-hidden="true" />
@@ -250,8 +250,8 @@ export function AdminModerationConsole() {
             }}
             className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium ${
               tab === "properties"
-                ? "bg-[#0F3D2E] text-white"
-                : "text-[#4C5E56] hover:text-[#13201B]"
+                ? "bg-primary text-white"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -263,7 +263,7 @@ export function AdminModerationConsole() {
       {/* Search & Status Filter Strip */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[220px]">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#63756D]" />
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
           <input
             type="text"
             value={search}
@@ -273,7 +273,7 @@ export function AdminModerationConsole() {
                 ? "Filter by full name, CNIC, or mobile number..."
                 : "Filter by listing title, owner, sector, or city..."
             }
-            className="w-full rounded-md border border-[#CBD6CF] bg-white pl-9 pr-3 py-2 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+            className="w-full rounded-md border border-input bg-white pl-9 pr-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
           />
         </div>
 
@@ -281,7 +281,7 @@ export function AdminModerationConsole() {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           aria-label="Filter by status"
-          className="rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+          className="rounded-md border border-input bg-white px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
         >
           <option value="all">All statuses</option>
           {tab === "users" ? (
@@ -301,14 +301,14 @@ export function AdminModerationConsole() {
       </div>
 
       {error && (
-        <div className="flex items-start gap-2.5 rounded-md border border-[#B91C1C]/30 bg-[#FEF2F2] px-4 py-3 text-xs text-[#991B1B]">
+        <div className="flex items-start gap-2.5 rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       {banner && (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-[#0F3D2E]/25 bg-[#EDF4F0] px-4 py-2.5 text-xs text-[#0F3D2E]">
+        <div className="flex items-center justify-between gap-3 rounded-md border border-primary/25 bg-[var(--primary-soft)] px-4 py-2.5 text-xs text-primary">
           <span className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             {banner}
@@ -324,15 +324,15 @@ export function AdminModerationConsole() {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center rounded-lg border border-[#D5DED8] bg-white py-14 text-xs text-[#4C5E56] gap-2">
-          <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
+        <div className="flex items-center justify-center rounded-lg border border-border bg-white py-14 text-xs text-muted-foreground gap-2">
+          <Loader2 className="h-4 w-4 animate-spin text-primary" />
           Loading register...
         </div>
       ) : tab === "users" ? (
-        <section className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
+        <section className="rounded-lg border border-border bg-white overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#E6ECE8] bg-[#F7F8F6] text-[#4C5E56]">
+              <thead className="border-b border-[var(--divider)] bg-background text-muted-foreground">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Account holder</th>
                   <th className="px-4 py-3 font-semibold">CNIC &amp; mobile</th>
@@ -342,12 +342,12 @@ export function AdminModerationConsole() {
                   <th className="px-4 py-3 font-semibold text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E6ECE8]">
+              <tbody className="divide-y divide-[var(--divider)]">
                 {users.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-4 py-10 text-center text-[#4C5E56]"
+                      className="px-4 py-10 text-center text-muted-foreground"
                     >
                       No accounts matched your filter.
                     </td>
@@ -361,16 +361,16 @@ export function AdminModerationConsole() {
                     return (
                       <tr key={u.id} className="align-top">
                         <td className="px-4 py-3.5">
-                          <p className="font-semibold text-[#13201B]">
+                          <p className="font-semibold text-foreground">
                             {u.full_name}
                           </p>
                           {u.suspension_reason && (
-                            <p className="mt-1 text-[11px] text-[#991B1B] max-w-xs">
+                            <p className="mt-1 text-[11px] text-[var(--destructive-ink)] max-w-xs">
                               Reason: {u.suspension_reason}
                             </p>
                           )}
                         </td>
-                        <td className="px-4 py-3.5 tabular-nums text-[#4C5E56]">
+                        <td className="px-4 py-3.5 tabular-nums text-muted-foreground">
                           <p>{u.cnic || "CNIC not filed"}</p>
                           <p className="text-[11px]">{u.phone || "—"}</p>
                         </td>
@@ -379,14 +379,14 @@ export function AdminModerationConsole() {
                             {u.roles.map((r) => (
                               <span
                                 key={r}
-                                className="rounded border border-[#D5DED8] bg-[#F7F8F6] px-2 py-0.5 text-[11px] capitalize text-[#13201B]"
+                                className="rounded border border-border bg-background px-2 py-0.5 text-[11px] capitalize text-foreground"
                               >
                                 {r}
                               </span>
                             ))}
                           </div>
                         </td>
-                        <td className="px-4 py-3.5 tabular-nums text-[#4C5E56]">
+                        <td className="px-4 py-3.5 tabular-nums text-muted-foreground">
                           {u.properties_count} properties ·{" "}
                           {u.active_leases_count} leases · {u.disputes_count}{" "}
                           disputes
@@ -395,8 +395,8 @@ export function AdminModerationConsole() {
                           <span
                             className={`rounded border px-2 py-0.5 text-[11px] font-medium ${
                               isSuspended
-                                ? "border-[#B91C1C]/35 bg-[#FEF2F2] text-[#991B1B]"
-                                : "border-[#0F3D2E]/30 bg-[#EDF4F0] text-[#0F3D2E]"
+                                ? "border-[var(--destructive)]/35 bg-[var(--destructive-soft)] text-[var(--destructive-ink)]"
+                                : "border-primary/30 bg-[var(--primary-soft)] text-primary"
                             }`}
                           >
                             {isSuspended ? "Suspended" : "Active"}
@@ -404,7 +404,7 @@ export function AdminModerationConsole() {
                         </td>
                         <td className="px-4 py-3.5 text-right">
                           {isSelf ? (
-                            <span className="text-[11px] text-[#63756D]">
+                            <span className="text-[11px] text-muted-foreground">
                               Current session
                             </span>
                           ) : isSuspended ? (
@@ -412,7 +412,7 @@ export function AdminModerationConsole() {
                               type="button"
                               disabled={busyId === u.id}
                               onClick={() => handleReinstate(u)}
-                              className="inline-flex items-center gap-1.5 rounded-md border border-[#0F3D2E]/35 bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#0F3D2E] hover:bg-[#EDF4F0] disabled:opacity-60"
+                              className="inline-flex items-center gap-1.5 rounded-md border border-primary/35 bg-white px-2.5 py-1.5 text-[11px] font-medium text-primary hover:bg-[var(--primary-soft)] disabled:opacity-60"
                             >
                               <RotateCcw className="h-3 w-3" />
                               Reinstate
@@ -426,7 +426,7 @@ export function AdminModerationConsole() {
                                   setSuspendReason(e.target.value)
                                 }
                                 placeholder="Reason for suspension..."
-                                className="w-full rounded border border-[#CBD6CF] px-2.5 py-1.5 text-xs text-[#13201B] focus:border-[#B91C1C] focus:outline-none"
+                                className="w-full rounded border border-input px-2.5 py-1.5 text-xs text-foreground focus:border-[var(--destructive)] focus:outline-none"
                               />
                               <div className="flex gap-1.5">
                                 <button
@@ -435,7 +435,7 @@ export function AdminModerationConsole() {
                                     setSuspendingUserId(null);
                                     setSuspendReason("");
                                   }}
-                                  className="rounded border border-[#CBD6CF] px-2 py-1 text-[11px] text-[#4C5E56]"
+                                  className="rounded border border-input px-2 py-1 text-[11px] text-muted-foreground"
                                 >
                                   Cancel
                                 </button>
@@ -443,7 +443,7 @@ export function AdminModerationConsole() {
                                   type="button"
                                   disabled={busyId === u.id}
                                   onClick={() => handleSuspendConfirm(u)}
-                                  className="rounded bg-[#B91C1C] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#991B1B] disabled:opacity-60"
+                                  className="rounded bg-[var(--destructive)] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[var(--destructive)] disabled:opacity-60"
                                 >
                                   Confirm suspend
                                 </button>
@@ -456,7 +456,7 @@ export function AdminModerationConsole() {
                                 setSuspendingUserId(u.id);
                                 setSuspendReason("");
                               }}
-                              className="inline-flex items-center gap-1.5 rounded-md border border-[#B91C1C]/35 bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#991B1B] hover:bg-[#FEF2F2]"
+                              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--destructive)]/35 bg-white px-2.5 py-1.5 text-[11px] font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)]"
                             >
                               <Ban className="h-3 w-3" />
                               Suspend
@@ -472,10 +472,10 @@ export function AdminModerationConsole() {
           </div>
         </section>
       ) : (
-        <section className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
+        <section className="rounded-lg border border-border bg-white overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#E6ECE8] bg-[#F7F8F6] text-[#4C5E56]">
+              <thead className="border-b border-[var(--divider)] bg-background text-muted-foreground">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Listing</th>
                   <th className="px-4 py-3 font-semibold">Owner</th>
@@ -485,12 +485,12 @@ export function AdminModerationConsole() {
                   <th className="px-4 py-3 font-semibold text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E6ECE8]">
+              <tbody className="divide-y divide-[var(--divider)]">
                 {properties.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-4 py-10 text-center text-[#4C5E56]"
+                      className="px-4 py-10 text-center text-muted-foreground"
                     >
                       No property listings matched your filter.
                     </td>
@@ -501,16 +501,16 @@ export function AdminModerationConsole() {
                     return (
                       <tr key={p.id}>
                         <td className="px-4 py-3.5">
-                          <p className="font-semibold text-[#13201B]">
+                          <p className="font-semibold text-foreground">
                             {p.title}
                           </p>
-                          <p className="text-[11px] text-[#4C5E56]">
+                          <p className="text-[11px] text-muted-foreground">
                             {[p.area_name, p.city_name]
                               .filter(Boolean)
                               .join(", ")}
                           </p>
                         </td>
-                        <td className="px-4 py-3.5 text-[#4C5E56]">
+                        <td className="px-4 py-3.5 text-muted-foreground">
                           {p.owner_name || "Landlord"}
                         </td>
                         <td className="px-4 py-3.5">
@@ -518,17 +518,17 @@ export function AdminModerationConsole() {
                             jurisdiction={p.jurisdiction as LegalJurisdiction}
                           />
                         </td>
-                        <td className="px-4 py-3.5 font-medium tabular-nums text-[#13201B]">
+                        <td className="px-4 py-3.5 font-medium tabular-nums text-foreground">
                           {formatPKR(p.rent_amount)}
                         </td>
                         <td className="px-4 py-3.5">
                           <span
                             className={`rounded border px-2 py-0.5 text-[11px] capitalize font-medium ${
                               isDelisted
-                                ? "border-[#B91C1C]/35 bg-[#FEF2F2] text-[#991B1B]"
+                                ? "border-[var(--destructive)]/35 bg-[var(--destructive-soft)] text-[var(--destructive-ink)]"
                                 : p.status === "active"
-                                  ? "border-[#0F3D2E]/30 bg-[#EDF4F0] text-[#0F3D2E]"
-                                  : "border-[#CBD6CF] bg-[#F7F8F6] text-[#4C5E56]"
+                                  ? "border-primary/30 bg-[var(--primary-soft)] text-primary"
+                                  : "border-input bg-background text-muted-foreground"
                             }`}
                           >
                             {p.status}
@@ -536,7 +536,7 @@ export function AdminModerationConsole() {
                         </td>
                         <td className="px-4 py-3.5 text-right">
                           {isDelisted ? (
-                            <span className="text-[11px] text-[#63756D]">
+                            <span className="text-[11px] text-muted-foreground">
                               Delisted
                             </span>
                           ) : (
@@ -544,7 +544,7 @@ export function AdminModerationConsole() {
                               type="button"
                               disabled={busyId === p.id}
                               onClick={() => handleDelist(p)}
-                              className="inline-flex items-center gap-1.5 rounded-md border border-[#B91C1C]/35 bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#991B1B] hover:bg-[#FEF2F2] disabled:opacity-60"
+                              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--destructive)]/35 bg-white px-2.5 py-1.5 text-[11px] font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)] disabled:opacity-60"
                             >
                               {busyId === p.id ? (
                                 <Loader2 className="h-3 w-3 animate-spin" />

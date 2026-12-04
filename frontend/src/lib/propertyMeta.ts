@@ -135,19 +135,21 @@ export const PROPERTY_STATUS_META: Record<
 > = {
   active: {
     label: "Active",
-    badgeClass: "bg-[#edf4f0] text-[#0F3D2E] border-[#0F3D2E]/25",
+    badgeClass:
+      "bg-[var(--jade-soft)] text-[var(--jade-ink)] border-[var(--jade)]/30",
   },
   occupied: {
     label: "Occupied",
-    badgeClass: "bg-[#fffbeb] text-[#92400e] border-[#B45309]/35",
+    badgeClass:
+      "bg-[var(--brass-soft)] text-[var(--brass-ink)] border-[var(--brass)]/35",
   },
   draft: {
     label: "Draft",
-    badgeClass: "bg-[#eef2ef] text-[#4C5E56] border-[#CBD6CF]",
+    badgeClass: "bg-muted text-muted-foreground border-border",
   },
   delisted: {
     label: "Delisted",
-    badgeClass: "bg-[#f4f5f4] text-[#64746d] border-[#D5DED8]",
+    badgeClass: "bg-muted/70 text-muted-foreground border-border",
   },
 };
 

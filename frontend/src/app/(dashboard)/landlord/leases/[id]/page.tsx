@@ -58,8 +58,8 @@ export default function LandlordLeaseDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2.5 rounded-lg border border-[#D5DED8] bg-white p-10 text-sm text-[#4C5E56]">
-        <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
+      <div className="flex items-center gap-2.5 rounded-lg border border-border bg-white p-10 text-sm text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin text-primary" />
         <span>Loading lease workspace...</span>
       </div>
     );
@@ -67,13 +67,13 @@ export default function LandlordLeaseDetailPage() {
 
   if (error || !lease) {
     return (
-      <div className="rounded-lg border border-[#D5DED8] bg-white p-8 space-y-4">
-        <p className="text-sm font-medium text-[#991B1B]">
+      <div className="rounded-lg border border-border bg-white p-8 space-y-4">
+        <p className="text-sm font-medium text-[var(--destructive-ink)]">
           {error || "Lease agreement not found."}
         </p>
         <Link
           href="/landlord/leases"
-          className="inline-block rounded-md border border-[#CBD6CF] bg-white px-3.5 py-2 text-xs font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+          className="inline-block rounded-md border border-input bg-white px-3.5 py-2 text-xs font-medium text-foreground hover:bg-background"
         >
           Return to leases
         </Link>

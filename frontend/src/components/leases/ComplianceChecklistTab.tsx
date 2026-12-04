@@ -110,17 +110,17 @@ export function ComplianceChecklistTab({
       <JurisdictionSeal jurisdiction={lease.jurisdiction} variant="panel" />
 
       {lease.requires_sub_registrar && (
-        <div className="flex items-start gap-3 rounded-lg border border-[#B45309]/40 bg-[#FFFBEB] p-4">
+        <div className="flex items-start gap-3 rounded-lg border border-[var(--brass)]/40 bg-[var(--brass-soft)] p-4">
           <AlertTriangle
-            className="h-5 w-5 shrink-0 text-[#B45309] mt-0.5"
+            className="h-5 w-5 shrink-0 text-[var(--brass)] mt-0.5"
             aria-hidden="true"
           />
           <div className="space-y-1 max-w-[74ch]">
-            <h2 className="font-heading text-sm font-semibold text-[#78350F]">
+            <h2 className="font-heading text-sm font-semibold text-[var(--brass-ink)]">
               Registration Act, 1908 (Section 17) applies to this{" "}
               {lease.duration_months}-month lease
             </h2>
-            <p className="text-xs leading-relaxed text-[#92400E]">
+            <p className="text-xs leading-relaxed text-[var(--brass-ink)]">
               Because this tenancy is 12 months or longer, compulsory
               registration with the Sub-Registrar is required alongside your
               provincial or cantonment rent filing. Leases shorter than 12
@@ -133,29 +133,29 @@ export function ComplianceChecklistTab({
       {error && (
         <div
           role="alert"
-          className="rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-4 py-3 text-xs text-[#991B1B]"
+          className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
         >
           {error}
         </div>
       )}
 
-      <section className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
-        <div className="border-b border-[#D5DED8] bg-[#F7F8F6] px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+      <section className="rounded-lg border border-border bg-white overflow-hidden">
+        <div className="border-b border-border bg-background px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-heading text-sm font-semibold text-[#13201B]">
+            <h2 className="font-heading text-sm font-semibold text-foreground">
               Legal steps to complete
             </h2>
-            <p className="text-xs text-[#4C5E56]">
+            <p className="text-xs text-muted-foreground">
               Complete each step in order and attach official receipts or meter
               photos directly to your private vault.
             </p>
           </div>
-          <span className="text-xs font-medium tabular-nums text-[#0F3D2E]">
+          <span className="text-xs font-medium tabular-nums text-[var(--jade)]">
             {lease.compliance_completed} of {lease.compliance_total} completed
           </span>
         </div>
 
-        <ol className="divide-y divide-[#E6ECE8]">
+        <ol className="divide-y divide-[var(--divider)]">
           {lease.compliance_checklist.map((step, index) => {
             const busy = busyStepId === step.id;
             const deadlineLabel = formatStatutoryDeadline(step.deadline_days);
@@ -170,7 +170,7 @@ export function ComplianceChecklistTab({
               <li
                 key={step.id}
                 className={`px-5 py-4 flex flex-wrap items-start justify-between gap-4 ${
-                  step.is_completed ? "bg-[#F7F8F6]/60" : "bg-white"
+                  step.is_completed ? "bg-background/60" : "bg-white"
                 }`}
               >
                 <div className="flex items-start gap-3.5 min-w-0 flex-1">
@@ -178,10 +178,10 @@ export function ComplianceChecklistTab({
                   <span
                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded border text-xs font-semibold tabular-nums mt-0.5 ${
                       step.is_completed
-                        ? "border-[#0F3D2E] bg-[#0F3D2E] text-white"
+                        ? "border-[var(--jade)] bg-[var(--jade)] text-white"
                         : isSubRegistrar || isUrgent
-                          ? "border-[#B45309]/45 bg-[#FFFBEB] text-[#92400E]"
-                          : "border-[#CBD6CF] bg-[#F7F8F6] text-[#4C5E56]"
+                          ? "border-[var(--brass)]/45 bg-[var(--brass-soft)] text-[var(--brass-ink)]"
+                          : "border-input bg-background text-muted-foreground"
                     }`}
                   >
                     {index + 1}
@@ -192,8 +192,8 @@ export function ComplianceChecklistTab({
                       <p
                         className={`text-sm font-medium ${
                           step.is_completed
-                            ? "text-[#4C5E56] line-through"
-                            : "text-[#13201B]"
+                            ? "text-muted-foreground line-through"
+                            : "text-foreground"
                         }`}
                       >
                         {step.title}
@@ -203,10 +203,10 @@ export function ComplianceChecklistTab({
                         <span
                           className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-medium ${
                             step.is_completed
-                              ? "border-[#D5DED8] bg-[#EEF2EF] text-[#4C5E56]"
+                              ? "border-border bg-muted text-muted-foreground"
                               : isUrgent
-                                ? "border-[#B45309]/45 bg-[#FFFBEB] text-[#92400E]"
-                                : "border-[#0F3D2E]/25 bg-[#EDF4F0] text-[#0F3D2E]"
+                                ? "border-[var(--brass)]/45 bg-[var(--brass-soft)] text-[var(--brass-ink)]"
+                                : "border-primary/25 bg-[var(--primary-soft)] text-primary"
                           }`}
                         >
                           <Clock className="h-3 w-3" aria-hidden="true" />
@@ -219,7 +219,7 @@ export function ComplianceChecklistTab({
                     </div>
 
                     {step.legal_reference && (
-                      <p className="text-xs leading-relaxed text-[#4C5E56] max-w-[72ch]">
+                      <p className="text-xs leading-relaxed text-muted-foreground max-w-[72ch]">
                         {step.legal_reference}
                       </p>
                     )}
@@ -231,7 +231,7 @@ export function ComplianceChecklistTab({
                             href={step.proof_document.signed_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs font-medium text-[#0F3D2E] hover:underline"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
                           >
                             <ExternalLink
                               className="h-3 w-3"
@@ -240,7 +240,7 @@ export function ComplianceChecklistTab({
                             {step.proof_document.title}
                           </a>
                         ) : (
-                          <span className="text-xs text-[#4C5E56]">
+                          <span className="text-xs text-muted-foreground">
                             Proof attached: {step.proof_document.title}
                           </span>
                         )}
@@ -265,7 +265,7 @@ export function ComplianceChecklistTab({
                     type="button"
                     disabled={busy}
                     onClick={() => fileInputs.current[step.id]?.click()}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 text-xs font-medium text-[#13201B] hover:bg-[#F7F8F6] disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-input bg-white px-3 py-1.5 text-xs font-medium text-foreground hover:bg-background disabled:opacity-60"
                   >
                     <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
                     Attach proof
@@ -277,14 +277,14 @@ export function ComplianceChecklistTab({
                     onClick={() => void handleToggle(step)}
                     className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 ${
                       step.is_completed
-                        ? "border border-[#CBD6CF] bg-white text-[#4C5E56] hover:text-[#13201B]"
-                        : "bg-[#0F3D2E] text-white hover:bg-[#1F5C48]"
+                        ? "border border-input bg-white text-muted-foreground hover:text-foreground"
+                        : "bg-primary text-white hover:bg-[var(--primary-hover)]"
                     }`}
                   >
                     {busy ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : step.is_completed ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#0F3D2E]" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[var(--jade)]" />
                     ) : (
                       <Circle className="h-3.5 w-3.5" />
                     )}

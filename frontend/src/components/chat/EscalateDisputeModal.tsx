@@ -71,23 +71,23 @@ export function EscalateDisputeModal({
 
   return (
     <div
-      className="!mt-0 fixed inset-0 z-50 flex items-center justify-center bg-[#13201B]/45 p-4 sm:p-6 overflow-y-auto"
+      className="!mt-0 fixed inset-0 z-50 flex items-center justify-center bg-[var(--navy)]/45 p-4 sm:p-6 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="escalate-dispute-title"
     >
-      <div className="mx-auto w-full max-w-lg rounded-lg border border-[#D5DED8] bg-white shadow-lg overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#E6ECE8] px-5 py-4">
+      <div className="mx-auto w-full max-w-lg rounded-lg border border-border bg-white shadow-lg overflow-hidden">
+        <div className="flex items-center justify-between border-b border-[var(--divider)] px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <Scale className="h-4 w-4 text-[#B45309]" aria-hidden="true" />
+            <Scale className="h-4 w-4 text-[var(--brass)]" aria-hidden="true" />
             <div>
               <h2
                 id="escalate-dispute-title"
-                className="font-heading text-base font-semibold text-[#13201B]"
+                className="font-heading text-base font-semibold text-foreground"
               >
                 Request Help / Mediation
               </h2>
-              <p className="text-xs text-[#4C5E56]">
+              <p className="text-xs text-muted-foreground">
                 {room.property_title || "Tenancy chat"} with{" "}
                 {room.counterparty.full_name}
               </p>
@@ -97,7 +97,7 @@ export function EscalateDisputeModal({
             type="button"
             onClick={onClose}
             aria-label="Close help dialog"
-            className="rounded-md p-1.5 text-[#4C5E56] hover:bg-[#F7F8F6] hover:text-[#13201B]"
+            className="rounded-md p-1.5 text-muted-foreground hover:bg-background hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
@@ -107,7 +107,7 @@ export function EscalateDisputeModal({
           <div className="space-y-1.5">
             <label
               htmlFor="dispute-category"
-              className="block text-xs font-semibold text-[#13201B]"
+              className="block text-xs font-semibold text-foreground"
             >
               Issue category
             </label>
@@ -115,7 +115,7 @@ export function EscalateDisputeModal({
               id="dispute-category"
               value={category}
               onChange={(e) => setCategory(e.target.value as DisputeCategory)}
-              className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-sm text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+              className="w-full rounded-md border border-input bg-white px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -123,7 +123,7 @@ export function EscalateDisputeModal({
                 </option>
               ))}
             </select>
-            <p className="text-xs text-[#4C5E56]">
+            <p className="text-xs text-muted-foreground">
               {DISPUTE_CATEGORY_META[category].summary}
             </p>
           </div>
@@ -131,7 +131,7 @@ export function EscalateDisputeModal({
           <div className="space-y-1.5">
             <label
               htmlFor="dispute-description"
-              className="block text-xs font-semibold text-[#13201B]"
+              className="block text-xs font-semibold text-foreground"
             >
               Explain the issue
             </label>
@@ -141,22 +141,22 @@ export function EscalateDisputeModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Explain the amount, agreement term, or date in dispute so our mediation team can check your record."
-              className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-sm text-[#13201B] leading-relaxed focus:border-[#0F3D2E] focus:outline-none"
+              className="w-full rounded-md border border-input bg-white px-3 py-2 text-sm text-foreground leading-relaxed focus:border-primary focus:outline-none"
             />
           </div>
 
-          <label className="flex items-start gap-2.5 rounded-md border border-[#D5DED8] bg-[#F7F8F6] px-3.5 py-3 text-xs text-[#13201B] cursor-pointer">
+          <label className="flex items-start gap-2.5 rounded-md border border-border bg-background px-3.5 py-3 text-xs text-foreground cursor-pointer">
             <input
               type="checkbox"
               checked={attachEvidence}
               onChange={(e) => setAttachEvidence(e.target.checked)}
-              className="mt-0.5 h-3.5 w-3.5 accent-[#0F3D2E]"
+              className="mt-0.5 h-3.5 w-3.5 accent-primary"
             />
             <span>
               <strong className="font-semibold">
                 Attach full rent, repair &amp; chat record (PDF)
               </strong>
-              <span className="block text-[#4C5E56] mt-0.5">
+              <span className="block text-muted-foreground mt-0.5">
                 Includes agreement terms, legal checklist status, rent payment
                 history, repair tickets, and chat messages.
               </span>
@@ -164,24 +164,24 @@ export function EscalateDisputeModal({
           </label>
 
           {error && (
-            <div className="flex items-start gap-2 rounded-md border border-[#B91C1C]/30 bg-[#FEF2F2] px-3 py-2 text-xs text-[#991B1B]">
+            <div className="flex items-start gap-2 rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-3 py-2 text-xs text-[var(--destructive-ink)]">
               <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#EEF2EF]">
+          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[var(--divider)]">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md border border-[#CBD6CF] bg-white px-3.5 py-2 text-xs font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+              className="rounded-lg border border-input bg-card px-3.5 py-2 text-xs font-medium text-foreground hover:bg-background"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-md bg-[#B45309] px-4 py-2 text-xs font-medium text-white hover:bg-[#92400E] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-lg bg-[var(--brass)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--brass-ink)] disabled:opacity-60"
             >
               {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Submit mediation request

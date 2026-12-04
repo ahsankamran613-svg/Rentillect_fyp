@@ -5,7 +5,7 @@
  *
  * Renders all matching Pakistani properties on a single GPU-accelerated WebGL
  * GeoJSON source with Web-Worker Supercluster clustering:
- *   - Zoomed out / dense areas: Chinar Forest cluster circles with listing counts.
+ *   - Zoomed out / dense areas: Multani Cobalt / Civic Navy cluster circles with listing counts.
  *   - Zoomed in / individual homes: compact, clutter-free circle dots (+ collision-
  *     checked compact PKR labels at street zoom >= 14).
  *   - Hover / selection: a 0–2 feature GPU highlight layer + one reusable MapLibre
@@ -225,8 +225,8 @@ export function PropertiesMapView({
     const isSelectedFocus = focusPin.id === activeId;
     pillEl.textContent = formatCompactPKR(focusPin.rent_amount);
     pillEl.className = isSelectedFocus
-      ? "rounded-full border border-white/90 bg-[#B45309] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-white shadow-md whitespace-nowrap"
-      : "rounded-full border border-white/90 bg-[#13201B] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-white shadow-md whitespace-nowrap";
+      ? "rounded-full border border-white/90 bg-[#B4690E] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-white shadow-md whitespace-nowrap"
+      : "rounded-full border border-white/90 bg-[#0F172A] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-white shadow-md whitespace-nowrap";
 
     popup.setLngLat([focusPin.longitude, focusPin.latitude]);
     if (!popup.isOpen()) {
@@ -291,7 +291,7 @@ export function PropertiesMapView({
         source: SOURCE_ID,
         filter: ["has", "point_count"],
         paint: {
-          "circle-color": "#0F3D2E",
+          "circle-color": "#1D4ED8",
           "circle-opacity": 0.16,
           "circle-radius": [
             "step",
@@ -305,7 +305,7 @@ export function PropertiesMapView({
         },
       });
 
-      // 2. Crisp Chinar Forest cluster circles
+      // 2. Crisp Multani Cobalt -> Deep Civic Navy cluster circles
       map.addLayer({
         id: LAYER_CLUSTERS,
         type: "circle",
@@ -315,11 +315,11 @@ export function PropertiesMapView({
           "circle-color": [
             "step",
             ["get", "point_count"],
-            "#0F3D2E",
+            "#1D4ED8",
             10,
-            "#154C3A",
+            "#1E40AF",
             50,
-            "#13201B",
+            "#13213C",
           ],
           "circle-radius": [
             "step",
@@ -359,7 +359,7 @@ export function PropertiesMapView({
         source: SOURCE_ID,
         filter: ["!", ["has", "point_count"]],
         paint: {
-          "circle-color": "#0F3D2E",
+          "circle-color": "#1D4ED8",
           "circle-radius": [
             "interpolate",
             ["linear"],
@@ -394,7 +394,7 @@ export function PropertiesMapView({
           "text-padding": 6,
         },
         paint: {
-          "text-color": "#0F3D2E",
+          "text-color": "#13213C",
           "text-halo-color": "#FFFFFF",
           "text-halo-width": 1.8,
         },
@@ -410,8 +410,8 @@ export function PropertiesMapView({
             "match",
             ["get", "state"],
             "selected",
-            "#B45309",
-            "#13201B",
+            "#B4690E",
+            "#0F172A",
           ],
           "circle-opacity": [
             "match",
@@ -440,8 +440,8 @@ export function PropertiesMapView({
             "match",
             ["get", "state"],
             "selected",
-            "#B45309",
-            "#13201B",
+            "#B4690E",
+            "#0F172A",
           ],
           "circle-radius": [
             "match",
@@ -586,7 +586,7 @@ export function PropertiesMapView({
   }, [selectedPin]);
 
   return (
-    <div className="relative h-full w-full min-h-[420px] overflow-hidden rounded-lg border border-[#D5DED8] bg-[#e9efeb]">
+    <div className="relative h-full w-full min-h-[420px] overflow-hidden rounded-xl border border-border bg-muted shadow-xs">
       <div
         ref={containerRef}
         className="h-full w-full"
@@ -594,15 +594,15 @@ export function PropertiesMapView({
       />
 
       {mappablePins.length === 0 && (
-        <div className="pointer-events-none absolute inset-x-4 top-4 rounded-md border border-[#D5DED8] bg-white/95 px-3.5 py-2.5 text-xs text-[#4C5E56]">
+        <div className="pointer-events-none absolute inset-x-4 top-4 rounded-lg border border-border bg-card/95 px-3.5 py-2.5 text-xs text-muted-foreground shadow-xs">
           No pinned listings match these filters yet. Adjust your city, budget, or utility filters to view markers.
         </div>
       )}
 
       {selectedProperty ? (
-        <div className="absolute inset-x-4 bottom-4 z-20 mx-auto max-w-md rounded-lg border border-[#D5DED8] bg-white shadow-lg overflow-hidden">
+        <div className="absolute inset-x-4 bottom-4 z-20 mx-auto max-w-md rounded-xl border border-border bg-card shadow-lg overflow-hidden">
           <div className="flex gap-3.5 p-3.5">
-            <div className="h-24 w-28 shrink-0 overflow-hidden rounded-md bg-[#eef2ef]">
+            <div className="h-24 w-28 shrink-0 overflow-hidden rounded-lg bg-muted">
               {selectedProperty.cover_image_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -611,7 +611,7 @@ export function PropertiesMapView({
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-[#7a8f85]">
+                <div className="flex h-full w-full items-center justify-center text-muted-foreground">
                   <MapPin className="h-5 w-5" aria-hidden="true" />
                 </div>
               )}
@@ -619,30 +619,30 @@ export function PropertiesMapView({
 
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex items-start justify-between gap-2">
-                <p className="font-heading text-base font-semibold tabular-nums text-[#0F3D2E]">
+                <p className="font-heading text-base font-semibold tabular-nums text-foreground">
                   {formatPKR(selectedProperty.rent_amount)}
-                  <span className="text-xs font-normal text-[#4C5E56]"> / month</span>
+                  <span className="text-xs font-normal text-muted-foreground"> / month</span>
                 </p>
                 <button
                   type="button"
                   onClick={() => onSelectProperty(null)}
                   aria-label="Close property preview"
-                  className="rounded p-0.5 text-[#4C5E56] hover:bg-[#eef2ef] hover:text-[#13201B]"
+                  className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <h3 className="truncate font-heading text-sm font-semibold text-[#13201B]">
+              <h3 className="truncate font-heading text-sm font-semibold text-foreground">
                 {selectedProperty.title}
               </h3>
 
-              <p className="truncate text-xs text-[#4C5E56]">
+              <p className="truncate text-xs text-muted-foreground">
                 {selectedProperty.area_name}, {selectedProperty.city_name}
               </p>
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <div className="flex items-center gap-2 text-xs text-[#4C5E56]">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <span>{formatAreaSize(selectedProperty.area_size, selectedProperty.area_unit)}</span>
                   <span>{getPropertyTypeLabel(selectedProperty.property_type)}</span>
                 </div>
@@ -651,13 +651,13 @@ export function PropertiesMapView({
             </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-[#E6ECE8] bg-[#F7F8F6] px-3.5 py-2">
-            <span className="text-xs text-[#4C5E56]">
+          <div className="flex items-center justify-between border-t border-[var(--divider)] bg-muted px-3.5 py-2">
+            <span className="text-xs text-muted-foreground">
               {selectedProperty.bedrooms} bed, {selectedProperty.bathrooms} bath
             </span>
             <Link
               href={`/properties/${selectedProperty.id}`}
-              className="rounded-md bg-[#0F3D2E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1F5C48]"
+              className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-[var(--primary-hover)]"
             >
               View listing
             </Link>
@@ -665,17 +665,17 @@ export function PropertiesMapView({
         </div>
       ) : (
         selectedPin && (
-          <div className="absolute inset-x-4 bottom-4 z-20 mx-auto max-w-md rounded-lg border border-[#D5DED8] bg-white shadow-lg overflow-hidden">
+          <div className="absolute inset-x-4 bottom-4 z-20 mx-auto max-w-md rounded-xl border border-border bg-card shadow-lg overflow-hidden">
             <div className="flex items-center justify-between gap-3 px-3.5 py-3">
               <div className="min-w-0 space-y-1">
-                <p className="font-heading text-base font-semibold tabular-nums text-[#0F3D2E]">
+                <p className="font-heading text-base font-semibold tabular-nums text-foreground">
                   {formatPKR(selectedPin.rent_amount)}
-                  <span className="text-xs font-normal text-[#4C5E56]"> / month</span>
+                  <span className="text-xs font-normal text-muted-foreground"> / month</span>
                 </p>
-                <p className="flex items-center gap-1.5 text-xs text-[#4C5E56]">
+                <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   {loadingPreviewId === selectedPin.id ? (
                     <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0F3D2E]" aria-hidden="true" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" aria-hidden="true" />
                       <span>Loading listing preview...</span>
                     </>
                   ) : (
@@ -686,7 +686,7 @@ export function PropertiesMapView({
               <div className="flex items-center gap-2 shrink-0">
                 <Link
                   href={`/properties/${selectedPin.id}`}
-                  className="rounded-md bg-[#0F3D2E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1F5C48]"
+                  className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-[var(--primary-hover)]"
                 >
                   View listing
                 </Link>
@@ -694,7 +694,7 @@ export function PropertiesMapView({
                   type="button"
                   onClick={() => onSelectProperty(null)}
                   aria-label="Close property preview"
-                  className="rounded p-1 text-[#4C5E56] hover:bg-[#eef2ef] hover:text-[#13201B]"
+                  className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
                 </button>

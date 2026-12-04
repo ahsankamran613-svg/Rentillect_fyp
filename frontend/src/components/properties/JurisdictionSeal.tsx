@@ -1,11 +1,12 @@
 "use client";
 
 /**
- * Rentillect — Legal Jurisdiction Seal (Phase 2 / Module 2)
+ * Rentillect — Legal Jurisdiction Seal (Civic Navy & Multani Cobalt)
  *
  * Displays the auto-detected Pakistani statutory regime for a property or
- * selected sector, highlighting Cantonment Board routing in Seal Amber so
- * landlords and tenants immediately see which rent act governs the lease.
+ * selected sector: Burnished Brass for Cantonment Boards and Slate-Cobalt
+ * for Provincial / ICT regimes, visually separating statutory seals from
+ * Verified Jade trust indicators.
  */
 
 import { Scale, ShieldCheck } from "lucide-react";
@@ -29,10 +30,10 @@ export function JurisdictionSeal({
   if (variant === "badge") {
     return (
       <span
-        className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs font-medium ${
+        className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium ${
           isCantt
-            ? "border-[#B45309]/35 bg-[#fffbeb] text-[#92400e]"
-            : "border-[#0F3D2E]/20 bg-[#edf4f0] text-[#0F3D2E]"
+            ? "border-[var(--brass)]/35 bg-[var(--brass-soft)] text-[var(--brass-ink)]"
+            : "border-primary/25 bg-[var(--primary-soft)] text-primary"
         } ${className}`}
         title={meta.statute}
       >
@@ -46,24 +47,29 @@ export function JurisdictionSeal({
     <div
       className={`rounded-lg border p-4 space-y-1.5 ${
         isCantt
-          ? "border-[#B45309]/35 bg-[#fffbeb]"
-          : "border-[#0F3D2E]/25 bg-[#edf4f0]"
+          ? "border-[var(--brass)]/35 bg-[var(--brass-soft)]"
+          : "border-primary/25 bg-[var(--primary-soft)]"
       } ${className}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div
           className={`flex items-center gap-2 text-sm font-semibold font-heading ${
-            isCantt ? "text-[#78350f]" : "text-[#0F3D2E]"
+            isCantt ? "text-[var(--brass-ink)]" : "text-[var(--navy)]"
           }`}
         >
-          <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <ShieldCheck
+            className={`h-4 w-4 shrink-0 ${
+              isCantt ? "text-[var(--brass)]" : "text-primary"
+            }`}
+            aria-hidden="true"
+          />
           <span>{meta.statute}</span>
         </div>
         <span
-          className={`rounded px-2 py-0.5 text-xs font-medium ${
+          className={`rounded-md px-2 py-0.5 text-xs font-medium ${
             isCantt
-              ? "bg-[#fef3c7] text-[#92400e]"
-              : "bg-white/80 text-[#0F3D2E]"
+              ? "bg-[var(--brass)]/15 text-[var(--brass-ink)]"
+              : "bg-card/90 text-primary"
           }`}
         >
           {meta.label}
@@ -71,7 +77,7 @@ export function JurisdictionSeal({
       </div>
       <p
         className={`text-xs leading-relaxed max-w-[70ch] ${
-          isCantt ? "text-[#92400e]" : "text-[#2c5244]"
+          isCantt ? "text-[var(--brass-ink)]" : "text-[var(--navy-muted)]"
         }`}
       >
         {meta.filingHint}

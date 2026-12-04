@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T15:38:00+05:00",
+  "title": "Design System: Rentillect",
+  "extensions": {
+    "colorMeta": {
+      "canvas-travertine": {
+        "role": "neutral",
+        "displayName": "Warm Travertine",
+        "canonical": "#f6f5f0",
+        "tonalRamp": ["#2d2c27", "#4c4a42", "#6e6b60", "#949082", "#b8b4a6", "#d8d5ca", "#efede6", "#f6f5f0"]
+      },
+      "civic-navy": {
+        "role": "secondary",
+        "displayName": "Deep Civic Navy",
+        "canonical": "#13213c",
+        "tonalRamp": ["#080f1d", "#0c172b", "#13213c", "#1c3054", "#2a4472", "#4b6899", "#94a8c9", "#e2e8f0"]
+      },
+      "multani-cobalt": {
+        "role": "primary",
+        "displayName": "Multani Cobalt",
+        "canonical": "#1d4ed8",
+        "tonalRamp": ["#102463", "#16338c", "#1e40af", "#1d4ed8", "#3b82f6", "#60a5fa", "#bfdbfe", "#eff6ff"]
+      },
+      "burnished-brass": {
+        "role": "secondary",
+        "displayName": "Burnished Brass",
+        "canonical": "#b4690e",
+        "tonalRamp": ["#452504", "#6b3b08", "#854d0e", "#b4690e", "#d97706", "#f59e0b", "#fde68a", "#fef7e6"]
+      },
+      "verified-jade": {
+        "role": "secondary",
+        "displayName": "Verified Jade",
+        "canonical": "#0f766e",
+        "tonalRamp": ["#073330", "#0b4d48", "#115e59", "#0f766e", "#14b8a6", "#2dd4bf", "#99f6e4", "#ecfaf7"]
+      },
+      "royal-indigo": {
+        "role": "tertiary",
+        "displayName": "Royal Indigo",
+        "canonical": "#4f46e5",
+        "tonalRamp": ["#1e1b4b", "#312e81", "#3730a3", "#4f46e5", "#6366f1", "#818cf8", "#c7d2fe", "#eef2ff"]
+      },
+      "crimson-risk": {
+        "role": "tertiary",
+        "displayName": "Crimson Risk",
+        "canonical": "#be123c",
+        "tonalRamp": ["#4c0519", "#881337", "#9f1239", "#be123c", "#e11d48", "#fb7185", "#fecdd3", "#fff1f2"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display (Sora)", "purpose": "Landing hero and architectural page display headings." },
+      "headline": { "displayName": "Headline (Sora)", "purpose": "Section headers, auth headings, and workspace titles." },
+      "title": { "displayName": "Title (Sora)", "purpose": "Card headings, ledger titles, and listing titles." },
+      "body": { "displayName": "Body (Public Sans)", "purpose": "Primary prose, legal explanations, forms, and tables." },
+      "label": { "displayName": "Label (Public Sans)", "purpose": "Form labels, badges, metadata, and table headers." },
+      "mono": { "displayName": "Mono (JetBrains Mono)", "purpose": "CNICs, IBANs, clause numbers, case IDs, and PII redaction tokens." }
+    },
+    "shadows": [
+      { "name": "card", "value": "0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04)", "purpose": "Subtle architectural lift on cards and forms at rest." },
+      { "name": "card-hover", "value": "0 8px 20px -6px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.06)", "purpose": "Interactive lift for hovered discovery cards and map popovers." }
+    ],
+    "motion": [
+      { "name": "ease-architectural", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Crisp 150ms transitions for interactive controls and state shifts." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" },
+      { "name": "2xl", "value": "1440px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Multani Cobalt primary interactive CTA with subtle rest elevation.",
+      "html": "<button class=\"ds-btn-primary\">Browse listings</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; background: var(--primary, #1d4ed8); color: #ffffff; border: 1px solid transparent; border-radius: 8px; padding: 10px 18px; font-family: 'Public Sans', system-ui, sans-serif; font-size: 14px; font-weight: 500; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); cursor: pointer; transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-btn-primary:hover { background: var(--primary-hover, #1e40af); } .ds-btn-primary:focus-visible { outline: 2px solid var(--primary, #1d4ed8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Elevated Pure White secondary button with stone input border.",
+      "html": "<button class=\"ds-btn-outline\">Create account</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; gap: 8px; background: var(--card, #ffffff); color: var(--foreground, #0f172a); border: 1px solid var(--input, #cbc7bb); border-radius: 8px; padding: 10px 16px; font-family: 'Public Sans', system-ui, sans-serif; font-size: 14px; font-weight: 500; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); cursor: pointer; transition: background-color 150ms ease; } .ds-btn-outline:hover { background: var(--muted, #efede6); }"
+    },
+    {
+      "name": "Cantonment Jurisdiction Seal",
+      "kind": "chip",
+      "refersTo": "seal-cantonment",
+      "description": "Burnished Brass statutory seal distinguishing Cantonment Board rent jurisdiction.",
+      "html": "<span class=\"ds-seal-cantt\">Cantonment Rent Law</span>",
+      "css": ".ds-seal-cantt { display: inline-flex; align-items: center; gap: 6px; background: var(--brass-soft, #fef7e6); color: var(--brass-ink, #854d0e); border: 1px solid rgba(180, 105, 14, 0.35); border-radius: 6px; padding: 2px 8px; font-family: 'Public Sans', system-ui, sans-serif; font-size: 12px; font-weight: 500; }"
+    },
+    {
+      "name": "Verified Jade Badge",
+      "kind": "chip",
+      "refersTo": "badge-verified",
+      "description": "Verified Jade badge strictly reserved for paid receipts, compliant audits, and active leases.",
+      "html": "<span class=\"ds-badge-jade\">Paid &amp; verified</span>",
+      "css": ".ds-badge-jade { display: inline-flex; align-items: center; gap: 6px; background: var(--jade-soft, #ecfaf7); color: var(--jade-ink, #115e59); border: 1px solid rgba(15, 118, 110, 0.3); border-radius: 6px; padding: 2px 8px; font-family: 'Public Sans', system-ui, sans-serif; font-size: 12px; font-weight: 500; }"
+    },
+    {
+      "name": "Smart Lease AI Redaction Stamp",
+      "kind": "chip",
+      "refersTo": "badge-ai",
+      "description": "Royal Indigo monospace chip for Smart Lease AI provenance and PII redaction tokens.",
+      "html": "<span class=\"ds-badge-ai\">[REDACTED_CNIC]</span>",
+      "css": ".ds-badge-ai { display: inline-flex; align-items: center; background: var(--ai-soft, #eef2ff); color: var(--ai-ink, #3730a3); border: 1px solid rgba(79, 70, 229, 0.3); border-radius: 6px; padding: 2px 8px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; }"
+    },
+    {
+      "name": "Architectural Ledger Card",
+      "kind": "card",
+      "refersTo": "card-ledger",
+      "description": "Elevated white container anchored with a Deep Civic Navy header band.",
+      "html": "<div class=\"ds-ledger-card\"><div class=\"ds-ledger-head\"><div class=\"ds-ledger-eyebrow\">END-TO-END TENANCY LEDGER</div><div class=\"ds-ledger-title\">One account — Landlord &amp; Tenant views</div></div><div class=\"ds-ledger-row\"><span>Official rent-law rules</span><strong>248 Pakistani rules</strong></div></div>",
+      "css": ".ds-ledger-card { background: #ffffff; border: 1px solid var(--border, #dfdcd2); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06); font-family: 'Public Sans', system-ui, sans-serif; } .ds-ledger-head { background: var(--navy, #13213c); color: #ffffff; padding: 16px 20px; } .ds-ledger-eyebrow { font-size: 11px; letter-spacing: 0.06em; color: #fde68a; font-weight: 500; } .ds-ledger-title { font-family: 'Sora', system-ui, sans-serif; font-size: 15px; font-weight: 600; margin-top: 2px; } .ds-ledger-row { display: flex; justify-content: space-between; padding: 14px 20px; font-size: 13px; color: #475569; } .ds-ledger-row strong { color: #0f172a; font-variant-numeric: tabular-nums; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Civic Gazette & Kashi Ledger",
+    "overview": "Rentillect's interface draws from two enduring Pakistani visual traditions: the glazed Multani and Hala kashi tilework that pairs deep indigo-cobalt against sunlit travertine limestone, and the crisp typographic hierarchy of civic court gazettes and property deeds. The result is an institutional, high-trust workspace where landlords, tenants, and mediation administrators can scan high-stakes legal and financial records without visual fatigue.",
+    "keyCharacteristics": [
+      "Sunlit Warm Travertine canvas paired with elevated Pure White architectural cards.",
+      "Deep Civic Navy structural anchors for the sidebar rail, authentication folio, hero ledger header, and outgoing chat messages.",
+      "Role-coded workspace chrome inside the sidebar: Multani Cobalt for Landlord, Verified Jade for Tenant, and Burnished Brass for Admin Mediation.",
+      "Domain-coded semantic accents so financial receipts, Cantonment Board seals, AI clause audits, and overdue alerts read distinctly at a glance.",
+      "Crisp tabular numeral alignment for PKR amounts, 13-digit CNICs, IBANs, and utility meter logs."
+    ],
+    "rules": [
+      {
+        "name": "The Domain Separation Rule",
+        "body": "Never use Multani Cobalt for Verified or Paid status badges, and never use Verified Jade for generic primary CTAs. Each semantic hue owns one domain so high-stakes rental statuses remain scannable without reading every label.",
+        "section": "colors"
+      },
+      {
+        "name": "The Role-Coded Chrome Rule",
+        "body": "Inside the Deep Civic Navy sidebar and onboarding role selectors, Landlord state always carries Multani Cobalt, Tenant state always carries Verified Jade, and Admin Mediation always carries Burnished Brass.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Ledger Rule",
+        "body": "Every PKR rent amount, security deposit figure, compliance counter, meter reading, and timestamp must use tabular-nums so columns align cleanly across financial ledgers.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do use semantic CSS variables (bg-background, bg-card, text-foreground, text-muted-foreground, bg-primary, var(--jade), var(--brass), var(--ai)) instead of hardcoded hex codes in component JSX.",
+      "Do reserve Royal Indigo (var(--ai)) strictly for Smart Lease AI, bilingual Q&A, PII redaction stamps, and autonomous maintenance AI triage.",
+      "Do apply font-mono and tabular-nums to CNIC numbers, IBANs, clause numbers, and case IDs."
+    ],
+    "donts": [
+      "Don't reintroduce legacy forest-green hexes (#0F3D2E, #13201B, #4C5E56, #F7F8F6, #EDF4F0).",
+      "Don't use raw gray text on Deep Civic Navy surfaces; always use tinted slate-blue (#CBD5E1 / #94A8C9) for WCAG AA legibility.",
+      "Don't use Verified Jade for primary action buttons or statutory jurisdiction seals."
+    ]
+  }
+}

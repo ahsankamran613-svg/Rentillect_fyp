@@ -243,8 +243,8 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
 
   if (loadingState) {
     return (
-      <section className="rounded-lg border border-[#D5DED8] bg-white p-8 flex items-center justify-center gap-2.5 text-sm text-[#4C5E56]">
-        <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
+      <section className="rounded-lg border border-border bg-white p-8 flex items-center justify-center gap-2.5 text-sm text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin text-[var(--ai)]" />
         <span>Loading Smart Lease AI workspace...</span>
       </section>
     );
@@ -289,14 +289,14 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
   return (
     <div className="space-y-5">
       {/* Command Bar: Governing Statute, PII Scrubbing Status & Index Action */}
-      <section className="rounded-lg border border-[#D5DED8] bg-white px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+      <section className="rounded-lg border border-border bg-white px-5 py-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3 min-w-0">
           <JurisdictionSeal jurisdiction={lease.jurisdiction} />
-          <div className="text-xs text-[#4C5E56]">
+          <div className="text-xs text-muted-foreground">
             {ingested ? (
-              <span className="inline-flex items-center gap-1.5 text-[#13201B]">
+              <span className="inline-flex items-center gap-1.5 text-foreground">
                 <ShieldCheck
-                  className="h-3.5 w-3.5 text-[#0F3D2E] shrink-0"
+                  className="h-3.5 w-3.5 text-[var(--ai)] shrink-0"
                   aria-hidden="true"
                 />
                 <span>
@@ -331,8 +331,8 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
             onClick={() => void handleIngest()}
             className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
               ingested
-                ? "border border-[#CBD6CF] bg-white text-[#13201B] hover:bg-[#F7F8F6]"
-                : "bg-[#0F3D2E] text-white hover:bg-[#1F5C48]"
+                ? "border border-input bg-white text-foreground hover:bg-background"
+                : "bg-[var(--ai)] text-white hover:bg-[var(--ai-ink)]"
             }`}
           >
             {ingesting ? (
@@ -352,7 +352,7 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
       {stateError && (
         <div
           role="alert"
-          className="rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-4 py-3 text-xs text-[#991B1B]"
+          className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
         >
           {stateError}
         </div>
@@ -362,7 +362,7 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         <div className="lg:col-span-7 space-y-4">
           <div
-            className="flex flex-wrap gap-1.5 rounded-lg border border-[#D5DED8] bg-[#F7F8F6] p-1"
+            className="flex flex-wrap gap-1.5 rounded-lg border border-border bg-background p-1"
             role="tablist"
             aria-label="Smart Lease AI tools"
           >
@@ -378,14 +378,14 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
                   onClick={() => setSubView(tab.key)}
                   className={`inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-xs font-medium transition-colors ${
                     active
-                      ? "bg-white text-[#0F3D2E] border border-[#D5DED8]"
-                      : "border border-transparent text-[#4C5E56] hover:text-[#13201B]"
+                      ? "bg-white text-[var(--ai)] border border-[var(--ai)]/30 shadow-xs"
+                      : "border border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{tab.label}</span>
                   {tab.badge && (
-                    <span className="rounded bg-[#EDF4F0] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#0F3D2E]">
+                    <span className="rounded bg-[var(--ai-soft)] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[var(--ai-ink)]">
                       {tab.badge}
                     </span>
                   )}

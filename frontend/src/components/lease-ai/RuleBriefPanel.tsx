@@ -38,22 +38,22 @@ export function RuleBriefPanel({
 }: RuleBriefPanelProps) {
   if (!summaryResponse) {
     return (
-      <section className="rounded-lg border border-[#D5DED8] bg-white p-6 space-y-4">
+      <section className="rounded-lg border border-border bg-white p-6 space-y-4">
         <div className="space-y-1.5">
-          <h3 className="font-heading text-base font-semibold text-[#13201B]">
+          <h3 className="font-heading text-base font-semibold text-foreground">
             Generate Quick Agreement Summary
           </h3>
-          <p className="text-sm text-[#4C5E56] max-w-[66ch] leading-relaxed">
+          <p className="text-sm text-muted-foreground max-w-[66ch] leading-relaxed">
             Summarizes your agreement into simple points covering rent &amp;
             bills, duration &amp; moving out, and house rules under{" "}
-            <strong className="font-medium text-[#13201B]">{statuteName}</strong>.
+            <strong className="font-medium text-foreground">{statuteName}</strong>.
           </p>
         </div>
 
         {error && (
           <div
             role="alert"
-            className="rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-4 py-3 text-xs text-[#991B1B]"
+            className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
           >
             {error}
           </div>
@@ -63,7 +63,7 @@ export function RuleBriefPanel({
           type="button"
           disabled={!hasSourcePdf || loading}
           onClick={() => void onGenerate(false)}
-          className="inline-flex items-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-md bg-[var(--ai)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--ai-ink)] disabled:opacity-50"
         >
           {loading ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -104,19 +104,19 @@ export function RuleBriefPanel({
       {error && (
         <div
           role="alert"
-          className="rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-4 py-3 text-xs text-[#991B1B]"
+          className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
         >
           {error}
         </div>
       )}
 
-      <section className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D5DED8] bg-[#F7F8F6] px-5 py-3.5">
+      <section className="rounded-lg border border-border bg-white overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-5 py-3.5">
           <div>
-            <h3 className="font-heading text-sm font-semibold text-[#13201B]">
+            <h3 className="font-heading text-sm font-semibold text-foreground">
               Quick Agreement Summary
             </h3>
-            <p className="text-xs text-[#4C5E56]">
+            <p className="text-xs text-muted-foreground">
               Key terms from your agreement in plain English.
             </p>
           </div>
@@ -124,7 +124,7 @@ export function RuleBriefPanel({
             type="button"
             disabled={loading}
             onClick={() => void onGenerate(true)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 text-xs font-medium text-[#13201B] hover:bg-[#F7F8F6] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-md border border-input bg-white px-3 py-1.5 text-xs font-medium text-foreground hover:bg-background disabled:opacity-50"
           >
             {loading ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -135,25 +135,25 @@ export function RuleBriefPanel({
           </button>
         </div>
 
-        <div className="divide-y divide-[#E6ECE8]">
+        <div className="divide-y divide-[var(--divider)]">
           {pillars.map((pillar) => {
             const Icon = pillar.icon;
             return (
               <div key={pillar.title} className="p-5 space-y-2.5">
                 <div className="flex items-start gap-2.5">
                   <Icon
-                    className="h-4 w-4 shrink-0 text-[#0F3D2E] mt-0.5"
+                    className="h-4 w-4 shrink-0 text-[var(--ai)] mt-0.5"
                     aria-hidden="true"
                   />
                   <div>
-                    <h4 className="font-heading text-sm font-semibold text-[#13201B]">
+                    <h4 className="font-heading text-sm font-semibold text-foreground">
                       {pillar.title}
                     </h4>
-                    <p className="text-xs text-[#4C5E56]">{pillar.subtitle}</p>
+                    <p className="text-xs text-muted-foreground">{pillar.subtitle}</p>
                   </div>
                 </div>
 
-                <ul className="space-y-1.5 pl-6 list-disc text-xs leading-relaxed text-[#2c3b34] max-w-[66ch]">
+                <ul className="space-y-1.5 pl-6 list-disc text-xs leading-relaxed text-muted-foreground max-w-[66ch]">
                   {pillar.items.map((point, idx) => (
                     <li key={idx}>{point}</li>
                   ))}
@@ -163,12 +163,12 @@ export function RuleBriefPanel({
           })}
         </div>
 
-        <div className="border-t border-[#D5DED8] bg-[#EDF4F0]/75 px-5 py-3.5 flex items-start gap-2.5">
+        <div className="border-t border-border bg-[var(--ai-soft)]/75 px-5 py-3.5 flex items-start gap-2.5">
           <Scale
-            className="h-4 w-4 shrink-0 text-[#0F3D2E] mt-0.5"
+            className="h-4 w-4 shrink-0 text-[var(--ai)] mt-0.5"
             aria-hidden="true"
           />
-          <p className="text-xs leading-relaxed text-[#0F3D2E] max-w-[68ch]">
+          <p className="text-xs leading-relaxed text-[var(--ai-ink)] max-w-[68ch]">
             {summary.jurisdiction_note}
           </p>
         </div>

@@ -79,21 +79,21 @@ export function ClauseInspectorPanel({
   }
 
   return (
-    <aside className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden lg:sticky lg:top-6">
-      <div className="border-b border-[#D5DED8] bg-[#F7F8F6] px-4 py-3.5 space-y-3">
+    <aside className="rounded-lg border border-border bg-white overflow-hidden lg:sticky lg:top-6">
+      <div className="border-b border-border bg-background px-4 py-3.5 space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div className="space-y-0.5">
-            <h2 className="font-heading text-sm font-semibold text-[#13201B]">
+            <h2 className="font-heading text-sm font-semibold text-foreground">
               Search Agreement Sections
             </h2>
-            <p className="text-xs text-[#4C5E56]">
+            <p className="text-xs text-muted-foreground">
               Personal CNICs, phones, and bank details are hidden before AI
               reads this agreement.
             </p>
           </div>
           {ingested && (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded border border-[#0F3D2E]/25 bg-[#EDF4F0] px-2 py-0.5 text-[11px] font-medium tabular-nums text-[#0F3D2E]">
-              <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+            <span className="inline-flex shrink-0 items-center gap-1 rounded border border-[var(--ai)]/25 bg-[var(--ai-soft)] px-2 py-0.5 text-[11px] font-medium tabular-nums text-[var(--ai-ink)]">
+              <ShieldCheck className="h-3 w-3 text-[var(--ai)]" aria-hidden="true" />
               {clauses.length} sections
             </span>
           )}
@@ -103,7 +103,7 @@ export function ClauseInspectorPanel({
         <form onSubmit={handleSubmit} className="flex items-center gap-1.5">
           <div className="relative flex-1 min-w-0">
             <Search
-              className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#4C5E56]"
+              className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
             <input
@@ -113,7 +113,7 @@ export function ClauseInspectorPanel({
               disabled={!hasSourcePdf || searching}
               placeholder="Search (e.g., bijli, security, notice)"
               aria-label="Search agreement sections"
-              className="w-full rounded-md border border-[#CBD6CF] bg-white py-1.5 pl-8 pr-7 text-xs text-[#13201B] placeholder:text-[#6b7d75] focus:border-[#0F3D2E] focus:outline-none disabled:opacity-60"
+              className="w-full rounded-md border border-input bg-white py-1.5 pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground focus:border-[var(--ai)] focus:outline-none disabled:opacity-60"
             />
             {(draftQuery || isSearchMode) && (
               <button
@@ -123,7 +123,7 @@ export function ClauseInspectorPanel({
                   onClearSearch();
                 }}
                 aria-label="Clear clause search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#4C5E56] hover:text-[#13201B]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -132,7 +132,7 @@ export function ClauseInspectorPanel({
           <button
             type="submit"
             disabled={!hasSourcePdf || searching || draftQuery.trim().length < 2}
-            className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#0F3D2E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-50"
+            className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[var(--ai)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--ai-ink)] disabled:opacity-50"
           >
             {searching ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -154,7 +154,7 @@ export function ClauseInspectorPanel({
                   setDraftQuery(topic.label);
                   void onSearch(topic.query);
                 }}
-                className="rounded border border-[#D5DED8] bg-white px-2 py-0.5 text-[11px] text-[#3e5048] hover:border-[#0F3D2E]/40 hover:bg-[#EDF4F0] hover:text-[#0F3D2E] disabled:opacity-50"
+                className="rounded border border-border bg-white px-2 py-0.5 text-[11px] text-muted-foreground hover:border-[var(--ai)]/40 hover:bg-[var(--ai-soft)] hover:text-[var(--ai-ink)] disabled:opacity-50"
               >
                 {topic.label}
               </button>
@@ -166,15 +166,15 @@ export function ClauseInspectorPanel({
       {searchError && (
         <div
           role="alert"
-          className="mx-4 mt-3 rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-3 py-2 text-xs text-[#991B1B]"
+          className="mx-4 mt-3 rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-3 py-2 text-xs text-[var(--destructive-ink)]"
         >
           {searchError}
         </div>
       )}
 
       {isSearchMode && (
-        <div className="flex items-center justify-between gap-2 border-b border-[#E6ECE8] bg-[#EDF4F0]/60 px-4 py-2 text-xs">
-          <span className="text-[#0F3D2E] font-medium">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--divider)] bg-[var(--ai-soft)]/60 px-4 py-2 text-xs">
+          <span className="text-[var(--ai-ink)] font-medium">
             {searchMatches.length} semantic match
             {searchMatches.length === 1 ? "" : "es"} for &ldquo;{searchQuery}
             &rdquo;
@@ -185,7 +185,7 @@ export function ClauseInspectorPanel({
               setDraftQuery("");
               onClearSearch();
             }}
-            className="font-medium text-[#0F3D2E] underline underline-offset-2 hover:text-[#1F5C48]"
+            className="font-medium text-[var(--ai)] underline underline-offset-2 hover:text-[var(--ai-ink)]"
           >
             Show all clauses
           </button>
@@ -195,13 +195,13 @@ export function ClauseInspectorPanel({
       {!ingested && !isSearchMode ? (
         <div className="p-6 text-center space-y-2">
           <FileSearch
-            className="mx-auto h-6 w-6 text-[#4C5E56]"
+            className="mx-auto h-6 w-6 text-muted-foreground"
             aria-hidden="true"
           />
-          <p className="text-sm font-medium text-[#13201B]">
+          <p className="text-sm font-medium text-foreground">
             Clauses not indexed yet
           </p>
-          <p className="text-xs text-[#4C5E56] leading-relaxed">
+          <p className="text-xs text-muted-foreground leading-relaxed">
             {hasSourcePdf
               ? "Index the lease PDF or run an audit to split, redact, and inspect each clause here."
               : "Upload a draft or signed lease PDF in Agreement & Vault before indexing clauses."}
@@ -209,16 +209,16 @@ export function ClauseInspectorPanel({
         </div>
       ) : displayedClauses.length === 0 ? (
         <div className="p-6 text-center space-y-1.5">
-          <p className="text-sm font-medium text-[#13201B]">
+          <p className="text-sm font-medium text-foreground">
             No matching clauses found
           </p>
-          <p className="text-xs text-[#4C5E56]">
+          <p className="text-xs text-muted-foreground">
             Try broader terms such as rent, deposit, utilities, notice, or
             repairs.
           </p>
         </div>
       ) : (
-        <ol className="max-h-[640px] divide-y divide-[#E6ECE8] overflow-y-auto">
+        <ol className="max-h-[640px] divide-y divide-[var(--divider)] overflow-y-auto">
           {displayedClauses.map((clause) => {
             const isSelected = selectedClauseIndex === clause.clause_index;
             const simLabel = formatSimilarityPct(clause.similarity);
@@ -235,23 +235,23 @@ export function ClauseInspectorPanel({
                 }
                 className={`cursor-pointer border-l-[3px] px-4 py-3.5 transition-colors ${
                   isSelected
-                    ? "border-l-[#0F3D2E] bg-[#EDF4F0]/70"
-                    : "border-l-transparent bg-white hover:bg-[#F7F8F6]"
+                    ? "border-l-[var(--ai)] bg-[var(--ai-soft)]/70"
+                    : "border-l-transparent bg-card hover:bg-background"
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5">
                   <div className="flex items-center gap-2 min-w-0">
                     <span
-                      className={`inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
+                      className={`inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
                         isSelected
-                          ? "border-[#0F3D2E] bg-[#0F3D2E] text-white"
-                          : "border-[#D5DED8] bg-[#F7F8F6] text-[#13201B]"
+                          ? "border-[var(--ai)] bg-[var(--ai)] text-white"
+                          : "border-border bg-background text-foreground"
                       }`}
                     >
                       Clause {clause.clause_index}
                     </span>
                     {formatClauseHeading(clause.clause_heading) && (
-                      <span className="truncate text-xs font-medium text-[#13201B]">
+                      <span className="truncate text-xs font-medium text-foreground">
                         {formatClauseHeading(clause.clause_heading)}
                       </span>
                     )}
@@ -259,25 +259,25 @@ export function ClauseInspectorPanel({
 
                   <div className="flex items-center gap-1.5 shrink-0">
                     {simLabel && (
-                      <span className="rounded border border-[#0F3D2E]/30 bg-[#EDF4F0] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#0F3D2E]">
+                      <span className="rounded border border-[var(--ai)]/30 bg-[var(--ai-soft)] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[var(--ai-ink)]">
                         {simLabel}
                       </span>
                     )}
                     {clause.page_number != null && (
-                      <span className="text-[11px] tabular-nums text-[#4C5E56]">
+                      <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
                         p.{clause.page_number}
                       </span>
                     )}
                   </div>
                 </div>
 
-                <p className="text-xs leading-relaxed text-[#2c3b34]">
+                <p className="text-xs leading-relaxed text-muted-foreground">
                   {segments.map((seg, idx) =>
                     seg.isRedacted ? (
                       <span
                         key={idx}
                         title={seg.text}
-                        className="mx-0.5 inline-flex items-center rounded border border-[#B45309]/35 bg-[#FFFBEB] px-1.5 py-0 text-[10px] font-medium text-[#92400E]"
+                        className="mx-0.5 inline-flex items-center rounded border border-[var(--ai)]/30 bg-[var(--ai-soft)] px-1.5 py-0 font-mono text-[10px] font-medium text-[var(--ai-ink)]"
                       >
                         {seg.label}
                       </span>

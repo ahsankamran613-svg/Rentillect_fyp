@@ -26,21 +26,24 @@ export const AUDIT_OVERALL_META: Record<
 > = {
   compliant: {
     label: "Follows local rent law",
-    badgeClass: "border-[#0F3D2E]/30 bg-[#EDF4F0] text-[#0F3D2E]",
-    barClass: "bg-[#0F3D2E]",
-    scoreClass: "text-[#0F3D2E]",
+    badgeClass:
+      "border-[var(--jade)]/30 bg-[var(--jade-soft)] text-[var(--jade-ink)]",
+    barClass: "bg-[var(--jade)]",
+    scoreClass: "text-[var(--jade)]",
   },
   needs_review: {
     label: "Needs legal review",
-    badgeClass: "border-[#B45309]/40 bg-[#FFFBEB] text-[#92400E]",
-    barClass: "bg-[#B45309]",
-    scoreClass: "text-[#92400E]",
+    badgeClass:
+      "border-[var(--brass)]/40 bg-[var(--brass-soft)] text-[var(--brass-ink)]",
+    barClass: "bg-[var(--brass)]",
+    scoreClass: "text-[var(--brass-ink)]",
   },
   high_risk: {
     label: "High legal risk",
-    badgeClass: "border-[#991B1B]/35 bg-[#FEF2F2] text-[#991B1B]",
-    barClass: "bg-[#991B1B]",
-    scoreClass: "text-[#991B1B]",
+    badgeClass:
+      "border-[var(--destructive)]/35 bg-[var(--destructive-soft)] text-[var(--destructive-ink)]",
+    barClass: "bg-[var(--destructive)]",
+    scoreClass: "text-[var(--destructive)]",
   },
 };
 
@@ -54,18 +57,21 @@ export const FINDING_STATUS_META: Record<
 > = {
   violation: {
     label: "Law conflict",
-    badgeClass: "border-[#991B1B]/35 bg-[#FEF2F2] text-[#991B1B]",
-    borderAccentClass: "border-l-[#991B1B]",
+    badgeClass:
+      "border-[var(--destructive)]/35 bg-[var(--destructive-soft)] text-[var(--destructive-ink)]",
+    borderAccentClass: "border-l-[var(--destructive)]",
   },
   warning: {
     label: "Risk warning",
-    badgeClass: "border-[#B45309]/40 bg-[#FFFBEB] text-[#92400E]",
-    borderAccentClass: "border-l-[#B45309]",
+    badgeClass:
+      "border-[var(--brass)]/40 bg-[var(--brass-soft)] text-[var(--brass-ink)]",
+    borderAccentClass: "border-l-[var(--brass)]",
   },
   compliant: {
     label: "Compliant",
-    badgeClass: "border-[#0F3D2E]/30 bg-[#EDF4F0] text-[#0F3D2E]",
-    borderAccentClass: "border-l-[#0F3D2E]",
+    badgeClass:
+      "border-[var(--jade)]/30 bg-[var(--jade-soft)] text-[var(--jade-ink)]",
+    borderAccentClass: "border-l-[var(--jade)]",
   },
 };
 

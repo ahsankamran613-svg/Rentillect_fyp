@@ -89,14 +89,14 @@ export function RentLedgerPanel({
 
   if (payments.length === 0) {
     return (
-      <section className="rounded-lg border border-[#D5DED8] bg-white p-6 space-y-2.5">
-        <div className="flex items-center gap-2 text-[#0F3D2E]">
+      <section className="rounded-lg border border-border bg-white p-6 space-y-2.5">
+        <div className="flex items-center gap-2 text-primary">
           <Receipt className="h-4 w-4" aria-hidden="true" />
-          <h3 className="font-heading text-base font-semibold text-[#13201B]">
+          <h3 className="font-heading text-base font-semibold text-foreground">
             Monthly rent register is not active yet
           </h3>
         </div>
-        <p className="text-sm text-[#4C5E56] max-w-[65ch] leading-relaxed">
+        <p className="text-sm text-muted-foreground max-w-[65ch] leading-relaxed">
           {isLandlord
             ? `Upload the signed E-Stamp lease PDF in the Agreement & Vault tab to automatically generate all ${lease.duration_months} monthly rent entries (${formatPKR(lease.monthly_rent)}/month, due Day ${lease.payment_due_day}).`
             : "Once the landlord uploads the signed E-Stamp lease PDF, your monthly rent schedule will appear here for slip uploads and official receipts."}
@@ -164,22 +164,22 @@ export function RentLedgerPanel({
   return (
     <div className="grid gap-5 lg:grid-cols-12 items-start">
       {/* Left 8 Columns: Accounting Ledger Table */}
-      <section className="lg:col-span-8 min-w-0 rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
-        <div className="px-4 py-3.5 border-b border-[#E6ECE8] flex items-center justify-between gap-3">
+      <section className="lg:col-span-8 min-w-0 rounded-lg border border-border bg-white overflow-hidden">
+        <div className="px-4 py-3.5 border-b border-[var(--divider)] flex items-center justify-between gap-3">
           <div>
-            <h3 className="font-heading text-sm font-semibold text-[#13201B]">
+            <h3 className="font-heading text-sm font-semibold text-foreground">
               Monthly Rent History
             </h3>
-            <p className="text-xs text-[#4C5E56]">
+            <p className="text-xs text-muted-foreground">
               Due on day {lease.payment_due_day} of each month
             </p>
           </div>
           {lease.landlord?.iban && (
             <div className="text-right hidden sm:block">
-              <p className="text-[11px] text-[#4C5E56]">
+              <p className="text-[11px] text-muted-foreground">
                 {lease.landlord.bank_name || "Landlord bank account"}
               </p>
-              <p className="text-xs font-medium tabular-nums text-[#13201B]">
+              <p className="font-mono text-xs font-medium tabular-nums text-foreground">
                 {lease.landlord.iban}
               </p>
             </div>
@@ -189,7 +189,7 @@ export function RentLedgerPanel({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#E6ECE8] bg-[#F7F8F6] text-[11px] font-medium text-[#4C5E56]">
+              <tr className="border-b border-[var(--divider)] bg-background text-[11px] font-medium text-muted-foreground">
                 <th className="py-2.5 pl-4 pr-2">Month</th>
                 <th className="py-2.5 px-2">Payment &amp; ref</th>
                 <th className="py-2.5 px-2 text-right">Amount</th>
@@ -197,7 +197,7 @@ export function RentLedgerPanel({
                 <th className="py-2.5 pl-2 pr-4 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E6ECE8] text-xs">
+            <tbody className="divide-y divide-[var(--divider)] text-xs">
               {payments.map((row) => {
                 const isSelected = selected?.id === row.id;
                 const statusMeta =
@@ -216,34 +216,34 @@ export function RentLedgerPanel({
                       setError(null);
                     }}
                     className={`cursor-pointer transition-colors ${
-                      isSelected ? "bg-[#EDF4F0]/60" : "hover:bg-[#F7F8F6]"
+                      isSelected ? "bg-[var(--primary-soft)]/60" : "hover:bg-background"
                     }`}
                   >
                     <td className="py-2.5 pl-4 pr-2 whitespace-nowrap">
-                      <p className="font-medium text-[#13201B]">
+                      <p className="font-medium text-foreground">
                         {formatRentPeriod(row.period_month, row.period_year)}
                       </p>
-                      <p className="text-[11px] tabular-nums text-[#64786f]">
+                      <p className="text-[11px] tabular-nums text-muted-foreground">
                         Due {formatLeaseDate(row.due_date)}
                       </p>
                     </td>
-                    <td className="py-2.5 px-2 text-[#3e5048]">
+                    <td className="py-2.5 px-2 text-muted-foreground">
                       {methodLabel ? (
                         <div className="space-y-0.5">
-                          <span className="font-medium text-[#13201B]">
+                          <span className="font-medium text-foreground">
                             {methodLabel}
                           </span>
                           {row.transaction_ref && (
-                            <p className="text-[11px] tabular-nums text-[#4C5E56] truncate max-w-[115px]">
+                            <p className="text-[11px] tabular-nums text-muted-foreground truncate max-w-[115px]">
                               {row.transaction_ref}
                             </p>
                           )}
                         </div>
                       ) : (
-                        <span className="text-[#72857d]">Not submitted</span>
+                        <span className="text-muted-foreground">Not submitted</span>
                       )}
                     </td>
-                    <td className="py-2.5 px-2 text-right font-medium tabular-nums text-[#13201B] whitespace-nowrap">
+                    <td className="py-2.5 px-2 text-right font-medium tabular-nums text-foreground whitespace-nowrap">
                       {formatPKR(row.amount)}
                     </td>
                     <td className="py-2.5 px-2 whitespace-nowrap">
@@ -260,7 +260,7 @@ export function RentLedgerPanel({
                           target="_blank"
                           rel="noreferrer"
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 rounded border border-[#0F3D2E]/30 bg-white px-2 py-1 text-[11px] font-medium text-[#0F3D2E] hover:bg-[#EDF4F0]"
+                          className="inline-flex items-center gap-1 rounded border border-[var(--jade)]/35 bg-[var(--jade-soft)]/60 px-2 py-1 text-[11px] font-medium text-[var(--jade-ink)] hover:bg-[var(--jade-soft)]"
                         >
                           <Download className="h-3 w-3" aria-hidden="true" />
                           Receipt PDF
@@ -273,7 +273,7 @@ export function RentLedgerPanel({
                             setSelectedId(row.id);
                             setError(null);
                           }}
-                          className="text-[11px] font-medium text-[#0F3D2E] hover:underline"
+                          className="text-[11px] font-medium text-primary hover:underline"
                         >
                           {isLandlord && row.status === "pending_verification"
                             ? "Review slip"
@@ -293,26 +293,26 @@ export function RentLedgerPanel({
       </section>
 
       {/* Right 4 Columns: Focused Payment Inspector */}
-      <aside className="lg:col-span-4 rounded-lg border border-[#D5DED8] bg-white p-5 space-y-4">
+      <aside className="lg:col-span-4 rounded-lg border border-border bg-white p-5 space-y-4">
         {selected ? (
           <>
-            <div className="border-b border-[#E6ECE8] pb-3 space-y-1">
-              <p className="text-xs text-[#4C5E56]">Selected rental period</p>
+            <div className="border-b border-[var(--divider)] pb-3 space-y-1">
+              <p className="text-xs text-muted-foreground">Selected rental period</p>
               <div className="flex items-baseline justify-between gap-2">
-                <h4 className="font-heading text-base font-semibold text-[#13201B]">
+                <h4 className="font-heading text-base font-semibold text-foreground">
                   {formatRentPeriod(selected.period_month, selected.period_year)}
                 </h4>
-                <span className="font-heading text-sm font-semibold tabular-nums text-[#0F3D2E]">
+                <span className="font-heading text-sm font-semibold tabular-nums text-primary">
                   {formatPKR(selected.amount)}
                 </span>
               </div>
-              <p className="text-xs text-[#4C5E56]">
+              <p className="text-xs text-muted-foreground">
                 Scheduled due date: {formatLeaseDate(selected.due_date)}
               </p>
             </div>
 
             {error && (
-              <div className="flex items-start gap-2 rounded border border-[#B91C1C]/30 bg-[#FEF2F2] p-3 text-xs text-[#991B1B]">
+              <div className="flex items-start gap-2 rounded border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] p-3 text-xs text-[var(--destructive-ink)]">
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{error}</span>
               </div>
@@ -320,39 +320,39 @@ export function RentLedgerPanel({
 
             {/* Existing Proof Slip Preview (if uploaded) */}
             {selected.proof_slip_url && (
-              <div className="rounded-md border border-[#E6ECE8] bg-[#F7F8F6] p-3 space-y-2">
+              <div className="rounded-md border border-[var(--divider)] bg-background p-3 space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#13201B]">
+                  <span className="font-medium text-foreground">
                     Attached transfer slip
                   </span>
                   <a
                     href={selected.proof_slip_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[#0F3D2E] font-medium hover:underline"
+                    className="inline-flex items-center gap-1 text-primary font-medium hover:underline"
                   >
                     Open file
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   </a>
                 </div>
-                <div className="grid grid-cols-2 gap-2 text-[11px] text-[#4C5E56]">
+                <div className="grid grid-cols-2 gap-2 text-[11px] text-muted-foreground">
                   <div>
-                    <span className="block text-[#64786f]">Method</span>
-                    <span className="font-medium text-[#13201B]">
+                    <span className="block text-muted-foreground">Method</span>
+                    <span className="font-medium text-foreground">
                       {selected.payment_method
                         ? PAYMENT_METHOD_META[selected.payment_method].label
                         : "Transfer"}
                     </span>
                   </div>
                   <div>
-                    <span className="block text-[#64786f]">Reference</span>
-                    <span className="font-medium tabular-nums text-[#13201B]">
+                    <span className="block text-muted-foreground">Reference</span>
+                    <span className="font-medium tabular-nums text-foreground">
                       {selected.transaction_ref || "Attached slip"}
                     </span>
                   </div>
                 </div>
                 {selected.notes && (
-                  <p className="text-xs text-[#4C5E56] border-t border-[#E6ECE8] pt-2">
+                  <p className="text-xs text-muted-foreground border-t border-[var(--divider)] pt-2">
                     Note: {selected.notes}
                   </p>
                 )}
@@ -361,12 +361,12 @@ export function RentLedgerPanel({
 
             {/* Paid State: Official Receipt Download */}
             {selected.status === "paid" && (
-              <div className="rounded-md border border-[#0F3D2E]/25 bg-[#EDF4F0] p-4 space-y-3">
-                <div className="flex items-start gap-2 text-xs text-[#0F3D2E]">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="rounded-md border border-[var(--jade)]/30 bg-[var(--jade-soft)] p-4 space-y-3">
+                <div className="flex items-start gap-2 text-xs text-[var(--jade-ink)]">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-[var(--jade)]" aria-hidden="true" />
                   <div>
                     <p className="font-semibold">Payment confirmed</p>
-                    <p className="text-[#2f5446]">
+                    <p className="text-muted-foreground">
                       Official rent receipt is saved in your private vault.
                     </p>
                   </div>
@@ -376,7 +376,7 @@ export function RentLedgerPanel({
                     href={selected.receipt_pdf_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#0F3D2E] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#194d3b]"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[var(--jade)] px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--jade-ink)]"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     Download official rent receipt PDF
@@ -390,7 +390,7 @@ export function RentLedgerPanel({
               (selected.status === "unpaid" || selected.status === "overdue") && (
                 <form onSubmit={handleTenantSubmit} className="space-y-3">
                   {selected.notes && (
-                    <div className="rounded border border-[#B45309]/30 bg-[#FFFBEB] p-3 text-xs text-[#92400E]">
+                    <div className="rounded border border-[var(--brass)]/30 bg-[var(--brass-soft)] p-3 text-xs text-[var(--brass-ink)]">
                       Landlord note: {selected.notes}
                     </div>
                   )}
@@ -398,7 +398,7 @@ export function RentLedgerPanel({
                   <div className="space-y-1">
                     <label
                       htmlFor="payment-method"
-                      className="block text-xs font-medium text-[#13201B]"
+                      className="block text-xs font-medium text-foreground"
                     >
                       Payment channel
                     </label>
@@ -406,7 +406,7 @@ export function RentLedgerPanel({
                       id="payment-method"
                       value={method}
                       onChange={(e) => setMethod(e.target.value as PaymentMethod)}
-                      className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                      className="w-full rounded-md border border-input bg-white px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                     >
                       {PAYMENT_METHODS.map((m) => (
                         <option key={m} value={m}>
@@ -419,7 +419,7 @@ export function RentLedgerPanel({
                   <div className="space-y-1">
                     <label
                       htmlFor="transaction-ref"
-                      className="block text-xs font-medium text-[#13201B]"
+                      className="block text-xs font-medium text-foreground"
                     >
                       Transaction or cheque reference
                     </label>
@@ -429,14 +429,14 @@ export function RentLedgerPanel({
                       value={transactionRef}
                       onChange={(e) => setTransactionRef(e.target.value)}
                       placeholder={PAYMENT_METHOD_META[method].refPlaceholder}
-                      className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                      className="w-full rounded-md border border-input bg-white px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                     />
                   </div>
 
                   <div className="space-y-1">
                     <label
                       htmlFor="payment-slip-file"
-                      className="block text-xs font-medium text-[#13201B]"
+                      className="block text-xs font-medium text-foreground"
                     >
                       Transfer slip screenshot or PDF (max 4 MB)
                     </label>
@@ -445,14 +445,14 @@ export function RentLedgerPanel({
                       type="file"
                       accept=".pdf,.png,.jpg,.jpeg,.webp"
                       onChange={(e) => setSlipFile(e.target.files?.[0] ?? null)}
-                      className="w-full rounded-md border border-[#CBD6CF] bg-[#F7F8F6] px-2.5 py-2 text-xs text-[#4C5E56] file:mr-2.5 file:rounded file:border-0 file:bg-[#0F3D2E] file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-white"
+                      className="w-full rounded-md border border-input bg-background px-2.5 py-2 text-xs text-muted-foreground file:mr-2.5 file:rounded file:border-0 file:bg-primary file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-white"
                     />
                   </div>
 
                   <div className="space-y-1">
                     <label
                       htmlFor="payment-notes"
-                      className="block text-xs font-medium text-[#13201B]"
+                      className="block text-xs font-medium text-foreground"
                     >
                       Optional note
                     </label>
@@ -462,14 +462,14 @@ export function RentLedgerPanel({
                       value={proofNotes}
                       onChange={(e) => setProofNotes(e.target.value)}
                       placeholder="e.g. Transferred via Meezan app"
-                      className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                      className="w-full rounded-md border border-input bg-white px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={busy}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#194d3b] disabled:opacity-60"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
                   >
                     {busy ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -483,7 +483,7 @@ export function RentLedgerPanel({
 
             {/* Tenant Pending Notice */}
             {!isLandlord && selected.status === "pending_verification" && (
-              <p className="text-xs text-[#4C5E56] leading-relaxed">
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 Slip sent to landlord for confirmation. Once approved, your
                 official rent receipt PDF will appear here automatically.
               </p>
@@ -495,7 +495,7 @@ export function RentLedgerPanel({
                 <div className="space-y-1">
                   <label
                     htmlFor="verify-notes"
-                    className="block text-xs font-medium text-[#13201B]"
+                    className="block text-xs font-medium text-foreground"
                   >
                     Verification note (required if returning unpaid)
                   </label>
@@ -505,7 +505,7 @@ export function RentLedgerPanel({
                     value={verifyNotes}
                     onChange={(e) => setVerifyNotes(e.target.value)}
                     placeholder="e.g. Credited in bank statement / Slip reference illegible"
-                    className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                    className="w-full rounded-md border border-input bg-white px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
 
@@ -514,7 +514,7 @@ export function RentLedgerPanel({
                     type="button"
                     disabled={busy}
                     onClick={() => void handleLandlordDecision("approve")}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#0F3D2E] px-3 py-2 text-xs font-medium text-white hover:bg-[#194d3b] disabled:opacity-60"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
                   >
                     {busy ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -527,7 +527,7 @@ export function RentLedgerPanel({
                     type="button"
                     disabled={busy}
                     onClick={() => void handleLandlordDecision("reject")}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#B91C1C]/35 bg-white px-3 py-2 text-xs font-medium text-[#991B1B] hover:bg-[#FEF2F2] disabled:opacity-60"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[var(--destructive)]/35 bg-white px-3 py-2 text-xs font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)] disabled:opacity-60"
                   >
                     <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                     Return unpaid
@@ -538,7 +538,7 @@ export function RentLedgerPanel({
 
             {isLandlord &&
               (selected.status === "unpaid" || selected.status === "overdue") && (
-                <p className="text-xs text-[#4C5E56] leading-relaxed">
+                <p className="text-xs text-muted-foreground leading-relaxed">
                   Waiting for tenant to upload an IBFT, Raast, mobile wallet, or
                   cheque slip for this month.
                 </p>

@@ -32,8 +32,8 @@ export function ApplicationPipelineRail({
       <div
         className={`flex items-center gap-2.5 rounded-md border px-3.5 py-2.5 text-xs font-medium ${
           isRejected
-            ? "border-[#991B1B]/25 bg-[#FEF2F2] text-[#991B1B]"
-            : "border-[#D5DED8] bg-[#F7F8F6] text-[#4C5E56]"
+            ? "border-[var(--destructive)]/25 bg-[var(--destructive-soft)] text-[var(--destructive-ink)]"
+            : "border-border bg-background text-muted-foreground"
         }`}
       >
         {isRejected ? (
@@ -58,19 +58,22 @@ export function ApplicationPipelineRail({
       className="grid gap-3 sm:grid-cols-4"
     >
       {PIPELINE_STAGES.map((stage, idx) => {
-        const isDone = idx < activeIdx || status === "accepted";
-        const isCurrent = idx === activeIdx && status !== "accepted";
+        const isAccepted = status === "accepted";
+        const isDone = idx < activeIdx || isAccepted;
+        const isCurrent = idx === activeIdx && !isAccepted;
 
         return (
           <li key={stage.key} className="relative flex items-start gap-2.5 sm:flex-col sm:gap-1.5">
             <div className="flex items-center w-full gap-2">
               <span
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums border transition-colors ${
-                  isDone
-                    ? "border-[#0F3D2E] bg-[#0F3D2E] text-white"
-                    : isCurrent
-                      ? "border-[#0F3D2E] bg-[#EDF4F0] text-[#0F3D2E]"
-                      : "border-[#CBD6CF] bg-white text-[#4C5E56]"
+                  isAccepted
+                    ? "border-[var(--jade)] bg-[var(--jade)] text-white"
+                    : isDone
+                      ? "border-primary bg-primary text-white"
+                      : isCurrent
+                        ? "border-primary bg-[var(--primary-soft)] text-primary"
+                        : "border-input bg-card text-muted-foreground"
                 }`}
               >
                 {isDone ? (
@@ -84,7 +87,11 @@ export function ApplicationPipelineRail({
                 <span
                   aria-hidden="true"
                   className={`hidden sm:block h-[2px] flex-1 ${
-                    idx < activeIdx ? "bg-[#0F3D2E]" : "bg-[#D5DED8]"
+                    isAccepted
+                      ? "bg-[var(--jade)]"
+                      : idx < activeIdx
+                        ? "bg-primary"
+                        : "bg-border"
                   }`}
                 />
               )}
@@ -93,12 +100,12 @@ export function ApplicationPipelineRail({
             <div className="min-w-0">
               <p
                 className={`text-xs font-semibold ${
-                  isDone || isCurrent ? "text-[#13201B]" : "text-[#4C5E56]"
+                  isDone || isCurrent ? "text-foreground" : "text-muted-foreground"
                 }`}
               >
                 {stage.label}
               </p>
-              <p className="text-[11px] leading-snug text-[#4C5E56]">
+              <p className="text-[11px] leading-snug text-muted-foreground">
                 {stage.description}
               </p>
             </div>

@@ -64,14 +64,14 @@ export function TicketIntakeForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-lg border border-[#0F3D2E]/35 bg-white p-5 space-y-4"
+      className="rounded-lg border border-primary/35 bg-white p-5 space-y-4"
     >
-      <div className="flex items-start justify-between gap-3 border-b border-[#E6ECE8] pb-3">
+      <div className="flex items-start justify-between gap-3 border-b border-[var(--divider)] pb-3">
         <div>
-          <h3 className="font-heading text-sm font-semibold text-[#13201B]">
+          <h3 className="font-heading text-sm font-semibold text-foreground">
             Report a maintenance or repair issue
           </h3>
-          <p className="text-xs text-[#4C5E56]">
+          <p className="text-xs text-muted-foreground">
             Write in English or Roman Urdu. Rentillect will check your lease
             clauses and {statuteLabel}, then match verified technicians in{" "}
             {areaLabel}.
@@ -81,14 +81,14 @@ export function TicketIntakeForm({
           type="button"
           onClick={onCancel}
           aria-label="Close repair form"
-          className="text-[#4C5E56] hover:text-[#13201B]"
+          className="text-muted-foreground hover:text-foreground"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
 
       {error && (
-        <div className="flex items-start gap-2 rounded border border-[#B91C1C]/30 bg-[#FEF2F2] p-3 text-xs text-[#991B1B]">
+        <div className="flex items-start gap-2 rounded border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] p-3 text-xs text-[var(--destructive-ink)]">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
           <span>{error}</span>
         </div>
@@ -96,7 +96,7 @@ export function TicketIntakeForm({
 
       {/* Bilingual Quick-Fill Examples */}
       <div className="space-y-1.5">
-        <p className="text-[11px] font-medium text-[#4C5E56]">
+        <p className="text-[11px] font-medium text-muted-foreground">
           Quick examples
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -105,7 +105,7 @@ export function TicketIntakeForm({
               key={ex.label}
               type="button"
               onClick={() => setDescription(ex.text)}
-              className="rounded border border-[#D5DED8] bg-[#F7F8F6] px-2.5 py-1 text-[11px] text-[#13201B] hover:border-[#0F3D2E] hover:bg-[#EDF4F0]"
+              className="rounded border border-border bg-background px-2.5 py-1 text-[11px] text-foreground hover:border-primary hover:bg-[var(--primary-soft)]"
             >
               {ex.label} ({ex.language})
             </button>
@@ -116,7 +116,7 @@ export function TicketIntakeForm({
       <div className="space-y-1">
         <label
           htmlFor="repair-description"
-          className="block text-xs font-medium text-[#13201B]"
+          className="block text-xs font-medium text-foreground"
         >
           What needs repair?
         </label>
@@ -126,16 +126,16 @@ export function TicketIntakeForm({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="e.g. Master bedroom ki ceiling se pani tapak raha hai barish ke baad..."
-          className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+          className="w-full rounded-md border border-input bg-white px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
         />
       </div>
 
       <div className="space-y-1.5">
         <label
           htmlFor="repair-photos"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#13201B]"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground"
         >
-          <Camera className="h-3.5 w-3.5 text-[#0F3D2E]" aria-hidden="true" />
+          <Camera className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
           <span>Repair photos (optional, up to 4 images; 4 MB combined max)</span>
         </label>
         <input
@@ -144,10 +144,10 @@ export function TicketIntakeForm({
           multiple
           accept=".png,.jpg,.jpeg,.webp"
           onChange={(e) => handleFilePick(e.target.files)}
-          className="w-full rounded-md border border-[#CBD6CF] bg-[#F7F8F6] px-2.5 py-2 text-xs text-[#4C5E56] file:mr-2.5 file:rounded file:border-0 file:bg-[#0F3D2E] file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-white"
+          className="w-full rounded-md border border-input bg-background px-2.5 py-2 text-xs text-muted-foreground file:mr-2.5 file:rounded file:border-0 file:bg-primary file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-white"
         />
         {photos.length > 0 && (
-          <p className="text-[11px] text-[#4C5E56]">
+          <p className="text-[11px] text-muted-foreground">
             Selected: {photos.map((f) => f.name).join(", ")}
           </p>
         )}
@@ -157,14 +157,14 @@ export function TicketIntakeForm({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-md border border-[#CBD6CF] px-3.5 py-2 text-xs font-medium text-[#4C5E56]"
+          className="rounded-md border border-input px-3.5 py-2 text-xs font-medium text-muted-foreground"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex items-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#194d3b] disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
         >
           {busy ? (
             <>

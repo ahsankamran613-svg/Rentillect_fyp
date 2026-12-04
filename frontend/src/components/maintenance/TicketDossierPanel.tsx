@@ -124,9 +124,9 @@ export function TicketDossierPanel({
   }
 
   return (
-    <section className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
+    <section className="rounded-lg border border-border bg-white overflow-hidden">
       {/* Dossier Header */}
-      <div className="px-5 py-4 border-b border-[#E6ECE8] space-y-2">
+      <div className="px-5 py-4 border-b border-[var(--divider)] space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           <span
             className={`rounded border px-2 py-0.5 text-[11px] font-medium ${statusMeta.badgeClass}`}
@@ -140,24 +140,24 @@ export function TicketDossierPanel({
               {urgencyMeta.label}
             </span>
           )}
-          <span className="rounded border border-[#D5DED8] bg-[#F7F8F6] px-2 py-0.5 text-[11px] font-medium text-[#3e5048]">
+          <span className="rounded border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
             {catLabel}
           </span>
         </div>
 
-        <p className="text-sm font-medium text-[#13201B] leading-relaxed">
+        <p className="text-sm font-medium text-foreground leading-relaxed">
           {ticket.description}
         </p>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4C5E56]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
           <span>
             Reported by{" "}
-            <strong className="font-medium text-[#13201B]">
+            <strong className="font-medium text-foreground">
               {ticket.reported_by_name || "Tenant"}
             </strong>
           </span>
           {ticket.estimated_cost_min !== null && (
-            <span className="tabular-nums font-medium text-[#13201B]">
+            <span className="tabular-nums font-medium text-foreground">
               {formatEstimatedCostRange(
                 ticket.estimated_cost_min,
                 ticket.estimated_cost_max
@@ -174,7 +174,7 @@ export function TicketDossierPanel({
                 href={url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 rounded border border-[#CBD6CF] bg-[#F7F8F6] px-2.5 py-1 text-[11px] font-medium text-[#0F3D2E] hover:bg-[#EDF4F0]"
+                className="inline-flex items-center gap-1 rounded border border-input bg-background px-2.5 py-1 text-[11px] font-medium text-primary hover:bg-[var(--primary-soft)]"
               >
                 Repair photo {idx + 1}
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -186,19 +186,19 @@ export function TicketDossierPanel({
 
       <div className="p-5 space-y-5">
         {error && (
-          <div className="flex items-start gap-2 rounded border border-[#B91C1C]/30 bg-[#FEF2F2] p-3 text-xs text-[#991B1B]">
+          <div className="flex items-start gap-2 rounded border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] p-3 text-xs text-[var(--destructive-ink)]">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
 
-        {/* Signature Element: Legal Liability Verdict Block */}
+        {/* Signature Element: AI Legal Liability Verdict Block */}
         {respMeta && (
-          <div className="rounded-md border-l-4 border-l-[#0F3D2E] border border-[#D5DED8] bg-[#F7F8F6] p-4 space-y-2.5">
+          <div className="rounded-xl border border-[var(--ai)]/30 bg-[var(--ai-soft)]/60 p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Scale className="h-4 w-4 text-[#0F3D2E]" aria-hidden="true" />
-                <h4 className="font-heading text-xs font-semibold text-[#13201B]">
+                <Scale className="h-4 w-4 text-[var(--ai)]" aria-hidden="true" />
+                <h4 className="font-heading text-xs font-semibold text-[var(--ai-ink)]">
                   Who pays for this repair?
                 </h4>
               </div>
@@ -209,7 +209,7 @@ export function TicketDossierPanel({
               </span>
             </div>
 
-            <p className="text-xs text-[#13201B] leading-relaxed">
+            <p className="text-xs text-foreground leading-relaxed">
               {ticket.responsibility_reasoning || respMeta.summary}
             </p>
 
@@ -219,7 +219,7 @@ export function TicketDossierPanel({
                 {ticket.cited_clauses.map((c) => (
                   <span
                     key={`cl-${c.clause_index}`}
-                    className="rounded border border-[#CBD6CF] bg-white px-2 py-0.5 text-[11px] text-[#3e5048]"
+                    className="rounded border border-input bg-white px-2 py-0.5 text-[11px] text-muted-foreground"
                   >
                     Clause {c.clause_index}
                     {c.clause_heading ? `: ${c.clause_heading}` : ""}
@@ -230,7 +230,7 @@ export function TicketDossierPanel({
                   return (
                     <span
                       key={`${s.statute_name}-${s.section_number}`}
-                      className="rounded border border-[#0F3D2E]/25 bg-[#EDF4F0] px-2 py-0.5 text-[11px] font-medium text-[#0F3D2E]"
+                      className="rounded border border-primary/25 bg-[var(--primary-soft)] px-2 py-0.5 text-[11px] font-medium text-primary"
                     >
                       {s.statute_name}
                       {secLabel ? ` (${secLabel})` : ""}
@@ -244,11 +244,11 @@ export function TicketDossierPanel({
 
         {/* Repair Summary (role-aware so tenants never see landlord-addressed drafts) */}
         {(isLandlord ? Boolean(ticket.approval_draft) : true) && (
-          <div className="rounded-md border border-[#E6ECE8] bg-white p-3.5 space-y-1">
-            <p className="text-[11px] font-medium text-[#4C5E56]">
+          <div className="rounded-md border border-[var(--divider)] bg-white p-3.5 space-y-1">
+            <p className="text-[11px] font-medium text-muted-foreground">
               Repair summary
             </p>
-            <p className="text-xs text-[#3e5048] leading-relaxed">
+            <p className="text-xs text-muted-foreground leading-relaxed">
               {isLandlord
                 ? ticket.approval_draft
                 : ticket.status === "awaiting_approval"
@@ -265,39 +265,39 @@ export function TicketDossierPanel({
         {/* Sector-Aware Matched Technicians */}
         <div className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <h4 className="font-heading text-xs font-semibold text-[#13201B]">
+            <h4 className="font-heading text-xs font-semibold text-foreground">
               {ticket.assigned_vendor
                 ? "Assigned local technician"
                 : `Recommended technicians${areaName ? ` for ${areaName}` : ""}`}
             </h4>
             {ticket.assigned_vendor && (
-              <span className="text-[11px] font-medium text-[#0F3D2E]">
+              <span className="text-[11px] font-medium text-primary">
                 Dispatched
               </span>
             )}
           </div>
 
           {ticket.assigned_vendor ? (
-            <div className="rounded-md border border-[#0F3D2E]/30 bg-[#EDF4F0]/60 p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-md border border-primary/30 bg-[var(--primary-soft)]/60 p-3.5 flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-0.5">
-                <p className="text-xs font-semibold text-[#13201B]">
+                <p className="text-xs font-semibold text-foreground">
                   {ticket.assigned_vendor.name}
                 </p>
-                <p className="text-[11px] text-[#4C5E56] flex flex-wrap items-center gap-2">
+                <p className="text-[11px] text-muted-foreground flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1 tabular-nums">
                     <Phone className="h-3 w-3" aria-hidden="true" />
                     {ticket.assigned_vendor.phone}
                   </span>
-                  <span className="text-[#94A39B]" aria-hidden="true">
+                  <span className="text-muted-foreground" aria-hidden="true">
                     {" · "}
                   </span>
                   <span className="inline-flex items-center gap-1 tabular-nums">
-                    <Star className="h-3 w-3 text-[#B45309]" aria-hidden="true" />
+                    <Star className="h-3 w-3 text-[var(--brass)]" aria-hidden="true" />
                     Rating {ticket.assigned_vendor.rating.toFixed(1)}
                   </span>
                 </p>
               </div>
-              <span className="text-xs font-semibold tabular-nums text-[#0F3D2E]">
+              <span className="text-xs font-semibold tabular-nums text-primary">
                 Visit fee: {formatPKR(ticket.assigned_vendor.visit_fee_pkr)}
               </span>
             </div>
@@ -314,8 +314,8 @@ export function TicketDossierPanel({
                         : ""
                     } ${
                       isPicked
-                        ? "border-[#0F3D2E] bg-[#EDF4F0]/55"
-                        : "border-[#E6ECE8] bg-white hover:border-[#CBD6CF]"
+                        ? "border-primary bg-[var(--primary-soft)]/55"
+                        : "border-[var(--divider)] bg-white hover:border-input"
                     }`}
                   >
                     <div className="flex items-start gap-2.5">
@@ -325,34 +325,34 @@ export function TicketDossierPanel({
                           name="assigned-vendor"
                           checked={isPicked}
                           onChange={() => setSelectedVendorId(vendor.id)}
-                          className="mt-1 accent-[#0F3D2E]"
+                          className="mt-1 accent-primary"
                         />
                       )}
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-xs font-semibold text-[#13201B]">
+                          <span className="text-xs font-semibold text-foreground">
                             {vendor.name}
                           </span>
                           {vendor.serves_property_area && areaName && (
-                            <span className="inline-flex items-center gap-0.5 rounded bg-[#EDF4F0] px-1.5 py-0.5 text-[10px] font-medium text-[#0F3D2E]">
+                            <span className="inline-flex items-center gap-0.5 rounded bg-[var(--primary-soft)] px-1.5 py-0.5 text-[10px] font-medium text-primary">
                               <MapPin className="h-2.5 w-2.5" aria-hidden="true" />
                               Serves {areaName}
                             </span>
                           )}
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#4C5E56]">
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
                           <span className="tabular-nums">{vendor.phone}</span>
-                          <span className="text-[#94A39B]" aria-hidden="true">
+                          <span className="text-muted-foreground" aria-hidden="true">
                             {" · "}
                           </span>
                           <span className="inline-flex items-center gap-1 tabular-nums">
-                            <Star className="h-3 w-3 text-[#B45309]" aria-hidden="true" />
+                            <Star className="h-3 w-3 text-[var(--brass)]" aria-hidden="true" />
                             Rating {vendor.rating.toFixed(1)}
                           </span>
                         </div>
                       </div>
                     </div>
-                    <span className="text-xs font-medium tabular-nums text-[#13201B] shrink-0">
+                    <span className="text-xs font-medium tabular-nums text-foreground shrink-0">
                       {formatPKR(vendor.visit_fee_pkr)} visit
                     </span>
                   </label>
@@ -360,7 +360,7 @@ export function TicketDossierPanel({
               })}
             </div>
           ) : (
-            <p className="text-xs text-[#4C5E56]">
+            <p className="text-xs text-muted-foreground">
               No matching city technicians listed for this specialty yet.
             </p>
           )}
@@ -372,7 +372,7 @@ export function TicketDossierPanel({
               <div className="pt-1 space-y-1">
                 <label
                   htmlFor="custom-vendor-select"
-                  className="block text-[11px] text-[#4C5E56]"
+                  className="block text-[11px] text-muted-foreground"
                 >
                   Or assign another verified city technician
                 </label>
@@ -380,7 +380,7 @@ export function TicketDossierPanel({
                   id="custom-vendor-select"
                   value={selectedVendorId}
                   onChange={(e) => setSelectedVendorId(e.target.value)}
-                  className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                  className="w-full rounded-md border border-input bg-white px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                 >
                   <option value="">Use recommended technician</option>
                   {cityVendors.map((v) => (
@@ -396,7 +396,7 @@ export function TicketDossierPanel({
 
         {/* Landlord Human-in-the-Loop Decision Bar */}
         {isLandlord && ticket.status === "awaiting_approval" && (
-          <div className="border-t border-[#E6ECE8] pt-4 space-y-3">
+          <div className="border-t border-[var(--divider)] pt-4 space-y-3">
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
@@ -407,7 +407,7 @@ export function TicketDossierPanel({
                     assigned_vendor_id: selectedVendorId || undefined,
                   })
                 }
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-[#0F3D2E] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#194d3b] disabled:opacity-60"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2.5 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
               >
                 {busy ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -420,7 +420,7 @@ export function TicketDossierPanel({
                 type="button"
                 disabled={busy}
                 onClick={() => setRejectOpen((v) => !v)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#B91C1C]/35 bg-white px-4 py-2.5 text-xs font-medium text-[#991B1B] hover:bg-[#FEF2F2]"
+                className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[var(--destructive)]/35 bg-white px-4 py-2.5 text-xs font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)]"
               >
                 <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 Reject request
@@ -428,13 +428,13 @@ export function TicketDossierPanel({
             </div>
 
             {rejectOpen && (
-              <div className="rounded-md border border-[#E6ECE8] bg-[#F7F8F6] p-3 space-y-2">
+              <div className="rounded-md border border-[var(--divider)] bg-background p-3 space-y-2">
                 <input
                   type="text"
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
                   placeholder="Provide reason for rejecting this maintenance ticket..."
-                  className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-xs text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                  className="w-full rounded-md border border-input bg-white px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                 />
                 <button
                   type="button"
@@ -445,7 +445,7 @@ export function TicketDossierPanel({
                       notes: rejectReason.trim(),
                     })
                   }
-                  className="rounded-md bg-[#B91C1C] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#991B1B] disabled:opacity-60"
+                  className="rounded-md bg-[var(--destructive)] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[var(--destructive)] disabled:opacity-60"
                 >
                   Confirm rejection
                 </button>
@@ -457,26 +457,26 @@ export function TicketDossierPanel({
         {/* Landlord Active Repair Progression & Security Deduction Completion */}
         {isLandlord &&
           (ticket.status === "approved" || ticket.status === "in_progress") && (
-            <div className="border-t border-[#E6ECE8] pt-4 space-y-3">
+            <div className="border-t border-[var(--divider)] pt-4 space-y-3">
               {ticket.status === "approved" && (
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => void runAction({ action: "start_work" })}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#0F3D2E] bg-white px-3.5 py-2 text-xs font-medium text-[#0F3D2E] hover:bg-[#EDF4F0]"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-primary bg-white px-3.5 py-2 text-xs font-medium text-primary hover:bg-[var(--primary-soft)]"
                 >
                   <Play className="h-3.5 w-3.5" aria-hidden="true" />
                   Mark repair in progress
                 </button>
               )}
 
-              <div className="rounded-md border border-[#D5DED8] bg-[#F7F8F6] p-4 space-y-3">
-                <h5 className="font-heading text-xs font-semibold text-[#13201B]">
+              <div className="rounded-md border border-border bg-background p-4 space-y-3">
+                <h5 className="font-heading text-xs font-semibold text-foreground">
                   Complete repair &amp; record final cost
                 </h5>
                 <div className="grid gap-3 sm:grid-cols-2 items-center">
                   <div className="space-y-1">
-                    <label className="block text-[11px] font-medium text-[#4C5E56]">
+                    <label className="block text-[11px] font-medium text-muted-foreground">
                       Actual repair cost (PKR)
                     </label>
                     <input
@@ -486,15 +486,15 @@ export function TicketDossierPanel({
                       value={actualCost}
                       onChange={(e) => setActualCost(e.target.value)}
                       placeholder="e.g. 4500"
-                      className="w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-xs tabular-nums text-[#13201B] focus:border-[#0F3D2E] focus:outline-none"
+                      className="w-full rounded-md border border-input bg-white px-3 py-2 text-xs tabular-nums text-foreground focus:border-primary focus:outline-none"
                     />
                   </div>
-                  <label className="flex items-start gap-2 pt-4 text-xs text-[#13201B] cursor-pointer">
+                  <label className="flex items-start gap-2 pt-4 text-xs text-foreground cursor-pointer">
                     <input
                       type="checkbox"
                       checked={deductFromSecurity}
                       onChange={(e) => setDeductFromSecurity(e.target.checked)}
-                      className="mt-0.5 accent-[#0F3D2E]"
+                      className="mt-0.5 accent-primary"
                     />
                     <span>
                       Deduct from tenant security deposit (auto-syncs to Move-Out
@@ -513,7 +513,7 @@ export function TicketDossierPanel({
                       deduct_from_security: deductFromSecurity,
                     })
                   }
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#194d3b] disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
                 >
                   {busy ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -528,8 +528,8 @@ export function TicketDossierPanel({
 
         {/* Completed Summary Bar */}
         {ticket.status === "completed" && (
-          <div className="rounded-md border border-[#0F3D2E]/25 bg-[#EDF4F0] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-medium text-[#0F3D2E]">
+          <div className="rounded-md border border-primary/25 bg-[var(--primary-soft)] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-medium text-primary">
               Repair completed — Actual cost:{" "}
               <strong className="tabular-nums">
                 {formatPKR(ticket.actual_cost ?? 0)}
@@ -538,8 +538,8 @@ export function TicketDossierPanel({
             <span
               className={`rounded border px-2 py-0.5 text-[11px] font-medium ${
                 ticket.deduct_from_security
-                  ? "border-[#B45309]/35 bg-[#FFFBEB] text-[#92400E]"
-                  : "border-[#0F3D2E]/30 bg-white text-[#0F3D2E]"
+                  ? "border-[var(--brass)]/35 bg-[var(--brass-soft)] text-[var(--brass-ink)]"
+                  : "border-primary/30 bg-white text-primary"
               }`}
             >
               {ticket.deduct_from_security

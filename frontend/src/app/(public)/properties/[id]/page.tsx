@@ -129,14 +129,14 @@ export default function PropertyDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F8F6] text-[#13201B] flex flex-col">
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
       <PublicHeader />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-7 sm:px-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#4C5E56]">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
           <Link
             href="/properties"
-            className="inline-flex items-center gap-1.5 font-medium text-[#4C5E56] hover:text-[#0F3D2E]"
+            className="inline-flex items-center gap-1.5 font-medium text-muted-foreground hover:text-primary"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             All listings
@@ -149,21 +149,21 @@ export default function PropertyDetailPage() {
         </div>
 
         {loading ? (
-          <div className="flex items-center gap-2.5 rounded-lg border border-[#D5DED8] bg-white p-10 text-sm text-[#4C5E56]">
-            <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
+          <div className="flex items-center gap-2.5 rounded-lg border border-border bg-white p-10 text-sm text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin text-primary" />
             <span>Loading property dossier...</span>
           </div>
         ) : error || !property ? (
-          <div className="rounded-lg border border-[#D5DED8] bg-white p-8 space-y-3">
-            <h1 className="font-heading text-lg font-semibold text-[#13201B]">
+          <div className="rounded-lg border border-border bg-white p-8 space-y-3">
+            <h1 className="font-heading text-lg font-semibold text-foreground">
               Listing unavailable
             </h1>
-            <p className="text-sm text-[#4C5E56]">
+            <p className="text-sm text-muted-foreground">
               {error || "This property could not be found."}
             </p>
             <Link
               href="/properties"
-              className="inline-block rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+              className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
             >
               Browse available properties
             </Link>
@@ -180,18 +180,18 @@ export default function PropertyDetailPage() {
               <div className="lg:col-span-8 space-y-6">
                 <section className="space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded border border-[#D5DED8] bg-white px-2.5 py-0.5 text-xs font-medium text-[#13201B]">
+                    <span className="rounded border border-border bg-white px-2.5 py-0.5 text-xs font-medium text-foreground">
                       {getPropertyTypeLabel(property.property_type)}
                     </span>
                     <JurisdictionSeal jurisdiction={property.jurisdiction} />
                   </div>
 
-                  <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-[#13201B] leading-tight">
+                  <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-foreground leading-tight">
                     {property.title}
                   </h1>
 
-                  <p className="flex items-center gap-1.5 text-sm text-[#4C5E56]">
-                    <MapPin className="h-4 w-4 shrink-0 text-[#0F3D2E]" aria-hidden="true" />
+                  <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                     <span>
                       {formatPropertyLocation(
                         property.street_address,
@@ -208,53 +208,53 @@ export default function PropertyDetailPage() {
                 />
 
                 {/* Core Pakistani Spec Grid */}
-                <section className="grid gap-px rounded-lg border border-[#D5DED8] bg-[#D5DED8] overflow-hidden sm:grid-cols-4">
+                <section className="grid gap-px rounded-lg border border-border bg-border overflow-hidden sm:grid-cols-4">
                   <div className="bg-white p-4 space-y-1">
-                    <p className="text-xs text-[#4C5E56]">Area size</p>
-                    <p className="font-heading text-base font-semibold text-[#13201B]">
+                    <p className="text-xs text-muted-foreground">Area size</p>
+                    <p className="font-heading text-base font-semibold text-foreground">
                       {formatAreaSize(property.area_size, property.area_unit)}
                     </p>
                   </div>
                   <div className="bg-white p-4 space-y-1">
-                    <p className="text-xs text-[#4C5E56]">Layout</p>
-                    <p className="font-heading text-base font-semibold tabular-nums text-[#13201B]">
+                    <p className="text-xs text-muted-foreground">Layout</p>
+                    <p className="font-heading text-base font-semibold tabular-nums text-foreground">
                       {property.bedrooms} bed, {property.bathrooms} bath
                     </p>
                   </div>
                   <div className="bg-white p-4 space-y-1">
-                    <p className="text-xs text-[#4C5E56]">Occupancy</p>
-                    <p className="font-heading text-base font-semibold text-[#13201B]">
+                    <p className="text-xs text-muted-foreground">Occupancy</p>
+                    <p className="font-heading text-base font-semibold text-foreground">
                       {getOccupancyLabel(property.occupancy_preference)}
                     </p>
                   </div>
                   <div className="bg-white p-4 space-y-1">
-                    <p className="text-xs text-[#4C5E56]">Furnishing</p>
-                    <p className="font-heading text-base font-semibold text-[#13201B]">
+                    <p className="text-xs text-muted-foreground">Furnishing</p>
+                    <p className="font-heading text-base font-semibold text-foreground">
                       {property.is_furnished ? "Furnished" : "Unfurnished"}
                     </p>
                   </div>
                 </section>
 
                 {/* Utility Meters */}
-                <section className="rounded-lg border border-[#D5DED8] bg-white p-5 space-y-3">
-                  <h2 className="font-heading text-base font-semibold text-[#13201B]">
+                <section className="rounded-lg border border-border bg-white p-5 space-y-3">
+                  <h2 className="font-heading text-base font-semibold text-foreground">
                     Utility meters
                   </h2>
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="flex items-center gap-3 rounded-md border border-[#E6ECE8] bg-[#F7F8F6] px-4 py-3">
-                      <Zap className="h-4 w-4 text-[#0F3D2E] shrink-0" aria-hidden="true" />
+                    <div className="flex items-center gap-3 rounded-md border border-[var(--divider)] bg-background px-4 py-3">
+                      <Zap className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
                       <div>
-                        <p className="text-xs text-[#4C5E56]">Electricity meter</p>
-                        <p className="text-sm font-medium text-[#13201B]">
+                        <p className="text-xs text-muted-foreground">Electricity meter</p>
+                        <p className="text-sm font-medium text-foreground">
                           {getMeterLabel(property.electricity_meter)}
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 rounded-md border border-[#E6ECE8] bg-[#F7F8F6] px-4 py-3">
-                      <Flame className="h-4 w-4 text-[#B45309] shrink-0" aria-hidden="true" />
+                    <div className="flex items-center gap-3 rounded-md border border-[var(--divider)] bg-background px-4 py-3">
+                      <Flame className="h-4 w-4 text-[var(--brass)] shrink-0" aria-hidden="true" />
                       <div>
-                        <p className="text-xs text-[#4C5E56]">Gas connection</p>
-                        <p className="text-sm font-medium text-[#13201B]">
+                        <p className="text-xs text-muted-foreground">Gas connection</p>
+                        <p className="text-sm font-medium text-foreground">
                           {getMeterLabel(property.gas_meter)}
                         </p>
                       </div>
@@ -264,17 +264,17 @@ export default function PropertyDetailPage() {
 
                 {/* Amenities */}
                 {property.amenities.length > 0 && (
-                  <section className="rounded-lg border border-[#D5DED8] bg-white p-5 space-y-3">
-                    <h2 className="font-heading text-base font-semibold text-[#13201B]">
+                  <section className="rounded-lg border border-border bg-white p-5 space-y-3">
+                    <h2 className="font-heading text-base font-semibold text-foreground">
                       Amenities
                     </h2>
                     <ul className="grid gap-2 sm:grid-cols-2">
                       {property.amenities.map((slug) => (
                         <li
                           key={slug}
-                          className="flex items-center gap-2 text-sm text-[#2d3e36]"
+                          className="flex items-center gap-2 text-sm text-muted-foreground"
                         >
-                          <Check className="h-4 w-4 text-[#0F3D2E] shrink-0" aria-hidden="true" />
+                          <Check className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
                           <span>{getAmenityLabel(slug)}</span>
                         </li>
                       ))}
@@ -284,11 +284,11 @@ export default function PropertyDetailPage() {
 
                 {/* Description */}
                 {property.description && (
-                  <section className="rounded-lg border border-[#D5DED8] bg-white p-5 space-y-2.5">
-                    <h2 className="font-heading text-base font-semibold text-[#13201B]">
+                  <section className="rounded-lg border border-border bg-white p-5 space-y-2.5">
+                    <h2 className="font-heading text-base font-semibold text-foreground">
                       Property notes
                     </h2>
-                    <p className="max-w-[68ch] whitespace-pre-line text-sm leading-relaxed text-[#3e5048]">
+                    <p className="max-w-[68ch] whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
                       {property.description}
                     </p>
                   </section>
@@ -296,8 +296,8 @@ export default function PropertyDetailPage() {
 
                 {/* Embedded MapLibre GL Location */}
                 {property.latitude != null && property.longitude != null && (
-                  <section className="rounded-lg border border-[#D5DED8] bg-white p-5 space-y-3">
-                    <h2 className="font-heading text-base font-semibold text-[#13201B]">
+                  <section className="rounded-lg border border-border bg-white p-5 space-y-3">
+                    <h2 className="font-heading text-base font-semibold text-foreground">
                       Location on map
                     </h2>
                     <MapPinPicker
@@ -315,15 +315,15 @@ export default function PropertyDetailPage() {
 
               {/* Right Column: Sticky Financial Term Sheet */}
               <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
-                <div className="rounded-lg border border-[#D5DED8] bg-white p-6 space-y-5">
-                  <div className="space-y-1 border-b border-[#E6ECE8] pb-4">
-                    <p className="text-xs text-[#4C5E56]">Monthly rent</p>
-                    <p className="font-heading text-3xl font-semibold tabular-nums text-[#0F3D2E]">
+                <div className="rounded-lg border border-border bg-white p-6 space-y-5">
+                  <div className="space-y-1 border-b border-[var(--divider)] pb-4">
+                    <p className="text-xs text-muted-foreground">Monthly rent</p>
+                    <p className="font-heading text-3xl font-semibold tabular-nums text-primary">
                       {formatPKR(property.rent_amount)}
-                      <span className="text-sm font-normal text-[#4C5E56]"> / month</span>
+                      <span className="text-sm font-normal text-muted-foreground"> / month</span>
                     </p>
                     {property.available_from && (
-                      <p className="text-xs text-[#4C5E56]">
+                      <p className="text-xs text-muted-foreground">
                         Available from {property.available_from}
                       </p>
                     )}
@@ -331,28 +331,28 @@ export default function PropertyDetailPage() {
 
                   <dl className="space-y-2.5 text-sm">
                     <div className="flex items-center justify-between">
-                      <dt className="text-[#4C5E56]">
+                      <dt className="text-muted-foreground">
                         Security deposit ({property.security_deposit_months} mo)
                       </dt>
-                      <dd className="font-medium tabular-nums text-[#13201B]">
+                      <dd className="font-medium tabular-nums text-foreground">
                         {formatPKR(
                           property.rent_amount * property.security_deposit_months
                         )}
                       </dd>
                     </div>
                     <div className="flex items-center justify-between">
-                      <dt className="text-[#4C5E56]">
+                      <dt className="text-muted-foreground">
                         Advance rent ({property.advance_rent_months} mo)
                       </dt>
-                      <dd className="font-medium tabular-nums text-[#13201B]">
+                      <dd className="font-medium tabular-nums text-foreground">
                         {formatPKR(
                           property.rent_amount * property.advance_rent_months
                         )}
                       </dd>
                     </div>
                     <div className="flex items-center justify-between">
-                      <dt className="text-[#4C5E56]">Society maintenance fee</dt>
-                      <dd className="font-medium tabular-nums text-[#13201B]">
+                      <dt className="text-muted-foreground">Society maintenance fee</dt>
+                      <dd className="font-medium tabular-nums text-foreground">
                         {property.society_maintenance_fee > 0
                           ? `${formatPKR(property.society_maintenance_fee)} / month`
                           : "Included / None"}
@@ -364,7 +364,7 @@ export default function PropertyDetailPage() {
                     type="button"
                     disabled={checkingAuth}
                     onClick={handleApplyClick}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-3 text-sm font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
                   >
                     {checkingAuth && (
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -375,25 +375,25 @@ export default function PropertyDetailPage() {
                   {needsSignInPrompt && (
                     <div
                       role="status"
-                      className="rounded-md border border-[#0F3D2E]/25 bg-[#edf4f0] p-3.5 space-y-2.5 text-xs text-[#13201B]"
+                      className="rounded-md border border-primary/25 bg-[var(--primary-soft)] p-3.5 space-y-2.5 text-xs text-foreground"
                     >
-                      <p className="font-semibold text-[#0F3D2E]">
+                      <p className="font-semibold text-primary">
                         Sign in to submit your rental application
                       </p>
-                      <p className="leading-relaxed text-[#2c5244]">
+                      <p className="leading-relaxed text-muted-foreground">
                         Create a free account or sign in so you can apply, verify
                         your CNIC, and track your agreement.
                       </p>
                       <div className="flex flex-wrap items-center gap-2 pt-0.5">
                         <Link
                           href={`/login?next=${encodeURIComponent(`/properties/${property.id}`)}`}
-                          className="rounded-md bg-[#0F3D2E] px-3 py-1.5 font-medium text-white hover:bg-[#1F5C48]"
+                          className="rounded-md bg-primary px-3 py-1.5 font-medium text-white hover:bg-[var(--primary-hover)]"
                         >
                           Sign in
                         </Link>
                         <Link
                           href={`/signup?next=${encodeURIComponent(`/properties/${property.id}`)}`}
-                          className="rounded-md border border-[#0F3D2E]/30 bg-white px-3 py-1.5 font-medium text-[#0F3D2E] hover:bg-[#F7F8F6]"
+                          className="rounded-md border border-primary/30 bg-white px-3 py-1.5 font-medium text-primary hover:bg-background"
                         >
                           Create account
                         </Link>
@@ -402,22 +402,22 @@ export default function PropertyDetailPage() {
                   )}
 
                   {applyNotice && (
-                    <p className="rounded-md border border-[#0F3D2E]/25 bg-[#edf4f0] px-3.5 py-2.5 text-xs leading-relaxed text-[#0F3D2E]">
+                    <p className="rounded-md border border-primary/25 bg-[var(--primary-soft)] px-3.5 py-2.5 text-xs leading-relaxed text-primary">
                       {applyNotice}
                     </p>
                   )}
 
                   {property.owner && (
-                    <div className="border-t border-[#E6ECE8] pt-4 space-y-2">
-                      <p className="text-xs font-medium text-[#4C5E56]">
+                    <div className="border-t border-[var(--divider)] pt-4 space-y-2">
+                      <p className="text-xs font-medium text-muted-foreground">
                         Listed by landlord
                       </p>
-                      <div className="flex items-center gap-2 text-sm font-medium text-[#13201B]">
-                        <User className="h-4 w-4 text-[#4C5E56]" aria-hidden="true" />
+                      <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                        <User className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                         <span>{property.owner.full_name}</span>
                       </div>
                       {property.owner.phone && (
-                        <div className="flex items-center gap-2 text-xs tabular-nums text-[#4C5E56]">
+                        <div className="flex items-center gap-2 text-xs tabular-nums text-muted-foreground">
                           <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>{property.owner.phone}</span>
                         </div>

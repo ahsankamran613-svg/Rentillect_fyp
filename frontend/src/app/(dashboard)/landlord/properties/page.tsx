@@ -94,19 +94,19 @@ export default function LandlordPropertiesPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D5DED8] pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold text-[#13201B]">
+          <h1 className="font-heading text-2xl font-semibold text-foreground">
             Your properties
           </h1>
-          <p className="text-sm text-[#4C5E56]">
+          <p className="text-sm text-muted-foreground">
             Manage your listings, check the local rent law, and keep rent terms up to date.
           </p>
         </div>
 
         <Link
           href="/landlord/properties/new"
-          className="inline-flex items-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1F5C48]"
+          className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           Add property
@@ -127,8 +127,8 @@ export default function LandlordPropertiesPage() {
               onClick={() => setStatusFilter(tab.value)}
               className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                 active
-                  ? "border-[#0F3D2E] bg-[#0F3D2E] text-white"
-                  : "border-[#D5DED8] bg-white text-[#4C5E56] hover:bg-[#F7F8F6]"
+                  ? "border-primary bg-primary text-white"
+                  : "border-border bg-white text-muted-foreground hover:bg-background"
               }`}
             >
               <span>{tab.label}</span>
@@ -141,28 +141,28 @@ export default function LandlordPropertiesPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-[#dc2626]/30 bg-[#fef2f2] px-4 py-3 text-sm text-[#991b1b]"
+          className="rounded-lg border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
         >
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="flex items-center gap-2.5 py-12 text-sm text-[#4C5E56]">
-          <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
+        <div className="flex items-center gap-2.5 py-12 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin text-primary" />
           <span>Loading your property inventory...</span>
         </div>
       ) : filtered.length === 0 ? (
-        <section className="rounded-lg border border-[#D5DED8] bg-white p-10 text-center space-y-3">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-md bg-[#edf4f0] text-[#0F3D2E]">
+        <section className="rounded-lg border border-border bg-white p-10 text-center space-y-3">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-md bg-[var(--primary-soft)] text-primary">
             <Building2 className="h-5 w-5" aria-hidden="true" />
           </div>
-          <h2 className="font-heading text-base font-semibold text-[#13201B]">
+          <h2 className="font-heading text-base font-semibold text-foreground">
             {properties.length === 0
               ? "List your first Pakistani property"
               : "No listings in this status"}
           </h2>
-          <p className="mx-auto max-w-md text-sm text-[#4C5E56]">
+          <p className="mx-auto max-w-md text-sm text-muted-foreground">
             {properties.length === 0
               ? "Add your portion, house, or flat with its sector or Cantt area to automatically match the local rent law and publish it on the map."
               : "Switch status tabs or add a new property listing."}
@@ -171,7 +171,7 @@ export default function LandlordPropertiesPage() {
             <div className="pt-1">
               <Link
                 href="/landlord/properties/new"
-                className="inline-flex items-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+                className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Add property
@@ -180,7 +180,7 @@ export default function LandlordPropertiesPage() {
           )}
         </section>
       ) : (
-        <div className="divide-y divide-[#D5DED8] overflow-hidden rounded-lg border border-[#D5DED8] bg-white">
+        <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-white">
           {filtered.map((prop) => {
             const statusMeta = PROPERTY_STATUS_META[prop.status];
             const isOccupied = prop.status === "occupied";
@@ -191,7 +191,7 @@ export default function LandlordPropertiesPage() {
                 key={prop.id}
                 className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5"
               >
-                <div className="h-28 w-full shrink-0 overflow-hidden rounded-md bg-[#eef2ef] sm:h-24 sm:w-36">
+                <div className="h-28 w-full shrink-0 overflow-hidden rounded-md bg-muted sm:h-24 sm:w-36">
                   {prop.cover_image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -200,7 +200,7 @@ export default function LandlordPropertiesPage() {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-[#7a8f85]">
+                    <div className="flex h-full w-full items-center justify-center text-muted-foreground">
                       <Building2 className="h-6 w-6" aria-hidden="true" />
                     </div>
                   )}
@@ -217,16 +217,16 @@ export default function LandlordPropertiesPage() {
                   </div>
 
                   <div>
-                    <h2 className="truncate font-heading text-base font-semibold text-[#13201B]">
+                    <h2 className="truncate font-heading text-base font-semibold text-foreground">
                       {prop.title}
                     </h2>
-                    <p className="text-xs text-[#4C5E56]">
+                    <p className="text-xs text-muted-foreground">
                       {prop.area_name}, {prop.city_name}
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#4C5E56]">
-                    <span className="font-heading text-sm font-semibold tabular-nums text-[#0F3D2E]">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                    <span className="font-heading text-sm font-semibold tabular-nums text-primary">
                       {formatPKR(prop.rent_amount)} / month
                     </span>
                     <span>{getPropertyTypeLabel(prop.property_type)}</span>
@@ -239,14 +239,14 @@ export default function LandlordPropertiesPage() {
                   <div className="flex items-center gap-2">
                     <Link
                       href={`/properties/${prop.id}`}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 text-xs font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-input bg-white px-3 py-1.5 text-xs font-medium text-foreground hover:bg-background"
                     >
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                       View
                     </Link>
                     <Link
                       href={`/landlord/properties/${prop.id}/edit`}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 text-xs font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-input bg-white px-3 py-1.5 text-xs font-medium text-foreground hover:bg-background"
                     >
                       <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                       Edit
@@ -263,7 +263,7 @@ export default function LandlordPropertiesPage() {
                           ? "Occupied properties cannot be delisted while a lease is active."
                           : "Remove listing from public search"
                       }
-                      className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-[#991b1b] hover:bg-[#fef2f2] disabled:cursor-not-allowed disabled:text-[#8ea098] disabled:hover:bg-transparent"
+                      className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)] disabled:cursor-not-allowed disabled:text-muted-foreground disabled:hover:bg-transparent"
                     >
                       {busyId === prop.id ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

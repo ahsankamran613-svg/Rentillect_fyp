@@ -26,9 +26,9 @@ import type { PropertyWizardValues } from "@/lib/validators";
 import type { Area, City } from "@/types";
 
 const INPUT_CLASS =
-  "w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-sm text-[#13201B] focus:border-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#1F5C48]/20";
+  "w-full rounded-md border border-input bg-white px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
 
-const LABEL_CLASS = "block text-xs font-medium text-[#32443c] mb-1.5";
+const LABEL_CLASS = "block text-xs font-medium text-muted-foreground mb-1.5";
 
 interface StepProps {
   register: UseFormRegister<PropertyWizardValues>;
@@ -54,7 +54,7 @@ export function StepSpecs({ register, errors, watch, setValue }: StepProps) {
           className={INPUT_CLASS}
         />
         {errors.title && (
-          <p className="mt-1 text-xs text-[#b91c1c]">{errors.title.message}</p>
+          <p className="mt-1 text-xs text-[var(--destructive)]">{errors.title.message}</p>
         )}
       </div>
 
@@ -104,7 +104,7 @@ export function StepSpecs({ register, errors, watch, setValue }: StepProps) {
             className={`${INPUT_CLASS} tabular-nums`}
           />
           {errors.area_size && (
-            <p className="mt-1 text-xs text-[#b91c1c]">{errors.area_size.message}</p>
+            <p className="mt-1 text-xs text-[var(--destructive)]">{errors.area_size.message}</p>
           )}
         </div>
 
@@ -182,14 +182,14 @@ export function StepSpecs({ register, errors, watch, setValue }: StepProps) {
         </div>
       </div>
 
-      <label className="flex items-center gap-3 rounded-md border border-[#D5DED8] bg-[#F7F8F6] px-4 py-3 cursor-pointer">
+      <label className="flex items-center gap-3 rounded-md border border-border bg-background px-4 py-3 cursor-pointer">
         <input
           type="checkbox"
           checked={isFurnished}
           onChange={(e) => setValue("is_furnished", e.target.checked)}
-          className="h-4 w-4 rounded border-[#CBD6CF] text-[#0F3D2E] focus:ring-[#1F5C48]"
+          className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
         />
-        <span className="text-sm text-[#13201B]">
+        <span className="text-sm text-foreground">
           Furnished unit (includes beds, lounge seating, or core appliances)
         </span>
       </label>
@@ -206,7 +206,7 @@ export function StepSpecs({ register, errors, watch, setValue }: StepProps) {
           className={INPUT_CLASS}
         />
         {errors.description && (
-          <p className="mt-1 text-xs text-[#b91c1c]">{errors.description.message}</p>
+          <p className="mt-1 text-xs text-[var(--destructive)]">{errors.description.message}</p>
         )}
       </div>
     </div>
@@ -265,7 +265,7 @@ export function StepLocation({
             ))}
           </select>
           {errors.city_id && (
-            <p className="mt-1 text-xs text-[#b91c1c]">{errors.city_id.message}</p>
+            <p className="mt-1 text-xs text-[var(--destructive)]">{errors.city_id.message}</p>
           )}
         </div>
 
@@ -278,7 +278,7 @@ export function StepLocation({
             value={areaId || ""}
             disabled={!cityId || loadingAreas}
             onChange={(e) => onAreaChange(Number(e.target.value))}
-            className={`${INPUT_CLASS} disabled:bg-[#F7F8F6] disabled:text-[#7a8f85]`}
+            className={`${INPUT_CLASS} disabled:bg-background disabled:text-muted-foreground`}
           >
             <option value="">
               {loadingAreas ? "Loading sectors..." : "Select sector or locality"}
@@ -290,7 +290,7 @@ export function StepLocation({
             ))}
           </select>
           {errors.area_id && (
-            <p className="mt-1 text-xs text-[#b91c1c]">{errors.area_id.message}</p>
+            <p className="mt-1 text-xs text-[var(--destructive)]">{errors.area_id.message}</p>
           )}
         </div>
       </div>
@@ -370,7 +370,7 @@ export function StepTerms({
             className={`${INPUT_CLASS} tabular-nums`}
           />
           {errors.rent_amount && (
-            <p className="mt-1 text-xs text-[#b91c1c]">{errors.rent_amount.message}</p>
+            <p className="mt-1 text-xs text-[var(--destructive)]">{errors.rent_amount.message}</p>
           )}
         </div>
 
@@ -432,22 +432,22 @@ export function StepTerms({
       </div>
 
       {rentAmount > 0 && (
-        <div className="grid gap-px rounded-lg border border-[#D5DED8] bg-[#D5DED8] overflow-hidden sm:grid-cols-3">
-          <div className="bg-[#F7F8F6] px-4 py-3">
-            <p className="text-xs text-[#4C5E56]">Security deposit</p>
-            <p className="font-heading text-base font-semibold tabular-nums text-[#13201B]">
+        <div className="grid gap-px rounded-lg border border-border bg-border overflow-hidden sm:grid-cols-3">
+          <div className="bg-background px-4 py-3">
+            <p className="text-xs text-muted-foreground">Security deposit</p>
+            <p className="font-heading text-base font-semibold tabular-nums text-foreground">
               {formatPKR(rentAmount * securityMonths)}
             </p>
           </div>
-          <div className="bg-[#F7F8F6] px-4 py-3">
-            <p className="text-xs text-[#4C5E56]">Advance rent</p>
-            <p className="font-heading text-base font-semibold tabular-nums text-[#13201B]">
+          <div className="bg-background px-4 py-3">
+            <p className="text-xs text-muted-foreground">Advance rent</p>
+            <p className="font-heading text-base font-semibold tabular-nums text-foreground">
               {formatPKR(rentAmount * advanceMonths)}
             </p>
           </div>
-          <div className="bg-[#F7F8F6] px-4 py-3">
-            <p className="text-xs text-[#4C5E56]">Total move-in upfront</p>
-            <p className="font-heading text-base font-semibold tabular-nums text-[#0F3D2E]">
+          <div className="bg-background px-4 py-3">
+            <p className="text-xs text-muted-foreground">Total move-in upfront</p>
+            <p className="font-heading text-base font-semibold tabular-nums text-primary">
               {formatPKR(rentAmount * (securityMonths + advanceMonths))}
             </p>
           </div>
@@ -467,8 +467,8 @@ export function StepTerms({
                 aria-pressed={checked}
                 className={`rounded-md border px-3 py-2 text-left text-xs font-medium transition-colors ${
                   checked
-                    ? "border-[#0F3D2E] bg-[#edf4f0] text-[#0F3D2E]"
-                    : "border-[#D5DED8] bg-white text-[#4C5E56] hover:bg-[#F7F8F6]"
+                    ? "border-primary bg-[var(--primary-soft)] text-primary"
+                    : "border-border bg-white text-muted-foreground hover:bg-background"
                 }`}
               >
                 {amenity.label}
@@ -489,7 +489,7 @@ export function StepTerms({
           </select>
         </div>
       ) : (
-        <p className="rounded-md border border-[#E6ECE8] bg-[#F7F8F6] px-3.5 py-2.5 text-xs text-[#4C5E56]">
+        <p className="rounded-md border border-[var(--divider)] bg-background px-3.5 py-2.5 text-xs text-muted-foreground">
           Your listing will be saved privately as a draft first so you can upload
           property photos in the next step before publishing it publicly.
         </p>

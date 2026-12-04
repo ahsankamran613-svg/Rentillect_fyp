@@ -198,8 +198,8 @@ export function RentHandoverTab({
 
   if (loading) {
     return (
-      <section className="rounded-lg border border-[#D5DED8] bg-white p-8 flex items-center justify-center gap-2.5 text-sm text-[#4C5E56]">
-        <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
+      <section className="rounded-lg border border-border bg-white p-8 flex items-center justify-center gap-2.5 text-sm text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin text-primary" />
         <span>Loading rent register, meter handovers, and deposit settlement...</span>
       </section>
     );
@@ -207,7 +207,7 @@ export function RentHandoverTab({
 
   if (loadError || !ledger || !handovers || !settlement) {
     return (
-      <section className="rounded-lg border border-[#B91C1C]/30 bg-[#FEF2F2] p-5 flex items-start gap-2.5 text-sm text-[#991B1B]">
+      <section className="rounded-lg border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] p-5 flex items-start gap-2.5 text-sm text-[var(--destructive-ink)]">
         <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
         <span>{loadError || "Unable to load rent and settlement records."}</span>
       </section>
@@ -221,40 +221,40 @@ export function RentHandoverTab({
   return (
     <div className="space-y-5">
       {/* Hairline Tenancy Balance Strip */}
-      <div className="grid gap-px rounded-lg border border-[#D5DED8] bg-[#D5DED8] overflow-hidden sm:grid-cols-4">
+      <div className="grid gap-px rounded-lg border border-border bg-border overflow-hidden sm:grid-cols-4">
         <div className="bg-white px-4 py-3">
-          <p className="text-[11px] text-[#4C5E56]">
+          <p className="text-[11px] text-muted-foreground">
             {isLandlord ? "Verified rent collected" : "Rent paid & confirmed"}
           </p>
-          <p className="font-heading text-base font-semibold tabular-nums text-[#0F3D2E]">
+          <p className="font-heading text-base font-semibold tabular-nums text-primary">
             {formatPKR(ledger.total_paid)}
           </p>
-          <p className="text-[11px] tabular-nums text-[#64786f]">
+          <p className="text-[11px] tabular-nums text-muted-foreground">
             {ledger.paid_count} of {ledger.total_count} months paid
           </p>
         </div>
         <div className="bg-white px-4 py-3">
-          <p className="text-[11px] text-[#4C5E56]">Awaiting confirmation</p>
-          <p className="font-heading text-base font-semibold tabular-nums text-[#92400E]">
+          <p className="text-[11px] text-muted-foreground">Awaiting confirmation</p>
+          <p className="font-heading text-base font-semibold tabular-nums text-[var(--brass-ink)]">
             {formatPKR(ledger.total_pending_verification)}
           </p>
-          <p className="text-[11px] tabular-nums text-[#64786f]">
+          <p className="text-[11px] tabular-nums text-muted-foreground">
             {pendingCount} slip{pendingCount === 1 ? "" : "s"} pending review
           </p>
         </div>
         <div className="bg-white px-4 py-3">
-          <p className="text-[11px] text-[#4C5E56]">Upcoming scheduled rent</p>
-          <p className="font-heading text-base font-semibold tabular-nums text-[#13201B]">
+          <p className="text-[11px] text-muted-foreground">Upcoming scheduled rent</p>
+          <p className="font-heading text-base font-semibold tabular-nums text-foreground">
             {formatPKR(ledger.total_unpaid)}
           </p>
-          <p className="text-[11px] text-[#64786f]">Remaining months</p>
+          <p className="text-[11px] text-muted-foreground">Remaining months</p>
         </div>
         <div className="bg-white px-4 py-3">
-          <p className="text-[11px] text-[#4C5E56]">Security deposit held</p>
-          <p className="font-heading text-base font-semibold tabular-nums text-[#13201B]">
+          <p className="text-[11px] text-muted-foreground">Security deposit held</p>
+          <p className="font-heading text-base font-semibold tabular-nums text-foreground">
             {formatPKR(settlement.held_deposit)}
           </p>
-          <p className="text-[11px] tabular-nums text-[#64786f]">
+          <p className="text-[11px] tabular-nums text-muted-foreground">
             {settlement.maintenance_deduction > 0
               ? `${formatPKR(settlement.maintenance_deduction)} repair deductions`
               : "No repair deductions"}
@@ -295,8 +295,8 @@ export function RentHandoverTab({
               onClick={() => setSubView(item.key)}
               className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-xs font-medium transition-colors ${
                 active
-                  ? "border-[#0F3D2E] bg-[#0F3D2E] text-white"
-                  : "border-[#D5DED8] bg-white text-[#3e5048] hover:border-[#0F3D2E]/50 hover:text-[#13201B]"
+                  ? "border-primary bg-primary text-white"
+                  : "border-border bg-white text-muted-foreground hover:border-primary/50 hover:text-foreground"
               }`}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -306,7 +306,7 @@ export function RentHandoverTab({
                   className={`rounded px-1.5 py-0.5 text-[10px] tabular-nums ${
                     active
                       ? "bg-white/15 text-white"
-                      : "bg-[#EEF2EF] text-[#4C5E56]"
+                      : "bg-muted text-muted-foreground"
                   }`}
                 >
                   {item.count}

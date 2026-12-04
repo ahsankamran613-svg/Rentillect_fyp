@@ -175,21 +175,21 @@ export function ApplicationModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="apply-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#13201B]/60 p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--navy)]/60 p-4 overflow-y-auto"
     >
-      <div className="my-auto w-full max-w-3xl rounded-lg border border-[#D5DED8] bg-[#F7F8F6] text-[#13201B] overflow-hidden max-h-[92vh] flex flex-col">
+      <div className="my-auto w-full max-w-3xl rounded-lg border border-border bg-background text-foreground overflow-hidden max-h-[92vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[#D5DED8] bg-white px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-border bg-white px-6 py-4">
           <div className="space-y-0.5">
             <h2
               id="apply-modal-title"
-              className="font-heading text-lg font-semibold text-[#13201B]"
+              className="font-heading text-lg font-semibold text-foreground"
             >
               {createdApp
                 ? "Verify your NADRA CNIC"
                 : "Rental application"}
             </h2>
-            <p className="text-xs text-[#4C5E56]">
+            <p className="text-xs text-muted-foreground">
               {property.title} — {formatPKR(property.rent_amount)} / month
             </p>
           </div>
@@ -197,19 +197,19 @@ export function ApplicationModal({
             type="button"
             onClick={onClose}
             aria-label="Close application modal"
-            className="rounded-md p-1.5 text-[#4C5E56] hover:bg-[#EEF2EF] hover:text-[#13201B]"
+            className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Step Indicator Strip */}
-        <div className="grid grid-cols-2 border-b border-[#D5DED8] bg-white text-xs">
+        <div className="grid grid-cols-2 border-b border-border bg-white text-xs">
           <div
             className={`px-6 py-2.5 font-medium border-b-2 ${
               !createdApp
-                ? "border-[#0F3D2E] text-[#0F3D2E]"
-                : "border-transparent text-[#4C5E56]"
+                ? "border-primary text-primary"
+                : "border-transparent text-muted-foreground"
             }`}
           >
             1. Household, income &amp; 2 witnesses
@@ -217,8 +217,8 @@ export function ApplicationModal({
           <div
             className={`px-6 py-2.5 font-medium border-b-2 ${
               createdApp
-                ? "border-[#0F3D2E] text-[#0F3D2E]"
-                : "border-transparent text-[#4C5E56]"
+                ? "border-primary text-primary"
+                : "border-transparent text-muted-foreground"
             }`}
           >
             2. Upload CNIC &amp; income proof
@@ -228,17 +228,17 @@ export function ApplicationModal({
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
           {!hasTenantRole && !createdApp ? (
-            <div className="rounded-lg border border-[#B45309]/35 bg-[#FFFBEB] p-5 space-y-3">
-              <h3 className="font-heading text-sm font-semibold text-[#78350F]">
+            <div className="rounded-lg border border-[var(--brass)]/35 bg-[var(--brass-soft)] p-5 space-y-3">
+              <h3 className="font-heading text-sm font-semibold text-[var(--brass-ink)]">
                 Enable Tenant mode to apply
               </h3>
-              <p className="text-sm text-[#92400E]">
+              <p className="text-sm text-[var(--brass-ink)]">
                 Your account currently holds only the Landlord role. Enable
                 Tenant mode once to submit applications and track leases on the
                 same account.
               </p>
               {submitError && (
-                <p className="text-xs font-medium text-[#991B1B]">
+                <p className="text-xs font-medium text-[var(--destructive-ink)]">
                   {submitError}
                 </p>
               )}
@@ -246,7 +246,7 @@ export function ApplicationModal({
                 type="button"
                 onClick={handleEnableTenantRole}
                 disabled={grantingRole}
-                className="inline-flex items-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
               >
                 {grantingRole && (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -256,7 +256,7 @@ export function ApplicationModal({
             </div>
           ) : createdApp ? (
             <div className="space-y-4">
-              <div className="flex items-start gap-2.5 rounded-lg border border-[#0F3D2E]/25 bg-[#EDF4F0] px-4 py-3 text-sm text-[#0F3D2E]">
+              <div className="flex items-start gap-2.5 rounded-lg border border-primary/25 bg-[var(--primary-soft)] px-4 py-3 text-sm text-primary">
                 <CheckCircle2
                   className="h-4 w-4 shrink-0 mt-0.5"
                   aria-hidden="true"
@@ -265,7 +265,7 @@ export function ApplicationModal({
                   <p className="font-medium">
                     Application submitted. Upload your CNIC front and back now.
                   </p>
-                  <p className="text-xs text-[#0F3D2E]/85">
+                  <p className="text-xs text-primary/85">
                     Verified CNICs raise your readiness automatically and
                     auto-fill your Kiraya Nama draft and Police Registration
                     packet.
@@ -299,15 +299,15 @@ export function ApplicationModal({
               {submitError && (
                 <div
                   role="alert"
-                  className="rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-4 py-3 text-xs font-medium text-[#991B1B]"
+                  className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs font-medium text-[var(--destructive-ink)]"
                 >
                   {submitError}
                 </div>
               )}
 
               {/* Section A: Household & Tenancy Terms */}
-              <section className="rounded-lg border border-[#D5DED8] bg-white p-5 space-y-4">
-                <h3 className="font-heading text-sm font-semibold text-[#13201B]">
+              <section className="rounded-lg border border-border bg-white p-5 space-y-4">
+                <h3 className="font-heading text-sm font-semibold text-foreground">
                   Household &amp; tenancy terms
                 </h3>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -367,18 +367,18 @@ export function ApplicationModal({
               </section>
 
               {/* Section B: Income & Employment */}
-              <section className="rounded-lg border border-[#D5DED8] bg-white p-5 space-y-4">
+              <section className="rounded-lg border border-border bg-white p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-heading text-sm font-semibold text-[#13201B]">
+                  <h3 className="font-heading text-sm font-semibold text-foreground">
                     Income &amp; occupation
                   </h3>
                   <span
                     className={`rounded px-2 py-0.5 text-[11px] font-medium tabular-nums ${
                       rti.tone === "positive"
-                        ? "bg-[#EDF4F0] text-[#0F3D2E]"
+                        ? "bg-[var(--primary-soft)] text-primary"
                         : rti.tone === "neutral"
-                          ? "bg-[#EEF2EF] text-[#13201B]"
-                          : "bg-[#FFFBEB] text-[#92400E]"
+                          ? "bg-muted text-foreground"
+                          : "bg-[var(--brass-soft)] text-[var(--brass-ink)]"
                     }`}
                   >
                     {rti.label} ({rti.context})
@@ -442,12 +442,12 @@ export function ApplicationModal({
               </section>
 
               {/* Section C: 2 Statutory Guarantors / Witnesses */}
-              <section className="rounded-lg border border-[#D5DED8] bg-white p-5 space-y-4">
+              <section className="rounded-lg border border-border bg-white p-5 space-y-4">
                 <div className="space-y-0.5">
-                  <h3 className="font-heading text-sm font-semibold text-[#13201B]">
+                  <h3 className="font-heading text-sm font-semibold text-foreground">
                     Two adult witnesses / guarantors
                   </h3>
-                  <p className="text-xs text-[#4C5E56]">
+                  <p className="text-xs text-muted-foreground">
                     Used automatically for your Kiraya Nama witnesses and police
                     registration form.
                   </p>
@@ -457,9 +457,9 @@ export function ApplicationModal({
                   {[0, 1].map((idx) => (
                     <div
                       key={idx}
-                      className="rounded-md border border-[#E6ECE8] bg-[#F7F8F6] p-4 space-y-3"
+                      className="rounded-md border border-[var(--divider)] bg-background p-4 space-y-3"
                     >
-                      <p className="font-heading text-xs font-semibold text-[#0F3D2E]">
+                      <p className="font-heading text-xs font-semibold text-primary">
                         Witness {idx + 1}
                       </p>
                       <Field
@@ -530,12 +530,12 @@ export function ApplicationModal({
         </div>
 
         {/* Sticky Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D5DED8] bg-white px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-white px-6 py-4">
           {createdApp ? (
             <>
-              <span className="inline-flex items-center gap-1.5 text-xs text-[#4C5E56]">
+              <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                 <ShieldCheck
-                  className="h-4 w-4 text-[#0F3D2E]"
+                  className="h-4 w-4 text-primary"
                   aria-hidden="true"
                 />
                 You can also upload or replace photos later in My Applications.
@@ -546,7 +546,7 @@ export function ApplicationModal({
                   onClose();
                   router.push("/tenant/applications");
                 }}
-                className="rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+                className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
               >
                 Open My Applications
               </button>
@@ -556,7 +556,7 @@ export function ApplicationModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-md border border-[#CBD6CF] bg-white px-4 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+                className="rounded-md border border-input bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-background"
               >
                 Cancel
               </button>
@@ -565,7 +565,7 @@ export function ApplicationModal({
                   type="submit"
                   form="tenancy-application-form"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 rounded-md bg-[#0F3D2E] px-5 py-2 text-sm font-medium text-white hover:bg-[#1F5C48] disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
                 >
                   {isSubmitting && (
                     <Loader2
@@ -585,7 +585,7 @@ export function ApplicationModal({
 }
 
 const inputClass =
-  "w-full rounded-md border border-[#CBD6CF] bg-white px-3 py-2 text-sm text-[#13201B] placeholder:text-[#4C5E56]/60 focus:border-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#1F5C48]/20";
+  "w-full rounded-md border border-input bg-white px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
 
 function Field({
   label,
@@ -598,9 +598,9 @@ function Field({
 }) {
   return (
     <label className="block space-y-1">
-      <span className="block text-xs font-medium text-[#2d3e36]">{label}</span>
+      <span className="block text-xs font-medium text-muted-foreground">{label}</span>
       {children}
-      {error && <span className="block text-xs text-[#991B1B]">{error}</span>}
+      {error && <span className="block text-xs text-[var(--destructive-ink)]">{error}</span>}
     </label>
   );
 }

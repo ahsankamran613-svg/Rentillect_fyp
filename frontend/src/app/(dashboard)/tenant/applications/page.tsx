@@ -125,19 +125,19 @@ export default function TenantApplicationsPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D5DED8] pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold text-[#13201B]">
+          <h1 className="font-heading text-2xl font-semibold text-foreground">
             My tenancy applications
           </h1>
-          <p className="text-sm text-[#4C5E56]">
+          <p className="text-sm text-muted-foreground">
             Track application stages, upload NADRA Smart CNIC photos, and keep
             your witness details ready for lease drafting.
           </p>
         </div>
         <Link
           href="/properties"
-          className="rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
         >
           Browse listings
         </Link>
@@ -146,27 +146,27 @@ export default function TenantApplicationsPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-4 py-3 text-sm text-[#991B1B]"
+          className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
         >
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="flex items-center gap-2.5 rounded-lg border border-[#D5DED8] bg-white p-10 text-sm text-[#4C5E56]">
-          <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
+        <div className="flex items-center gap-2.5 rounded-lg border border-border bg-white p-10 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin text-primary" />
           <span>Loading your applications...</span>
         </div>
       ) : applications.length === 0 ? (
-        <section className="rounded-lg border border-[#D5DED8] bg-white p-10 text-left space-y-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-md border border-[#D5DED8] bg-[#F7F8F6] text-[#0F3D2E]">
+        <section className="rounded-lg border border-border bg-white p-10 text-left space-y-4">
+          <div className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-background text-primary">
             <Building2 className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="space-y-1 max-w-[56ch]">
-            <h2 className="font-heading text-base font-semibold text-[#13201B]">
+            <h2 className="font-heading text-base font-semibold text-foreground">
               No tenancy applications yet
             </h2>
-            <p className="text-sm text-[#4C5E56]">
+            <p className="text-sm text-muted-foreground">
               Explore verified Pakistani rental properties, submit your
               household and two witness details, and verify your NADRA CNIC in
               minutes.
@@ -174,7 +174,7 @@ export default function TenantApplicationsPage() {
           </div>
           <Link
             href="/properties"
-            className="inline-block rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+            className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
           >
             Browse available properties
           </Link>
@@ -203,14 +203,14 @@ export default function TenantApplicationsPage() {
             return (
               <article
                 key={app.id}
-                className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden"
+                className="rounded-lg border border-border bg-white overflow-hidden"
               >
                 {/* Top Summary Header */}
                 <div className="p-5 sm:p-6 space-y-5">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="space-y-1.5 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded border border-[#D5DED8] bg-[#F7F8F6] px-2 py-0.5 text-xs font-medium text-[#13201B]">
+                        <span className="rounded border border-border bg-background px-2 py-0.5 text-xs font-medium text-foreground">
                           {getApplicationStatusLabel(app.status)}
                         </span>
                         {app.property?.jurisdiction && (
@@ -222,11 +222,11 @@ export default function TenantApplicationsPage() {
                         )}
                       </div>
 
-                      <h2 className="font-heading text-lg font-semibold text-[#13201B]">
+                      <h2 className="font-heading text-lg font-semibold text-foreground">
                         {app.property ? (
                           <Link
                             href={`/properties/${app.property.id}`}
-                            className="hover:text-[#0F3D2E] hover:underline"
+                            className="hover:text-primary hover:underline"
                           >
                             {app.property.title}
                           </Link>
@@ -235,10 +235,10 @@ export default function TenantApplicationsPage() {
                         )}
                       </h2>
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#4C5E56]">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                         {app.property && (
                           <span className="inline-flex items-center gap-1">
-                            <MapPin className="h-3.5 w-3.5 text-[#0F3D2E]" aria-hidden="true" />
+                            <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                             {[app.property.area_name, app.property.city_name]
                               .filter(Boolean)
                               .join(", ")}
@@ -257,11 +257,11 @@ export default function TenantApplicationsPage() {
 
                     {app.property && (
                       <div className="text-left sm:text-right">
-                        <p className="font-heading text-lg font-semibold tabular-nums text-[#0F3D2E]">
+                        <p className="font-heading text-lg font-semibold tabular-nums text-primary">
                           {formatPKR(app.property.rent_amount)}
-                          <span className="text-xs font-normal text-[#4C5E56]"> / month</span>
+                          <span className="text-xs font-normal text-muted-foreground"> / month</span>
                         </p>
-                        <p className="text-xs text-[#4C5E56] tabular-nums">
+                        <p className="text-xs text-muted-foreground tabular-nums">
                           {rti.label} ({getIncomeSourceLabel(app.income_source)})
                         </p>
                       </div>
@@ -269,7 +269,7 @@ export default function TenantApplicationsPage() {
                   </div>
 
                   {/* Signature 4-Stage Pipeline Rail */}
-                  <div className="rounded-md border border-[#E6ECE8] bg-[#F7F8F6] p-4">
+                  <div className="rounded-md border border-[var(--divider)] bg-background p-4">
                     <ApplicationPipelineRail status={app.status} />
                   </div>
 
@@ -279,8 +279,8 @@ export default function TenantApplicationsPage() {
                       <span
                         className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 font-medium ${
                           verifiedCount === 2
-                            ? "border-[#0F3D2E]/25 bg-[#EDF4F0] text-[#0F3D2E]"
-                            : "border-[#D5DED8] bg-[#F7F8F6] text-[#4C5E56]"
+                            ? "border-primary/25 bg-[var(--primary-soft)] text-primary"
+                            : "border-border bg-background text-muted-foreground"
                         }`}
                       >
                         <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -293,13 +293,13 @@ export default function TenantApplicationsPage() {
                               ? app.score_breakdown.verification_label
                               : "CNIC photos pending upload"}
                       </span>
-                      <span className="rounded border border-[#D5DED8] bg-[#F7F8F6] px-2.5 py-1 text-[#4C5E56]">
+                      <span className="rounded border border-border bg-background px-2.5 py-1 text-muted-foreground">
                         {app.guarantors.length} witnesses attached
                       </span>
                       {app.status === "accepted" && (
                         <Link
                           href="/tenant/lease"
-                          className="rounded border border-[#0F3D2E] bg-[#0F3D2E] px-2.5 py-1 font-medium text-white hover:bg-[#1F5C48]"
+                          className="rounded border border-primary bg-primary px-2.5 py-1 font-medium text-white hover:bg-[var(--primary-hover)]"
                         >
                           Accepted — open lease
                         </Link>
@@ -312,7 +312,7 @@ export default function TenantApplicationsPage() {
                           type="button"
                           disabled={withdrawingId === app.id}
                           onClick={() => void handleWithdraw(app)}
-                          className="rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 text-xs font-medium text-[#4C5E56] hover:border-[#991B1B]/40 hover:text-[#991B1B] disabled:opacity-60"
+                          className="rounded-md border border-input bg-white px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-[var(--destructive)]/40 hover:text-[var(--destructive-ink)] disabled:opacity-60"
                         >
                           {withdrawingId === app.id
                             ? "Withdrawing..."
@@ -327,7 +327,7 @@ export default function TenantApplicationsPage() {
                             [app.id]: !expanded,
                           }))
                         }
-                        className="inline-flex items-center gap-1.5 rounded-md border border-[#0F3D2E] bg-white px-3 py-1.5 text-xs font-medium text-[#0F3D2E] hover:bg-[#EDF4F0]"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-primary bg-white px-3 py-1.5 text-xs font-medium text-primary hover:bg-[var(--primary-soft)]"
                       >
                         {expanded ? (
                           <>
@@ -347,12 +347,12 @@ export default function TenantApplicationsPage() {
 
                 {/* Expandable Verification Uploader + Witnesses Drawer */}
                 {expanded && (
-                  <div className="border-t border-[#D5DED8] bg-[#F7F8F6] p-5 sm:p-6 space-y-5">
+                  <div className="border-t border-border bg-background p-5 sm:p-6 space-y-5">
                     <div className="space-y-1">
-                      <h3 className="font-heading text-sm font-semibold text-[#13201B]">
+                      <h3 className="font-heading text-sm font-semibold text-foreground">
                         NADRA CNIC &amp; income verification
                       </h3>
-                      <p className="text-xs text-[#4C5E56]">
+                      <p className="text-xs text-muted-foreground">
                         Upload clear photos of both sides of your Smart CNIC.
                         Blurry or flash-glared photos are caught immediately
                         before verification.
@@ -369,8 +369,8 @@ export default function TenantApplicationsPage() {
                     />
 
                     {app.review_notes && (
-                      <div className="rounded-md border border-[#D5DED8] bg-white px-4 py-3 text-xs text-[#2d3e36]">
-                        <span className="font-semibold text-[#13201B]">
+                      <div className="rounded-md border border-border bg-white px-4 py-3 text-xs text-muted-foreground">
+                        <span className="font-semibold text-foreground">
                           Landlord note:{" "}
                         </span>
                         {app.review_notes}

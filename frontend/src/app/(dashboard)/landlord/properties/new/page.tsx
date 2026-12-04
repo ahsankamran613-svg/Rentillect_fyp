@@ -13,18 +13,18 @@ import { PropertyWizard } from "@/components/properties/PropertyWizard";
 export default function NewPropertyPage() {
   return (
     <div className="space-y-6">
-      <header className="border-b border-[#D5DED8] pb-5 space-y-2">
+      <header className="border-b border-border pb-5 space-y-2">
         <Link
           href="/landlord/properties"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4C5E56] hover:text-[#0F3D2E]"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-primary"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Back to your properties
         </Link>
-        <h1 className="font-heading text-2xl font-semibold text-[#13201B]">
+        <h1 className="font-heading text-2xl font-semibold text-foreground">
           Add a rental property
         </h1>
-        <p className="text-sm text-[#4C5E56]">
+        <p className="text-sm text-muted-foreground">
           Enter your property details, pin the location to match the local rent law, upload photos, and publish.
         </p>
       </header>

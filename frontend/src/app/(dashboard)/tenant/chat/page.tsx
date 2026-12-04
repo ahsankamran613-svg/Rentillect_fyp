@@ -11,7 +11,7 @@ export default function TenantChatPage() {
   return (
     <Suspense
       fallback={
-        <div className="py-12 text-xs text-[#4C5E56]">
+        <div className="py-12 text-xs text-muted-foreground">
           Loading messages...
         </div>
       }

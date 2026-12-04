@@ -54,15 +54,15 @@ export function ComplianceAuditPanel({
 
   if (!auditResponse) {
     return (
-      <section className="rounded-lg border border-[#D5DED8] bg-white p-6 space-y-4">
+      <section className="rounded-lg border border-border bg-white p-6 space-y-4">
         <div className="space-y-1.5">
-          <h3 className="font-heading text-base font-semibold text-[#13201B]">
+          <h3 className="font-heading text-base font-semibold text-foreground">
             Run legal check on this agreement
           </h3>
-          <p className="text-sm text-[#4C5E56] max-w-[66ch] leading-relaxed">
+          <p className="text-sm text-muted-foreground max-w-[66ch] leading-relaxed">
             Checks every rent, notice, utility, and eviction section in this
             agreement against{" "}
-            <strong className="font-medium text-[#13201B]">{statuteName}</strong>{" "}
+            <strong className="font-medium text-foreground">{statuteName}</strong>{" "}
             and Pakistani rental rules.
           </p>
         </div>
@@ -70,7 +70,7 @@ export function ComplianceAuditPanel({
         {error && (
           <div
             role="alert"
-            className="rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-4 py-3 text-xs text-[#991B1B]"
+            className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
           >
             {error}
           </div>
@@ -81,7 +81,7 @@ export function ComplianceAuditPanel({
             type="button"
             disabled={!hasSourcePdf || running}
             onClick={() => void onRunAudit(false)}
-            className="inline-flex items-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2 text-xs font-medium text-white hover:bg-[#1F5C48] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-md bg-[var(--ai)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--ai-ink)] disabled:opacity-50"
           >
             {running ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -92,7 +92,7 @@ export function ComplianceAuditPanel({
           </button>
 
           {!hasSourcePdf && (
-            <span className="text-xs text-[#4C5E56]">
+            <span className="text-xs text-muted-foreground">
               Attach a draft or signed lease PDF first in Agreement &amp; Vault.
             </span>
           )}
@@ -125,14 +125,14 @@ export function ComplianceAuditPanel({
       {error && (
         <div
           role="alert"
-          className="rounded-md border border-[#991B1B]/30 bg-[#FEF2F2] px-4 py-3 text-xs text-[#991B1B]"
+          className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
         >
           {error}
         </div>
       )}
 
       {/* Statutory Health Dossier Strip */}
-      <section className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
+      <section className="rounded-lg border border-border bg-white overflow-hidden">
         <div className="p-5 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-1.5">
@@ -141,7 +141,7 @@ export function ComplianceAuditPanel({
                   className={`font-heading text-3xl font-bold tabular-nums leading-none ${overallMeta.scoreClass}`}
                 >
                   {audit.health_score}
-                  <span className="text-base font-medium text-[#4C5E56]">
+                  <span className="text-base font-medium text-muted-foreground">
                     /100
                   </span>
                 </span>
@@ -151,13 +151,13 @@ export function ComplianceAuditPanel({
                   {overallMeta.label}
                 </span>
                 {auditResponse.cached && (
-                  <span className="rounded border border-[#D5DED8] bg-[#F7F8F6] px-2 py-0.5 text-[11px] text-[#4C5E56]">
+                  <span className="rounded border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground">
                     Saved check
                   </span>
                 )}
               </div>
 
-              <p className="text-sm text-[#2c3b34] max-w-[66ch] leading-relaxed pt-1">
+              <p className="text-sm text-muted-foreground max-w-[66ch] leading-relaxed pt-1">
                 {audit.executive_summary}
               </p>
             </div>
@@ -166,7 +166,7 @@ export function ComplianceAuditPanel({
               type="button"
               disabled={running}
               onClick={() => void onRunAudit(true)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#CBD6CF] bg-white px-3 py-1.5 text-xs font-medium text-[#13201B] hover:bg-[#F7F8F6] disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-input bg-white px-3 py-1.5 text-xs font-medium text-foreground hover:bg-background disabled:opacity-50"
             >
               {running ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -177,7 +177,7 @@ export function ComplianceAuditPanel({
             </button>
           </div>
 
-          <div className="h-2 w-full rounded-full bg-[#E6ECE8] overflow-hidden">
+          <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
             <div
               className={`h-full rounded-full transition-all ${overallMeta.barClass}`}
               style={{ width: `${Math.max(4, Math.min(100, audit.health_score))}%` }}
@@ -186,22 +186,22 @@ export function ComplianceAuditPanel({
         </div>
 
         {/* Hairline Severity Tally Strip */}
-        <div className="grid grid-cols-3 gap-px border-t border-[#D5DED8] bg-[#D5DED8]">
-          <div className="bg-[#F7F8F6] px-4 py-2.5 flex items-center justify-between">
-            <span className="text-xs text-[#4C5E56]">Violations</span>
-            <span className="font-heading text-sm font-semibold tabular-nums text-[#991B1B]">
+        <div className="grid grid-cols-3 gap-px border-t border-border bg-border">
+          <div className="bg-background px-4 py-2.5 flex items-center justify-between">
+            <span className="text-xs text-muted-foreground">Violations</span>
+            <span className="font-heading text-sm font-semibold tabular-nums text-[var(--destructive-ink)]">
               {counts.violations}
             </span>
           </div>
-          <div className="bg-[#F7F8F6] px-4 py-2.5 flex items-center justify-between">
-            <span className="text-xs text-[#4C5E56]">Warnings</span>
-            <span className="font-heading text-sm font-semibold tabular-nums text-[#92400E]">
+          <div className="bg-background px-4 py-2.5 flex items-center justify-between">
+            <span className="text-xs text-muted-foreground">Warnings</span>
+            <span className="font-heading text-sm font-semibold tabular-nums text-[var(--brass-ink)]">
               {counts.warnings}
             </span>
           </div>
-          <div className="bg-[#F7F8F6] px-4 py-2.5 flex items-center justify-between">
-            <span className="text-xs text-[#4C5E56]">Compliant</span>
-            <span className="font-heading text-sm font-semibold tabular-nums text-[#0F3D2E]">
+          <div className="bg-background px-4 py-2.5 flex items-center justify-between">
+            <span className="text-xs text-muted-foreground">Compliant</span>
+            <span className="font-heading text-sm font-semibold tabular-nums text-[var(--jade)]">
               {counts.compliant}
             </span>
           </div>
@@ -209,9 +209,9 @@ export function ComplianceAuditPanel({
       </section>
 
       {/* Hairline-Divided Clause Findings Ledger */}
-      <section className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D5DED8] bg-[#F7F8F6] px-5 py-3">
-          <h3 className="font-heading text-sm font-semibold text-[#13201B]">
+      <section className="rounded-lg border border-border bg-white overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-5 py-3">
+          <h3 className="font-heading text-sm font-semibold text-foreground">
             Section-by-section legal check
           </h3>
 
@@ -225,8 +225,8 @@ export function ComplianceAuditPanel({
                   onClick={() => setFilter(opt.key)}
                   className={`rounded px-2.5 py-1 text-xs font-medium transition-colors ${
                     active
-                      ? "bg-[#0F3D2E] text-white"
-                      : "text-[#4C5E56] hover:bg-white hover:text-[#13201B]"
+                      ? "bg-[var(--ai)] text-white"
+                      : "text-muted-foreground hover:bg-white hover:text-foreground"
                   }`}
                 >
                   {opt.label}{" "}
@@ -238,12 +238,12 @@ export function ComplianceAuditPanel({
         </div>
 
         {filteredFindings.length === 0 ? (
-          <div className="p-6 text-center text-xs text-[#4C5E56]">
+          <div className="p-6 text-center text-xs text-muted-foreground">
             No findings in this category. Switch to &ldquo;All findings&rdquo; to
             review the full legal audit.
           </div>
         ) : (
-          <ul className="divide-y divide-[#E6ECE8]">
+          <ul className="divide-y divide-[var(--divider)]">
             {filteredFindings.map((finding, idx) => {
               const statusMeta = FINDING_STATUS_META[finding.status];
               const clauseNum = extractClauseIndex(finding.clause_ref);
@@ -268,11 +268,11 @@ export function ComplianceAuditPanel({
                         {statusMeta.label}
                       </span>
 
-                      <span className="text-xs font-semibold text-[#13201B]">
+                      <span className="text-xs font-semibold text-foreground">
                         {finding.clause_ref}
                       </span>
 
-                      <span className="rounded border border-[#D5DED8] bg-[#F7F8F6] px-2 py-0.5 text-[11px] text-[#2c5244]">
+                      <span className="rounded border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground">
                         {finding.statute_name}
                         {formatStatuteSection(finding.section_number)
                           ? ` (${formatStatuteSection(finding.section_number)})`
@@ -284,7 +284,7 @@ export function ComplianceAuditPanel({
                       <button
                         type="button"
                         onClick={() => onInspectClause(clauseNum)}
-                        className="inline-flex items-center gap-1 rounded border border-[#CBD6CF] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0F3D2E] hover:bg-[#EDF4F0]"
+                        className="inline-flex items-center gap-1 rounded border border-input bg-white px-2.5 py-1 text-[11px] font-medium text-primary hover:bg-[var(--primary-soft)]"
                       >
                         <Eye className="h-3 w-3" aria-hidden="true" />
                         Inspect Clause {clauseNum}
@@ -293,14 +293,14 @@ export function ComplianceAuditPanel({
                   </div>
 
                   {finding.clause_excerpt && (
-                    <blockquote className="rounded border border-[#E6ECE8] bg-[#F7F8F6] px-3.5 py-2.5 text-xs italic leading-relaxed text-[#3e5048]">
+                    <blockquote className="rounded border border-[var(--divider)] bg-background px-3.5 py-2.5 text-xs italic leading-relaxed text-muted-foreground">
                       &ldquo;{finding.clause_excerpt}&rdquo;
                     </blockquote>
                   )}
 
                   <div className="space-y-1.5 text-xs leading-relaxed max-w-[68ch]">
-                    <p className="text-[#13201B]">{finding.explanation}</p>
-                    <p className="text-[#0F3D2E]">
+                    <p className="text-foreground">{finding.explanation}</p>
+                    <p className="text-primary">
                       <span className="font-semibold">Recommended action:</span>{" "}
                       {finding.recommendation}
                     </p>

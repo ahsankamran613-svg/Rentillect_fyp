@@ -139,12 +139,12 @@ export default function LandlordDashboardPage() {
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D5DED8] pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold text-[#13201B]">
+          <h1 className="font-heading text-2xl font-semibold text-foreground">
             Landlord workspace
           </h1>
-          <p className="text-sm text-[#4C5E56]">
+          <p className="text-sm text-muted-foreground">
             Welcome back, {profile?.full_name || "Landlord"}. Manage your
             properties, review tenant applications, and keep rent agreements
             compliant.
@@ -153,19 +153,19 @@ export default function LandlordDashboardPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/landlord/applications"
-            className="rounded-md border border-[#CBD6CF] bg-white px-3.5 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+            className="rounded-md border border-input bg-white px-3.5 py-2 text-sm font-medium text-foreground hover:bg-background"
           >
             Review applicants
           </Link>
           <Link
             href="/landlord/properties"
-            className="rounded-md border border-[#CBD6CF] bg-white px-3.5 py-2 text-sm font-medium text-[#13201B] hover:bg-[#F7F8F6]"
+            className="rounded-md border border-input bg-white px-3.5 py-2 text-sm font-medium text-foreground hover:bg-background"
           >
             View properties
           </Link>
           <Link
             href="/landlord/properties/new"
-            className="rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
           >
             Add property
           </Link>
@@ -173,17 +173,17 @@ export default function LandlordDashboardPage() {
       </header>
 
       {!profileReady ? (
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#B45309]/35 bg-[#fffbeb] p-5">
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--brass)]/35 bg-[var(--brass-soft)] p-5">
           <div className="flex items-start gap-3">
             <AlertTriangle
-              className="h-5 w-5 text-[#B45309] mt-0.5 shrink-0"
+              className="h-5 w-5 text-[var(--brass)] mt-0.5 shrink-0"
               aria-hidden="true"
             />
             <div className="space-y-0.5">
-              <h2 className="font-heading text-sm font-semibold text-[#78350f]">
+              <h2 className="font-heading text-sm font-semibold text-[var(--brass-ink)]">
                 Complete your CNIC &amp; bank details
               </h2>
-              <p className="text-sm text-[#92400e]">
+              <p className="text-sm text-[var(--brass-ink)]">
                 Add your NADRA CNIC, permanent address, and bank IBAN so your
                 rental agreements fill in automatically.
               </p>
@@ -191,60 +191,60 @@ export default function LandlordDashboardPage() {
           </div>
           <Link
             href="/profile"
-            className="rounded-md bg-[#0F3D2E] px-4 py-2 text-sm font-medium text-white hover:bg-[#1F5C48]"
+            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
           >
             Complete profile
           </Link>
         </section>
       ) : (
-        <section className="flex items-center gap-2.5 rounded-lg border border-[#0F3D2E]/25 bg-[#edf4f0] px-4 py-3 text-sm text-[#0F3D2E]">
-          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <section className="flex items-center gap-2.5 rounded-xl border border-[var(--jade)]/30 bg-[var(--jade-soft)] px-4 py-3 text-sm text-[var(--jade-ink)]">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--jade)]" aria-hidden="true" />
           <span>
             Profile details complete (CNIC{" "}
-            <span className="tabular-nums font-medium">{profile?.cnic}</span>).
+            <span className="font-mono tabular-nums font-medium">{profile?.cnic}</span>).
           </span>
         </section>
       )}
 
-      <section className="grid gap-px bg-[#D5DED8] border border-[#D5DED8] rounded-lg overflow-hidden sm:grid-cols-3">
+      <section className="grid gap-px bg-border border border-border rounded-xl overflow-hidden shadow-xs sm:grid-cols-3">
         <Link
           href="/landlord/properties"
-          className="group bg-white p-5 space-y-1.5 hover:bg-[#F7F8F6] transition-colors"
+          className="group bg-card p-5 space-y-1.5 border-t-2 border-t-primary hover:bg-background transition-colors"
         >
-          <p className="text-xs text-[#4C5E56]">Listed properties</p>
+          <p className="text-xs text-muted-foreground">Listed properties</p>
           <div className="flex items-baseline justify-between">
-            <p className="font-heading text-2xl font-semibold tabular-nums text-[#13201B]">
+            <p className="font-heading text-2xl font-semibold tabular-nums text-foreground">
               {summary.properties_count}
             </p>
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#0F3D2E] group-hover:underline">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-primary group-hover:underline">
               Manage <ArrowRight className="h-3 w-3" aria-hidden="true" />
             </span>
           </div>
         </Link>
         <Link
           href="/landlord/leases"
-          className="group bg-white p-5 space-y-1.5 hover:bg-[#F7F8F6] transition-colors"
+          className="group bg-card p-5 space-y-1.5 border-t-2 border-t-[var(--jade)] hover:bg-background transition-colors"
         >
-          <p className="text-xs text-[#4C5E56]">Active leases</p>
+          <p className="text-xs text-muted-foreground">Active leases</p>
           <div className="flex items-baseline justify-between">
-            <p className="font-heading text-2xl font-semibold tabular-nums text-[#13201B]">
+            <p className="font-heading text-2xl font-semibold tabular-nums text-foreground">
               {summary.active_leases_count}
             </p>
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#0F3D2E] group-hover:underline">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--jade)] group-hover:underline">
               Open <ArrowRight className="h-3 w-3" aria-hidden="true" />
             </span>
           </div>
         </Link>
         <Link
           href="/landlord/chat"
-          className="group bg-white p-5 space-y-1.5 hover:bg-[#F7F8F6] transition-colors"
+          className="group bg-card p-5 space-y-1.5 border-t-2 border-t-[var(--brass)] hover:bg-background transition-colors"
         >
-          <p className="text-xs text-[#4C5E56]">Open mediation / help cases</p>
+          <p className="text-xs text-muted-foreground">Open mediation / help cases</p>
           <div className="flex items-baseline justify-between">
-            <p className="font-heading text-2xl font-semibold tabular-nums text-[#13201B]">
+            <p className="font-heading text-2xl font-semibold tabular-nums text-foreground">
               {summary.open_disputes_count}
             </p>
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#0F3D2E] group-hover:underline">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--brass-ink)] group-hover:underline">
               View in chat <ArrowRight className="h-3 w-3" aria-hidden="true" />
             </span>
           </div>
@@ -252,34 +252,34 @@ export default function LandlordDashboardPage() {
       </section>
 
       {/* Actionable Pending Queue */}
-      <section className="rounded-lg border border-[#D5DED8] bg-white overflow-hidden">
-        <div className="flex items-center justify-between gap-3 border-b border-[#D5DED8] bg-[#F7F8F6] px-5 py-3.5">
+      <section className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
+        <div className="flex items-center justify-between gap-3 border-b border-border bg-muted/60 px-5 py-3.5">
           <div>
-            <h2 className="font-heading text-sm font-semibold text-[#13201B]">
+            <h2 className="font-heading text-sm font-semibold text-foreground">
               Pending items needing your attention
             </h2>
-            <p className="text-xs text-[#4C5E56]">
+            <p className="text-xs text-muted-foreground">
               Pending tenant applications, rent slips to confirm, and repair requests.
             </p>
           </div>
           {!loadingActions && (
-            <span className="rounded-full border border-[#D5DED8] bg-white px-2.5 py-0.5 text-xs font-medium tabular-nums text-[#0F3D2E]">
+            <span className="rounded-full border border-border bg-card px-2.5 py-0.5 text-xs font-medium tabular-nums text-primary">
               {actionItems.length} pending
             </span>
           )}
         </div>
 
         {loadingActions ? (
-          <div className="flex items-center gap-2.5 px-5 py-6 text-xs text-[#4C5E56]">
-            <Loader2 className="h-4 w-4 animate-spin text-[#0F3D2E]" />
+          <div className="flex items-center gap-2.5 px-5 py-6 text-xs text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin text-primary" />
             <span>Checking pending applications, rent slips, and repairs...</span>
           </div>
         ) : actionItems.length === 0 ? (
-          <div className="px-5 py-6 text-sm text-[#4C5E56]">
+          <div className="px-5 py-6 text-sm text-muted-foreground">
             All caught up — no pending applications, rent slips, or repair approvals right now.
           </div>
         ) : (
-          <ul className="divide-y divide-[#E6ECE8]">
+          <ul className="divide-y divide-[var(--divider)]">
             {actionItems.map((item) => {
               const Icon =
                 item.kind === "application"
@@ -287,27 +287,35 @@ export default function LandlordDashboardPage() {
                   : item.kind === "payment"
                     ? Receipt
                     : Wrench;
+              const iconTone =
+                item.kind === "application"
+                  ? "bg-[var(--primary-soft)] text-primary"
+                  : item.kind === "payment"
+                    ? "bg-[var(--jade-soft)] text-[var(--jade)]"
+                    : "bg-[var(--brass-soft)] text-[var(--brass)]";
               return (
                 <li
                   key={item.id}
-                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 hover:bg-[#F7F8F6]/70"
+                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 hover:bg-background/70"
                 >
                   <div className="flex items-start gap-3 min-w-0">
-                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#EDF4F0] text-[#0F3D2E]">
+                    <span
+                      className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${iconTone}`}
+                    >
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0 space-y-0.5">
-                      <p className="text-sm font-medium text-[#13201B]">
+                      <p className="text-sm font-medium text-foreground">
                         {item.title}
                       </p>
-                      <p className="text-xs text-[#4C5E56] line-clamp-1">
+                      <p className="text-xs text-muted-foreground line-clamp-1">
                         {item.subtitle}
                       </p>
                     </div>
                   </div>
                   <Link
                     href={item.href}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#0F3D2E] bg-white px-3 py-1.5 text-xs font-medium text-[#0F3D2E] hover:bg-[#EDF4F0]"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-primary bg-white px-3 py-1.5 text-xs font-medium text-primary hover:bg-[var(--primary-soft)]"
                   >
                     {item.cta}
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Rentillect — Public Navigation Header (Phase 2 / Module 2)
+ * Rentillect — Public Navigation Header (Civic Navy & Multani Cobalt)
  *
- * Shared Pure Deed top bar for public entry and property discovery routes.
+ * Shared elevated top bar for public entry and property discovery routes.
  * Detects an active Supabase session client-side so signed-in users can jump
  * directly back into their workspace.
  */
@@ -59,14 +59,18 @@ export function PublicHeader() {
     pathname === "/properties" || pathname.startsWith("/properties/");
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#D5DED8] bg-white">
+    <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3.5 py-3 sm:gap-4 sm:px-6 sm:py-3.5">
         <div className="flex items-center gap-2.5 sm:gap-6 min-w-0">
           <Link href="/" className="flex items-center gap-2 shrink-0">
-            <span className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-md bg-[#0F3D2E] text-white font-heading text-xs sm:text-sm font-bold">
+            <span className="relative flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-[var(--navy)] text-white font-heading text-xs sm:text-sm font-bold shadow-xs">
               R
+              <span
+                className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-primary ring-2 ring-card"
+                aria-hidden="true"
+              />
             </span>
-            <span className="font-heading text-base sm:text-lg font-semibold text-[#13201B]">
+            <span className="font-heading text-base sm:text-lg font-semibold text-foreground">
               Rentillect
             </span>
           </Link>
@@ -74,10 +78,10 @@ export function PublicHeader() {
           <nav className="flex items-center gap-1" aria-label="Public navigation">
             <Link
               href="/properties"
-              className={`rounded-md px-2 py-1.5 text-xs sm:px-3 sm:text-sm font-medium whitespace-nowrap transition-colors ${
+              className={`rounded-lg px-2 py-1.5 text-xs sm:px-3 sm:text-sm font-medium whitespace-nowrap transition-colors ${
                 isListings
-                  ? "bg-[#edf4f0] text-[#0F3D2E]"
-                  : "text-[#4C5E56] hover:bg-[#F7F8F6] hover:text-[#13201B]"
+                  ? "bg-[var(--primary-soft)] text-primary"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
               <span className="sm:hidden">Listings</span>
@@ -92,14 +96,14 @@ export function PublicHeader() {
               {isLandlord && (
                 <Link
                   href="/landlord/properties"
-                  className="hidden sm:inline-flex rounded-md border border-[#CBD6CF] bg-white px-3.5 py-2 text-sm font-medium whitespace-nowrap text-[#13201B] hover:bg-[#F7F8F6]"
+                  className="hidden sm:inline-flex rounded-lg border border-input bg-card px-3.5 py-2 text-sm font-medium whitespace-nowrap text-foreground shadow-xs hover:bg-muted"
                 >
                   List a property
                 </Link>
               )}
               <Link
                 href={workspaceHref}
-                className="rounded-md bg-[#0F3D2E] px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium whitespace-nowrap text-white hover:bg-[#1F5C48]"
+                className="rounded-lg bg-primary px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium whitespace-nowrap text-primary-foreground shadow-xs hover:bg-[var(--primary-hover)]"
               >
                 Open workspace
               </Link>
@@ -108,13 +112,13 @@ export function PublicHeader() {
             <>
               <Link
                 href="/login"
-                className="rounded-md px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-medium whitespace-nowrap text-[#13201B] hover:bg-[#EDF2EE]"
+                className="rounded-lg px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-medium whitespace-nowrap text-foreground hover:bg-muted"
               >
                 Sign in
               </Link>
               <Link
                 href="/signup"
-                className="rounded-md bg-[#0F3D2E] px-2.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium whitespace-nowrap text-white hover:bg-[#1F5C48]"
+                className="rounded-lg bg-primary px-2.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium whitespace-nowrap text-primary-foreground shadow-xs hover:bg-[var(--primary-hover)]"
               >
                 Create account
               </Link>

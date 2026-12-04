@@ -45,7 +45,7 @@ export function PropertyGalleryLightbox({
 
   if (images.length === 0) {
     return (
-      <div className="flex aspect-[21/9] w-full flex-col items-center justify-center gap-2 rounded-lg border border-[#D5DED8] bg-[#edf1ee] text-[#5e7268]">
+      <div className="flex aspect-[21/9] w-full flex-col items-center justify-center gap-2 rounded-lg border border-border bg-muted text-muted-foreground">
         <Building2 className="h-8 w-8" aria-hidden="true" />
         <p className="text-sm">No listing photographs uploaded yet</p>
       </div>
@@ -59,14 +59,14 @@ export function PropertyGalleryLightbox({
   return (
     <>
       <div
-        className={`grid gap-2 overflow-hidden rounded-lg border border-[#D5DED8] bg-[#D5DED8] ${
+        className={`grid gap-2 overflow-hidden rounded-lg border border-border bg-border ${
           secondary.length > 0 ? "lg:grid-cols-12" : ""
         }`}
       >
         <button
           type="button"
           onClick={() => setActiveIndex(0)}
-          className={`relative aspect-[16/10] w-full overflow-hidden bg-[#eef2ef] text-left focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#1F5C48] ${
+          className={`relative aspect-[16/10] w-full overflow-hidden bg-muted text-left focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary ${
             secondary.length > 0 ? "lg:col-span-7 lg:aspect-auto lg:min-h-[380px]" : "lg:aspect-[21/9]"
           }`}
           aria-label={`Open cover photograph of ${title}`}
@@ -77,7 +77,7 @@ export function PropertyGalleryLightbox({
             alt={title}
             className="h-full w-full object-cover"
           />
-          <span className="absolute bottom-3 left-3 rounded bg-[#13201B]/80 px-2.5 py-1 text-xs font-medium text-white tabular-nums">
+          <span className="absolute bottom-3 left-3 rounded bg-[var(--navy)]/80 px-2.5 py-1 text-xs font-medium text-white tabular-nums">
             1 of {images.length} photos
           </span>
         </button>
@@ -92,7 +92,7 @@ export function PropertyGalleryLightbox({
                   key={img.id}
                   type="button"
                   onClick={() => setActiveIndex(realIdx)}
-                  className="relative aspect-[16/11] w-full overflow-hidden bg-[#eef2ef] focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#1F5C48]"
+                  className="relative aspect-[16/11] w-full overflow-hidden bg-muted focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary"
                   aria-label={`Open photo ${realIdx + 1} of ${images.length}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -102,7 +102,7 @@ export function PropertyGalleryLightbox({
                     className="h-full w-full object-cover"
                   />
                   {showMore && (
-                    <span className="absolute inset-0 flex items-center justify-center bg-[#13201B]/65 font-heading text-base font-semibold text-white">
+                    <span className="absolute inset-0 flex items-center justify-center bg-[var(--navy)]/65 font-heading text-base font-semibold text-white">
                       +{extraCount} more
                     </span>
                   )}
@@ -118,7 +118,7 @@ export function PropertyGalleryLightbox({
           role="dialog"
           aria-modal="true"
           aria-label="Property photograph viewer"
-          className="fixed inset-0 z-50 flex flex-col bg-[#0c1612]/95 text-white"
+          className="fixed inset-0 z-50 flex flex-col bg-[var(--navy)]/95 text-white"
         >
           <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
             <span className="text-sm font-medium tabular-nums">
