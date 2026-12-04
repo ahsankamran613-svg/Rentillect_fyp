@@ -38,16 +38,21 @@ export function RuleBriefPanel({
 }: RuleBriefPanelProps) {
   if (!summaryResponse) {
     return (
-      <section className="rounded-lg border border-border bg-white p-6 space-y-4">
-        <div className="space-y-1.5">
-          <h3 className="font-heading text-base font-semibold text-foreground">
-            Generate Quick Agreement Summary
-          </h3>
-          <p className="text-sm text-muted-foreground max-w-[66ch] leading-relaxed">
-            Summarizes your agreement into simple points covering rent &amp;
-            bills, duration &amp; moving out, and house rules under{" "}
-            <strong className="font-medium text-foreground">{statuteName}</strong>.
-          </p>
+      <section className="rounded-xl border border-border bg-white p-6 shadow-[var(--shadow-card)] space-y-5">
+        <div className="flex items-start gap-3.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--ai)]/25 bg-[var(--ai-soft)] text-[var(--ai)]">
+            <Scale className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div className="space-y-1">
+            <h3 className="font-heading text-base font-semibold text-foreground">
+              3-pillar agreement summary
+            </h3>
+            <p className="text-sm text-muted-foreground max-w-[62ch] leading-relaxed">
+              Distills dense legal clauses into plain-language terms covering rent
+              &amp; bills, tenure &amp; exit, and house rules under{" "}
+              <strong className="font-medium text-foreground">{statuteName}</strong>.
+            </p>
+          </div>
         </div>
 
         {error && (
@@ -63,7 +68,7 @@ export function RuleBriefPanel({
           type="button"
           disabled={!hasSourcePdf || loading}
           onClick={() => void onGenerate(false)}
-          className="inline-flex items-center gap-2 rounded-md bg-[var(--ai)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--ai-ink)] disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-md bg-[var(--ai)] px-4 py-2 text-xs font-medium text-white shadow-xs hover:bg-[var(--ai-ink)] disabled:opacity-50"
         >
           {loading ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -110,7 +115,7 @@ export function RuleBriefPanel({
         </div>
       )}
 
-      <section className="rounded-lg border border-border bg-white overflow-hidden">
+      <section className="rounded-xl border border-border bg-white shadow-[var(--shadow-card)] overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-5 py-3.5">
           <div>
             <h3 className="font-heading text-sm font-semibold text-foreground">
@@ -139,12 +144,11 @@ export function RuleBriefPanel({
           {pillars.map((pillar) => {
             const Icon = pillar.icon;
             return (
-              <div key={pillar.title} className="p-5 space-y-2.5">
-                <div className="flex items-start gap-2.5">
-                  <Icon
-                    className="h-4 w-4 shrink-0 text-[var(--ai)] mt-0.5"
-                    aria-hidden="true"
-                  />
+              <div key={pillar.title} className="p-5 space-y-3">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--ai)]/20 bg-[var(--ai-soft)] text-[var(--ai)]">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </div>
                   <div>
                     <h4 className="font-heading text-sm font-semibold text-foreground">
                       {pillar.title}
@@ -153,9 +157,15 @@ export function RuleBriefPanel({
                   </div>
                 </div>
 
-                <ul className="space-y-1.5 pl-6 list-disc text-xs leading-relaxed text-muted-foreground max-w-[66ch]">
+                <ul className="space-y-2 pl-11 text-xs leading-relaxed text-foreground/90 max-w-[66ch]">
                   {pillar.items.map((point, idx) => (
-                    <li key={idx}>{point}</li>
+                    <li key={idx} className="relative pl-3.5">
+                      <span
+                        className="absolute left-0 top-[7px] h-1.5 w-1.5 rounded-full bg-[var(--ai)]/70"
+                        aria-hidden="true"
+                      />
+                      {point}
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -163,7 +173,7 @@ export function RuleBriefPanel({
           })}
         </div>
 
-        <div className="border-t border-border bg-[var(--ai-soft)]/75 px-5 py-3.5 flex items-start gap-2.5">
+        <div className="border-t border-border bg-[var(--ai-soft)]/70 px-5 py-3.5 flex items-start gap-2.5">
           <Scale
             className="h-4 w-4 shrink-0 text-[var(--ai)] mt-0.5"
             aria-hidden="true"

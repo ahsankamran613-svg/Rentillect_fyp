@@ -14,6 +14,7 @@
 import { useCallback, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  BrainCircuit,
   FileText,
   Loader2,
   MessageSquareText,
@@ -252,9 +253,9 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
 
   if (loadingState) {
     return (
-      <section className="rounded-lg border border-border bg-white p-8 flex items-center justify-center gap-2.5 text-sm text-muted-foreground">
+      <section className="rounded-xl border border-border bg-white p-10 shadow-[var(--shadow-card)] flex items-center justify-center gap-2.5 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin text-[var(--ai)]" />
-        <span>Loading Smart Lease AI workspace...</span>
+        <span>Loading Smart Lease AI workbench...</span>
       </section>
     );
   }
@@ -295,83 +296,73 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
     },
   ];
 
+  const docKindLabel =
+    aiState?.source_pdf_kind === "signed"
+      ? "Signed agreement"
+      : "Draft agreement";
+
   return (
     <div className="space-y-5">
-      {/* Command Bar: Governing Statute, PII Scrubbing Status & Index Action */}
-      <section className="rounded-lg border border-border bg-white px-5 py-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3 min-w-0">
-          <JurisdictionSeal jurisdiction={lease.jurisdiction} />
-          <div className="text-xs text-muted-foreground">
-            {ingested ? (
-              <span className="inline-flex items-center gap-1.5 text-foreground">
-                <ShieldCheck
-                  className="h-3.5 w-3.5 text-[var(--ai)] shrink-0"
-                  aria-hidden="true"
-                />
-                <span>
-                  {aiState?.source_pdf_kind === "signed"
-                    ? "Signed agreement"
-                    : "Draft agreement"}{" "}
-                  ready for AI ({clauses.length} sections · personal details
-                  hidden)
-                </span>
-              </span>
-            ) : hasSourcePdf ? (
-              <span>
-                {aiState?.source_pdf_kind === "signed"
-                  ? "Signed agreement"
-                  : "Draft agreement"}{" "}
-                is ready to prepare for AI review (personal details are hidden
-                automatically).
-              </span>
-            ) : (
-              <span>
-                Upload a lease PDF in Agreement &amp; Vault to use Smart Lease
-                AI.
-              </span>
-            )}
+      {/* Studio Command Header — Deep Civic Navy anchor with crisp Royal Indigo top rule */}
+      <section className="rounded-xl border border-border bg-white shadow-[var(--shadow-card)] overflow-hidden">
+        <div className="border-t-2 border-t-[var(--ai)] bg-[var(--navy)] px-5 py-4 text-white">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5 min-w-0">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-indigo-400/30 bg-[var(--ai)]/25 text-indigo-200">
+                <BrainCircuit className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div className="min-w-0 space-y-0.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="font-heading text-base font-semibold tracking-tight text-white">
+                    Smart Lease AI
+                  </h2>
+                  {ingested && (
+                    <span className="inline-flex items-center gap-1 rounded border border-emerald-400/30 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-200">
+                      <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      PII redacted
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-[#CBD5E1] leading-relaxed">
+                  {ingested
+                    ? `${docKindLabel} indexed (${clauses.length} clauses). Personal identifiers are scrubbed before analysis.`
+                    : hasSourcePdf
+                      ? `${docKindLabel} is ready to index for statutory compliance review and bilingual Q&A.`
+                      : "Upload a draft or signed lease PDF in Agreement & Vault to activate Smart Lease AI."}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                disabled={!hasSourcePdf || ingesting}
+                onClick={() => void handleIngest()}
+                className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-medium transition-colors disabled:opacity-50 ${
+                  ingested
+                    ? "border border-[var(--navy-border)] bg-[var(--navy-muted)] text-white hover:bg-[#243b66]"
+                    : "bg-[var(--ai)] text-white hover:bg-[var(--ai-ink)]"
+                }`}
+              >
+                {ingesting ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                {ingesting
+                  ? "Indexing PDF..."
+                  : ingested
+                    ? "Re-index PDF"
+                    : "Prepare for AI"}
+              </button>
+            </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            disabled={!hasSourcePdf || ingesting}
-            onClick={() => void handleIngest()}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
-              ingested
-                ? "border border-input bg-white text-foreground hover:bg-background"
-                : "bg-[var(--ai)] text-white hover:bg-[var(--ai-ink)]"
-            }`}
-          >
-            {ingesting ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-            {ingesting
-              ? "Updating AI..."
-              : ingested
-                ? "Refresh AI"
-                : "Prepare for AI"}
-          </button>
-        </div>
-      </section>
-
-      {stateError && (
-        <div
-          role="alert"
-          className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
-        >
-          {stateError}
-        </div>
-      )}
-
-      {/* Asymmetric 7/5 Redacted Legal Dossier Workbench */}
-      <div className="grid gap-6 lg:grid-cols-12 items-start">
-        <div className="lg:col-span-7 space-y-4">
+        {/* Studio Tool Navigation + Governing Statute Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-white px-5 py-2">
           <div
-            className="flex flex-wrap gap-1.5 rounded-lg border border-border bg-background p-1"
+            className="flex flex-wrap items-center gap-1"
             role="tablist"
             aria-label="Smart Lease AI tools"
           >
@@ -385,16 +376,25 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSubView(tab.key)}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-xs font-medium transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                     active
-                      ? "bg-white text-[var(--ai)] border border-[var(--ai)]/30 shadow-xs"
-                      : "border border-transparent text-muted-foreground hover:text-foreground"
+                      ? "bg-[var(--ai-soft)] text-[var(--ai-ink)] ring-1 ring-inset ring-[var(--ai)]/25"
+                      : "text-muted-foreground hover:bg-background hover:text-foreground"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Icon
+                    className={`h-3.5 w-3.5 ${active ? "text-[var(--ai)]" : ""}`}
+                    aria-hidden="true"
+                  />
                   <span>{tab.label}</span>
                   {tab.badge && (
-                    <span className="rounded bg-[var(--ai-soft)] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[var(--ai-ink)]">
+                    <span
+                      className={`rounded px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+                        active
+                          ? "bg-[var(--ai)] text-white"
+                          : "bg-muted text-muted-foreground"
+                      }`}
+                    >
                       {tab.badge}
                     </span>
                   )}
@@ -403,6 +403,24 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
             })}
           </div>
 
+          <div className="flex items-center gap-2 shrink-0">
+            <JurisdictionSeal jurisdiction={lease.jurisdiction} />
+          </div>
+        </div>
+      </section>
+
+      {stateError && (
+        <div
+          role="alert"
+          className="rounded-lg border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
+        >
+          {stateError}
+        </div>
+      )}
+
+      {/* Asymmetric 7/5 Redacted Legal Dossier Workbench */}
+      <div className="grid gap-6 lg:grid-cols-12 items-start">
+        <div className="lg:col-span-7 space-y-4">
           {subView === "audit" && (
             <ComplianceAuditPanel
               auditResponse={aiState?.cached_audit ?? null}

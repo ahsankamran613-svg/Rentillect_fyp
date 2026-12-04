@@ -79,22 +79,22 @@ export function ClauseInspectorPanel({
   }
 
   return (
-    <aside className="rounded-lg border border-border bg-white overflow-hidden lg:sticky lg:top-6">
-      <div className="border-b border-border bg-background px-4 py-3.5 space-y-3">
+    <aside className="rounded-xl border border-border bg-white shadow-[var(--shadow-card)] overflow-hidden lg:sticky lg:top-6">
+      <div className="border-b border-border bg-background/90 px-4 py-3.5 space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div className="space-y-0.5">
             <h2 className="font-heading text-sm font-semibold text-foreground">
-              Search Agreement Sections
+              Redacted clause inspector
             </h2>
             <p className="text-xs text-muted-foreground">
-              Personal CNICs, phones, and bank details are hidden before AI
-              reads this agreement.
+              CNICs, phone numbers, and bank details are scrubbed before AI
+              processing.
             </p>
           </div>
           {ingested && (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded border border-[var(--ai)]/25 bg-[var(--ai-soft)] px-2 py-0.5 text-[11px] font-medium tabular-nums text-[var(--ai-ink)]">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded border border-[var(--ai)]/25 bg-[var(--ai-soft)] px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-[var(--ai-ink)]">
               <ShieldCheck className="h-3 w-3 text-[var(--ai)]" aria-hidden="true" />
-              {clauses.length} sections
+              {clauses.length}
             </span>
           )}
         </div>
@@ -111,9 +111,9 @@ export function ClauseInspectorPanel({
               value={draftQuery}
               onChange={(e) => setDraftQuery(e.target.value)}
               disabled={!hasSourcePdf || searching}
-              placeholder="Search (e.g., bijli, security, notice)"
+              placeholder="Search clauses (e.g., bijli, security, notice)"
               aria-label="Search agreement sections"
-              className="w-full rounded-md border border-input bg-white py-1.5 pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground focus:border-[var(--ai)] focus:outline-none disabled:opacity-60"
+              className="w-full rounded-md border border-input bg-white py-1.5 pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground focus:border-[var(--ai)] focus:ring-2 focus:ring-[var(--ai)]/15 focus:outline-none disabled:opacity-60"
             />
             {(draftQuery || isSearchMode) && (
               <button

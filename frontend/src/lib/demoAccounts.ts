@@ -34,7 +34,7 @@ export const DEMO_ACCOUNTS: readonly DemoAccountSpec[] = [
     roles: ["landlord"],
     defaultRoute: "/landlord",
     summary:
-      "Owns Islamabad & Cantt listings, an active 11-month lease, and a pending applicant.",
+      "Owns Islamabad & Cantt listings, an active 11-month lease with Smart Lease AI, and a pending applicant.",
   },
   {
     id: "tenant",

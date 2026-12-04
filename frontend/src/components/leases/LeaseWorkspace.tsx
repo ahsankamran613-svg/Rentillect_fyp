@@ -146,6 +146,7 @@ export function LeaseWorkspace({
       key: "ai",
       label: "Smart Lease AI",
       icon: BrainCircuit,
+      badge: "AI",
     },
     {
       key: "payments",
@@ -319,21 +320,28 @@ export function LeaseWorkspace({
               className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-xs font-medium transition-colors ${
                 active
                   ? isAiTab
-                    ? "border-[var(--ai)] text-[var(--ai)]"
+                    ? "border-[var(--ai)] bg-[var(--ai-soft)]/50 text-[var(--ai-ink)] rounded-t-md"
                     : "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
+                  : isAiTab
+                    ? "border-transparent text-foreground hover:bg-[var(--ai-soft)]/35 hover:text-[var(--ai-ink)] rounded-t-md"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              <Icon
+                className={`h-3.5 w-3.5 ${isAiTab ? "text-[var(--ai)]" : ""}`}
+                aria-hidden="true"
+              />
               <span>{tab.label}</span>
               {tab.badge && (
                 <span
-                  className={`rounded px-1.5 py-0.5 text-[10px] tabular-nums ${
-                    active
-                      ? isAiTab
-                        ? "bg-[var(--ai-soft)] text-[var(--ai-ink)]"
-                        : "bg-[var(--primary-soft)] text-primary"
-                      : "bg-muted text-muted-foreground"
+                  className={`rounded px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
+                    isAiTab
+                      ? active
+                        ? "bg-[var(--ai)] text-white"
+                        : "bg-[var(--ai-soft)] text-[var(--ai-ink)] border border-[var(--ai)]/25"
+                      : active
+                        ? "bg-[var(--primary-soft)] text-primary"
+                        : "bg-muted text-muted-foreground"
                   }`}
                 >
                   {tab.badge}
