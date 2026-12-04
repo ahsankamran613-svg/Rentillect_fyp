@@ -16,6 +16,7 @@ import {
   formatSimilarityPct,
   formatStatuteSection,
   SEMANTIC_SEARCH_TOPICS,
+  summarizeClauseRedactions,
   summarizeFindings,
   tokenizeRedactedText,
 } from "@/lib/leaseAiMeta";
@@ -141,5 +142,26 @@ describe("Phase 5C Smart Lease AI helpers", () => {
       "Rent & Yearly Increase"
     );
     expect(formatClauseHeading("Clause 3: Covenants")).toBe("Rules & Responsibilities");
+  });
+
+  it("summarizes scrubbed PII redactions across clauses grouped by category", () => {
+    const stats = summarizeClauseRedactions([
+      {
+        anonymized_text:
+          "[LANDLORD_NAME] (CNIC [REDACTED_CNIC]) and [TENANT_NAME] (CNIC [REDACTED_CNIC]).",
+      },
+      {
+        anonymized_text:
+          "Rent paid to [REDACTED_IBAN], contact [REDACTED_PHONE].",
+      },
+    ]);
+    expect(stats.total).toBe(6);
+    expect(stats.byCategory[0]).toEqual({
+      token: "[REDACTED_CNIC]",
+      label: "CNIC redacted",
+      count: 2,
+    });
+    expect(stats.byCategory.map((c) => c.token)).toContain("[REDACTED_IBAN]");
+    expect(stats.byCategory.map((c) => c.token)).toContain("[LANDLORD_NAME]");
   });
 });

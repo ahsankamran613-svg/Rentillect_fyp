@@ -24,6 +24,7 @@ import {
   formatStatuteSection,
 } from "@/lib/leaseAiMeta";
 import type { LeaseQAMessage, QACitation } from "@/types";
+import { RAGPipelineProgress } from "./RAGPipelineProgress";
 
 interface LeaseQAPanelProps {
   messages: LeaseQAMessage[];
@@ -195,9 +196,8 @@ export function LeaseQAPanel({
         )}
 
         {sending && (
-          <div className="border-l-[3px] border-l-[var(--ai)]/50 px-5 py-4 flex items-center gap-2 text-xs text-muted-foreground">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--ai)]" />
-            <span>Retrieving lease clauses and Pakistani statutes...</span>
+          <div className="p-4 bg-white">
+            <RAGPipelineProgress mode="qa" statuteName={statuteName} />
           </div>
         )}
       </div>

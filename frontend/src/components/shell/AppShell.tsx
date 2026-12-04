@@ -9,6 +9,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Menu, X } from "lucide-react";
+import { DemoReviewerBar } from "./DemoReviewerBar";
 import { Sidebar } from "./Sidebar";
 
 interface AppShellProps {
@@ -63,6 +64,8 @@ export function AppShell({ children }: AppShellProps) {
             Rentillect
           </span>
         </header>
+
+        <DemoReviewerBar />
 
         <main className="flex-1 min-w-0 overflow-x-clip px-5 py-7 sm:px-8 lg:px-10 lg:py-9">
           <div className="mx-auto max-w-5xl min-w-0">{children}</div>

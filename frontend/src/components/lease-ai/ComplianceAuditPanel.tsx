@@ -9,7 +9,7 @@
  * clause inside the sticky Anonymized Clause Inspector.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertOctagon,
   AlertTriangle,
@@ -19,6 +19,8 @@ import {
   RefreshCw,
   Scale,
 } from "lucide-react";
+
+import { RAGPipelineProgress } from "./RAGPipelineProgress";
 
 import {
   AUDIT_OVERALL_META,
@@ -51,6 +53,20 @@ export function ComplianceAuditPanel({
   onInspectClause,
 }: ComplianceAuditPanelProps) {
   const [filter, setFilter] = useState<SeverityFilter>("all");
+  const [gaugeAnimated, setGaugeAnimated] = useState(false);
+
+  const targetScore = auditResponse
+    ? Math.max(0, Math.min(100, auditResponse.audit.health_score))
+    : 0;
+
+  useEffect(() => {
+    if (!auditResponse) {
+      setGaugeAnimated(false);
+      return;
+    }
+    const raf = window.requestAnimationFrame(() => setGaugeAnimated(true));
+    return () => window.cancelAnimationFrame(raf);
+  }, [auditResponse, targetScore]);
 
   if (!auditResponse) {
     return (
@@ -102,6 +118,10 @@ export function ComplianceAuditPanel({
             </div>
           )}
 
+          {running && (
+            <RAGPipelineProgress mode="audit" statuteName={statuteName} />
+          )}
+
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
               type="button"
@@ -134,7 +154,7 @@ export function ComplianceAuditPanel({
   const clampedScore = Math.max(0, Math.min(100, audit.health_score));
   const ringRadius = 27;
   const ringCircumference = 2 * Math.PI * ringRadius;
-  const ringOffset = ringCircumference * (1 - clampedScore / 100);
+  const ringOffset = ringCircumference * (1 - (gaugeAnimated ? clampedScore : 0) / 100);
   const ringStrokeVar =
     audit.overall_status === "compliant"
       ? "var(--jade)"
@@ -168,6 +188,10 @@ export function ComplianceAuditPanel({
         </div>
       )}
 
+      {running && (
+        <RAGPipelineProgress mode="audit" statuteName={statuteName} />
+      )}
+
       {/* Statutory Health Dossier Strip with Precision SVG Radial Gauge */}
       <section className="rounded-xl border border-border bg-white shadow-[var(--shadow-card)] overflow-hidden">
         <div className="p-5">
@@ -196,6 +220,7 @@ export function ComplianceAuditPanel({
                     strokeLinecap="round"
                     strokeDasharray={ringCircumference}
                     strokeDashoffset={ringOffset}
+                    className="transition-[stroke-dashoffset] duration-700 ease-out"
                   />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">

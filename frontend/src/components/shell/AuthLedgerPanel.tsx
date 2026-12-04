@@ -17,7 +17,7 @@ const JURISDICTIONS = [
 
 export function AuthLedgerPanel() {
   return (
-    <aside className="hidden lg:flex lg:w-[44%] flex-col justify-between bg-[var(--navy)] text-[#F1F5F9] p-12 border-r border-[var(--navy-border)] border-t-2 border-t-primary">
+    <aside className="hidden lg:flex lg:w-[44%] flex-col justify-between kashi-navy-surface text-[#F1F5F9] p-12 border-r border-[var(--navy-border)] border-t-2 border-t-primary">
       <div className="space-y-10">
         <Link href="/" className="inline-flex items-center gap-3">
           <span className="relative flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[var(--navy)] font-heading text-base font-bold shadow-xs">

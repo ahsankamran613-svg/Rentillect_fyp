@@ -1,24 +1,25 @@
 """
-Rentillect — Seed 003: Demo Personas, Showcase Active Tenancy & 50 Listings (Phase 8C)
+Rentillect — Seed 003: Demo Personas, Multi-Jurisdiction Tenancies & 50 Listings (Phase 8C+)
 
 Idempotently seeds the complete viva/demo environment in Supabase + Cloudinary + Modal:
-  1. 4 Accounts (3 public demo personas + preserved Admin via 000_seed_admin.py):
-       - landlord@demo.rentillect.pk  (pure Landlord — 30 listings + showcase lease + pending applicant)
-       - tenant@demo.rentillect.pk    (pure Tenant — linked to active showcase lease)
-       - dual@demo.rentillect.pk      (Landlord + Tenant — 20 listings + pending application on Cantt listing)
-       - admin@rentillect.pk          (Admin only — verified/preserved, never exposed on public /login)
+  1. 3 Public Demo Personas + 3 Background Counterparty Profiles + Preserved Admin:
+       - landlord@demo.rentillect.pk  (Chaudhry Tariq Mehmood — 30 listings, active ICT F-10/3
+                                       lease, flagged Cantt draft lease with illegal clauses,
+                                       and 2 competing applicants on Rawalpindi Cantt)
+       - tenant@demo.rentillect.pk    (Amina Siddiqui — active ICT F-10/3 lease with pre-cached
+                                       Smart Lease AI, bilingual Q&A, receipts, repairs & chat)
+       - dual@demo.rentillect.pk      (Hamza Javed Qureshi — 20 listings, active Month-11
+                                       expiring Punjab/Lahore lease ready for Settlement/Renewal,
+                                       1 incoming applicant, + Tenant-side Cantt application)
+       - admin@rentillect.pk          (Admin only — verified/preserved, never exposed on /login,
+                                       with 3 realistic disputes: open, under_mediation, resolved)
   2. 50 Realistic Pakistani Listings covering ALL 45 seeded areas across all 6 cities
      and all 6 legal jurisdictions (`islamabad`, `punjab`, `sindh`, `kpk`, `balochistan`, `cantonment`),
      backed by a curated ~18-image Cloudinary photo bank under `rentillect-demo/`.
-  3. 1 Pre-Populated Showcase Active Tenancy (Demo Landlord <-> Demo Tenant, Sector F-10/3 Islamabad):
-       - Real ReportLab 11-month Kiraya Nama PDF stored in `leases` & `vault`
-       - Real Modal `/embed` + PII-scrubbed `lease_clauses` (Smart Lease AI ready on 1st click)
-       - Jurisdiction Compliance Checklist (Islamabad ICT, 3/5 complete)
-       - 11 monthly `rent_payments` (2 paid with real Rent Receipt PDFs, 1 pending verification with slip, 8 upcoming)
-       - Confirmed `move_in` `utility_handovers`
-       - 2 `maintenance_tickets` (1 awaiting landlord approval with matched F-10 vendor; 1 completed tenant-liable repair)
-       - Realtime `chat_rooms` & `chat_messages` (text + payment_card + maintenance_card)
-       - 1 Sample Escalated `disputes` case with compiled ReportLab Evidence PDF for `/admin/disputes`
+  3. 3 Contrasting Multi-Jurisdiction Tenancies with Pre-Cached Smart Lease AI:
+       - Islamabad ICT (IRRO 2001): Active Month-3 lease (92/100 Compliant + bilingual Q&A)
+       - Lahore Cantt (Cantonments Act 1963): Flagged Draft lease (52/100 High Risk catching 3 illegal clauses)
+       - Lahore Gulberg (PRPA 2009): Expiring Month-11 lease (88/100 + Move-Out Handover + Settlement draft)
 
 Usage:
   D:\\Rentillect_fyp\\backend\\.venv\\Scripts\\python.exe database\\seeds\\003_demo_accounts_and_listings.py
@@ -47,6 +48,12 @@ from supabase import Client, create_client
 ROOT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT_DIR / "backend"))
 
+from app.models.lease_ai import (  # noqa: E402
+    AuditFinding,
+    LeaseComplianceAudit,
+    QACitation,
+    ThreePillarSummary,
+)
 from app.services.application_service import calculate_advisory_fit_score  # noqa: E402
 from app.services.compliance_service import seed_compliance_checklist  # noqa: E402
 from app.services.pdf_generator import (  # noqa: E402
@@ -113,6 +120,78 @@ DEMO_USERS: list[dict[str, Any]] = [
 
 SHOWCASE_PROPERTY_TITLE = "10 Marla Modern Upper Portion — Sector F-10/3, Islamabad"
 PENDING_APP_PROPERTY_TITLE = "1 Kanal Independent Lower Portion — Rawalpindi Cantt"
+DUAL_LEASE_PROPERTY_TITLE = "10 Marla Designer Upper Portion — Gulberg III, Lahore"
+FLAGGED_CANTT_PROPERTY_TITLE = "1 Kanal Brand-New Upper Portion — DHA Phase 5, Lahore Cantt"
+
+# Non-public background counterparties used to populate competing applicants,
+# the flagged Cantonment draft lease, and Dual-Role's Month-11 Lahore tenancy.
+# Never exposed on `/login`.
+BACKGROUND_COUNTERPARTIES: list[dict[str, Any]] = [
+    {
+        "key": "bg_bilal",
+        "email": "bilal.ahmed@seed.rentillect.pk",
+        "password": "SeedCounterparty#2026",
+        "roles": ["tenant"],
+        "profile": {
+            "full_name": "Bilal Ahmed Khan",
+            "father_or_husband_name": "Tariq Mahmood Khan",
+            "phone": "+923014455889",
+            "cnic": "35201-8492013-7",
+            "permanent_address": "House 9-A, Model Town Extension, Lahore",
+            "bank_name": "United Bank Limited (UBL)",
+            "iban": "PK52UNIL0109000248190312",
+            "account_status": "active",
+        },
+    },
+    {
+        "key": "bg_zainab",
+        "email": "zainab.farooq@seed.rentillect.pk",
+        "password": "SeedCounterparty#2026",
+        "roles": ["tenant"],
+        "profile": {
+            "full_name": "Zainab Farooq Malik",
+            "father_or_husband_name": "Farooq Ahmed Malik",
+            "phone": "+923228811440",
+            "cnic": "35202-9104827-4",
+            "permanent_address": "House 27, Block H, Johar Town, Lahore",
+            "bank_name": "Bank Alfalah Limited",
+            "iban": "PK29ALFH0028001007812345",
+            "account_status": "active",
+        },
+    },
+    {
+        "key": "bg_saad",
+        "email": "saad.mahmood@seed.rentillect.pk",
+        "password": "SeedCounterparty#2026",
+        "roles": ["tenant"],
+        "profile": {
+            "full_name": "Saad Mahmood Butt",
+            "father_or_husband_name": "Mahmood-ul-Hassan Butt",
+            "phone": "+923455901122",
+            "cnic": "37405-4421908-3",
+            "permanent_address": "Street 11, Satellite Town, Rawalpindi",
+            "bank_name": "Faysal Bank Limited",
+            "iban": "PK61FAYS3014301000089124",
+            "account_status": "active",
+        },
+    },
+    {
+        "key": "bg_sadia",
+        "email": "sadia.nawaz@seed.rentillect.pk",
+        "password": "SeedCounterparty#2026",
+        "roles": ["tenant"],
+        "profile": {
+            "full_name": "Dr. Sadia Nawaz",
+            "father_or_husband_name": "Muhammad Nawaz Chaudhry",
+            "phone": "+923345109988",
+            "cnic": "61101-7723410-8",
+            "permanent_address": "House 61, Street 9, Sector G-10/4, Islamabad",
+            "bank_name": "MCB Bank Limited",
+            "iban": "PK88MUCB0112000456712309",
+            "account_status": "active",
+        },
+    },
+]
 
 # Curated royalty-free Unsplash residential & interior URLs mirrored into Cloudinary
 # once under `rentillect-demo/*` so every listing loads fast over Cloudinary CDN.
@@ -359,12 +438,12 @@ def ensure_admin_account(sb: Client) -> str:
 
 
 def ensure_demo_users(sb: Client) -> dict[str, dict[str, Any]]:
-    """Idempotently create/update the 3 demo personas and return keyed records."""
+    """Idempotently create/update the 3 public demo personas + background counterparties."""
     existing_users = sb.auth.admin.list_users()
     by_email = {u.email: u for u in existing_users if u.email}
 
     users_out: dict[str, dict[str, Any]] = {}
-    for spec in DEMO_USERS:
+    for spec in [*DEMO_USERS, *BACKGROUND_COUNTERPARTIES]:
         email = spec["email"]
         existing = by_email.get(email)
         if existing is None:
@@ -377,7 +456,7 @@ def ensure_demo_users(sb: Client) -> dict[str, dict[str, Any]]:
                 }
             )
             uid = created.user.id
-            print(f"  [auth] Created demo user {email} ({uid})")
+            print(f"  [auth] Created seed user {email} ({uid})")
         else:
             uid = existing.id
             # Keep demo password deterministic so 1-click /login always succeeds
@@ -453,22 +532,28 @@ def reset_demo_records(sb: Client, demo_user_ids: list[str]) -> None:
     print(f"  [reset] Removed {len(prop_ids)} demo properties and {len(lease_ids)} demo leases.")
 
 
-def _make_sample_document_png(title: str, lines: list[str]) -> bytes:
-    """Render a crisp, high-sharpness PNG document image (passes OpenCV blur/glare gates)."""
+def _make_sample_document_png(title: str, lines: list[str], *, blurry: bool = False) -> bytes:
+    """Render a Civic Navy PNG document image (optionally blurred to demo OpenCV quality warnings)."""
     img = np.full((640, 1000, 3), 246, dtype=np.uint8)
-    # Chinar Forest header bar
-    cv2.rectangle(img, (0, 0), (1000, 96), (46, 61, 15), -1)  # BGR for #0F3D2E
-    cv2.rectangle(img, (24, 24), (976, 616), (170, 188, 178), 2)
-    cv2.putText(img, title, (44, 62), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255), 2, cv2.LINE_AA)
+    # Deep Civic Navy header bar (BGR for #13213C) + Burnished Brass accent rule (BGR for #B4690E)
+    cv2.rectangle(img, (0, 0), (1000, 96), (60, 33, 19), -1)
+    cv2.rectangle(img, (0, 96), (1000, 102), (14, 105, 180), -1)
+    cv2.rectangle(img, (24, 24), (976, 616), (210, 220, 223), 2)
+    cv2.putText(img, title, (44, 62), cv2.FONT_HERSHEY_SIMPLEX, 0.95, (255, 255, 255), 2, cv2.LINE_AA)
 
-    y = 160
+    y = 162
     for line in lines:
-        cv2.putText(img, line, (48, y), cv2.FONT_HERSHEY_SIMPLEX, 0.78, (27, 32, 19), 2, cv2.LINE_AA)
+        cv2.putText(img, line, (48, y), cv2.FONT_HERSHEY_SIMPLEX, 0.76, (42, 23, 15), 2, cv2.LINE_AA)
         y += 54
 
     # Add crisp grid/seal geometry to ensure high Laplacian sharpness
-    cv2.rectangle(img, (760, 470), (940, 580), (46, 61, 15), 2)
-    cv2.putText(img, "VERIFIED", (785, 535), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (46, 61, 15), 2, cv2.LINE_AA)
+    stamp_color = (60, 28, 190) if blurry else (110, 118, 15)  # Crimson if flagged, Verified Jade otherwise
+    stamp_text = "RE-SCAN" if blurry else "VERIFIED"
+    cv2.rectangle(img, (750, 470), (945, 580), stamp_color, 2)
+    cv2.putText(img, stamp_text, (775, 535), cv2.FONT_HERSHEY_SIMPLEX, 0.75, stamp_color, 2, cv2.LINE_AA)
+
+    if blurry:
+        img = cv2.GaussianBlur(img, (15, 15), 0)
 
     ok, buf = cv2.imencode(".png", img)
     if not ok:
@@ -551,6 +636,35 @@ def _build_area_listing_spec(
             "street_address": "Bungalow 12-A (Lower Portion), Tulsa Road, Rawalpindi Cantt",
             "owner_key": "landlord",
             "is_pending_app_target": True,
+        }
+
+    # Special pinned Gulberg Lahore listing for Demo Dual-Role's Month-11 Punjab tenancy
+    if city_name == "Lahore" and area_name == "Gulberg":
+        return {
+            "title": DUAL_LEASE_PROPERTY_TITLE,
+            "description": (
+                "Modern 10 Marla upper portion in Gulberg III near Liberty Market, governed under the "
+                "Punjab Rented Premises Act, 2009 (PRPA 2009). Separate LESCO and SNGPL meters, "
+                "solar hybrid inverter, covered parking, and verified police registration."
+            ),
+            "property_type": "upper_portion",
+            "status": "occupied",
+            "area_size": 10,
+            "area_unit": "marla",
+            "rent_amount": 110000,
+            "security_deposit_months": 2,
+            "advance_rent_months": 1,
+            "society_maintenance_fee": 2000,
+            "bedrooms": 3,
+            "bathrooms": 3,
+            "is_furnished": False,
+            "occupancy_preference": "family_only",
+            "electricity_meter": "separate",
+            "gas_meter": "separate",
+            "amenities": ["ups_solar", "parking", "terrace", "cctv"],
+            "street_address": "House 14-C (Upper Portion), Block K, Gulberg III, Lahore",
+            "owner_key": "dual",
+            "is_dual_lease_target": True,
         }
 
     # City-calibrated Pakistani property templates
@@ -647,7 +761,7 @@ def seed_50_listings(
     sb: Client,
     users: dict[str, dict[str, Any]],
     photo_bank: dict[str, list[dict[str, str]]],
-) -> tuple[dict[str, Any], dict[str, Any], int]:
+) -> tuple[dict[str, dict[str, Any]], int]:
     """Seed exactly 50 listings covering all 45 seeded areas + 5 high-traffic extras."""
     cities = sb.table("cities").select("*").order("id").execute().data or []
     areas = sb.table("areas").select("*").order("id").execute().data or []
@@ -683,13 +797,14 @@ def seed_50_listings(
                 f"and instant Rentillect 11-month Kiraya Nama & compliance support."
             ),
             "jitter_extra": True,
+            "is_flagged_cantt_target": extra["title"] == FLAGGED_CANTT_PROPERTY_TITLE,
+            "is_dual_app_target": extra["city"] == "Islamabad" and extra["area"] == "E-11",
         }
         specs_to_insert.append((city, area, spec))
 
     assert len(specs_to_insert) == 50, f"Expected 50 specs, got {len(specs_to_insert)}"
 
-    showcase_prop: dict[str, Any] | None = None
-    pending_target_prop: dict[str, Any] | None = None
+    pinned: dict[str, dict[str, Any]] = {}
     today = date.today()
 
     for idx, (city, area, spec) in enumerate(specs_to_insert):
@@ -751,13 +866,21 @@ def seed_50_listings(
         sb.table("property_images").insert(img_rows).execute()
 
         if spec.get("is_showcase"):
-            showcase_prop = inserted
+            pinned["showcase"] = inserted
         if spec.get("is_pending_app_target"):
-            pending_target_prop = inserted
+            pinned["cantt_app"] = inserted
+        if spec.get("is_dual_lease_target"):
+            pinned["dual_lahore"] = inserted
+        if spec.get("is_flagged_cantt_target"):
+            pinned["flagged_cantt"] = inserted
+        if spec.get("is_dual_app_target"):
+            pinned["dual_e11"] = inserted
 
-    assert showcase_prop is not None and pending_target_prop is not None
+    required_keys = {"showcase", "cantt_app", "dual_lahore", "flagged_cantt", "dual_e11"}
+    missing = required_keys - set(pinned.keys())
+    assert not missing, f"Missing pinned listings: {missing}"
     print("  [listings] Seeded 50 realistic Pakistani listings across all 45 areas & 6 jurisdictions.")
-    return showcase_prop, pending_target_prop, 50
+    return pinned, 50
 
 
 def seed_pending_applicant_on_cantt(
@@ -879,7 +1002,320 @@ def seed_pending_applicant_on_cantt(
             }
         ).execute()
 
-    print("  [screening] Seeded pending shortlisted applicant with verified CNIC docs on Rawalpindi Cantt listing.")
+    print("  [screening] Seeded shortlisted applicant (Hamza Qureshi, verified CNIC) on Rawalpindi Cantt listing.")
+
+    # Competing Applicant #2 on Rawalpindi Cantt: Saad Mahmood (tighter rent-to-income + blurry flagged CNIC front)
+    # Demonstrates Advisory Fit Score ranking, Verification Drawer quality warnings, and Zero-Gatekeeping.
+    comp_applicant = users["bg_saad"]
+    comp_guarantors = [
+        {
+            "name": "Asif Mahmood Butt",
+            "cnic": "37405-9182736-5",
+            "phone": "+923005441188",
+            "relation": "Elder Brother",
+        }
+    ]
+    comp_verif_stub = [
+        {"document_type": "cnic_front", "status": "flagged", "is_cnic_expired": False},
+        {"document_type": "cnic_back", "status": "verified", "is_cnic_expired": False},
+    ]
+    comp_score, comp_breakdown = calculate_advisory_fit_score(
+        rent_amount=float(cantt_prop["rent_amount"]),
+        monthly_income=240000,
+        occupancy_preference=str(cantt_prop.get("occupancy_preference") or "family_only"),
+        occupancy_type="family",
+        income_source="freelancer",
+        employer_or_institution="Self-Employed UI/UX Consultant (Upwork)",
+        guarantors=comp_guarantors,
+        verifications=comp_verif_stub,
+    )
+    comp_app_row = (
+        sb.table("applications")
+        .insert(
+            {
+                "property_id": cantt_prop["id"],
+                "applicant_id": comp_applicant["id"],
+                "status": "submitted",
+                "occupancy_type": "family",
+                "household_size": 3,
+                "income_source": "freelancer",
+                "occupation": "Independent Product Designer",
+                "employer_or_institution": "Self-Employed UI/UX Consultant (Upwork)",
+                "monthly_income": 240000,
+                "move_in_date": (date.today() + timedelta(days=18)).isoformat(),
+                "intended_months": 11,
+                "guarantors": comp_guarantors,
+                "additional_notes": (
+                    "Seeking a quiet ground portion near Peshawar Road. Can share 6-month Payoneer "
+                    "bank statement and re-upload a clearer CNIC front scan if needed."
+                ),
+                "match_score": comp_score,
+                "score_breakdown": comp_breakdown.model_dump(),
+            }
+        )
+        .execute()
+        .data[0]
+    )
+
+    # Flagged blurry CNIC front + Verified CNIC back
+    front_png = _make_sample_document_png(
+        "NADRA PAKISTAN — SMART NATIONAL IDENTITY CARD (DEMO)",
+        [
+            f"Name: {comp_applicant['full_name']}",
+            f"Father Name: {comp_applicant['father_or_husband_name']}",
+            f"Identity Number: {comp_applicant['cnic']}",
+            "Date of Birth: 05-11-1994   |   Date of Expiry: 05-11-2034",
+        ],
+        blurry=True,
+    )
+    front_path = f"{comp_applicant['id']}/{comp_app_row['id']}/cnic_front.png"
+    _upload_storage_bytes(sb, "verification-docs", front_path, front_png, "image/png")
+    sb.table("tenant_verifications").insert(
+        {
+            "application_id": comp_app_row["id"],
+            "tenant_id": comp_applicant["id"],
+            "document_type": "cnic_front",
+            "storage_path": front_path,
+            "quality_passed": False,
+            "blur_score": 48.2,
+            "glare_score": 0.142,
+            "quality_issues": ["blurry_image", "glare_detected"],
+            "ocr_engine": "gemini_vision",
+            "extracted_data": {
+                "full_name": "Saad Mahmod Butt",
+                "father_or_husband_name": comp_applicant["father_or_husband_name"],
+                "cnic_number": comp_applicant["cnic"],
+                "date_of_birth": "1994-11-05",
+                "date_of_expiry": "2034-11-05",
+                "confidence": 0.74,
+            },
+            "is_cnic_expired": False,
+            "extraction_confidence": 0.74,
+            "cross_ref_scores": {
+                "name_ratio": 91.4,
+                "cnic_exact": 100.0,
+                "father_name_ratio": 96.0,
+                "overall": 94.2,
+            },
+            "status": "flagged",
+            "review_notes": "Image failed OpenCV sharpness gate (blur_score=48.2). Request clearer scan or verify manually.",
+        }
+    ).execute()
+
+    back_png = _make_sample_document_png(
+        "NADRA PAKISTAN — PERMANENT ADDRESS RECORD (DEMO)",
+        [
+            f"Identity Number: {comp_applicant['cnic']}",
+            f"Permanent Address: {comp_applicant['permanent_address']}",
+            "District: Rawalpindi   |   Tehsil: Rawalpindi",
+            "Issuing Authority: NADRA Registrar General",
+        ],
+    )
+    back_path = f"{comp_applicant['id']}/{comp_app_row['id']}/cnic_back.png"
+    _upload_storage_bytes(sb, "verification-docs", back_path, back_png, "image/png")
+    sb.table("tenant_verifications").insert(
+        {
+            "application_id": comp_app_row["id"],
+            "tenant_id": comp_applicant["id"],
+            "document_type": "cnic_back",
+            "storage_path": back_path,
+            "quality_passed": True,
+            "blur_score": 395.1,
+            "glare_score": 0.015,
+            "quality_issues": [],
+            "ocr_engine": "gemini_vision",
+            "extracted_data": {
+                "cnic_number": comp_applicant["cnic"],
+                "permanent_address": comp_applicant["permanent_address"],
+                "confidence": 0.96,
+            },
+            "is_cnic_expired": False,
+            "extraction_confidence": 0.96,
+            "cross_ref_scores": {
+                "name_ratio": 100.0,
+                "cnic_exact": 100.0,
+                "father_name_ratio": 100.0,
+                "overall": 100.0,
+            },
+            "status": "verified",
+        }
+    ).execute()
+
+    print("  [screening] Seeded competing applicant (Saad Mahmood, flagged CNIC front) on Rawalpindi Cantt listing.")
+
+
+def seed_dual_incoming_applicant(
+    sb: Client,
+    users: dict[str, dict[str, Any]],
+    dual_e11_prop: dict[str, Any],
+) -> None:
+    """Seed 1 incoming verified applicant (Dr. Sadia Nawaz) on Demo Dual-Role's E-11 Islamabad apartment."""
+    applicant = users["bg_sadia"]
+    guarantors = [
+        {
+            "name": "Prof. Dr. Tahir Mahmood",
+            "cnic": "61101-5521098-1",
+            "phone": "+923005118877",
+            "relation": "Department Head (PIMS)",
+        },
+        {
+            "name": "Farhan Nawaz Chaudhry",
+            "cnic": "61101-8890211-5",
+            "phone": "+923215009911",
+            "relation": "Brother",
+        },
+    ]
+    verif_stub = [
+        {"document_type": "cnic_front", "status": "verified", "is_cnic_expired": False},
+        {"document_type": "cnic_back", "status": "verified", "is_cnic_expired": False},
+    ]
+    score, breakdown = calculate_advisory_fit_score(
+        rent_amount=float(dual_e11_prop["rent_amount"]),
+        monthly_income=360000,
+        occupancy_preference=str(dual_e11_prop.get("occupancy_preference") or "any"),
+        occupancy_type="individual",
+        income_source="salaried",
+        employer_or_institution="Pakistan Institute of Medical Sciences (PIMS)",
+        guarantors=guarantors,
+        verifications=verif_stub,
+    )
+    app_row = (
+        sb.table("applications")
+        .insert(
+            {
+                "property_id": dual_e11_prop["id"],
+                "applicant_id": applicant["id"],
+                "status": "submitted",
+                "occupancy_type": "individual",
+                "household_size": 1,
+                "income_source": "salaried",
+                "occupation": "Consultant Cardiologist",
+                "employer_or_institution": "Pakistan Institute of Medical Sciences (PIMS)",
+                "monthly_income": 360000,
+                "move_in_date": (date.today() + timedelta(days=10)).isoformat(),
+                "intended_months": 11,
+                "guarantors": guarantors,
+                "additional_notes": "Looking for a serviced 2-bed flat in E-11 with elevator and backup generator.",
+                "match_score": score,
+                "score_breakdown": breakdown.model_dump(),
+            }
+        )
+        .execute()
+        .data[0]
+    )
+
+    for doc_type, headline, lines in [
+        (
+            "cnic_front",
+            "NADRA PAKISTAN — SMART NATIONAL IDENTITY CARD (DEMO)",
+            [
+                f"Name: {applicant['full_name']}",
+                f"Father Name: {applicant['father_or_husband_name']}",
+                f"Identity Number: {applicant['cnic']}",
+                "Date of Birth: 19-06-1989   |   Date of Expiry: 19-06-2029",
+            ],
+        ),
+        (
+            "cnic_back",
+            "NADRA PAKISTAN — PERMANENT ADDRESS RECORD (DEMO)",
+            [
+                f"Identity Number: {applicant['cnic']}",
+                f"Permanent Address: {applicant['permanent_address']}",
+                "District: Islamabad   |   Tehsil: Islamabad",
+            ],
+        ),
+    ]:
+        png_bytes = _make_sample_document_png(headline, lines)
+        storage_path = f"{applicant['id']}/{app_row['id']}/{doc_type}.png"
+        _upload_storage_bytes(sb, "verification-docs", storage_path, png_bytes, "image/png")
+        sb.table("tenant_verifications").insert(
+            {
+                "application_id": app_row["id"],
+                "tenant_id": applicant["id"],
+                "document_type": doc_type,
+                "storage_path": storage_path,
+                "quality_passed": True,
+                "blur_score": 421.3,
+                "glare_score": 0.009,
+                "quality_issues": [],
+                "ocr_engine": "gemini_vision",
+                "extracted_data": {
+                    "full_name": applicant["full_name"],
+                    "father_or_husband_name": applicant["father_or_husband_name"],
+                    "cnic_number": applicant["cnic"],
+                    "date_of_birth": "1989-06-19",
+                    "date_of_expiry": "2029-06-19",
+                    "permanent_address": applicant["permanent_address"],
+                    "confidence": 0.98,
+                },
+                "is_cnic_expired": False,
+                "extraction_confidence": 0.98,
+                "cross_ref_scores": {
+                    "name_ratio": 100.0,
+                    "cnic_exact": 100.0,
+                    "father_name_ratio": 100.0,
+                    "overall": 100.0,
+                },
+                "status": "verified",
+            }
+        ).execute()
+
+    print("  [screening] Seeded incoming verified applicant (Dr. Sadia Nawaz) on Dual-Role's E-11 listing.")
+
+
+def _seed_cached_ai_artifacts(
+    sb: Client,
+    *,
+    lease_id: str,
+    jurisdiction: str,
+    audit: LeaseComplianceAudit,
+    summary: ThreePillarSummary,
+    qa_threads: list[tuple[str, list[dict[str, Any]]]],
+    model_used: str = "gemini-2.5-flash",
+) -> None:
+    """Persist Pydantic-validated pre-cached Smart Lease AI audit, summary, and bilingual Q&A."""
+    sb.table("lease_ai_analyses").upsert(
+        [
+            {
+                "lease_id": lease_id,
+                "analysis_type": "compliance_audit",
+                "jurisdiction_applied": jurisdiction,
+                "health_score": audit.health_score,
+                "result_json": audit.model_dump(),
+                "model_used": model_used,
+            },
+            {
+                "lease_id": lease_id,
+                "analysis_type": "three_pillar_summary",
+                "jurisdiction_applied": jurisdiction,
+                "health_score": None,
+                "result_json": summary.model_dump(),
+                "model_used": model_used,
+            },
+        ],
+        on_conflict="lease_id,analysis_type",
+    ).execute()
+
+    now_utc = datetime.now(timezone.utc)
+    qa_rows: list[dict[str, Any]] = []
+    for user_id, turns in qa_threads:
+        for idx, turn in enumerate(turns):
+            citations_dump = [
+                QACitation.model_validate(c).model_dump()
+                for c in turn.get("citations", [])
+            ]
+            qa_rows.append(
+                {
+                    "lease_id": lease_id,
+                    "user_id": user_id,
+                    "role": turn["role"],
+                    "content": turn["content"],
+                    "citations": citations_dump,
+                    "created_at": (now_utc - timedelta(hours=12 - idx)).isoformat(),
+                }
+            )
+    if qa_rows:
+        sb.table("lease_qa_messages").insert(qa_rows).execute()
 
 
 def seed_showcase_tenancy(
@@ -1084,8 +1520,8 @@ def seed_showcase_tenancy(
         lease_id=lease_id,
         pdf_bytes=pdf_bytes,
         role_names={
-            "landlord": landlord["full_name"],
-            "tenant": tenant["full_name"],
+            "LANDLORD": landlord["full_name"],
+            "TENANT": tenant["full_name"],
         },
         known_names=[
             landlord["father_or_husband_name"],
@@ -1098,6 +1534,156 @@ def seed_showcase_tenancy(
         f"  [ai] Indexed {ingest_res.clauses_stored} clauses "
         f"({ingest_res.total_pii_redactions} PII redactions) into `lease_clauses`."
     )
+
+    # 4b. Pre-Cache Smart Lease AI Audit (92/100), 3-Pillar Summary & Bilingual Q&A
+    showcase_audit = LeaseComplianceAudit(
+        health_score=92,
+        overall_status="compliant",
+        executive_summary=(
+            "This 11-month Islamabad (ICT) Kiraya Nama aligns strongly with the Islamabad Rent Restriction "
+            "Ordinance, 2001 (as amended 2021). Rent escalation (10%), 30-day mutual notice, security deposit "
+            "escrow terms, and landlord structural repair duties are compliant; only ICT Police registration "
+            "remains pending on the statutory checklist."
+        ),
+        findings=[
+            AuditFinding(
+                clause_ref="Clause 4",
+                clause_excerpt="Tenancy term is fixed at 11 months with monthly rent of PKR 115,000 payable by Day 5 via bank transfer.",
+                statute_name="Islamabad Rent Restriction Ordinance, 2001",
+                section_number="Section 5 & Section 10",
+                status="compliant",
+                explanation="An 11-month written agreement with explicit bank-transfer rent terms avoids compulsory Sub-Registrar deed registration under the Registration Act, 1908 while preserving Rent Controller enforceability.",
+                recommendation="Retain monthly Rent Receipt PDFs in the Lease Vault for each verified Raast/IBFT transfer.",
+            ),
+            AuditFinding(
+                clause_ref="Clause 4",
+                clause_excerpt="Annual rent increment upon mutual renewal is capped at 10% per annum.",
+                statute_name="Islamabad Rent Restriction Ordinance, 2001",
+                section_number="Section 10(2) (2021 Amendment)",
+                status="compliant",
+                explanation="The 10% annual escalation cap aligns with ICT statutory norms for residential premises and prevents arbitrary mid-tenancy rent hikes.",
+                recommendation="Issue the formal Renewal Offer at least 30 days prior to expiry if extending for another 11 months.",
+            ),
+            AuditFinding(
+                clause_ref="Clause 5",
+                clause_excerpt="Structural repairs including roof waterproofing and main plumbing lines remain Landlord responsibility; minor upkeep is Tenant duty.",
+                statute_name="Islamabad Rent Restriction Ordinance, 2001",
+                section_number="Section 12",
+                status="compliant",
+                explanation="Properly separates landlord structural obligations (such as ceiling seepage) from minor day-to-day tenant wear, matching Section 12 repair duties.",
+                recommendation="Approve structural seepage tickets without deducting from the tenant's security deposit.",
+            ),
+            AuditFinding(
+                clause_ref="Clause 5",
+                clause_excerpt="Either party may terminate with 30 days written notice; security deposit of PKR 230,000 is refundable after utility clearance.",
+                statute_name="Islamabad Rent Restriction Ordinance, 2001",
+                section_number="Section 17",
+                status="compliant",
+                explanation="Provides lawful written notice and transparent move-out settlement against documented meter readings without punitive forfeiture.",
+                recommendation="Record move-out IESCO/SNGPL meter readings before releasing the net security deposit refund.",
+            ),
+            AuditFinding(
+                clause_ref="Clause 5",
+                clause_excerpt="Parties shall file the executed Kiraya Nama with the ICT Rent Controller within 30 days and complete ICT Police verification.",
+                statute_name="Islamabad Rent Restriction Ordinance, 2001",
+                section_number="Section 5(3) & ICT Police Directive",
+                status="warning",
+                explanation="The clause is legally accurate, however the ICT Police / Khidmat Markaz F-6 tenant verification receipt is still pending upload in the Compliance Checklist.",
+                recommendation="Upload the ICT Police verification slip in the Compliance Checklist tab to reach 5/5 statutory completion.",
+            ),
+        ],
+    )
+    showcase_summary = ThreePillarSummary(
+        financials=[
+            "Monthly rent: PKR 115,000 due on Day 5 of each month via IBFT/Raast to the Landlord's verified Meezan Bank IBAN.",
+            "Security deposit: PKR 230,000 (2 months' rent), refundable at move-out after settling verified utility dues and tenant-caused damage.",
+            "Annual increment: Capped at 10% upon mutual renewal; no mid-term rent increase permitted.",
+            "Utilities: Separate IESCO electricity and SNGPL gas meters billed directly to the Tenant from confirmed move-in readings.",
+        ],
+        tenure_and_exit=[
+            "Fixed 11-month residential term (avoids mandatory Sub-Registrar registration while remaining enforceable before the ICT Rent Controller).",
+            "30-day written notice required from either party for early termination or non-renewal.",
+            "Eviction requires lawful grounds and Rent Controller order under IRRO 2001; summary lockouts are prohibited.",
+        ],
+        restrictions_and_repairs=[
+            "Residential family occupancy only; subletting or commercial use without written Landlord consent is prohibited.",
+            "Landlord handles structural repairs (roof waterproofing, ceiling seepage, main utility lines).",
+            "Tenant handles minor interior upkeep (e.g., cabinet hinges, bulbs, routine AC servicing).",
+        ],
+        jurisdiction_note=(
+            "Governed by the Islamabad Rent Restriction Ordinance, 2001 (as amended 2021) with 30-day "
+            "ICT Rent Controller filing and ICT Police Khidmat Markaz registration."
+        ),
+    )
+    _seed_cached_ai_artifacts(
+        sb,
+        lease_id=lease_id,
+        jurisdiction="islamabad",
+        audit=showcase_audit,
+        summary=showcase_summary,
+        qa_threads=[
+            (
+                tenant["id"],
+                [
+                    {
+                        "role": "user",
+                        "content": "Agar master bedroom ki chhat se barish ka pani tapak raha ho to repair ka kharcha kis ka hoga? Kya landlord security deposit se kaat sakta hai?",
+                    },
+                    {
+                        "role": "assistant",
+                        "content": (
+                            "**Chhat ki waterproofing aur structural seepage ki repair Landlord ki zimmedari hai** — is ka kharcha aap ke PKR 230,000 security deposit se nahi kata ja sakta.\n\n"
+                            "- **Aap ke Kiraya Nama ke mutabiq (Clause 4):** Structural repairs (roof waterproofing, ceiling seepage, main plumbing) Landlord ke zimme hain, jabke chhoti rozmarra ki marammat (jaise cabinet lock) Tenant ki zimmedari hai.\n"
+                            "- **Qanooni tahaffuz (IRRO 2001, Section 12):** Agar Landlord zaroori structural repair na karwaye to Tenant Rent Controller se ruju kar sakta hai. Maintenance tab mein aap ka seepage ticket already **Landlord liability** mark ho chuka hai."
+                        ),
+                        "citations": [
+                            {"source_type": "lease_clause", "clause_index": 5, "excerpt": "Structural repairs including roof waterproofing remain Landlord responsibility."},
+                            {"source_type": "statute", "statute_name": "Islamabad Rent Restriction Ordinance, 2001", "section_number": "Section 12"},
+                        ],
+                    },
+                    {
+                        "role": "user",
+                        "content": "What notice period and annual rent increase apply if I want to renew after 11 months?",
+                    },
+                    {
+                        "role": "assistant",
+                        "content": (
+                            "Under your signed Sector F-10/3 Kiraya Nama:\n\n"
+                            "- **Notice period:** Either party must give **30 days' written notice** prior to vacating or non-renewal (**Clause 5**).\n"
+                            "- **Annual increment:** Renewal rent increase is capped at **10% per annum** (**Clause 4**), bringing the renewed monthly rent from PKR 115,000 to PKR 126,500 if mutually extended under **IRRO 2001 Section 10(2)**."
+                        ),
+                        "citations": [
+                            {"source_type": "lease_clause", "clause_index": 4, "excerpt": "Annual rent increment capped at 10%."},
+                            {"source_type": "lease_clause", "clause_index": 5, "excerpt": "30 days written notice period."},
+                            {"source_type": "statute", "statute_name": "Islamabad Rent Restriction Ordinance, 2001", "section_number": "Section 10(2)"},
+                        ],
+                    },
+                ],
+            ),
+            (
+                landlord["id"],
+                [
+                    {
+                        "role": "user",
+                        "content": "Which statutory steps must I finish so this F-10/3 lease stays fully enforceable before the ICT Rent Controller?",
+                    },
+                    {
+                        "role": "assistant",
+                        "content": (
+                            "Your Sector F-10/3 lease is already **4/5 complete** under **IRRO 2001**:\n\n"
+                            "- **Completed:** E-Stamp paper execution, 2 witness signatures, ICT Rent Controller filing (**Section 5(3)**), and confirmed move-in IESCO/SNGPL meter readings.\n"
+                            "- **Remaining step:** Upload the **ICT Police / Khidmat Markaz F-6 tenant registration receipt** in the Compliance Checklist tab (**Clause 5**) to complete 5/5 statutory compliance."
+                        ),
+                        "citations": [
+                            {"source_type": "lease_clause", "clause_index": 5, "excerpt": "ICT Rent Controller & ICT Police tenant registration."},
+                            {"source_type": "statute", "statute_name": "Islamabad Rent Restriction Ordinance, 2001", "section_number": "Section 5(3)"},
+                        ],
+                    },
+                ],
+            ),
+        ],
+    )
+    print("  [ai] Pre-cached Smart Lease AI audit (92/100), 3-pillar summary & bilingual Q&A on F-10/3 lease.")
 
     # 5. Islamabad Jurisdiction Compliance Checklist (4/5 completed — move-in meters confirmed)
     checklist_rows = seed_compliance_checklist(
@@ -1459,13 +2045,770 @@ def seed_showcase_tenancy(
 
     print(
         f"  [showcase] Active lease ({lease_id[:8].upper()}), 11 rent rows, 2 tickets, "
-        "chat room, and escalated Admin dispute seeded cleanly."
+        "chat room, pre-cached AI, and open Admin dispute seeded cleanly."
+    )
+
+
+def _generate_flagged_cantt_draft_pdf(
+    *,
+    lease_id: str,
+    landlord: dict[str, Any],
+    tenant: dict[str, Any],
+    prop: dict[str, Any],
+    start_date: date,
+    end_date: date,
+) -> bytes:
+    """Build a realistic Cantonment draft Kiraya Nama PDF with 3 classic unlawful Pakistani clauses."""
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import mm
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+
+    buf = BytesIO()
+    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=18 * mm, bottomMargin=18 * mm)
+    base = getSampleStyleSheet()
+    heading_style = ParagraphStyle("H", parent=base["Heading1"], fontSize=14, spaceAfter=8)
+    body_style = ParagraphStyle("B", parent=base["Normal"], fontSize=10, leading=14, spaceAfter=7)
+
+    clauses = [
+        f"1. PARTIES AND PREMISES: This Draft Tenancy Agreement (Ref {lease_id[:8].upper()}) is entered between Landlord {landlord['full_name']} (CNIC {landlord['cnic']}, IBAN {landlord['iban']}, Phone {landlord['phone']}) and Tenant {tenant['full_name']} (CNIC {tenant['cnic']}, Phone {tenant['phone']}) for {prop['title']} located in DHA Phase 5, Lahore Cantonment Board.",
+        f"2. RENT AND ANNUAL ESCALATION: Monthly rent shall be PKR 165,000 payable on the 5th of each month for 11 months ({start_date.isoformat()} to {end_date.isoformat()}). Upon renewal, the Landlord reserves the unilateral right to increase the monthly rent by 25% per annum without Rent Controller determination.",
+        "3. SECURITY DEPOSIT: Tenant has deposited PKR 330,000 (two months rent) as refundable security deposit held by the Landlord.",
+        "4. MAINTENANCE AND REPAIRS: Minor interior maintenance and routine appliance servicing shall be handled by the Tenant, while major structural repairs remain with the Landlord.",
+        "5. UTILITY DISCONNECTION PENALTY: If monthly rent remains unpaid for more than 5 days past the due date, the Landlord shall have the immediate right to disconnect electricity (LESCO) and gas (SNGPL) meters and restrict water supply to the upper portion without prior court order.",
+        "6. SUMMARY EVICTION AND DEPOSIT FORFEITURE: In the event of any delay in rent or minor disagreement, the Landlord may evict the Tenant within 7 days by changing the locks, and the entire PKR 330,000 security deposit shall stand automatically forfeited as liquidated damages.",
+        "7. GOVERNING LAW: This premises falls within Lahore Cantonment Board limits and is subject to the Cantonments Rent Restriction Act, 1963.",
+    ]
+
+    story = [
+        Paragraph("DRAFT KIRAYA NAMA — DHA PHASE 5, LAHORE CANTONMENT (PRE-AUDIT REVIEW)", heading_style),
+        Spacer(1, 4),
+    ]
+    for c in clauses:
+        story.append(Paragraph(c, body_style))
+
+    doc.build(story)
+    return buf.getvalue()
+
+
+def seed_flagged_cantt_draft_lease(
+    sb: Client,
+    users: dict[str, dict[str, Any]],
+    cantt_dha_prop: dict[str, Any],
+    admin_id: str,
+) -> None:
+    """Seed a Draft Cantonment Lease with 3 unlawful clauses + pre-cached 52/100 High-Risk AI Audit & Resolved Dispute."""
+    landlord = users["landlord"]
+    tenant = users["bg_zainab"]
+    now_utc = datetime.now(timezone.utc)
+    today = date.today()
+    start_date = today + timedelta(days=7)
+    end_date = start_date + relativedelta(months=11) - timedelta(days=1)
+
+    guarantors = [
+        {
+            "name": "Tariq Farooq Malik",
+            "cnic": "35202-4410928-1",
+            "phone": "+923004123987",
+            "relation": "Brother",
+        },
+        {
+            "name": "Ayesha Kamran",
+            "cnic": "35202-7765120-6",
+            "phone": "+923214876543",
+            "relation": "Colleague",
+        },
+    ]
+
+    app_row = (
+        sb.table("applications")
+        .insert(
+            {
+                "property_id": cantt_dha_prop["id"],
+                "applicant_id": tenant["id"],
+                "status": "accepted",
+                "occupancy_type": "family",
+                "household_size": 3,
+                "income_source": "salaried",
+                "occupation": "Regional Marketing Director",
+                "employer_or_institution": "Packages Group Lahore",
+                "monthly_income": 540000,
+                "move_in_date": start_date.isoformat(),
+                "intended_months": 11,
+                "guarantors": guarantors,
+                "match_score": 94,
+                "score_breakdown": {"affordability": 35, "occupancy_fit": 20, "refs_proof": 20, "verification": 19},
+            }
+        )
+        .execute()
+        .data[0]
+    )
+
+    monthly_rent = float(cantt_dha_prop["rent_amount"])
+    lease_row = (
+        sb.table("leases")
+        .insert(
+            {
+                "property_id": cantt_dha_prop["id"],
+                "application_id": app_row["id"],
+                "landlord_id": landlord["id"],
+                "tenant_id": tenant["id"],
+                "jurisdiction": "cantonment",
+                "status": "draft",
+                "start_date": start_date.isoformat(),
+                "end_date": end_date.isoformat(),
+                "monthly_rent": monthly_rent,
+                "security_deposit": monthly_rent * 2,
+                "advance_rent": monthly_rent,
+                "annual_increment_pct": 25.0,
+                "payment_due_day": 5,
+                "notice_period_days": 7,
+            }
+        )
+        .execute()
+        .data[0]
+    )
+    lease_id = lease_row["id"]
+
+    pdf_bytes = _generate_flagged_cantt_draft_pdf(
+        lease_id=lease_id,
+        landlord=landlord,
+        tenant=tenant,
+        prop=cantt_dha_prop,
+        start_date=start_date,
+        end_date=end_date,
+    )
+    draft_path = f"{lease_id}/kiraya_nama_draft.pdf"
+    _upload_storage_bytes(sb, "leases", draft_path, pdf_bytes, "application/pdf")
+    _upload_storage_bytes(sb, "vault", draft_path, pdf_bytes, "application/pdf")
+    sb.table("leases").update({"draft_pdf_path": draft_path}).eq("id", lease_id).execute()
+
+    sb.table("vault_documents").insert(
+        {
+            "lease_id": lease_id,
+            "uploaded_by": landlord["id"],
+            "category": "kiraya_nama_draft",
+            "title": "Draft Kiraya Nama (Pre-Audit Review — DHA Phase 5 Cantt)",
+            "storage_path": draft_path,
+            "metadata": {"source": "flagged_cantt_seed", "jurisdiction": "cantonment"},
+        }
+    ).execute()
+
+    seed_compliance_checklist(sb, lease_id=lease_id, jurisdiction="cantonment", duration_months=11)
+
+    print("  [ai] Indexing flagged Cantonment draft lease via PII Scrubber + live Modal /embed...")
+    ingest_res = ingest_lease_pdf(
+        lease_id=lease_id,
+        pdf_bytes=pdf_bytes,
+        role_names={"LANDLORD": landlord["full_name"], "TENANT": tenant["full_name"]},
+        known_names=[guarantors[0]["name"], guarantors[1]["name"]],
+    )
+    print(f"  [ai] Indexed {ingest_res.clauses_stored} Cantt clauses ({ingest_res.total_pii_redactions} PII redactions).")
+
+    flagged_audit = LeaseComplianceAudit(
+        health_score=52,
+        overall_status="high_risk",
+        executive_summary=(
+            "HIGH RISK: This DHA Phase 5 Lahore Cantonment draft contains 3 clauses that directly violate "
+            "the Cantonments Rent Restriction Act, 1963 and the Illegal Dispossession Act, 2005 — including "
+            "unlawful utility meter disconnection, 7-day lockout eviction with automatic deposit forfeiture, "
+            "and a unilateral 25% annual rent hike. Revise before E-Stamp execution."
+        ),
+        findings=[
+            AuditFinding(
+                clause_ref="Clause 6",
+                clause_excerpt="Landlord shall have the immediate right to disconnect electricity (LESCO) and gas (SNGPL) meters if rent is 5 days late.",
+                statute_name="Cantonments Rent Restriction Act, 1963",
+                section_number="Section 18 (Amenities & Utilities)",
+                status="violation",
+                explanation="Unilaterally cutting essential amenities (electricity, gas, or water) to coerce rent payment is strictly illegal under Section 18 of the Cantonments Rent Restriction Act, 1963 and attracts penal restoration orders from the Rent Controller.",
+                recommendation="Delete the utility disconnection clause entirely. Late rent must be recovered through formal written notice and Cantonment Rent Controller proceedings.",
+            ),
+            AuditFinding(
+                clause_ref="Clause 7",
+                clause_excerpt="Landlord may evict the Tenant within 7 days by changing the locks and automatically forfeit the PKR 330,000 security deposit.",
+                statute_name="Cantonments Rent Restriction Act, 1963 & Illegal Dispossession Act, 2005",
+                section_number="Section 17 (CRRA 1963) & Section 3 (IDA 2005)",
+                status="violation",
+                explanation="Self-help lockout eviction without an ejectment order from the Cantonment Rent Controller is void and punishable as illegal dispossession. Blanket forfeiture of security deposit without itemized damages also violates Section 74 of the Contract Act, 1872.",
+                recommendation="Replace with a mutual 30-day written notice clause and itemized move-out settlement against documented utility bills and repair receipts.",
+            ),
+            AuditFinding(
+                clause_ref="Clause 3",
+                clause_excerpt="Landlord reserves the unilateral right to increase monthly rent by 25% per annum without Rent Controller determination.",
+                statute_name="Cantonments Rent Restriction Act, 1963",
+                section_number="Section 7 & Section 9 (Fair Rent)",
+                status="violation",
+                explanation="In Cantonment areas, rent escalation above fair-rent limits (customarily 10% annually or 25% every 3 years under statutory standards) cannot be imposed unilaterally without mutual consent or Rent Controller fixation.",
+                recommendation="Cap the annual renewal increment at 10% per annum to avoid fair-rent disputes before the Lahore Cantonment Rent Controller.",
+            ),
+            AuditFinding(
+                clause_ref="Clause 8",
+                clause_excerpt="Premises falls within Lahore Cantonment Board limits under the Cantonments Rent Restriction Act, 1963.",
+                statute_name="Cantonments Rent Restriction Act, 1963",
+                section_number="Section 1 & Section 6",
+                status="compliant",
+                explanation="Correctly identifies that DHA Phase 5 Lahore falls under federal Cantonment Board jurisdiction rather than Punjab PRPA 2009.",
+                recommendation="Ensure the final signed copy is stamped and filed with the Lahore Cantonment Board Rent Controller.",
+            ),
+            AuditFinding(
+                clause_ref="Clause 5",
+                clause_excerpt="Minor interior maintenance by Tenant; major structural repairs remain with Landlord.",
+                statute_name="Cantonments Rent Restriction Act, 1963",
+                section_number="Section 19 (Landlord Repairs)",
+                status="compliant",
+                explanation="Fairly distinguishes structural repairs from day-to-day tenant upkeep in accordance with Section 19.",
+                recommendation="Keep this clause intact and log move-in appliance/paint condition in the Utility Handover tab.",
+            ),
+        ],
+    )
+    flagged_summary = ThreePillarSummary(
+        financials=[
+            "Monthly rent: PKR 165,000 due Day 5; flagged 25% unilateral annual increment violates Cantonment fair-rent norms.",
+            "Security deposit: PKR 330,000 (2 months), currently paired with an unenforceable automatic forfeiture clause (Clause 6).",
+            "Advance rent: 1 month (PKR 165,000) payable at execution.",
+        ],
+        tenure_and_exit=[
+            "11-month draft term under Lahore Cantonment Board jurisdiction (not yet signed).",
+            "Flagged 7-day lockout eviction clause (Clause 6) is illegal under CRRA 1963 Sec. 17 and IDA 2005.",
+            "Must be revised to a lawful 30-day written notice and Rent Controller ejectment process before signing.",
+        ],
+        restrictions_and_repairs=[
+            "Flagged utility cutoff clause (Clause 5) allowing LESCO/SNGPL disconnection after 5 days late rent is illegal under CRRA 1963 Sec. 18.",
+            "Structural repairs remain Landlord duty while minor upkeep is Tenant duty (Clause 4 — compliant).",
+        ],
+        jurisdiction_note=(
+            "Governed strictly by the federal Cantonments Rent Restriction Act, 1963 (Lahore Cantonment Board) — "
+            "provincial Punjab PRPA 2009 does NOT apply inside Cantonment limits."
+        ),
+    )
+    _seed_cached_ai_artifacts(
+        sb,
+        lease_id=lease_id,
+        jurisdiction="cantonment",
+        audit=flagged_audit,
+        summary=flagged_summary,
+        qa_threads=[
+            (
+                landlord["id"],
+                [
+                    {
+                        "role": "user",
+                        "content": "Kya main Clause 5 ke mutabiq 5 din rent late hone par bijli ya gas ka meter katwa sakta hoon?",
+                    },
+                    {
+                        "role": "assistant",
+                        "content": (
+                            "**Nahi — bilkul nahi.** Clause 5 mein bijli (LESCO), gas (SNGPL), ya pani ka connection kaatne ki shart **qanooni tor par ghair-qanooni (void)** hai.\n\n"
+                            "- **Cantonments Rent Restriction Act, 1963 (Section 18):** Koi bhi landlord essential amenities (bijli, gas, pani) band nahi kar sakta. Tenant Rent Controller se foran restoration aur jurmane ka order le sakta hai.\n"
+                            "- **Sahi hal:** E-Stamp par sign karne se pehle Clause 5 aur Clause 6 (7-day lockout) ko hata kar standard 30-day written notice shamil karein."
+                        ),
+                        "citations": [
+                            {"source_type": "lease_clause", "clause_index": 6, "excerpt": "Landlord shall have the immediate right to disconnect electricity and gas meters."},
+                            {"source_type": "statute", "statute_name": "Cantonments Rent Restriction Act, 1963", "section_number": "Section 18"},
+                        ],
+                    },
+                ],
+            )
+        ],
+    )
+
+    # Resolved Admin Dispute #3 (demonstrates completed mediation docket in /admin/disputes)
+    sb.table("disputes").insert(
+        {
+            "lease_id": lease_id,
+            "property_id": cantt_dha_prop["id"],
+            "raised_by": tenant["id"],
+            "against_user_id": landlord["id"],
+            "category": "illegal_eviction_or_utility_cut",
+            "description": (
+                "Pre-signing mediation request regarding Clause 5 (utility disconnection) and Clause 6 "
+                "(7-day lockout & deposit forfeiture) in the DHA Phase 5 Cantonment draft agreement."
+            ),
+            "status": "resolved",
+            "assigned_admin_id": admin_id,
+            "resolution_notes": (
+                "Mediation completed under Cantonments Rent Restriction Act, 1963 (Sections 17 & 18). "
+                "Landlord agreed to remove the utility cutoff and 7-day lockout clauses and regenerate a "
+                "compliant 11-month Kiraya Nama with 10% annual increment and 30-day mutual notice."
+            ),
+            "resolved_at": (now_utc - timedelta(days=3)).isoformat(),
+        }
+    ).execute()
+
+    print(
+        f"  [cantt-flagged] Draft Cantt lease ({lease_id[:8].upper()}) with 52/100 High-Risk AI audit "
+        "& resolved Admin dispute seeded cleanly."
+    )
+
+
+def seed_dual_role_lahore_tenancy(
+    sb: Client,
+    users: dict[str, dict[str, Any]],
+    dual_lahore_prop: dict[str, Any],
+    admin_id: str,
+) -> None:
+    """Seed Demo Dual-Role's Month-11 expiring Punjab/Lahore lease (ready for Settlement & Renewal)."""
+    landlord = users["dual"]
+    tenant = users["bg_bilal"]
+    now_utc = datetime.now(timezone.utc)
+    today = date.today()
+    # Ends in 12 days so Settlement & Renewal flows are immediately showcase-ready!
+    end_date = today + timedelta(days=12)
+    start_date = (end_date - relativedelta(months=11) + timedelta(days=1)).replace(day=1)
+    end_date = start_date + relativedelta(months=11) - timedelta(days=1)
+
+    guarantors = [
+        {
+            "name": "Imran Mahmood Khan",
+            "cnic": "35201-6621094-3",
+            "phone": "+923004882211",
+            "relation": "Brother",
+        },
+        {
+            "name": "Faisal Qadir",
+            "cnic": "35202-3310984-7",
+            "phone": "+923214998877",
+            "relation": "Business Partner",
+        },
+    ]
+
+    app_row = (
+        sb.table("applications")
+        .insert(
+            {
+                "property_id": dual_lahore_prop["id"],
+                "applicant_id": tenant["id"],
+                "status": "accepted",
+                "occupancy_type": "family",
+                "household_size": 4,
+                "income_source": "business",
+                "occupation": "Managing Partner (Textile Exports)",
+                "employer_or_institution": "Ravi Knitwear Exports",
+                "monthly_income": 460000,
+                "move_in_date": start_date.isoformat(),
+                "intended_months": 11,
+                "guarantors": guarantors,
+                "match_score": 93,
+                "score_breakdown": {"affordability": 35, "occupancy_fit": 20, "refs_proof": 20, "verification": 18},
+            }
+        )
+        .execute()
+        .data[0]
+    )
+
+    monthly_rent = float(dual_lahore_prop["rent_amount"])
+    security_deposit = monthly_rent * 2
+    lease_row = (
+        sb.table("leases")
+        .insert(
+            {
+                "property_id": dual_lahore_prop["id"],
+                "application_id": app_row["id"],
+                "landlord_id": landlord["id"],
+                "tenant_id": tenant["id"],
+                "jurisdiction": "punjab",
+                "status": "active",
+                "start_date": start_date.isoformat(),
+                "end_date": end_date.isoformat(),
+                "monthly_rent": monthly_rent,
+                "security_deposit": security_deposit,
+                "advance_rent": monthly_rent,
+                "annual_increment_pct": 10.0,
+                "payment_due_day": 5,
+                "notice_period_days": 30,
+                "signed_at": (now_utc - timedelta(days=315)).isoformat(),
+            }
+        )
+        .execute()
+        .data[0]
+    )
+    lease_id = lease_row["id"]
+
+    pdf_bytes = generate_lease_draft_pdf(
+        lease_id=lease_id,
+        jurisdiction="punjab",
+        duration_months=11,
+        start_date=start_date,
+        end_date=end_date,
+        monthly_rent=monthly_rent,
+        security_deposit=security_deposit,
+        advance_rent=monthly_rent,
+        annual_increment_pct=10.0,
+        payment_due_day=5,
+        notice_period_days=30,
+        landlord=landlord,
+        tenant=tenant,
+        prop=dual_lahore_prop,
+        guarantors=guarantors,
+    )
+    draft_path = f"{lease_id}/kiraya_nama_draft.pdf"
+    signed_path = f"{lease_id}/signed_estamp_lease.pdf"
+    _upload_storage_bytes(sb, "leases", draft_path, pdf_bytes, "application/pdf")
+    _upload_storage_bytes(sb, "leases", signed_path, pdf_bytes, "application/pdf")
+    _upload_storage_bytes(sb, "vault", signed_path, pdf_bytes, "application/pdf")
+    sb.table("leases").update({"draft_pdf_path": draft_path, "signed_pdf_path": signed_path}).eq("id", lease_id).execute()
+
+    sb.table("vault_documents").insert(
+        {
+            "lease_id": lease_id,
+            "uploaded_by": landlord["id"],
+            "category": "signed_estamp_lease",
+            "title": "Signed 11-Month Punjab Kiraya Nama (Gulberg III, Lahore)",
+            "storage_path": signed_path,
+            "metadata": {"source": "dual_lahore_seed", "jurisdiction": "punjab"},
+        }
+    ).execute()
+
+    print("  [ai] Indexing Dual-Role Lahore (PRPA 2009) lease via PII Scrubber + live Modal /embed...")
+    ingest_res = ingest_lease_pdf(
+        lease_id=lease_id,
+        pdf_bytes=pdf_bytes,
+        role_names={"LANDLORD": landlord["full_name"], "TENANT": tenant["full_name"]},
+        known_names=[guarantors[0]["name"], guarantors[1]["name"]],
+    )
+    print(f"  [ai] Indexed {ingest_res.clauses_stored} Punjab clauses ({ingest_res.total_pii_redactions} PII redactions).")
+
+    # Pre-cached Punjab PRPA 2009 AI Audit (88/100) + Summary + Q&A
+    punjab_audit = LeaseComplianceAudit(
+        health_score=88,
+        overall_status="compliant",
+        executive_summary=(
+            "This Gulberg III, Lahore 11-month Kiraya Nama complies with the Punjab Rented Premises Act, "
+            "2009 (PRPA 2009) and PITRA 2015. E-Stamp Challan 32-A, Rent Registrar filing, and Punjab Police "
+            "registration are verified. Because the lease expires within 2 weeks, finalize the Security Deposit "
+            "Settlement statement or issue a 10% Renewal Offer."
+        ),
+        findings=[
+            AuditFinding(
+                clause_ref="Clause 4",
+                clause_excerpt="11-month residential tenancy in Gulberg III, Lahore at PKR 110,000/month payable via HBL bank transfer.",
+                statute_name="Punjab Rented Premises Act, 2009",
+                section_number="Section 5 & Section 6",
+                status="compliant",
+                explanation="Meets PRPA 2009 Section 6 mandatory particulars including bank account payment channel and clear 11-month tenure.",
+                recommendation="Archive Month-11 receipt upon verifying the final pending payment slip.",
+            ),
+            AuditFinding(
+                clause_ref="Clause 5",
+                clause_excerpt="Security deposit of PKR 220,000 refundable upon move-out meter clearance and itemized repair settlement.",
+                statute_name="Punjab Rented Premises Act, 2009",
+                section_number="Section 13 & Contract Act 1872 Sec. 74",
+                status="compliant",
+                explanation="Supports transparent itemized deduction (PKR 4,200 LESCO arrears + PKR 5,500 verified AC repair) with net PKR 210,300 refund.",
+                recommendation="Generate the signed Security Settlement Statement PDF in Rent & Handover before releasing funds.",
+            ),
+            AuditFinding(
+                clause_ref="Clause 5",
+                clause_excerpt="Registered with Lahore Rent Registrar and Punjab Police App under PITRA 2015 within 15 days.",
+                statute_name="Punjab Rented Premises Act, 2009 & PITRA 2015",
+                section_number="Section 9 (PRPA 2009)",
+                status="compliant",
+                explanation="Avoids the statutory 10% Landlord / 5% Tenant tribunal fine for unregistered Punjab tenancy agreements.",
+                recommendation="If renewed for another 11 months, file the renewal addendum with the Rent Registrar within 15 days.",
+            ),
+        ],
+    )
+    punjab_summary = ThreePillarSummary(
+        financials=[
+            "Monthly rent: PKR 110,000 due Day 5 via HBL IBFT/Raast (10 of 11 months already paid; Month 11 pending verification).",
+            "Security deposit: PKR 220,000 held; draft settlement calculates PKR 210,300 net refundable after PKR 9,700 verified deductions.",
+            "Annual renewal increment: 10% (PKR 121,000/month if extended for a new 11-month term).",
+        ],
+        tenure_and_exit=[
+            "Month 11 of 11 — expiring shortly, ready for either Security Deposit Settlement or 1-Click Lease Renewal.",
+            "Move-in and move-out LESCO/SNGPL meter readings are recorded for auditable handover.",
+            "30-day written notice required for early termination under PRPA 2009.",
+        ],
+        restrictions_and_repairs=[
+            "Family residential use only; no unauthorized subletting under PRPA 2009 Section 15.",
+            "Completed tenant-liable HVAC AC coil cleaning (PKR 5,500) is automatically linked to the security settlement calculator.",
+        ],
+        jurisdiction_note=(
+            "Governed by the Punjab Rented Premises Act, 2009 (PRPA 2009) and Punjab Information of "
+            "Temporary Residents Act, 2015 (15-day Rent Registrar & Punjab Police App filing)."
+        ),
+    )
+    _seed_cached_ai_artifacts(
+        sb,
+        lease_id=lease_id,
+        jurisdiction="punjab",
+        audit=punjab_audit,
+        summary=punjab_summary,
+        qa_threads=[
+            (
+                landlord["id"],
+                [
+                    {
+                        "role": "user",
+                        "content": "Can I deduct the PKR 4,200 pending LESCO bill and PKR 5,500 AC repair from Bilal's PKR 220,000 security deposit?",
+                    },
+                    {
+                        "role": "assistant",
+                        "content": (
+                            "**Yes.** Under **Clause 6** of your Gulberg III Kiraya Nama and **PRPA 2009**, documented unpaid utility bills and tenant-liable maintenance costs may be deducted from the security deposit:\n\n"
+                            "- **Held deposit:** PKR 220,000\n"
+                            "- **Verified LESCO move-out arrears:** -PKR 4,200\n"
+                            "- **Completed tenant-liable AC servicing:** -PKR 5,500\n"
+                            "- **Net refundable to Tenant:** **PKR 210,300** (ready to propose in the **Rent & Handover → Settlement** panel)."
+                        ),
+                        "citations": [
+                            {"source_type": "lease_clause", "clause_index": 5, "excerpt": "Security deposit refundable after utility clearance and verified tenant-liable repairs."},
+                            {"source_type": "statute", "statute_name": "Punjab Rented Premises Act, 2009", "section_number": "Section 13"},
+                        ],
+                    },
+                ],
+            )
+        ],
+    )
+
+    # Punjab Compliance Checklist (4/5 completed)
+    checklist_rows = seed_compliance_checklist(sb, lease_id=lease_id, jurisdiction="punjab", duration_months=11)
+    for idx_step, step in enumerate(checklist_rows):
+        if idx_step < max(1, len(checklist_rows) - 1):
+            sb.table("compliance_checklists").update(
+                {
+                    "is_completed": True,
+                    "completed_by": landlord["id"],
+                    "completed_at": (now_utc - timedelta(days=305)).isoformat(),
+                }
+            ).eq("id", step["id"]).execute()
+
+    # 11 Monthly Rent Payments: 10 paid + Month 11 pending_verification (1-click verify in Dual-Role!)
+    payment_rows: list[dict[str, Any]] = []
+    for m_idx in range(11):
+        period_dt = start_date + relativedelta(months=m_idx)
+        due_dt = period_dt.replace(day=5)
+        period_label = period_dt.strftime("%B %Y")
+        row_data: dict[str, Any] = {
+            "lease_id": lease_id,
+            "period_month": period_dt.month,
+            "period_year": period_dt.year,
+            "due_date": due_dt.isoformat(),
+            "amount": monthly_rent,
+            "status": "paid",
+        }
+        if m_idx < 10:
+            tx_ref = f"IBFT-HBL-{period_dt.year}{period_dt.month:02d}04{m_idx + 10}"
+            sub_iso = datetime(due_dt.year, due_dt.month, 4, 11, 0, tzinfo=timezone.utc).isoformat()
+            ver_iso = datetime(due_dt.year, due_dt.month, 4, 15, 0, tzinfo=timezone.utc).isoformat()
+            receipt_doc_id = None
+            if m_idx == 9:
+                rcpt_no = f"RCPT-{lease_id[:6].upper()}-{period_dt.year}{period_dt.month:02d}"
+                rcpt_pdf = generate_rent_receipt_pdf(
+                    receipt_number=rcpt_no,
+                    lease_id=lease_id,
+                    jurisdiction="punjab",
+                    period_label=period_label,
+                    due_date=due_dt,
+                    amount=monthly_rent,
+                    payment_method="ibft",
+                    transaction_ref=tx_ref,
+                    submitted_at=sub_iso,
+                    verified_at=ver_iso,
+                    landlord=landlord,
+                    tenant=tenant,
+                    prop=dual_lahore_prop,
+                    notes="Verified via HBL Digital IBFT.",
+                )
+                rcpt_path = f"{lease_id}/receipts/{rcpt_no}.pdf"
+                _upload_storage_bytes(sb, "vault", rcpt_path, rcpt_pdf, "application/pdf")
+                rcpt_doc = (
+                    sb.table("vault_documents")
+                    .insert(
+                        {
+                            "lease_id": lease_id,
+                            "uploaded_by": landlord["id"],
+                            "category": "rent_receipt",
+                            "title": f"Official Rent Receipt — {period_label}",
+                            "storage_path": rcpt_path,
+                            "metadata": {"receipt_number": rcpt_no, "transaction_ref": tx_ref},
+                        }
+                    )
+                    .execute()
+                    .data[0]
+                )
+                receipt_doc_id = rcpt_doc["id"]
+            row_data.update(
+                {
+                    "payment_method": "ibft",
+                    "transaction_ref": tx_ref,
+                    "receipt_document_id": receipt_doc_id,
+                    "submitted_at": sub_iso,
+                    "verified_by": landlord["id"],
+                    "verified_at": ver_iso,
+                    "notes": "Verified on time via HBL IBFT.",
+                }
+            )
+        else:
+            tx_ref = f"RAAST-UBL-{period_dt.year}{period_dt.month:02d}0519"
+            slip_png = _make_sample_document_png(
+                "RAAST FINAL MONTH RENT SLIP (DEMO)",
+                [
+                    f"Transaction Ref: {tx_ref}",
+                    f"From: {tenant['full_name']} (UBL Lahore)",
+                    f"To: {landlord['full_name']} ({landlord['iban']})",
+                    f"Amount: PKR {int(monthly_rent):,}",
+                    f"Purpose: Final Month (11/11) Rent — {period_label}",
+                ],
+            )
+            slip_path = f"{lease_id}/slips/raast_{period_dt.year}_{period_dt.month:02d}.png"
+            _upload_storage_bytes(sb, "vault", slip_path, slip_png, "image/png")
+            row_data.update(
+                {
+                    "status": "pending_verification",
+                    "payment_method": "raast",
+                    "transaction_ref": tx_ref,
+                    "proof_slip_path": slip_path,
+                    "submitted_at": (now_utc - timedelta(hours=4)).isoformat(),
+                    "notes": "Final month rent sent via Raast. Ready for move-out settlement or renewal.",
+                }
+            )
+        payment_rows.append(sb.table("rent_payments").insert(row_data).execute().data[0])
+
+    # Move-in AND Move-out Utility Handovers (LESCO & SNGPL)
+    sb.table("utility_handovers").insert(
+        [
+            {
+                "lease_id": lease_id,
+                "handover_type": "move_in",
+                "electricity_meter_reading": 22410.0,
+                "gas_meter_reading": 6120.5,
+                "pending_utility_dues": 0,
+                "property_condition_notes": "Freshly painted Gulberg III upper portion; zero LESCO/SNGPL arrears at move-in.",
+                "recorded_by": landlord["id"],
+                "confirmed_by": tenant["id"],
+                "confirmed_at": (now_utc - timedelta(days=310)).isoformat(),
+            },
+            {
+                "lease_id": lease_id,
+                "handover_type": "move_out",
+                "electricity_meter_reading": 28195.0,
+                "gas_meter_reading": 7042.0,
+                "pending_utility_dues": 4200,
+                "property_condition_notes": "Pre-vacate inspection completed; PKR 4,200 final pro-rata LESCO bill pending settlement.",
+                "recorded_by": landlord["id"],
+                "confirmed_by": tenant["id"],
+                "confirmed_at": (now_utc - timedelta(days=1)).isoformat(),
+            },
+        ]
+    ).execute()
+
+    # Completed tenant-liable AC servicing ticket synced into Security Settlement
+    lhr_city_id = dual_lahore_prop["city_id"]
+    hvac_vendors = (
+        sb.table("vendors").select("*").eq("city_id", lhr_city_id).eq("specialty", "hvac_ac").limit(1).execute().data or []
+    )
+    hvac_vendor_id = hvac_vendors[0]["id"] if hvac_vendors else None
+    sb.table("maintenance_tickets").insert(
+        {
+            "lease_id": lease_id,
+            "property_id": dual_lahore_prop["id"],
+            "reported_by": tenant["id"],
+            "description": "Routine gas top-up and indoor filter servicing for 2 split inverter ACs prior to handover.",
+            "category": "hvac_ac",
+            "urgency": "low",
+            "responsibility": "tenant",
+            "responsibility_reasoning": "Routine seasonal AC servicing and filter cleaning fall under tenant upkeep per PRPA 2009 and Clause 4.",
+            "estimated_cost_min": 4500,
+            "estimated_cost_max": 6500,
+            "recommended_vendor_id": hvac_vendor_id,
+            "assigned_vendor_id": hvac_vendor_id,
+            "status": "completed",
+            "approved_by": landlord["id"],
+            "approved_at": (now_utc - timedelta(days=6)).isoformat(),
+            "actual_cost": 5500,
+            "deduct_from_security": True,
+        }
+    ).execute()
+
+    # Draft Security Deposit Settlement ready to propose/settle
+    sb.table("security_settlements").insert(
+        {
+            "lease_id": lease_id,
+            "held_deposit": security_deposit,
+            "unpaid_rent_deduction": 0,
+            "utility_dues_deduction": 4200,
+            "maintenance_deduction": 5500,
+            "other_deductions": [],
+            "net_refundable": security_deposit - 4200 - 5500,
+            "status": "draft",
+        }
+    ).execute()
+
+    # Active Chat Room for Dual-Role Landlord view
+    room_row = (
+        sb.table("chat_rooms")
+        .insert(
+            {
+                "property_id": dual_lahore_prop["id"],
+                "lease_id": lease_id,
+                "landlord_id": landlord["id"],
+                "tenant_id": tenant["id"],
+                "last_message_at": (now_utc - timedelta(hours=3)).isoformat(),
+            }
+        )
+        .execute()
+        .data[0]
+    )
+    sb.table("chat_messages").insert(
+        [
+            {
+                "room_id": room_row["id"],
+                "sender_id": tenant["id"],
+                "message_type": "payment_card",
+                "content": f"Uploaded Month 11 Raast slip for PKR {int(monthly_rent):,} (Gulberg III).",
+                "action_payload": {
+                    "payment_id": payment_rows[-1]["id"],
+                    "lease_id": lease_id,
+                    "amount": monthly_rent,
+                    "status": "pending_verification",
+                    "transaction_ref": payment_rows[-1]["transaction_ref"],
+                },
+                "is_read": False,
+                "created_at": (now_utc - timedelta(hours=4)).isoformat(),
+            },
+            {
+                "room_id": room_row["id"],
+                "sender_id": tenant["id"],
+                "message_type": "text",
+                "content": (
+                    "Assalam-o-Alaikum Hamza bhai, I confirmed the move-out LESCO/SNGPL meter readings. "
+                    "Could we either finalize the PKR 210,300 security refund or discuss a 10% renewal?"
+                ),
+                "is_read": False,
+                "created_at": (now_utc - timedelta(hours=3)).isoformat(),
+            },
+        ]
+    ).execute()
+
+    # Admin Dispute #2 (`under_mediation`) so /admin/disputes shows Open + Under Mediation + Resolved!
+    sb.table("disputes").insert(
+        {
+            "lease_id": lease_id,
+            "property_id": dual_lahore_prop["id"],
+            "raised_by": tenant["id"],
+            "against_user_id": landlord["id"],
+            "category": "security_deposit",
+            "description": (
+                "Requesting quick review of the PKR 4,200 pro-rata LESCO electricity deduction and "
+                "PKR 5,500 AC servicing deduction prior to final PKR 210,300 security deposit settlement."
+            ),
+            "status": "under_mediation",
+            "assigned_admin_id": admin_id,
+            "resolution_notes": "Reviewing move-out LESCO meter snapshot and HVAC vendor invoice; both parties notified.",
+        }
+    ).execute()
+
+    print(
+        f"  [dual-lahore] Active Month-11 Punjab lease ({lease_id[:8].upper()}), move-out handover, "
+        "settlement draft, pre-cached PRPA AI, chat & under_mediation dispute seeded cleanly."
     )
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Idempotently seed Rentillect demo accounts, showcase tenancy, and 50 Pakistani listings."
+        description="Idempotently seed Rentillect demo accounts, multi-jurisdiction tenancies, and 50 Pakistani listings."
     )
     parser.add_argument(
         "--reset",
@@ -1477,44 +2820,48 @@ def main() -> None:
     load_env()
     sb = get_client()
 
-    print("=== Rentillect Seed 003: Demo Personas, Showcase Tenancy & 50 Listings ===")
+    print("=== Rentillect Seed 003: Demo Personas, Multi-Jurisdiction Tenancies & 50 Listings ===")
     admin_id = ensure_admin_account(sb)
     print(f"  [admin] Verified platform admin ({admin_id})")
 
     users = ensure_demo_users(sb)
-    demo_ids = [u["id"] for u in users.values()]
+    all_seed_ids = [u["id"] for u in users.values()]
 
     existing_demo_props = (
-        sb.table("properties").select("id", count="exact").in_("owner_id", demo_ids).execute().count or 0
+        sb.table("properties").select("id", count="exact").in_("owner_id", all_seed_ids).execute().count or 0
     )
     existing_demo_leases = (
-        sb.table("leases").select("id", count="exact").in_("landlord_id", demo_ids).execute().count or 0
+        sb.table("leases").select("id", count="exact").in_("landlord_id", all_seed_ids).execute().count or 0
     )
 
     if args.reset:
-        reset_demo_records(sb, demo_ids)
-    elif existing_demo_props >= 50 and existing_demo_leases >= 1:
+        reset_demo_records(sb, all_seed_ids)
+    elif existing_demo_props >= 50 and existing_demo_leases >= 3:
         print(
             f"  [idempotent] Already seeded ({existing_demo_props} demo listings, "
-            f"{existing_demo_leases} showcase lease). Pass --reset to cleanly wipe and re-seed."
+            f"{existing_demo_leases} multi-jurisdiction leases). Pass --reset to cleanly wipe and re-seed."
         )
         return
     elif existing_demo_props > 0 or existing_demo_leases > 0:
-        print("  [sync] Partial demo seed detected; cleaning before full idempotent re-seed...")
-        reset_demo_records(sb, demo_ids)
+        print("  [sync] Earlier or partial demo seed detected; cleaning before full idempotent re-seed...")
+        reset_demo_records(sb, all_seed_ids)
 
     photo_bank = ensure_cloudinary_photo_bank()
-    showcase_prop, cantt_prop, total_seeded = seed_50_listings(sb, users, photo_bank)
-    seed_pending_applicant_on_cantt(sb, users, cantt_prop)
-    seed_showcase_tenancy(sb, users, showcase_prop)
+    pinned, total_seeded = seed_50_listings(sb, users, photo_bank)
+    seed_pending_applicant_on_cantt(sb, users, pinned["cantt_app"])
+    seed_dual_incoming_applicant(sb, users, pinned["dual_e11"])
+    seed_showcase_tenancy(sb, users, pinned["showcase"])
+    seed_flagged_cantt_draft_lease(sb, users, pinned["flagged_cantt"], admin_id)
+    seed_dual_role_lahore_tenancy(sb, users, pinned["dual_lahore"], admin_id)
 
     # Final verification summary
-    final_areas = sb.table("properties").select("area_id").in_("owner_id", demo_ids).execute().data or []
+    final_areas = sb.table("properties").select("area_id").in_("owner_id", all_seed_ids).execute().data or []
     distinct_areas = len({r["area_id"] for r in final_areas})
     print(
         f"\nDONE! Seeded {total_seeded} listings covering {distinct_areas}/45 seeded areas, "
-        "3 public demo personas + Admin, showcase active tenancy with Modal-indexed clauses, "
-        "and 1 Admin mediation dispute."
+        "3 public demo personas + 4 background counterparties + Admin, 3 multi-jurisdiction leases "
+        "(Islamabad ICT, Flagged Lahore Cantt, Month-11 Punjab Lahore) with pre-cached Smart Lease AI, "
+        "competing applicants, and 3 Admin mediation disputes."
     )
 
 

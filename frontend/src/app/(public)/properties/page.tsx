@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Columns2, LayoutGrid, Loader2, Map as MapIcon, RotateCcw } from "lucide-react";
+import { Columns2, LayoutGrid, Loader2, Map as MapIcon, RotateCcw, Scale } from "lucide-react";
 
 import { PropertyDiscoveryCard } from "@/components/properties/PropertyDiscoveryCard";
 import { PublicHeader } from "@/components/shell/PublicHeader";
@@ -198,6 +198,80 @@ export default function PropertiesDiscoveryPage() {
         className="border-b border-border bg-white"
       >
         <div className="mx-auto max-w-[1440px] px-5 py-3.5 sm:px-6 space-y-3">
+          {/* One-Click City & Cantonment Quick-Jump Pills */}
+          <div
+            className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
+            role="group"
+            aria-label="Quick city and Cantonment filters"
+          >
+            <button
+              type="button"
+              onClick={() =>
+                setFilters((prev) => ({
+                  ...prev,
+                  city_id: undefined,
+                  area_id: undefined,
+                  jurisdiction: undefined,
+                  page: 1,
+                }))
+              }
+              className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                !filters.city_id && !filters.jurisdiction
+                  ? "border-[var(--navy)] bg-[var(--navy)] text-white shadow-2xs"
+                  : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
+              }`}
+            >
+              All Pakistan
+            </button>
+            {cities.map((c) => {
+              const active =
+                filters.city_id === c.id && filters.jurisdiction !== "cantonment";
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() =>
+                    setFilters((prev) => ({
+                      ...prev,
+                      city_id: active ? undefined : c.id,
+                      area_id: undefined,
+                      jurisdiction: undefined,
+                      page: 1,
+                    }))
+                  }
+                  className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                    active
+                      ? "border-primary bg-[var(--primary-soft)] text-primary font-semibold"
+                      : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                  }`}
+                >
+                  {c.name}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() =>
+                setFilters((prev) => ({
+                  ...prev,
+                  city_id: undefined,
+                  area_id: undefined,
+                  jurisdiction:
+                    prev.jurisdiction === "cantonment" ? undefined : "cantonment",
+                  page: 1,
+                }))
+              }
+              className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                filters.jurisdiction === "cantonment"
+                  ? "border-[var(--brass)] bg-[var(--brass-soft)] text-[var(--brass-ink)] font-semibold"
+                  : "border-[var(--brass)]/35 bg-[var(--brass-soft)]/50 text-[var(--brass-ink)] hover:border-[var(--brass)]"
+              }`}
+            >
+              <Scale className="h-3 w-3 shrink-0" aria-hidden="true" />
+              Cantonment Boards (1963 Act)
+            </button>
+          </div>
+
           <div className="flex flex-wrap items-center gap-2">
             <select
               aria-label="Filter by city"

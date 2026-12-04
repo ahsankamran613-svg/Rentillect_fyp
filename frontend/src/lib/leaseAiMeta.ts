@@ -86,6 +86,17 @@ export const PII_TOKEN_LABELS: Record<string, string> = {
   "[TENANT_NAME]": "Tenant",
 };
 
+export const PII_TOKEN_DESCRIPTIONS: Record<string, string> = {
+  "[REDACTED_CNIC]": "13-digit NADRA CNIC stripped before AI inference",
+  "[REDACTED_IBAN]": "Pakistani bank IBAN stripped before AI inference",
+  "[REDACTED_PHONE]": "Mobile / landline number stripped before AI inference",
+  "[REDACTED_EMAIL]": "Email address stripped before AI inference",
+  "[REDACTED_ADDRESS]": "Street / residential address stripped before AI inference",
+  "[REDACTED_NAME]": "Witness or family name stripped before AI inference",
+  "[LANDLORD_NAME]": "Landlord full name replaced with neutral role token",
+  "[TENANT_NAME]": "Tenant full name replaced with neutral role token",
+};
+
 const PII_TOKEN_REGEX =
   /(\[(?:REDACTED_(?:CNIC|IBAN|PHONE|EMAIL|ADDRESS|NAME)|LANDLORD_NAME|TENANT_NAME)\])/g;
 
@@ -93,6 +104,7 @@ export interface ClauseTextSegment {
   text: string;
   isRedacted: boolean;
   label?: string;
+  description?: string;
 }
 
 /**
@@ -106,7 +118,12 @@ export function tokenizeRedactedText(text: string): ClauseTextSegment[] {
     .map((part) => {
       const label = PII_TOKEN_LABELS[part];
       if (label) {
-        return { text: part, isRedacted: true, label };
+        return {
+          text: part,
+          isRedacted: true,
+          label,
+          description: PII_TOKEN_DESCRIPTIONS[part],
+        };
       }
       return { text: part, isRedacted: false };
     });
@@ -117,6 +134,38 @@ export function tokenizeRedactedText(text: string): ClauseTextSegment[] {
  */
 export function countRedactedTokens(text: string): number {
   return tokenizeRedactedText(text).filter((seg) => seg.isRedacted).length;
+}
+
+/**
+ * Tally total scrubbed PII tokens across all indexed lease clauses, grouped by token type.
+ */
+export function summarizeClauseRedactions(
+  clauses: Array<{ anonymized_text: string }>
+): {
+  total: number;
+  byCategory: Array<{ token: string; label: string; count: number }>;
+} {
+  const counts = new Map<string, number>();
+  let total = 0;
+
+  for (const clause of clauses) {
+    for (const seg of tokenizeRedactedText(clause.anonymized_text)) {
+      if (seg.isRedacted) {
+        total += 1;
+        counts.set(seg.text, (counts.get(seg.text) ?? 0) + 1);
+      }
+    }
+  }
+
+  const byCategory = Array.from(counts.entries())
+    .map(([token, count]) => ({
+      token,
+      label: PII_TOKEN_LABELS[token] ?? token,
+      count,
+    }))
+    .sort((a, b) => b.count - a.count);
+
+  return { total, byCategory };
 }
 
 /**

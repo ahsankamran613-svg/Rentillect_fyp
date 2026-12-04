@@ -62,16 +62,27 @@ export const PropertyDiscoveryCard = memo(function PropertyDiscoveryCard({
               alt={property.title}
               loading="lazy"
               decoding="async"
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
             />
           ) : (
             <div className="flex h-full min-h-[140px] w-full items-center justify-center text-muted-foreground">
               <Building2 className="h-6 w-6" aria-hidden="true" />
             </div>
           )}
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0F172A]/60 via-[#0F172A]/20 to-transparent"
+            aria-hidden="true"
+          />
           <span className="absolute left-2.5 top-2.5 rounded-md bg-card/95 px-2 py-0.5 text-[11px] font-medium text-foreground border border-border shadow-xs">
             {getPropertyTypeLabel(property.property_type)}
           </span>
+          {(property.is_furnished ||
+            (property.electricity_meter === "separate" &&
+              property.gas_meter === "separate")) && (
+            <span className="absolute bottom-2 left-2.5 rounded bg-[var(--navy)]/85 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
+              {property.is_furnished ? "Furnished" : "Separate Meters"}
+            </span>
+          )}
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col justify-between p-4 space-y-3">

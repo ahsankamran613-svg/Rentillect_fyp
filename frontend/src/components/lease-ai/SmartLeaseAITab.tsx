@@ -71,6 +71,7 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
   const [selectedClauseIndex, setSelectedClauseIndex] = useState<number | null>(
     null
   );
+  const [highlightNonce, setHighlightNonce] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchMatches, setSearchMatches] = useState<LeaseClause[] | null>(
     null
@@ -249,6 +250,7 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
       setSearchQuery("");
     }
     setSelectedClauseIndex(clauseIndex);
+    setHighlightNonce((n) => n + 1);
   }
 
   if (loadingState) {
@@ -303,9 +305,9 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
 
   return (
     <div className="space-y-5">
-      {/* Studio Command Header — Deep Civic Navy anchor with crisp Royal Indigo top rule */}
+      {/* Studio Command Header — Deep Civic Navy Kashi anchor with crisp Royal Indigo top rule */}
       <section className="rounded-xl border border-border bg-white shadow-[var(--shadow-card)] overflow-hidden">
-        <div className="border-t-2 border-t-[var(--ai)] bg-[var(--navy)] px-5 py-4 text-white">
+        <div className="border-t-2 border-t-[var(--ai)] kashi-navy-surface px-5 py-4 text-white">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-start gap-3.5 min-w-0">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-indigo-400/30 bg-[var(--ai)]/25 text-indigo-200">
@@ -464,6 +466,7 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
             ingested={ingested}
             hasSourcePdf={hasSourcePdf}
             selectedClauseIndex={selectedClauseIndex}
+            highlightNonce={highlightNonce}
             onSelectClause={setSelectedClauseIndex}
             searchQuery={searchQuery}
             searchMatches={searchMatches}

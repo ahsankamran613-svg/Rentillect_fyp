@@ -73,7 +73,20 @@ export function Sidebar({ onNavigate }: SidebarProps) {
   const roles = useAuthStore((s) => s.roles);
   const email = useAuthStore((s) => s.email);
   const activeView = useAuthStore((s) => s.activeView);
+  const summary = useAuthStore((s) => s.summary);
   const reset = useAuthStore((s) => s.reset);
+
+  const getBadgeCount = (href: string): number | null => {
+    if (href === "/landlord/properties") return summary.properties_count || null;
+    if (href === "/landlord/leases" || href === "/tenant/lease") {
+      return summary.active_leases_count || null;
+    }
+    if (href === "/tenant/applications") return summary.applications_count || null;
+    if (href === "/landlord/chat" || href === "/tenant/chat") {
+      return summary.open_disputes_count || null;
+    }
+    return null;
+  };
 
   const isAdmin = roles.includes("admin");
   const isLandlordView = !isAdmin && activeView === "landlord";
@@ -176,6 +189,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
             );
           }
 
+          const badgeCount = getBadgeCount(item.href);
           return (
             <Link
               key={item.href}
@@ -194,12 +208,25 @@ export function Sidebar({ onNavigate }: SidebarProps) {
                 />
                 <span className="truncate">{item.label}</span>
               </span>
-              {isActive && (
-                <span
-                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${roleAccent.dot}`}
-                  aria-hidden="true"
-                />
-              )}
+              <span className="flex items-center gap-1.5 shrink-0">
+                {badgeCount !== null && (
+                  <span
+                    className={`rounded-full px-1.5 py-0.25 font-mono text-[10px] font-semibold tabular-nums ${
+                      isActive
+                        ? "bg-[var(--navy)]/10 text-[var(--navy)]"
+                        : "bg-white/10 text-[#CBD5E1]"
+                    }`}
+                  >
+                    {badgeCount}
+                  </span>
+                )}
+                {isActive && (
+                  <span
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${roleAccent.dot}`}
+                    aria-hidden="true"
+                  />
+                )}
+              </span>
             </Link>
           );
         })}

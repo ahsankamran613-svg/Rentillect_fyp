@@ -12,6 +12,8 @@ import { useQuery } from "@tanstack/react-query";
 import {
   AlertTriangle,
   ArrowRight,
+  BrainCircuit,
+  Building2,
   CheckCircle2,
   Loader2,
   Receipt,
@@ -19,7 +21,10 @@ import {
   Wrench,
 } from "lucide-react";
 
-import { fetchLandlordPendingActions } from "@/lib/api";
+import { JurisdictionSeal } from "@/components/properties/JurisdictionSeal";
+import { fetchLandlordPendingActions, fetchLeases, formatPKR } from "@/lib/api";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
+import { LEASE_STATUS_META } from "@/lib/leaseMeta";
 import { getRequiredAccessToken, queryKeys } from "@/lib/queries";
 import { useAuthStore } from "@/stores/useAuthStore";
 
@@ -36,7 +41,19 @@ export default function LandlordDashboardPage() {
     staleTime: 45 * 1000,
   });
 
+  const { data: landlordLeases = [] } = useQuery({
+    queryKey: queryKeys.leases("landlord"),
+    queryFn: async () => {
+      const token = await getRequiredAccessToken();
+      return fetchLeases(token, "landlord");
+    },
+    staleTime: 45 * 1000,
+  });
+
   const actionItems = pendingData?.items ?? [];
+  const activeRentRoll = landlordLeases
+    .filter((l) => l.status === "active")
+    .reduce((sum, l) => sum + Number(l.monthly_rent || 0), 0);
 
   const profileReady = Boolean(
     profile?.cnic && profile?.phone && profile?.permanent_address
@@ -155,6 +172,100 @@ export default function LandlordDashboardPage() {
           </div>
         </Link>
       </section>
+
+      {/* Portfolio Lease Snapshot Strip */}
+      {landlordLeases.length > 0 && (
+        <section className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/60 px-5 py-3.5">
+            <div>
+              <h2 className="font-heading text-sm font-semibold text-foreground">
+                Active &amp; draft rental agreements
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Jump straight into Smart Lease AI audits, compliance checklists, or rent ledgers.
+              </p>
+            </div>
+            {activeRentRoll > 0 && (
+              <div className="text-right">
+                <p className="text-[11px] text-muted-foreground">Active monthly rent roll</p>
+                <p className="font-heading text-sm font-semibold tabular-nums text-[var(--jade)]">
+                  {formatPKR(activeRentRoll)} / month
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div className="divide-y divide-[var(--divider)]">
+            {landlordLeases.slice(0, 3).map((lease) => {
+              const statusMeta = LEASE_STATUS_META[lease.status];
+              return (
+                <div
+                  key={lease.id}
+                  className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 hover:bg-background/60 transition-colors"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                    <div className="h-12 w-16 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
+                      {lease.property?.cover_image_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={optimizeCloudinaryUrl(
+                            lease.property.cover_image_url,
+                            { width: 200, height: 150, crop: "fill" }
+                          )}
+                          alt={lease.property.title}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                          <Building2 className="h-4 w-4" aria-hidden="true" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          href={`/landlord/leases/${lease.id}`}
+                          className="font-heading text-sm font-semibold text-foreground hover:text-primary truncate"
+                        >
+                          {lease.property?.title || "Residential Lease"}
+                        </Link>
+                        <span
+                          className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${statusMeta.badgeClass}`}
+                        >
+                          {statusMeta.label}
+                        </span>
+                        <JurisdictionSeal jurisdiction={lease.jurisdiction} />
+                      </div>
+                      <p className="text-xs text-muted-foreground tabular-nums">
+                        Tenant: <strong className="font-medium text-foreground">{lease.tenant?.full_name || "Tenant"}</strong>{" "}
+                        · {formatPKR(lease.monthly_rent)}/mo · Legal checklist{" "}
+                        {lease.compliance_completed}/{lease.compliance_total}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Link
+                      href={`/landlord/leases/${lease.id}?tab=ai`}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[var(--ai)]/30 bg-[var(--ai-soft)] px-2.5 py-1.5 text-xs font-medium text-[var(--ai-ink)] hover:bg-[var(--ai)]/15"
+                    >
+                      <BrainCircuit className="h-3.5 w-3.5 text-[var(--ai)]" aria-hidden="true" />
+                      Smart Lease AI
+                    </Link>
+                    <Link
+                      href={`/landlord/leases/${lease.id}`}
+                      className="inline-flex items-center gap-1 rounded-md border border-input bg-card px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+                    >
+                      Open
+                      <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Actionable Pending Queue */}
       <section className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">

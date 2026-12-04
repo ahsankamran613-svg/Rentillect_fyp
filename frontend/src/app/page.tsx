@@ -17,13 +17,13 @@ import {
   FileCheck2,
   MapPin,
   MessageSquareText,
-  Receipt,
   Scale,
   ShieldCheck,
   Sparkles,
   Wrench,
 } from "lucide-react";
 
+import { HeroLeaseSpecimen } from "@/components/landing/HeroLeaseSpecimen";
 import { PublicHeader } from "@/components/shell/PublicHeader";
 import { fetchApiHealth, type HealthStatus } from "@/lib/api";
 
@@ -141,9 +141,9 @@ export default function HomePage() {
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <PublicHeader />
 
-      <main className="flex-1 mx-auto w-full max-w-6xl px-5 py-12 sm:px-6 lg:py-20 space-y-16">
-        {/* Hero */}
-        <section className="grid gap-10 lg:grid-cols-12 lg:items-center">
+      <main className="flex-1 mx-auto w-full max-w-6xl px-5 py-12 sm:px-6 lg:py-16 space-y-16">
+        {/* Hero with subtle architectural travertine grid */}
+        <section className="relative grid gap-10 lg:grid-cols-12 lg:items-center rounded-2xl border border-border/70 bg-card/50 p-6 sm:p-8 lg:p-10 hero-travertine-grid shadow-xs">
           <div className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1 text-xs font-medium text-[var(--navy)] shadow-xs">
               <Scale className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
@@ -188,54 +188,9 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Right Architectural Ledger Summary Card */}
+          {/* Right Interactive Kiraya Nama & AI Privacy Specimen */}
           <div className="lg:col-span-5">
-            <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
-              <div className="border-b border-[var(--navy-border)] bg-[var(--navy)] px-5 py-4 text-white">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-[#FDE68A]">
-                  End-to-End Tenancy Ledger
-                </p>
-                <p className="font-heading text-base font-semibold mt-0.5">
-                  One account — Landlord &amp; Tenant views
-                </p>
-              </div>
-              <dl className="divide-y divide-[var(--divider)] text-sm">
-                <div className="flex items-center justify-between px-5 py-3.5">
-                  <dt className="text-muted-foreground">Cities &amp; sectors covered</dt>
-                  <dd className="font-semibold tabular-nums text-foreground">
-                    6 cities · 45 areas
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between px-5 py-3.5">
-                  <dt className="text-muted-foreground">Rent laws covered</dt>
-                  <dd className="font-semibold tabular-nums text-foreground">
-                    All major cities &amp; Cantt areas
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between px-5 py-3.5">
-                  <dt className="text-muted-foreground">Official rent-law rules</dt>
-                  <dd className="font-semibold tabular-nums text-foreground">
-                    Backed by 248 Pakistani rules
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between px-5 py-3.5">
-                  <dt className="text-muted-foreground">Agreements &amp; forms</dt>
-                  <dd className="inline-flex items-center gap-1.5 font-semibold text-primary">
-                    <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
-                    7 ready-to-sign templates
-                  </dd>
-                </div>
-              </dl>
-              <div className="border-t border-border bg-muted px-5 py-3 flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">Want to explore right away?</span>
-                <Link
-                  href="/login#demo"
-                  className="font-semibold text-primary hover:underline"
-                >
-                  Open demo personas →
-                </Link>
-              </div>
-            </div>
+            <HeroLeaseSpecimen />
           </div>
         </section>
 

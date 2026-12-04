@@ -123,6 +123,65 @@ export function LeaseWorkspace({
     lease.compliance_total > 0
       ? Math.round((lease.compliance_completed / lease.compliance_total) * 100)
       : 0;
+  const deedRef = `DEED-${lease.jurisdiction.slice(0, 3).toUpperCase()}-${lease.id.slice(0, 6).toUpperCase()}`;
+
+  const journeySteps: Array<{
+    label: string;
+    detail: string;
+    state: "done" | "current" | "upcoming";
+    tab: WorkspaceTab;
+  }> = [
+    {
+      label: "CNIC Verified",
+      detail: "Parties matched",
+      state: "done",
+      tab: "agreement",
+    },
+    {
+      label: "Kiraya Nama",
+      detail: lease.signed_pdf_path ? "Signed copy" : "Draft review",
+      state: lease.signed_pdf_path ? "done" : "current",
+      tab: "agreement",
+    },
+    {
+      label: "Legal Filing",
+      detail: `${lease.compliance_completed}/${lease.compliance_total} steps`,
+      state:
+        lease.compliance_total > 0 &&
+        lease.compliance_completed >= lease.compliance_total
+          ? "done"
+          : lease.signed_pdf_path
+            ? "current"
+            : "upcoming",
+      tab: "compliance",
+    },
+    {
+      label: "Rent Ledger",
+      detail:
+        lease.payments_count > 0
+          ? `${lease.payments_count} months`
+          : "Awaiting activation",
+      state:
+        lease.status === "active"
+          ? "current"
+          : lease.status === "renewed" || lease.status === "expired"
+            ? "done"
+            : "upcoming",
+      tab: "payments",
+    },
+    {
+      label: "Settlement",
+      detail:
+        lease.status === "renewed" || lease.status === "expired"
+          ? "Ready / closed"
+          : "End of term",
+      state:
+        lease.status === "renewed" || lease.status === "expired"
+          ? "done"
+          : "upcoming",
+      tab: "payments",
+    },
+  ];
 
   const tabs: Array<{
     key: WorkspaceTab;
@@ -175,12 +234,19 @@ export function LeaseWorkspace({
         </div>
       )}
 
-      {/* Signature Anchor: Deed Folio Header */}
-      <section className="rounded-lg border border-border bg-white overflow-hidden">
+      {/* Signature Anchor: Notarized Deed Folio Header */}
+      <section className="rounded-xl border border-border bg-white shadow-[var(--shadow-card)] overflow-hidden">
+        {/* Double Hairline Civic Navy + Burnished Brass Deed Rule */}
+        <div className="h-1 bg-[var(--navy)]" aria-hidden="true" />
+        <div className="h-[2px] bg-[var(--brass)]/75" aria-hidden="true" />
+
         <div className="p-6 grid gap-6 lg:grid-cols-12 items-start">
           {/* Left 8 Columns: Lease Identity & Parties */}
           <div className="lg:col-span-8 space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded border border-[var(--navy)]/20 bg-[var(--navy)]/5 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[var(--navy)]">
+                {deedRef}
+              </span>
               <span
                 className={`rounded border px-2 py-0.5 text-xs font-medium ${statusMeta.badgeClass}`}
               >
@@ -259,6 +325,44 @@ export function LeaseWorkspace({
               Open messages
             </Link>
           </div>
+        </div>
+
+        {/* 5-Stage Horizontal Tenancy Journey Ribbon */}
+        <div className="border-t border-[var(--divider)] bg-card px-5 py-3">
+          <ol
+            aria-label="Tenancy lifecycle progress"
+            className="grid grid-cols-2 gap-2 sm:grid-cols-5"
+          >
+            {journeySteps.map((step, idx) => (
+              <li key={step.label}>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab(step.tab)}
+                  className="group flex w-full items-center gap-2 rounded-lg border border-transparent px-2 py-1.5 text-left transition-colors hover:border-border hover:bg-background"
+                >
+                  <span
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[10px] font-semibold tabular-nums ${
+                      step.state === "done"
+                        ? "bg-[var(--jade)] text-white"
+                        : step.state === "current"
+                          ? "bg-primary text-white ring-2 ring-primary/20"
+                          : "border border-border bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {step.state === "done" ? "✓" : idx + 1}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[11px] font-semibold text-foreground group-hover:text-primary">
+                      {step.label}
+                    </span>
+                    <span className="block truncate text-[10px] tabular-nums text-muted-foreground">
+                      {step.detail}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
         </div>
 
         {/* Hairline Financial Ledger Strip */}

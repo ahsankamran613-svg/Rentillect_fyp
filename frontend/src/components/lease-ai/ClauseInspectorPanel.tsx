@@ -8,10 +8,12 @@
  * embedded Semantic Clause Highlighter powered by Modal `/embed` + pgvector.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Code2,
   FileSearch,
   Loader2,
+  Lock,
   Search,
   ShieldCheck,
   X,
@@ -21,6 +23,7 @@ import {
   formatClauseHeading,
   formatSimilarityPct,
   SEMANTIC_SEARCH_TOPICS,
+  summarizeClauseRedactions,
   tokenizeRedactedText,
 } from "@/lib/leaseAiMeta";
 import type { LeaseClause } from "@/types";
@@ -30,6 +33,7 @@ interface ClauseInspectorPanelProps {
   ingested: boolean;
   hasSourcePdf: boolean;
   selectedClauseIndex: number | null;
+  highlightNonce?: number;
   onSelectClause: (clauseIndex: number | null) => void;
   searchQuery: string;
   searchMatches: LeaseClause[] | null;
@@ -44,6 +48,7 @@ export function ClauseInspectorPanel({
   ingested,
   hasSourcePdf,
   selectedClauseIndex,
+  highlightNonce = 0,
   onSelectClause,
   searchQuery,
   searchMatches,
@@ -53,20 +58,34 @@ export function ClauseInspectorPanel({
   onClearSearch,
 }: ClauseInspectorPanelProps) {
   const [draftQuery, setDraftQuery] = useState(searchQuery);
+  const [showRawTokens, setShowRawTokens] = useState(false);
+  const [flashingClause, setFlashingClause] = useState<number | null>(null);
   const clauseRefs = useRef<Record<number, HTMLLIElement | null>>({});
+
+  const redactionStats = useMemo(
+    () => summarizeClauseRedactions(clauses),
+    [clauses]
+  );
 
   useEffect(() => {
     setDraftQuery(searchQuery);
   }, [searchQuery]);
 
-  // Smoothly focus and scroll to any clause clicked from Audit or Q&A citations
+  // Smoothly focus, scroll, and trigger a brief Royal Indigo pulse when jumping from Audit or Q&A
   useEffect(() => {
     if (selectedClauseIndex == null) return;
     const node = clauseRefs.current[selectedClauseIndex];
     if (node) {
       node.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
-  }, [selectedClauseIndex, searchMatches]);
+    if (highlightNonce > 0) {
+      setFlashingClause(selectedClauseIndex);
+      const timer = window.setTimeout(() => {
+        setFlashingClause((prev) => (prev === selectedClauseIndex ? null : prev));
+      }, 1400);
+      return () => window.clearTimeout(timer);
+    }
+  }, [selectedClauseIndex, highlightNonce, searchMatches]);
 
   const isSearchMode = searchMatches !== null;
   const displayedClauses = isSearchMode ? searchMatches : clauses;
@@ -94,10 +113,43 @@ export function ClauseInspectorPanel({
           {ingested && (
             <span className="inline-flex shrink-0 items-center gap-1 rounded border border-[var(--ai)]/25 bg-[var(--ai-soft)] px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-[var(--ai-ink)]">
               <ShieldCheck className="h-3 w-3 text-[var(--ai)]" aria-hidden="true" />
-              {clauses.length}
+              {clauses.length} clauses
             </span>
           )}
         </div>
+
+        {/* Live PII Privacy Shield Tally + Raw Token Toggle */}
+        {ingested && redactionStats.total > 0 && (
+          <div className="rounded-lg border border-[var(--navy-border)]/20 bg-[var(--navy)] px-3 py-2.5 text-white space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-200">
+                <Lock className="h-3 w-3 shrink-0 text-emerald-300" aria-hidden="true" />
+                <span className="tabular-nums">
+                  {redactionStats.total} personal identifiers scrubbed · 0 sent to LLM
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowRawTokens((prev) => !prev)}
+                className="inline-flex items-center gap-1 rounded border border-white/15 bg-white/10 px-2 py-0.5 text-[10px] font-medium text-[#E2E8F0] hover:bg-white/15"
+              >
+                <Code2 className="h-2.5 w-2.5" aria-hidden="true" />
+                {showRawTokens ? "Readable pills" : "Raw tokens"}
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {redactionStats.byCategory.slice(0, 5).map((cat) => (
+                <span
+                  key={cat.token}
+                  className="inline-flex items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#CBD5E1]"
+                >
+                  <span>{cat.label}</span>
+                  <span className="text-indigo-200 font-semibold">×{cat.count}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Semantic Clause Highlighter Search Bar */}
         <form onSubmit={handleSubmit} className="flex items-center gap-1.5">
@@ -221,6 +273,7 @@ export function ClauseInspectorPanel({
         <ol className="max-h-[640px] divide-y divide-[var(--divider)] overflow-y-auto">
           {displayedClauses.map((clause) => {
             const isSelected = selectedClauseIndex === clause.clause_index;
+            const isFlashing = flashingClause === clause.clause_index;
             const simLabel = formatSimilarityPct(clause.similarity);
             const segments = tokenizeRedactedText(clause.anonymized_text);
 
@@ -237,7 +290,7 @@ export function ClauseInspectorPanel({
                   isSelected
                     ? "border-l-[var(--ai)] bg-[var(--ai-soft)]/70"
                     : "border-l-transparent bg-card hover:bg-background"
-                }`}
+                } ${isFlashing ? "animate-clause-flash" : ""}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5">
                   <div className="flex items-center gap-2 min-w-0">
@@ -276,10 +329,20 @@ export function ClauseInspectorPanel({
                     seg.isRedacted ? (
                       <span
                         key={idx}
-                        title={seg.text}
-                        className="mx-0.5 inline-flex items-center rounded border border-[var(--ai)]/30 bg-[var(--ai-soft)] px-1.5 py-0 font-mono text-[10px] font-medium text-[var(--ai-ink)]"
+                        title={seg.description || seg.text}
+                        className={`mx-0.5 inline-flex items-center gap-1 rounded px-1.5 py-0.25 font-mono text-[10px] font-medium align-baseline ${
+                          showRawTokens
+                            ? "border border-[var(--ai)]/35 bg-[var(--ai-soft)] text-[var(--ai-ink)]"
+                            : "bg-[var(--navy)] text-indigo-100 shadow-2xs"
+                        }`}
                       >
-                        {seg.label}
+                        {!showRawTokens && (
+                          <Lock
+                            className="h-2.5 w-2.5 shrink-0 text-emerald-300"
+                            aria-hidden="true"
+                          />
+                        )}
+                        {showRawTokens ? seg.text : seg.label}
                       </span>
                     ) : (
                       <span key={idx}>{seg.text}</span>
