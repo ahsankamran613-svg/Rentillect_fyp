@@ -196,7 +196,10 @@ export function LeaseQAPanel({
         )}
 
         {sending && (
-          <div className="p-4 bg-white">
+          <div className="border-l-[3px] border-l-[var(--ai)] bg-white px-5 py-4 space-y-2">
+            <span className="block text-xs font-semibold text-[var(--ai-ink)]">
+              Smart Lease AI
+            </span>
             <RAGPipelineProgress mode="qa" statuteName={statuteName} />
           </div>
         )}
