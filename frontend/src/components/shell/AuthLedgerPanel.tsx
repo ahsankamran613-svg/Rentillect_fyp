@@ -6,6 +6,7 @@
  */
 
 import Link from "next/link";
+import { RentillectLogo } from "./RentillectLogo";
 
 const JURISDICTIONS = [
   { region: "Islamabad Capital Territory", statute: "IRRO 2001 & 2021 Amendment", isCantonment: false },
@@ -20,13 +21,12 @@ export function AuthLedgerPanel() {
     <aside className="hidden lg:flex lg:w-[44%] flex-col justify-between kashi-navy-surface text-[#F1F5F9] p-12 border-r border-[var(--navy-border)] border-t-2 border-t-primary">
       <div className="space-y-10">
         <Link href="/" className="inline-flex items-center gap-3">
-          <span className="relative flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[var(--navy)] font-heading text-base font-bold shadow-xs">
-            R
-            <span
-              className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-[var(--navy)]"
-              aria-hidden="true"
-            />
-          </span>
+          <RentillectLogo
+            variant="light"
+            size="lg"
+            dotClassName="bg-primary"
+            dotRingClassName="ring-[var(--navy)]"
+          />
           <span className="font-heading text-xl font-semibold tracking-tight text-white">
             Rentillect
           </span>

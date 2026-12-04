@@ -15,6 +15,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, Building2, CheckCircle2, KeyRound, Loader2 } from "lucide-react";
 
 import { AuthLedgerPanel } from "@/components/shell/AuthLedgerPanel";
+import { RentillectLogo } from "@/components/shell/RentillectLogo";
 import { fetchMyProfile } from "@/lib/api";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -100,9 +101,7 @@ export default function SignupPage() {
               href="/"
               className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--navy)] lg:hidden"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--navy)] text-white text-xs font-bold">
-                R
-              </span>
+              <RentillectLogo variant="navy" size="sm" />
               Rentillect
             </Link>
             <h2 className="font-heading text-2xl font-semibold text-foreground">

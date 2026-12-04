@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { RentillectLogo } from "./RentillectLogo";
 import { RoleSwitcher } from "./RoleSwitcher";
 
 interface NavItem {
@@ -135,13 +136,12 @@ export function Sidebar({ onNavigate }: SidebarProps) {
           onClick={onNavigate}
           className="flex items-center gap-2.5"
         >
-          <span className="relative flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[var(--navy)] font-heading text-sm font-bold shadow-xs">
-            R
-            <span
-              className={`absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--sidebar)] ${roleAccent.brandDot}`}
-              aria-hidden="true"
-            />
-          </span>
+          <RentillectLogo
+            variant="light"
+            size="md"
+            dotClassName={roleAccent.brandDot}
+            dotRingClassName="ring-[var(--sidebar)]"
+          />
           <div>
             <span className="block font-heading text-base font-semibold tracking-tight text-white">
               Rentillect

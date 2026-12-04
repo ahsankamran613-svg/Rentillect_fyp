@@ -15,6 +15,7 @@ import { fetchMyProfile } from "@/lib/api";
 import { createClient } from "@/lib/supabase/client";
 import { getDefaultRouteForRoles } from "@/lib/validators";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { RentillectLogo } from "./RentillectLogo";
 import type { UserRole } from "@/types";
 
 export function PublicHeader() {
@@ -63,13 +64,12 @@ export function PublicHeader() {
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3.5 py-3 sm:gap-4 sm:px-6 sm:py-3.5">
         <div className="flex items-center gap-2.5 sm:gap-6 min-w-0">
           <Link href="/" className="flex items-center gap-2 shrink-0">
-            <span className="relative flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-[var(--navy)] text-white font-heading text-xs sm:text-sm font-bold shadow-xs">
-              R
-              <span
-                className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-primary ring-2 ring-card"
-                aria-hidden="true"
-              />
-            </span>
+            <RentillectLogo
+              variant="navy"
+              size="responsive"
+              dotClassName="bg-primary"
+              dotRingClassName="ring-card"
+            />
             <span className="font-heading text-base sm:text-lg font-semibold text-foreground">
               Rentillect
             </span>

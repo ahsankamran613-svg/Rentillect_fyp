@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect width="32" height="32" rx="8" fill="#13213C" />
+  <g transform="translate(4 4)">
+    <path
+      d="M12 3.5L21 10.6L19.55 12.15L12 6.2L4.45 12.15L3 10.6L12 3.5Z"
+      fill="#60A5FA"
+    />
+    <path
+      d="M5.75 12.15L12 7.25L18.25 12.15V18.75C18.25 19.44 17.69 20 17 20H14.35V15.35C14.35 14.05 13.3 13 12 13C10.7 13 9.65 14.05 9.65 15.35V20H7C6.31 20 5.75 19.44 5.75 18.75V12.15Z"
+      fill="#FFFFFF"
+    />
+  </g>
+</svg>

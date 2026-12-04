@@ -17,6 +17,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, ArrowRight, Loader2, Shield, Sparkles } from "lucide-react";
 
 import { AuthLedgerPanel } from "@/components/shell/AuthLedgerPanel";
+import { RentillectLogo } from "@/components/shell/RentillectLogo";
 import { ApiError, fetchMyProfile } from "@/lib/api";
 import { DEMO_ACCOUNTS, type DemoAccountSpec } from "@/lib/demoAccounts";
 import { createClient } from "@/lib/supabase/client";
@@ -144,9 +145,7 @@ function LoginFormContent() {
               href="/"
               className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--navy)] lg:hidden"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--navy)] text-white text-xs font-bold">
-                R
-              </span>
+              <RentillectLogo variant="navy" size="sm" />
               Rentillect
             </Link>
             <h2 className="font-heading text-2xl font-semibold text-foreground">

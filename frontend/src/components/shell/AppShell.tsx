@@ -10,6 +10,7 @@
 import { useState, type ReactNode } from "react";
 import { Menu, X } from "lucide-react";
 import { DemoReviewerBar } from "./DemoReviewerBar";
+import { RentillectLogo } from "./RentillectLogo";
 import { Sidebar } from "./Sidebar";
 
 interface AppShellProps {
@@ -60,7 +61,8 @@ export function AppShell({ children }: AppShellProps) {
             <Menu className="h-4 w-4" />
             Menu
           </button>
-          <span className="font-heading text-base font-semibold text-[var(--navy)]">
+          <span className="inline-flex items-center gap-2 font-heading text-base font-semibold text-[var(--navy)]">
+            <RentillectLogo variant="navy" size="sm" />
             Rentillect
           </span>
         </header>
