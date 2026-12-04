@@ -18,9 +18,7 @@ import re
 from typing import Any
 
 from fastapi import HTTPException, status
-from google.genai import types as genai_types
 from pydantic import ValidationError
-from rapidfuzz import fuzz
 from supabase import Client
 
 from app.models.profile import CNIC_REGEX
@@ -123,6 +121,8 @@ def evaluate_cnic_verdict(
       - `name_ratio >= 85` AND `cnic_exact == 100` -> `verified`
       - `60 <= name_ratio < 85` AND `cnic_exact == 100` -> `flagged` (manual review)
     """
+    from rapidfuzz import fuzz
+
     ext_digits = re.sub(r"\D", "", extracted_cnic or "")
     prof_digits = re.sub(r"\D", "", profile_cnic or "")
     cnic_exact = 100 if (len(ext_digits) == 13 and ext_digits == prof_digits) else 0
@@ -230,6 +230,8 @@ def evaluate_income_proof_verdict(
             reason="Holder name not clearly detected; landlord review recommended.",
         )
 
+    from rapidfuzz import fuzz
+
     name_ratio = round(float(fuzz.token_sort_ratio(norm_holder, norm_profile)), 2)
     if name_ratio >= 85.0:
         return "verified", CrossRefScores(
@@ -270,6 +272,8 @@ def extract_document_with_gemini(
         if document_type == "income_proof"
         else _CNIC_EXTRACTION_PROMPT
     )
+
+    from google.genai import types as genai_types
 
     image_part = genai_types.Part.from_bytes(data=image_bytes, mime_type=mime_type)
     config = genai_types.GenerateContentConfig(

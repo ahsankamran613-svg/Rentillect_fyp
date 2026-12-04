@@ -19,9 +19,6 @@ import time
 from functools import lru_cache
 from typing import Any, Literal
 
-from google import genai
-from google.genai import errors as genai_errors
-
 from app.config import get_settings
 
 logger = logging.getLogger(__name__)
@@ -46,20 +43,37 @@ class GeminiUnavailableError(RuntimeError):
 GeminiTask = Literal["default", "ocr"]
 
 
+def __getattr__(name: str) -> Any:
+    """Lazily expose `genai` on attribute access (preserves monkeypatch compatibility)."""
+    if name == "genai":
+        from google import genai as _genai
+
+        globals()["genai"] = _genai
+        return _genai
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 @lru_cache(maxsize=4)
-def get_gemini_client(task: GeminiTask = "default") -> genai.Client:
+def get_gemini_client(task: GeminiTask = "default") -> Any:
     """
     Return a cached `google-genai` client for `task`.
 
     When `task="ocr"`, uses `GEMINI_OCR_API_KEY` if configured (isolated quota for
     CNIC & scanned stamp-paper Vision OCR), falling back to `GEMINI_API_KEY`.
     """
+    genai_mod = globals().get("genai")
+    if genai_mod is None:
+        from google import genai as _genai
+
+        genai_mod = _genai
+        globals()["genai"] = _genai
+
     settings = get_settings()
     if task == "ocr" and settings.gemini_ocr_api_key and "<" not in settings.gemini_ocr_api_key:
-        return genai.Client(api_key=settings.gemini_ocr_api_key)
+        return genai_mod.Client(api_key=settings.gemini_ocr_api_key)
     if not settings.gemini_api_key or "<" in settings.gemini_api_key:
         raise GeminiUnavailableError("GEMINI_API_KEY is not configured in backend/.env")
-    return genai.Client(api_key=settings.gemini_api_key)
+    return genai_mod.Client(api_key=settings.gemini_api_key)
 
 
 def _is_retryable_error(exc: Exception) -> bool:
@@ -123,6 +137,8 @@ def generate_content_with_fallback(
                     )
                 return response, model_name
             except Exception as exc:
+                from google.genai import errors as genai_errors
+
                 # Fail fast on non-retryable client/auth errors (e.g., 400 Bad Request, 401/403 Invalid Key)
                 if isinstance(exc, genai_errors.APIError) and not _is_retryable_error(exc):
                     raise

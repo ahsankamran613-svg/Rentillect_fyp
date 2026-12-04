@@ -21,6 +21,12 @@ import uuid
 from fastapi import HTTPException, status
 from supabase import Client
 
+from app.cache import (
+    get_cached_area_names,
+    get_cached_city_names,
+    invalidate_user_auth_cache,
+    run_parallel,
+)
 from app.models.admin import (
     AdminDisputeUpdateRequest,
     AdminLawCreateRequest,
@@ -42,6 +48,7 @@ from app.services.vault_service import (
     VAULT_BUCKET,
     _assert_lease_participant,
     create_signed_storage_url,
+    create_signed_storage_urls,
     ensure_lease_chat_room,
     post_lease_chat_event,
 )
@@ -89,29 +96,64 @@ def _hydrate_disputes(sb: Client, rows: list[dict[str, Any]]) -> list[DisputeOut
         if r.get("lease_id"):
             lease_ids.add(str(r["lease_id"]))
 
-    profiles_map: dict[str, str] = {}
+    ev_paths = [str(r["evidence_pdf_path"]) for r in rows if r.get("evidence_pdf_path")]
+    tasks: list[tuple[str, Any]] = []
     if user_ids:
-        p_rows = (
-            sb.table("profiles").select("id,full_name").in_("id", list(user_ids)).execute()
-        ).data or []
-        profiles_map = {str(p["id"]): str(p.get("full_name") or "User") for p in p_rows}
-
-    props_map: dict[str, dict[str, Any]] = {}
+        tasks.append(
+            (
+                "profiles",
+                lambda: (
+                    sb.table("profiles").select("id,full_name").in_("id", list(user_ids)).execute()
+                ).data
+                or [],
+            )
+        )
     if prop_ids:
-        pr_rows = (
-            sb.table("properties")
-            .select("id,title,jurisdiction")
-            .in_("id", list(prop_ids))
-            .execute()
-        ).data or []
-        props_map = {str(p["id"]): p for p in pr_rows}
-
-    leases_map: dict[str, dict[str, Any]] = {}
+        tasks.append(
+            (
+                "properties",
+                lambda: (
+                    sb.table("properties")
+                    .select("id,title,jurisdiction")
+                    .in_("id", list(prop_ids))
+                    .execute()
+                ).data
+                or [],
+            )
+        )
     if lease_ids:
-        l_rows = (
-            sb.table("leases").select("id,jurisdiction").in_("id", list(lease_ids)).execute()
-        ).data or []
-        leases_map = {str(l["id"]): l for l in l_rows}
+        tasks.append(
+            (
+                "leases",
+                lambda: (
+                    sb.table("leases").select("id,jurisdiction").in_("id", list(lease_ids)).execute()
+                ).data
+                or [],
+            )
+        )
+    if ev_paths:
+        tasks.append(
+            ("signed_urls", lambda: create_signed_storage_urls(sb, VAULT_BUCKET, ev_paths))
+        )
+
+    fetched = (
+        dict(
+            zip(
+                (k for k, _ in tasks),
+                run_parallel(*(fn for _, fn in tasks)),
+                strict=True,
+            )
+        )
+        if tasks
+        else {}
+    )
+
+    profiles_map = {
+        str(p["id"]): str(p.get("full_name") or "User") for p in fetched.get("profiles", [])
+    }
+    props_map = {str(p["id"]): p for p in fetched.get("properties", [])}
+    leases_map = {str(l["id"]): l for l in fetched.get("leases", [])}
+    signed_urls: dict[str, str] = fetched.get("signed_urls", {})
 
     result: list[DisputeOut] = []
     for r in rows:
@@ -132,9 +174,7 @@ def _hydrate_disputes(sb: Client, rows: list[dict[str, Any]]) -> list[DisputeOut
                 category=r["category"],
                 description=str(r["description"]),
                 evidence_pdf_path=ev_path,
-                evidence_pdf_url=create_signed_storage_url(sb, VAULT_BUCKET, ev_path)
-                if ev_path
-                else None,
+                evidence_pdf_url=signed_urls.get(ev_path) if ev_path else None,
                 status=r.get("status") or "open",
                 assigned_admin_id=str(r["assigned_admin_id"])
                 if r.get("assigned_admin_id")
@@ -358,12 +398,10 @@ def create_dispute(
 
 def list_my_disputes(sb: Client, *, caller_id: str) -> list[DisputeOut]:
     """Return disputes raised by or filed against the authenticated user."""
-    raised = (
-        sb.table("disputes").select("*").eq("raised_by", caller_id).execute()
-    ).data or []
-    against = (
-        sb.table("disputes").select("*").eq("against_user_id", caller_id).execute()
-    ).data or []
+    raised, against = run_parallel(
+        lambda: (sb.table("disputes").select("*").eq("raised_by", caller_id).execute()).data or [],
+        lambda: (sb.table("disputes").select("*").eq("against_user_id", caller_id).execute()).data or [],
+    )
     dedup = {str(r["id"]): r for r in [*raised, *against]}
     ordered = sorted(
         dedup.values(),
@@ -382,11 +420,13 @@ def get_admin_overview(
     admin_id: str,
     roles: list[str],
 ) -> AdminOverviewStats:
-    """Compute live moderation & mediation counts for the Admin Console."""
-    disputes = sb.table("disputes").select("id,status").execute().data or []
-    users = sb.table("profiles").select("id,account_status").execute().data or []
-    vendors = sb.table("vendors").select("id").execute().data or []
-    laws = sb.table("rental_law_provisions").select("id").execute().data or []
+    """Compute live moderation & mediation counts for the Admin Console in parallel."""
+    disputes, users, vendors, laws = run_parallel(
+        lambda: sb.table("disputes").select("id,status").execute().data or [],
+        lambda: sb.table("profiles").select("id,account_status").execute().data or [],
+        lambda: sb.table("vendors").select("id").execute().data or [],
+        lambda: sb.table("rental_law_provisions").select("id").execute().data or [],
+    )
 
     return AdminOverviewStats(
         status="authorized",
@@ -476,21 +516,24 @@ def list_admin_users(
     search: str | None = None,
     account_status: str | None = None,
 ) -> list[AdminUserOut]:
-    """List platform accounts with roles and activity counts."""
-    query = sb.table("profiles").select("*")
-    if account_status in ("active", "suspended"):
-        query = query.eq("account_status", account_status)
-    profiles = query.order("created_at", desc=True).execute().data or []
+    """List platform accounts with roles and activity counts in parallel."""
+    def _fetch_profiles() -> list[dict[str, Any]]:
+        query = sb.table("profiles").select("*")
+        if account_status in ("active", "suspended"):
+            query = query.eq("account_status", account_status)
+        return query.order("created_at", desc=True).execute().data or []
 
-    roles_rows = sb.table("user_roles").select("user_id,role").execute().data or []
+    profiles, roles_rows, props, leases, disputes = run_parallel(
+        _fetch_profiles,
+        lambda: sb.table("user_roles").select("user_id,role").execute().data or [],
+        lambda: sb.table("properties").select("id,owner_id").execute().data or [],
+        lambda: sb.table("leases").select("id,landlord_id,tenant_id,status").execute().data or [],
+        lambda: sb.table("disputes").select("id,raised_by,against_user_id").execute().data or [],
+    )
     roles_by_user: dict[str, list[str]] = {}
     for rr in roles_rows:
         uid = str(rr["user_id"])
         roles_by_user.setdefault(uid, []).append(str(rr["role"]))
-
-    props = sb.table("properties").select("id,owner_id").execute().data or []
-    leases = sb.table("leases").select("id,landlord_id,tenant_id,status").execute().data or []
-    disputes = sb.table("disputes").select("id,raised_by,against_user_id").execute().data or []
 
     needle = (search or "").strip().lower()
     out: list[AdminUserOut] = []
@@ -565,46 +608,21 @@ def update_user_account_status(
         "suspension_reason": clean_reason if payload.account_status == "suspended" else None,
     }
     sb.table("profiles").update(updates).eq("id", target_user_id).execute()
+    invalidate_user_auth_cache(sb, str(target_user_id))
 
     merged = {**rows[0], **updates}
     uid = str(target_user_id)
-    roles = sorted(
-        {
-            str(r["role"])
-            for r in (
-                sb.table("user_roles").select("role").eq("user_id", uid).execute().data or []
-            )
-            if r.get("role")
-        }
+    role_rows, prop_rows, landlord_active, tenant_active, raised_disputes, against_disputes = run_parallel(
+        lambda: sb.table("user_roles").select("role").eq("user_id", uid).execute().data or [],
+        lambda: sb.table("properties").select("id").eq("owner_id", uid).execute().data or [],
+        lambda: sb.table("leases").select("id").eq("landlord_id", uid).eq("status", "active").execute().data or [],
+        lambda: sb.table("leases").select("id").eq("tenant_id", uid).eq("status", "active").execute().data or [],
+        lambda: sb.table("disputes").select("id").eq("raised_by", uid).execute().data or [],
+        lambda: sb.table("disputes").select("id").eq("against_user_id", uid).execute().data or [],
     )
-    props_count = len(
-        sb.table("properties").select("id").eq("owner_id", uid).execute().data or []
-    )
-    landlord_active = (
-        sb.table("leases")
-        .select("id")
-        .eq("landlord_id", uid)
-        .eq("status", "active")
-        .execute()
-        .data
-        or []
-    )
-    tenant_active = (
-        sb.table("leases")
-        .select("id")
-        .eq("tenant_id", uid)
-        .eq("status", "active")
-        .execute()
-        .data
-        or []
-    )
+    roles = sorted({str(r["role"]) for r in role_rows if r.get("role")})
+    props_count = len(prop_rows)
     active_lease_ids = {str(r["id"]) for r in [*landlord_active, *tenant_active]}
-    raised_disputes = (
-        sb.table("disputes").select("id").eq("raised_by", uid).execute().data or []
-    )
-    against_disputes = (
-        sb.table("disputes").select("id").eq("against_user_id", uid).execute().data or []
-    )
     dispute_ids = {str(r["id"]) for r in [*raised_disputes, *against_disputes]}
 
     return AdminUserOut(
@@ -634,13 +652,20 @@ def list_admin_properties(
         query = query.eq("status", status_filter)
     rows = query.order("created_at", desc=True).execute().data or []
 
-    cities = {int(c["id"]): str(c["name"]) for c in (sb.table("cities").select("id,name").execute().data or [])}
-    areas = {int(a["id"]): str(a["name"]) for a in (sb.table("areas").select("id,name").execute().data or [])}
     owner_ids = {str(r["owner_id"]) for r in rows if r.get("owner_id")}
-    owners: dict[str, str] = {}
-    if owner_ids:
-        o_rows = sb.table("profiles").select("id,full_name").in_("id", list(owner_ids)).execute().data or []
-        owners = {str(o["id"]): str(o.get("full_name") or "Landlord") for o in o_rows}
+    city_ids = {int(r["city_id"]) for r in rows if r.get("city_id") is not None}
+    area_ids = {int(r["area_id"]) for r in rows if r.get("area_id") is not None}
+    cities, areas, o_rows = run_parallel(
+        lambda: get_cached_city_names(sb, city_ids),
+        lambda: get_cached_area_names(sb, area_ids),
+        lambda: (
+            sb.table("profiles").select("id,full_name").in_("id", list(owner_ids)).execute().data
+            or []
+        )
+        if owner_ids
+        else [],
+    )
+    owners = {str(o["id"]): str(o.get("full_name") or "Landlord") for o in o_rows}
 
     needle = (search or "").strip().lower()
     out: list[AdminPropertyOut] = []
@@ -732,10 +757,8 @@ def delist_admin_property(
 # 4. Admin Master Data Catalog — Verified Local Vendors (Used Live by Module 8)
 # ---------------------------------------------------------------------------
 def _hydrate_vendors(sb: Client, rows: list[dict[str, Any]]) -> list[AdminVendorOut]:
-    cities = {
-        int(c["id"]): str(c["name"])
-        for c in (sb.table("cities").select("id,name").execute().data or [])
-    }
+    city_ids = {int(r["city_id"]) for r in rows if r.get("city_id") is not None}
+    cities = get_cached_city_names(sb, city_ids)
     return [
         AdminVendorOut(
             id=str(r["id"]),

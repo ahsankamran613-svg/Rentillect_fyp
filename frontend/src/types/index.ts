@@ -295,6 +295,20 @@ export interface ApplicantProfileSummary {
   permanent_address: string | null;
 }
 
+export interface LandlordPendingActionItem {
+  id: string;
+  kind: "application" | "payment" | "repair";
+  title: string;
+  subtitle: string;
+  href: string;
+  cta: string;
+}
+
+export interface LandlordPendingActionsResponse {
+  items: LandlordPendingActionItem[];
+  total: number;
+}
+
 export interface CrossRefScores {
   name_ratio?: number | null;
   cnic_exact?: number | null;

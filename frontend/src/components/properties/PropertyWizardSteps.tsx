@@ -9,10 +9,22 @@
  *   - StepTerms: PKR monthly rent, security/advance months, maintenance fee, amenities
  */
 
+import dynamic from "next/dynamic";
 import type { FieldErrors, UseFormRegister, UseFormSetValue, UseFormWatch } from "react-hook-form";
 
-import { MapPinPicker } from "@/components/map/MapPinPicker";
 import { JurisdictionSeal } from "@/components/properties/JurisdictionSeal";
+
+const MapPinPicker = dynamic(
+  () => import("@/components/map/MapPinPicker").then((m) => m.MapPinPicker),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[280px] w-full items-center justify-center rounded-lg border border-border bg-muted/40 text-xs text-muted-foreground">
+        Loading map picker...
+      </div>
+    ),
+  }
+);
 import { formatPKR } from "@/lib/api";
 import {
   AREA_UNIT_OPTIONS,

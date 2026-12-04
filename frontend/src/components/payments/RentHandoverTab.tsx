@@ -10,7 +10,8 @@
  *   3. Settlement & renewal (Deposit Reconciliation Statement & Chained Renewal)
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
   Gauge,
@@ -33,16 +34,13 @@ import {
   submitRentPaymentProof,
   verifyRentPayment,
 } from "@/lib/api";
-import { createClient } from "@/lib/supabase/client";
+import { getRequiredAccessToken, queryKeys } from "@/lib/queries";
 import type {
   HandoverType,
   LeaseDetail,
-  LeaseHandoversResponse,
-  LeasePaymentsResponse,
   LeaseRenewPayload,
   OtherDeductionItem,
   PaymentMethod,
-  SettlementPreview,
 } from "@/types";
 import { RentLedgerPanel } from "./RentLedgerPanel";
 import { SettlementRenewalPanel } from "./SettlementRenewalPanel";
@@ -65,50 +63,49 @@ export function RentHandoverTab({
   onRefreshLease,
   onBanner,
 }: RentHandoverTabProps) {
+  const queryClient = useQueryClient();
   const [subView, setSubView] = useState<SubView>("ledger");
-  const [ledger, setLedger] = useState<LeasePaymentsResponse | null>(null);
-  const [handovers, setHandovers] = useState<LeaseHandoversResponse | null>(null);
-  const [settlement, setSettlement] = useState<SettlementPreview | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const getToken = useCallback(async (): Promise<string> => {
-    const {
-      data: { session },
-    } = await createClient().auth.getSession();
-    if (!session?.access_token) {
-      throw new Error("Session expired. Sign in again to manage rent records.");
-    }
-    return session.access_token;
-  }, []);
+  const getToken = useCallback(
+    () =>
+      getRequiredAccessToken(
+        "Session expired. Sign in again to manage rent records."
+      ),
+    []
+  );
 
-  const loadAll = useCallback(async () => {
-    setLoading(true);
-    setLoadError(null);
-    try {
+  const {
+    data: bundle,
+    isLoading: loading,
+    error: queryError,
+    refetch,
+  } = useQuery({
+    queryKey: queryKeys.leaseRentBundle(lease.id),
+    queryFn: async () => {
       const token = await getToken();
-      const [payRes, handRes, setRes] = await Promise.all([
+      const [ledger, handovers, settlement] = await Promise.all([
         fetchLeasePayments(token, lease.id),
         fetchLeaseHandovers(token, lease.id),
         fetchSecuritySettlement(token, lease.id),
       ]);
-      setLedger(payRes);
-      setHandovers(handRes);
-      setSettlement(setRes);
-    } catch (err) {
-      setLoadError(
-        err instanceof ApiError || err instanceof Error
-          ? err.message
-          : "Could not load rent ledger and settlement data."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [getToken, lease.id]);
+      return { ledger, handovers, settlement };
+    },
+  });
 
-  useEffect(() => {
-    void loadAll();
-  }, [loadAll]);
+  const ledger = bundle?.ledger ?? null;
+  const handovers = bundle?.handovers ?? null;
+  const settlement = bundle?.settlement ?? null;
+  const loadError =
+    queryError instanceof ApiError || queryError instanceof Error
+      ? queryError.message
+      : null;
+
+  const loadAll = useCallback(async () => {
+    await refetch();
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.landlordPendingActions,
+    });
+  }, [queryClient, refetch]);
 
   async function handleSubmitProof(
     paymentId: string,

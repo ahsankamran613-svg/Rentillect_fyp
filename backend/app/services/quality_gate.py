@@ -8,9 +8,6 @@ flash-glared, or low-resolution captures immediately with actionable feedback.
 
 from __future__ import annotations
 
-import cv2
-import numpy as np
-
 from app.models.verification import QualityGateResult
 
 # Calibrated thresholds for glossy NADRA Smart CNIC cards photographed on phones
@@ -41,6 +38,9 @@ def evaluate_document_quality(image_bytes: bytes) -> QualityGateResult:
             height=0,
             quality_issues=["Uploaded file is empty. Please capture or select an image."],
         )
+
+    import cv2
+    import numpy as np
 
     buffer = np.frombuffer(image_bytes, dtype=np.uint8)
     decoded = cv2.imdecode(buffer, cv2.IMREAD_COLOR)

@@ -25,8 +25,6 @@ from typing import Any
 import uuid
 
 from fastapi import HTTPException, status
-from google.genai import errors as genai_errors
-from google.genai import types
 from pydantic import ValidationError
 from supabase import Client
 
@@ -232,6 +230,8 @@ def run_gemini_maintenance_triage(
         "5. Write a concise, respectful `approval_draft` message to the Landlord summarizing the issue, legal liability, and estimated PKR range.\n"
         "Return strict JSON matching the schema."
     )
+
+    from google.genai import errors as genai_errors, types
 
     try:
         response, _model = generate_content_with_fallback(

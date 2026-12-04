@@ -13,6 +13,7 @@ from typing import Any
 from fastapi import HTTPException, status
 from supabase import Client
 
+from app.cache import get_cached_area_names, get_cached_city_names, run_parallel
 from app.models.application import (
     ApplicantProfileSummary,
     ApplicationCreateRequest,
@@ -20,6 +21,8 @@ from app.models.application import (
     ApplicationPropertySummary,
     ApplicationStatus,
     ApplicationStatusUpdateRequest,
+    LandlordPendingActionItem,
+    LandlordPendingActionsResponse,
     MatchTier,
     ScoreBreakdown,
     VerificationSummaryOut,
@@ -198,46 +201,127 @@ def _hydrate_applications(
     prop_ids = sorted({str(r["property_id"]) for r in app_rows if r.get("property_id")})
     applicant_ids = sorted({str(r["applicant_id"]) for r in app_rows if r.get("applicant_id")})
 
-    # Fetch properties + city/area/cover image maps
-    prop_map: dict[str, ApplicationPropertySummary] = {}
-    if prop_ids:
-        p_rows = (
-            sb.table("properties")
-            .select(
-                "id,title,property_type,rent_amount,city_id,area_id,jurisdiction,occupancy_preference"
-            )
-            .in_("id", prop_ids)
-            .execute()
-        ).data or []
-        city_ids = sorted({int(p["city_id"]) for p in p_rows if p.get("city_id") is not None})
-        area_ids = sorted({int(p["area_id"]) for p in p_rows if p.get("area_id") is not None})
+    # Batch-fetch properties, images, applicant profiles, verifications & linked leases in parallel
+    def _safe_fetch_leases() -> list[dict[str, Any]]:
+        try:
+            return (
+                sb.table("leases")
+                .select("id,application_id,status")
+                .in_("application_id", app_ids)
+                .execute()
+            ).data or []
+        except Exception:
+            return []
 
-        city_map = (
-            {
-                int(c["id"]): str(c["name"])
-                for c in (sb.table("cities").select("id,name").in_("id", city_ids).execute().data or [])
-            }
-            if city_ids
-            else {}
+    tasks: list[tuple[str, Any]] = [
+        (
+            "verifs",
+            lambda: (
+                sb.table("tenant_verifications")
+                .select(
+                    "id,application_id,document_type,status,quality_passed,is_cnic_expired,"
+                    "extraction_confidence,cross_ref_scores,review_notes,updated_at"
+                )
+                .in_("application_id", app_ids)
+                .execute()
+            ).data
+            or [],
+        ),
+        ("leases", _safe_fetch_leases),
+    ]
+    if prop_ids:
+        tasks.append(
+            (
+                "properties",
+                lambda: (
+                    sb.table("properties")
+                    .select(
+                        "id,title,property_type,rent_amount,city_id,area_id,jurisdiction,"
+                        "occupancy_preference,cities(name),areas(name)"
+                    )
+                    .in_("id", prop_ids)
+                    .execute()
+                ).data
+                or [],
+            )
         )
-        area_map = (
-            {
-                int(a["id"]): str(a["name"])
-                for a in (sb.table("areas").select("id,name").in_("id", area_ids).execute().data or [])
-            }
-            if area_ids
-            else {}
+        tasks.append(
+            (
+                "images",
+                lambda: (
+                    sb.table("property_images")
+                    .select("property_id,cloudinary_url,is_cover,display_order")
+                    .in_("property_id", prop_ids)
+                    .order("is_cover", desc=True)
+                    .order("display_order")
+                    .execute()
+                ).data
+                or [],
+            )
         )
+    if include_applicant and applicant_ids:
+        tasks.append(
+            (
+                "profiles",
+                lambda: (
+                    sb.table("profiles")
+                    .select("id,full_name,father_or_husband_name,phone,cnic,permanent_address")
+                    .in_("id", applicant_ids)
+                    .execute()
+                ).data
+                or [],
+            )
+        )
+
+    fetched = dict(
+        zip(
+            (k for k, _ in tasks),
+            run_parallel(*(fn for _, fn in tasks)),
+            strict=True,
+        )
+    )
+
+    prop_map: dict[str, ApplicationPropertySummary] = {}
+    p_rows = fetched.get("properties", [])
+    if p_rows:
+        city_map: dict[int, str] = {}
+        area_map: dict[int, str] = {}
+        missing_city_ids: set[int] = set()
+        missing_area_ids: set[int] = set()
+        for p in p_rows:
+            if p.get("city_id") is not None:
+                cid = int(p["city_id"])
+                if isinstance(p.get("cities"), dict) and p["cities"].get("name"):
+                    city_map[cid] = str(p["cities"]["name"])
+                else:
+                    missing_city_ids.add(cid)
+            if p.get("area_id") is not None:
+                aid = int(p["area_id"])
+                if isinstance(p.get("areas"), dict) and p["areas"].get("name"):
+                    area_map[aid] = str(p["areas"]["name"])
+                else:
+                    missing_area_ids.add(aid)
+
+        if missing_city_ids or missing_area_ids:
+            loc_tasks: list[tuple[str, Any]] = []
+            if missing_city_ids:
+                loc_tasks.append(("cities", lambda: get_cached_city_names(sb, missing_city_ids)))
+            if missing_area_ids:
+                loc_tasks.append(("areas", lambda: get_cached_area_names(sb, missing_area_ids)))
+            loc_res = dict(
+                zip(
+                    (k for k, _ in loc_tasks),
+                    run_parallel(*(fn for _, fn in loc_tasks)),
+                    strict=True,
+                )
+            )
+            if "cities" in loc_res:
+                city_map.update(loc_res["cities"])
+            if "areas" in loc_res:
+                area_map.update(loc_res["areas"])
+
         cover_map: dict[str, str] = {}
-        img_rows = (
-            sb.table("property_images")
-            .select("property_id,cloudinary_url,is_cover,display_order")
-            .in_("property_id", prop_ids)
-            .order("is_cover", desc=True)
-            .order("display_order")
-            .execute()
-        ).data or []
-        for img in img_rows:
+        for img in fetched.get("images", []):
             pid = str(img["property_id"])
             if pid not in cover_map:
                 cover_map[pid] = str(img["cloudinary_url"])
@@ -256,51 +340,22 @@ def _hydrate_applications(
                 cover_image_url=cover_map.get(pid),
             )
 
-    # Fetch applicant profiles for landlord side-by-side CNIC review
     applicant_map: dict[str, ApplicantProfileSummary] = {}
-    if include_applicant and applicant_ids:
-        prof_rows = (
-            sb.table("profiles")
-            .select("id,full_name,father_or_husband_name,phone,cnic,permanent_address")
-            .in_("id", applicant_ids)
-            .execute()
-        ).data or []
-        for prof in prof_rows:
-            applicant_map[str(prof["id"])] = ApplicantProfileSummary.model_validate(prof)
+    for prof in fetched.get("profiles", []):
+        applicant_map[str(prof["id"])] = ApplicantProfileSummary.model_validate(prof)
 
-    # Fetch verification summaries per application
     verif_map: dict[str, list[VerificationSummaryOut]] = {}
-    v_rows = (
-        sb.table("tenant_verifications")
-        .select(
-            "id,application_id,document_type,status,quality_passed,is_cnic_expired,"
-            "extraction_confidence,cross_ref_scores,review_notes,updated_at"
-        )
-        .in_("application_id", app_ids)
-        .execute()
-    ).data or []
-    for v in v_rows:
+    for v in fetched.get("verifs", []):
         aid = str(v["application_id"])
         verif_map.setdefault(aid, []).append(VerificationSummaryOut.model_validate(v))
 
-    # Fetch any linked lease created from these applications so UI can link directly
     lease_map: dict[str, tuple[str, str]] = {}
-    if app_ids:
-        try:
-            l_rows = (
-                sb.table("leases")
-                .select("id,application_id,status")
-                .in_("application_id", app_ids)
-                .execute()
-            ).data or []
-            for lr in l_rows:
-                if lr.get("application_id"):
-                    lease_map[str(lr["application_id"])] = (
-                        str(lr["id"]),
-                        str(lr.get("status") or ""),
-                    )
-        except Exception:
-            pass
+    for lr in fetched.get("leases", []):
+        if lr.get("application_id"):
+            lease_map[str(lr["application_id"])] = (
+                str(lr["id"]),
+                str(lr.get("status") or ""),
+            )
 
     hydrated: list[ApplicationOut] = []
     for row in app_rows:
@@ -581,3 +636,217 @@ def update_application_status(
         raise
     row = (updated.data or [{**app_row, **update_fields}])[0]
     return _hydrate_applications(sb, [row], include_applicant=True)[0]
+
+
+def get_landlord_pending_actions(
+    sb: Client,
+    landlord_id: str,
+) -> LandlordPendingActionsResponse:
+    """Assemble the Landlord Dashboard pending queue in 2–3 minimal parallel DB waves.
+
+    Replaces the 8-request frontend waterfall (applications + leases + N*payments + N*tickets)
+    without signing storage URLs, loading gallery photos, or hydrating full lease workspaces.
+    """
+    owned_props, active_leases = run_parallel(
+        lambda: (
+            sb.table("properties")
+            .select("id,title")
+            .eq("owner_id", landlord_id)
+            .execute()
+        ).data
+        or [],
+        lambda: (
+            sb.table("leases")
+            .select("id,property_id,tenant_id")
+            .eq("landlord_id", landlord_id)
+            .eq("status", "active")
+            .order("created_at", desc=True)
+            .limit(10)
+            .execute()
+        ).data
+        or [],
+    )
+
+    prop_titles = {str(p["id"]): str(p.get("title") or "Your property") for p in owned_props}
+    prop_ids = list(prop_titles.keys())
+    lease_by_id = {str(l["id"]): l for l in active_leases}
+    lease_ids = list(lease_by_id.keys())
+
+    wave2_tasks: list[tuple[str, Any]] = []
+    if prop_ids:
+        wave2_tasks.append(
+            (
+                "apps",
+                lambda: (
+                    sb.table("applications")
+                    .select("id,property_id,applicant_id,status,match_score,created_at")
+                    .in_("property_id", prop_ids)
+                    .in_("status", list(OPEN_APPLICATION_STATUSES))
+                    .order("match_score", desc=True)
+                    .order("created_at", desc=True)
+                    .limit(4)
+                    .execute()
+                ).data
+                or [],
+            )
+        )
+    if lease_ids:
+        wave2_tasks.append(
+            (
+                "payments",
+                lambda: (
+                    sb.table("rent_payments")
+                    .select("id,lease_id,amount,period_month,period_year")
+                    .in_("lease_id", lease_ids)
+                    .eq("status", "pending_verification")
+                    .execute()
+                ).data
+                or [],
+            )
+        )
+        wave2_tasks.append(
+            (
+                "tickets",
+                lambda: (
+                    sb.table("maintenance_tickets")
+                    .select("id,lease_id,description")
+                    .in_("lease_id", lease_ids)
+                    .eq("status", "awaiting_approval")
+                    .execute()
+                ).data
+                or [],
+            )
+        )
+
+    wave2 = (
+        dict(
+            zip(
+                (k for k, _ in wave2_tasks),
+                run_parallel(*(fn for _, fn in wave2_tasks)),
+                strict=True,
+            )
+        )
+        if wave2_tasks
+        else {}
+    )
+
+    pending_apps: list[dict[str, Any]] = wave2.get("apps", [])
+    pending_payments: list[dict[str, Any]] = wave2.get("payments", [])
+    pending_tickets: list[dict[str, Any]] = wave2.get("tickets", [])
+
+    if not pending_apps and not pending_payments and not pending_tickets:
+        return LandlordPendingActionsResponse(items=[], total=0)
+
+    user_ids: set[str] = set()
+    for app in pending_apps:
+        if app.get("applicant_id"):
+            user_ids.add(str(app["applicant_id"]))
+    for pay in pending_payments:
+        lease = lease_by_id.get(str(pay.get("lease_id") or ""))
+        if lease and lease.get("tenant_id"):
+            user_ids.add(str(lease["tenant_id"]))
+
+    app_ids = [str(a["id"]) for a in pending_apps]
+
+    wave3_tasks: list[tuple[str, Any]] = []
+    if user_ids:
+        wave3_tasks.append(
+            (
+                "profiles",
+                lambda: (
+                    sb.table("profiles")
+                    .select("id,full_name")
+                    .in_("id", list(user_ids))
+                    .execute()
+                ).data
+                or [],
+            )
+        )
+    if app_ids:
+        wave3_tasks.append(
+            (
+                "verifs",
+                lambda: (
+                    sb.table("tenant_verifications")
+                    .select("application_id")
+                    .in_("application_id", app_ids)
+                    .execute()
+                ).data
+                or [],
+            )
+        )
+
+    wave3 = (
+        dict(
+            zip(
+                (k for k, _ in wave3_tasks),
+                run_parallel(*(fn for _, fn in wave3_tasks)),
+                strict=True,
+            )
+        )
+        if wave3_tasks
+        else {}
+    )
+
+    names_by_id = {
+        str(p["id"]): str(p.get("full_name") or "") for p in wave3.get("profiles", [])
+    }
+    verif_counts: dict[str, int] = {}
+    for v in wave3.get("verifs", []):
+        aid = str(v["application_id"])
+        verif_counts[aid] = verif_counts.get(aid, 0) + 1
+
+    items: list[LandlordPendingActionItem] = []
+
+    for app in pending_apps:
+        aid = str(app["id"])
+        applicant_name = names_by_id.get(str(app.get("applicant_id") or "")) or "Tenant applicant"
+        prop_title = prop_titles.get(str(app.get("property_id") or ""), "your property")
+        doc_count = verif_counts.get(aid, 0)
+        status_label = str(app.get("status") or "submitted").replace("_", " ")
+        items.append(
+            LandlordPendingActionItem(
+                id=f"app-{aid}",
+                kind="application",
+                title=f"{applicant_name} applied for {prop_title}",
+                subtitle=f"Status: {status_label} · {doc_count} document{'s' if doc_count != 1 else ''} uploaded",
+                href="/landlord/applications",
+                cta="Review applicant",
+            )
+        )
+
+    for slip in pending_payments:
+        lid = str(slip["lease_id"])
+        lease = lease_by_id.get(lid) or {}
+        prop_name = prop_titles.get(str(lease.get("property_id") or ""), "Active lease")
+        tenant_name = names_by_id.get(str(lease.get("tenant_id") or "")) or "Tenant"
+        amount = float(slip.get("amount") or 0)
+        items.append(
+            LandlordPendingActionItem(
+                id=f"pay-{slip['id']}",
+                kind="payment",
+                title=f"Rent slip awaiting verification (PKR {amount:,.0f})",
+                subtitle=f"{prop_name} · {tenant_name}",
+                href=f"/landlord/leases/{lid}?tab=payments",
+                cta="Verify rent slip",
+            )
+        )
+
+    for ticket in pending_tickets:
+        lid = str(ticket["lease_id"])
+        lease = lease_by_id.get(lid) or {}
+        prop_name = prop_titles.get(str(lease.get("property_id") or ""), "Active lease")
+        desc = str(ticket.get("description") or "").strip()
+        snippet = f"{desc[:90]}…" if len(desc) > 90 else desc
+        items.append(
+            LandlordPendingActionItem(
+                id=f"rep-{ticket['id']}",
+                kind="repair",
+                title="Repair request awaiting approval",
+                subtitle=f"{prop_name} — {snippet}",
+                href=f"/landlord/leases/{lid}?tab=maintenance",
+                cta="Review repair",
+            )
+        )
+
+    return LandlordPendingActionsResponse(items=items, total=len(items))

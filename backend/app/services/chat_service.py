@@ -17,6 +17,7 @@ import uuid
 from fastapi import HTTPException, status
 from supabase import Client
 
+from app.cache import get_cached_area_names, get_cached_city_names, run_parallel
 from app.models.chat import (
     AttachmentTag,
     ChatMessageOut,
@@ -172,54 +173,101 @@ def _hydrate_rooms_batch(
         tenant_id = str(r["tenant_id"])
         cp_ids.add(tenant_id if str(caller_id) == landlord_id else landlord_id)
 
-    profiles_map = _profile_name_map(sb, cp_ids)
+    tasks: list[tuple[str, Any]] = [
+        ("profiles", lambda: _profile_name_map(sb, cp_ids)),
+        (
+            "messages",
+            lambda: (
+                sb.table("chat_messages")
+                .select("id,room_id,sender_id,message_type,content,attachment_tag,is_read,created_at")
+                .in_("room_id", room_ids)
+                .order("created_at", desc=True)
+                .execute()
+            ).data
+            or [],
+        ),
+    ]
+    if prop_ids:
+        tasks.append(
+            (
+                "properties",
+                lambda: (
+                    sb.table("properties")
+                    .select("id,title,city_id,area_id,jurisdiction,cities(name),areas(name)")
+                    .in_("id", prop_ids)
+                    .execute()
+                ).data
+                or [],
+            )
+        )
+    if lease_ids:
+        tasks.append(
+            (
+                "leases",
+                lambda: (
+                    sb.table("leases")
+                    .select("id,status,jurisdiction")
+                    .in_("id", lease_ids)
+                    .execute()
+                ).data
+                or [],
+            )
+        )
+
+    fetched = dict(
+        zip(
+            (k for k, _ in tasks),
+            run_parallel(*(fn for _, fn in tasks)),
+            strict=True,
+        )
+    )
+
+    profiles_map = fetched["profiles"]
 
     props_map: dict[str, dict[str, Any]] = {}
-    city_ids: set[int] = set()
-    area_ids: set[int] = set()
-    if prop_ids:
-        p_rows = (
-            sb.table("properties")
-            .select("id,title,city_id,area_id,jurisdiction")
-            .in_("id", prop_ids)
-            .execute()
-        ).data or []
-        for p in p_rows:
-            props_map[str(p["id"])] = p
-            if p.get("city_id") is not None:
-                city_ids.add(int(p["city_id"]))
-            if p.get("area_id") is not None:
-                area_ids.add(int(p["area_id"]))
-
     city_map: dict[int, str] = {}
-    if city_ids:
-        c_rows = sb.table("cities").select("id,name").in_("id", sorted(city_ids)).execute().data or []
-        city_map = {int(c["id"]): str(c["name"]) for c in c_rows}
-
     area_map: dict[int, str] = {}
-    if area_ids:
-        a_rows = sb.table("areas").select("id,name").in_("id", sorted(area_ids)).execute().data or []
-        area_map = {int(a["id"]): str(a["name"]) for a in a_rows}
+    missing_city_ids: set[int] = set()
+    missing_area_ids: set[int] = set()
+    for p in fetched.get("properties", []):
+        props_map[str(p["id"])] = p
+        if p.get("city_id") is not None:
+            cid = int(p["city_id"])
+            if isinstance(p.get("cities"), dict) and p["cities"].get("name"):
+                city_map[cid] = str(p["cities"]["name"])
+            else:
+                missing_city_ids.add(cid)
+        if p.get("area_id") is not None:
+            aid = int(p["area_id"])
+            if isinstance(p.get("areas"), dict) and p["areas"].get("name"):
+                area_map[aid] = str(p["areas"]["name"])
+            else:
+                missing_area_ids.add(aid)
 
-    leases_map: dict[str, dict[str, Any]] = {}
-    if lease_ids:
-        l_rows = (
-            sb.table("leases")
-            .select("id,status,jurisdiction")
-            .in_("id", lease_ids)
-            .execute()
-        ).data or []
-        leases_map = {str(l["id"]): l for l in l_rows}
+    if missing_city_ids or missing_area_ids:
+        loc_tasks: list[tuple[str, Any]] = []
+        if missing_city_ids:
+            loc_tasks.append(("cities", lambda: get_cached_city_names(sb, missing_city_ids)))
+        if missing_area_ids:
+            loc_tasks.append(("areas", lambda: get_cached_area_names(sb, missing_area_ids)))
+        loc_res = dict(
+            zip(
+                (k for k, _ in loc_tasks),
+                run_parallel(*(fn for _, fn in loc_tasks)),
+                strict=True,
+            )
+        )
+        if "cities" in loc_res:
+            city_map.update(loc_res["cities"])
+        if "areas" in loc_res:
+            area_map.update(loc_res["areas"])
+
+    leases_map: dict[str, dict[str, Any]] = {
+        str(l["id"]): l for l in fetched.get("leases", [])
+    }
 
     msgs_by_room: dict[str, list[dict[str, Any]]] = {}
-    all_msgs = (
-        sb.table("chat_messages")
-        .select("id,room_id,sender_id,message_type,content,attachment_tag,is_read,created_at")
-        .in_("room_id", room_ids)
-        .order("created_at", desc=True)
-        .execute()
-    ).data or []
-    for m in all_msgs:
+    for m in fetched.get("messages", []):
         msgs_by_room.setdefault(str(m["room_id"]), []).append(m)
 
     hydrated: list[ChatRoomOut] = []
@@ -302,12 +350,10 @@ def _hydrate_room(sb: Client, room: dict[str, Any], caller_id: str) -> ChatRoomO
 # ---------------------------------------------------------------------------
 def list_chat_rooms(sb: Client, *, caller_id: str) -> list[ChatRoomOut]:
     """Return all tenancy-anchored rooms for the authenticated Landlord or Tenant."""
-    as_landlord = (
-        sb.table("chat_rooms").select("*").eq("landlord_id", caller_id).execute()
-    ).data or []
-    as_tenant = (
-        sb.table("chat_rooms").select("*").eq("tenant_id", caller_id).execute()
-    ).data or []
+    as_landlord, as_tenant = run_parallel(
+        lambda: (sb.table("chat_rooms").select("*").eq("landlord_id", caller_id).execute()).data or [],
+        lambda: (sb.table("chat_rooms").select("*").eq("tenant_id", caller_id).execute()).data or [],
+    )
 
     dedup: dict[str, dict[str, Any]] = {}
     for row in [*as_landlord, *as_tenant]:

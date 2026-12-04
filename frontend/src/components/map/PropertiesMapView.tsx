@@ -28,6 +28,7 @@ import {
 import { Loader2, MapPin, X } from "lucide-react";
 
 import { fetchPropertyById, formatPKR } from "@/lib/api";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import {
   buildHighlightGeoJson,
   buildPropertiesGeoJson,
@@ -606,8 +607,14 @@ export function PropertiesMapView({
               {selectedProperty.cover_image_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={selectedProperty.cover_image_url}
+                  src={optimizeCloudinaryUrl(selectedProperty.cover_image_url, {
+                    width: 400,
+                    height: 320,
+                    crop: "fill",
+                  })}
                   alt={selectedProperty.title}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
               ) : (

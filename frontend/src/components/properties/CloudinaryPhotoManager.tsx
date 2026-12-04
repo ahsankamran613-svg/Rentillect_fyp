@@ -17,6 +17,7 @@ import {
   savePropertyImage,
   signPropertyImageUpload,
 } from "@/lib/api";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import type { PropertyImage } from "@/types";
 
 interface CloudinaryPhotoManagerProps {
@@ -179,8 +180,14 @@ export function CloudinaryPhotoManager({
               <div className="aspect-[16/10] w-full bg-muted">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={img.cloudinary_url}
+                  src={optimizeCloudinaryUrl(img.cloudinary_url, {
+                    width: 480,
+                    height: 300,
+                    crop: "fill",
+                  })}
                   alt="Property photo"
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
               </div>

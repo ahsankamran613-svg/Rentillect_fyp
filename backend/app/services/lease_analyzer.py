@@ -25,8 +25,6 @@ from datetime import date
 from typing import Any
 
 from fastapi import HTTPException, status
-from google.genai import errors as genai_errors
-from google.genai import types
 from pydantic import ValidationError
 
 from app.db import get_supabase_admin
@@ -322,6 +320,8 @@ def ingest_lease_document(
                 detail=f"Failed to download lease PDF from storage: {exc}",
             ) from exc
 
+    from google.genai import errors as genai_errors
+
     role_names, extra_names = _collect_party_names(lease)
     try:
         return ingest_lease_pdf(
@@ -389,6 +389,8 @@ def get_three_pillar_summary(
         "Produce a crisp, plain-English 3-Pillar Pakistani Rule Brief grounded ONLY in these anonymized clauses:\n"
         f"{clause_block}"
     )
+
+    from google.genai import errors as genai_errors, types
 
     try:
         resp, model_used = generate_content_with_fallback(
@@ -504,6 +506,8 @@ def answer_lease_question(
         f"RETRIEVED PAKISTANI STATUTES ({lease['jurisdiction'].upper()} + FEDERAL):\n{law_ctx}\n\n"
         f"USER QUESTION: {question}"
     )
+
+    from google.genai import errors as genai_errors, types
 
     try:
         resp, model_used = generate_content_with_fallback(
@@ -678,6 +682,8 @@ def run_compliance_audit(
         f"ANONYMIZED LEASE CLAUSES:\n{clause_text}\n\n"
         f"RETRIEVED PAKISTANI STATUTES ({lease['jurisdiction'].upper()} + FEDERAL):\n{law_text}"
     )
+
+    from google.genai import errors as genai_errors, types
 
     try:
         resp, model_used = generate_content_with_fallback(

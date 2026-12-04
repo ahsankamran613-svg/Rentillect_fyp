@@ -31,6 +31,7 @@ import type {
   EvidenceExportResponse,
   GrantRoleResponse,
   HandoverType,
+  LandlordPendingActionsResponse,
   LeaseAIStateResponse,
   LeaseAuditResponse,
   LeaseCreatePayload,
@@ -415,6 +416,18 @@ export async function fetchLandlordApplications(
     method: "GET",
     token,
   });
+}
+
+export async function fetchLandlordPendingActions(
+  token: string
+): Promise<LandlordPendingActionsResponse> {
+  return apiRequest<LandlordPendingActionsResponse>(
+    "/landlord/pending-actions",
+    {
+      method: "GET",
+      token,
+    }
+  );
 }
 
 export async function updateApplicationStatus(

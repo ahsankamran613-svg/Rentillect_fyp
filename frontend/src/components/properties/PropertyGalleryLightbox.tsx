@@ -9,6 +9,7 @@
 
 import { useEffect, useState } from "react";
 import { Building2, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import type { PropertyImage } from "@/types";
 
 interface PropertyGalleryLightboxProps {
@@ -73,8 +74,12 @@ export function PropertyGalleryLightbox({
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={cover.cloudinary_url}
+            src={optimizeCloudinaryUrl(cover.cloudinary_url, {
+              width: 1200,
+              crop: "limit",
+            })}
             alt={title}
+            decoding="async"
             className="h-full w-full object-cover"
           />
           <span className="absolute bottom-3 left-3 rounded bg-[var(--navy)]/80 px-2.5 py-1 text-xs font-medium text-white tabular-nums">
@@ -97,8 +102,14 @@ export function PropertyGalleryLightbox({
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={img.cloudinary_url}
+                    src={optimizeCloudinaryUrl(img.cloudinary_url, {
+                      width: 640,
+                      height: 440,
+                      crop: "fill",
+                    })}
                     alt={`${title} view ${realIdx + 1}`}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover"
                   />
                   {showMore && (
@@ -150,8 +161,12 @@ export function PropertyGalleryLightbox({
 
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={images[activeIndex].cloudinary_url}
+              src={optimizeCloudinaryUrl(images[activeIndex].cloudinary_url, {
+                width: 1600,
+                crop: "limit",
+              })}
               alt={`${title} photo ${activeIndex + 1}`}
+              decoding="async"
               className="max-h-[80vh] max-w-full rounded-md object-contain"
             />
 

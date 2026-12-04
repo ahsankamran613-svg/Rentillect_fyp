@@ -16,10 +16,12 @@ from app.models.application import (
     ApplicationCreateRequest,
     ApplicationOut,
     ApplicationStatusUpdateRequest,
+    LandlordPendingActionsResponse,
 )
 from app.models.profile import AuthenticatedUser
 from app.services.application_service import (
     create_application,
+    get_landlord_pending_actions,
     list_landlord_applications,
     list_my_applications,
     update_application_status,
@@ -64,6 +66,14 @@ def get_landlord_applications(
 ) -> list[ApplicationOut]:
     """List applications across the landlord's properties, sorted by match_score DESC."""
     return list_landlord_applications(_require_db(), current_user.id, property_id=property_id)
+
+
+@landlord_router.get("/pending-actions", response_model=LandlordPendingActionsResponse)
+def get_landlord_pending_queue(
+    current_user: AuthenticatedUser = Depends(require_role("landlord")),
+) -> LandlordPendingActionsResponse:
+    """Return lightweight pending applications, rent slips, and repair approvals in 1 request."""
+    return get_landlord_pending_actions(_require_db(), current_user.id)
 
 
 @router.patch("/{application_id}/status", response_model=ApplicationOut)

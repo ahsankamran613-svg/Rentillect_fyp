@@ -8,53 +8,49 @@
  * the unified `LeaseWorkspace`.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 
 import { LeaseWorkspace } from "@/components/leases/LeaseWorkspace";
 import { ApiError, fetchLeaseDetail } from "@/lib/api";
-import { createClient } from "@/lib/supabase/client";
+import { getRequiredAccessToken, queryKeys } from "@/lib/queries";
 import { useAuthStore } from "@/stores/useAuthStore";
-import type { LeaseDetail } from "@/types";
 
 export default function LandlordLeaseDetailPage() {
   const params = useParams<{ id: string }>();
   const leaseId = typeof params?.id === "string" ? params.id : "";
   const profile = useAuthStore((s) => s.profile);
+  const queryClient = useQueryClient();
 
-  const [lease, setLease] = useState<LeaseDetail | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const loadDetail = useCallback(async () => {
-    if (!leaseId) return;
-    setError(null);
-    try {
-      const {
-        data: { session },
-      } = await createClient().auth.getSession();
-      if (!session?.access_token) {
-        setError("Session expired. Sign in again to open this lease.");
-        return;
-      }
-      const detail = await fetchLeaseDetail(session.access_token, leaseId);
-      setLease(detail);
-    } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : "Could not load this lease workspace."
+  const {
+    data: lease,
+    isLoading: loading,
+    error: queryError,
+    refetch,
+  } = useQuery({
+    queryKey: queryKeys.leaseDetail(leaseId),
+    enabled: Boolean(leaseId),
+    queryFn: async () => {
+      const token = await getRequiredAccessToken(
+        "Session expired. Sign in again to open this lease."
       );
-    } finally {
-      setLoading(false);
-    }
-  }, [leaseId]);
+      return fetchLeaseDetail(token, leaseId);
+    },
+  });
 
-  useEffect(() => {
-    void loadDetail();
-  }, [loadDetail]);
+  const error =
+    queryError instanceof ApiError || queryError instanceof Error
+      ? queryError.message
+      : null;
+
+  const handleRefresh = useCallback(async () => {
+    await refetch();
+    void queryClient.invalidateQueries({ queryKey: queryKeys.leases("landlord") });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.landlordPendingActions });
+  }, [queryClient, refetch]);
 
   if (loading) {
     return (
@@ -87,7 +83,7 @@ export default function LandlordLeaseDetailPage() {
       currentUserId={profile?.id || lease.landlord_id}
       backHref="/landlord/leases"
       backLabel="Back to leases"
-      onRefresh={loadDetail}
+      onRefresh={handleRefresh}
     />
   );
 }

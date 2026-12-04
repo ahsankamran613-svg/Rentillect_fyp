@@ -8,8 +8,9 @@
  * statutory compliance progress.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import {
   AlertTriangle,
   Calendar,
@@ -21,8 +22,7 @@ import {
 import { JurisdictionSeal } from "@/components/properties/JurisdictionSeal";
 import { ApiError, fetchLeases, formatPKR } from "@/lib/api";
 import { formatLeaseDate, LEASE_STATUS_META } from "@/lib/leaseMeta";
-import { createClient } from "@/lib/supabase/client";
-import type { LeaseSummary } from "@/types";
+import { getRequiredAccessToken, queryKeys } from "@/lib/queries";
 
 type LeaseTab = "all" | "draft" | "active" | "closed";
 
@@ -34,37 +34,26 @@ const LEASE_TABS: Array<{ key: LeaseTab; label: string }> = [
 ];
 
 export default function LandlordLeasesPage() {
-  const [leases, setLeases] = useState<LeaseSummary[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<LeaseTab>("all");
 
-  const loadLeases = useCallback(async () => {
-    setError(null);
-    try {
-      const {
-        data: { session },
-      } = await createClient().auth.getSession();
-      if (!session?.access_token) {
-        setError("Session expired. Sign in again to view your leases.");
-        return;
-      }
-      const rows = await fetchLeases(session.access_token, "landlord");
-      setLeases(rows);
-    } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : "Could not load lease agreements."
+  const {
+    data: leases = [],
+    isLoading: loading,
+    error: queryError,
+  } = useQuery({
+    queryKey: queryKeys.leases("landlord"),
+    queryFn: async () => {
+      const token = await getRequiredAccessToken(
+        "Session expired. Sign in again to view your leases."
       );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      return fetchLeases(token, "landlord");
+    },
+  });
 
-  useEffect(() => {
-    void loadLeases();
-  }, [loadLeases]);
+  const error =
+    queryError instanceof ApiError || queryError instanceof Error
+      ? queryError.message
+      : null;
 
   const filtered = useMemo(() => {
     return leases.filter((lease) => {

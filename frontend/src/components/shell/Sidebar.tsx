@@ -10,6 +10,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Building2,
   FileText,
@@ -67,6 +68,7 @@ interface SidebarProps {
 export function Sidebar({ onNavigate }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const profile = useAuthStore((s) => s.profile);
   const roles = useAuthStore((s) => s.roles);
   const email = useAuthStore((s) => s.email);
@@ -105,6 +107,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
       const supabase = createClient();
       await supabase.auth.signOut();
     } finally {
+      queryClient.clear();
       reset();
       router.push("/login");
       router.refresh();

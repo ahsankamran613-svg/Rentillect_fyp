@@ -11,6 +11,28 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isProtectedPath } from "@/lib/validators";
 
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const protectedRoute = isProtectedPath(pathname);
+
+  // Skip Supabase Auth network round-trip completely on public routes
+  if (!protectedRoute) {
+    return NextResponse.next({
+      request: { headers: request.headers },
+    });
+  }
+
+  // Fast-path redirect on protected routes when no Supabase auth cookie is present
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
+
+  if (!hasAuthCookie) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    loginUrl.searchParams.set("next", pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
   let response = NextResponse.next({
     request: { headers: request.headers },
   });
@@ -45,9 +67,7 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { pathname } = request.nextUrl;
-
-  if (!user && isProtectedPath(pathname)) {
+  if (!user) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.searchParams.set("next", pathname);

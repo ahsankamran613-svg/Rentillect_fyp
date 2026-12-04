@@ -10,9 +10,10 @@
  * and keeps "Accept & draft 11-month lease" always enabled (Zero Gatekeeping).
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   Building2,
@@ -40,7 +41,7 @@ import {
   getIncomeSourceLabel,
   getOccupancyTypeLabel,
 } from "@/lib/applicationMeta";
-import { createClient } from "@/lib/supabase/client";
+import { getRequiredAccessToken, queryKeys } from "@/lib/queries";
 import type {
   ApplicationStatus,
   LegalJurisdiction,
@@ -59,9 +60,8 @@ const STATUS_TABS: Array<{ key: StatusTab; label: string }> = [
 
 export default function LandlordApplicationsPage() {
   const router = useRouter();
-  const [applications, setApplications] = useState<TenancyApplication[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const [mutationError, setMutationError] = useState<string | null>(null);
   const [actionBanner, setActionBanner] = useState<string | null>(null);
 
   const [selectedPropertyId, setSelectedPropertyId] = useState<string>("all");
@@ -70,32 +70,32 @@ export default function LandlordApplicationsPage() {
   const [draftApp, setDraftApp] = useState<TenancyApplication | null>(null);
   const [statusBusyId, setStatusBusyId] = useState<string | null>(null);
 
-  const loadApplications = useCallback(async () => {
-    setError(null);
-    try {
-      const {
-        data: { session },
-      } = await createClient().auth.getSession();
-      if (!session?.access_token) {
-        setError("Session expired. Sign in again to review applicants.");
-        return;
-      }
-      const rows = await fetchLandlordApplications(session.access_token);
-      setApplications(rows);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Could not load tenancy applications."
+  const {
+    data: applications = [],
+    isLoading: loading,
+    error: queryError,
+    refetch,
+  } = useQuery({
+    queryKey: queryKeys.landlordApplications,
+    queryFn: async () => {
+      const token = await getRequiredAccessToken(
+        "Session expired. Sign in again to review applicants."
       );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      return fetchLandlordApplications(token);
+    },
+  });
 
-  useEffect(() => {
-    void loadApplications();
-  }, [loadApplications]);
+  const error =
+    mutationError ??
+    (queryError instanceof Error ? queryError.message : null);
+
+  const loadApplications = useCallback(async () => {
+    setMutationError(null);
+    await refetch();
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.landlordPendingActions,
+    });
+  }, [queryClient, refetch]);
 
   const propertyOptions = useMemo(() => {
     const map = new Map<string, string>();
@@ -137,25 +137,23 @@ export default function LandlordApplicationsPage() {
     nextStatus: "shortlisted" | "accepted" | "rejected"
   ) {
     setStatusBusyId(app.id);
-    setError(null);
+    setMutationError(null);
     setActionBanner(null);
 
     try {
-      const {
-        data: { session },
-      } = await createClient().auth.getSession();
-      if (!session?.access_token) {
-        setError("Session expired. Sign in again.");
-        return;
-      }
+      const token = await getRequiredAccessToken("Session expired. Sign in again.");
       const updated = await updateApplicationStatus(
-        session.access_token,
+        token,
         app.id,
         { status: nextStatus }
       );
-      setApplications((prev) =>
-        prev.map((item) => (item.id === updated.id ? updated : item))
+      queryClient.setQueryData<TenancyApplication[]>(
+        queryKeys.landlordApplications,
+        (prev) => (prev ?? []).map((item) => (item.id === updated.id ? updated : item))
       );
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.landlordPendingActions,
+      });
 
       if (nextStatus === "accepted") {
         setActionBanner(
@@ -175,8 +173,8 @@ export default function LandlordApplicationsPage() {
         );
       }
     } catch (err) {
-      setError(
-        err instanceof ApiError
+      setMutationError(
+        err instanceof ApiError || err instanceof Error
           ? err.message
           : "Could not update application status."
       );

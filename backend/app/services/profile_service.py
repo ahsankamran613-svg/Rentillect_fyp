@@ -13,6 +13,12 @@ from typing import Any
 from fastapi import HTTPException, status
 from supabase import Client
 
+from app.cache import (
+    get_cached_user_auth,
+    invalidate_user_auth_cache,
+    run_parallel,
+    set_cached_user_auth,
+)
 from app.models.profile import (
     DashboardSummary,
     ProfileOut,
@@ -36,6 +42,15 @@ def _safe_count(sb: Client, table_name: str, filters: dict[str, Any] | None = No
         return 0
 
 
+def _extract_valid_roles(rows: list[dict[str, Any]]) -> list[UserRole]:
+    roles: list[UserRole] = []
+    for row in rows:
+        role = row.get("role")
+        if role in ("landlord", "tenant", "admin") and role not in roles:
+            roles.append(role)
+    return roles
+
+
 def get_user_roles(sb: Client, user_id: str) -> list[UserRole]:
     """Fetch all granted roles for a user from `user_roles`."""
     response = (
@@ -44,13 +59,7 @@ def get_user_roles(sb: Client, user_id: str) -> list[UserRole]:
         .eq("user_id", user_id)
         .execute()
     )
-    rows = response.data or []
-    roles: list[UserRole] = []
-    for row in rows:
-        role = row.get("role")
-        if role in ("landlord", "tenant", "admin") and role not in roles:
-            roles.append(role)
-    return roles
+    return _extract_valid_roles(response.data or [])
 
 
 def get_or_create_profile_and_roles(
@@ -63,21 +72,33 @@ def get_or_create_profile_and_roles(
 ) -> tuple[ProfileOut, list[UserRole]]:
     """Fetch the user's profile and roles, auto-creating the profile on first login.
 
+    Uses a short-lived in-memory TTL cache (30s, invalidated on writes) and a
+    PostgREST embedded `user_roles(role)` join to collapse auth context lookup
+    to 0–1 DB round-trips per request.
+
     If Supabase Auth created a new user with `user_metadata.initial_role` set to
     `'landlord'` or `'tenant'`, that initial role is seeded once. `'admin'` is
     never auto-provisioned from client-controlled signup metadata.
     """
+    cached = get_cached_user_auth(sb, user_id)
+    if cached is not None:
+        return cached
+
     profile_res = (
         sb.table("profiles")
-        .select("*")
+        .select("*, user_roles(role)")
         .eq("id", user_id)
         .limit(1)
         .execute()
     )
     rows = profile_res.data or []
+    embedded_roles: list[dict[str, Any]] | None = None
 
     if rows:
-        profile_row = rows[0]
+        profile_row = dict(rows[0])
+        raw_embedded = profile_row.pop("user_roles", None)
+        if isinstance(raw_embedded, list):
+            embedded_roles = raw_embedded
     else:
         fallback_name = (full_name or "").strip()
         if not fallback_name and email:
@@ -97,17 +118,17 @@ def get_or_create_profile_and_roles(
             except TypeError:
                 inserted = table_client.upsert(payload, on_conflict="id").execute()
             if inserted.data:
-                profile_row = inserted.data[0]
+                profile_row = dict(inserted.data[0])
             else:
                 refetch = (
                     sb.table("profiles").select("*").eq("id", user_id).limit(1).execute().data
                     or []
                 )
-                profile_row = refetch[0] if refetch else payload
+                profile_row = dict(refetch[0]) if refetch else payload
         else:
             try:
                 inserted = table_client.insert(payload).execute()
-                profile_row = (inserted.data or [payload])[0]
+                profile_row = dict((inserted.data or [payload])[0])
             except Exception as exc:
                 msg = str(exc).lower()
                 if "23505" in msg or "duplicate" in msg or "unique" in msg:
@@ -115,11 +136,15 @@ def get_or_create_profile_and_roles(
                         sb.table("profiles").select("*").eq("id", user_id).limit(1).execute().data
                         or []
                     )
-                    profile_row = refetch[0] if refetch else payload
+                    profile_row = dict(refetch[0]) if refetch else payload
                 else:
                     raise
 
-    roles = get_user_roles(sb, user_id)
+    roles = (
+        _extract_valid_roles(embedded_roles)
+        if embedded_roles is not None
+        else get_user_roles(sb, user_id)
+    )
 
     # Seed initial non-admin role on first login if signup metadata supplied one
     normalized_initial = (initial_role or "").strip().lower()
@@ -130,43 +155,44 @@ def get_or_create_profile_and_roles(
         ).execute()
         roles = [normalized_initial]  # type: ignore[list-item]
 
-    return ProfileOut.model_validate(profile_row), roles
+    profile_out = ProfileOut.model_validate(profile_row)
+    set_cached_user_auth(sb, user_id, profile_out, roles)
+    return profile_out, roles
 
 
 def get_dashboard_summary(sb: Client, user_id: str, roles: list[UserRole]) -> DashboardSummary:
-    """Compute lightweight summary counts for the user's active roles."""
-    properties_count = (
-        _safe_count(sb, "properties", {"owner_id": user_id})
-        if "landlord" in roles
-        else 0
-    )
-    applications_count = (
-        _safe_count(sb, "applications", {"applicant_id": user_id})
-        if "tenant" in roles
-        else 0
-    )
+    """Compute lightweight summary counts for the user's active roles in parallel."""
+    role_set = set(roles)
+    is_landlord = "landlord" in role_set
+    is_tenant = "tenant" in role_set
+    is_admin = "admin" in role_set
 
-    landlord_leases = (
-        _safe_count(sb, "leases", {"landlord_id": user_id, "status": "active"})
-        if "landlord" in roles
-        else 0
-    )
-    tenant_leases = (
-        _safe_count(sb, "leases", {"tenant_id": user_id, "status": "active"})
-        if "tenant" in roles
-        else 0
-    )
-
-    if "admin" in roles:
-        open_disputes_count = _safe_count(sb, "disputes", {"status": "open"})
+    tasks: list[tuple[str, Any]] = []
+    if is_landlord:
+        tasks.append(("properties", lambda: _safe_count(sb, "properties", {"owner_id": user_id})))
+        tasks.append(
+            ("landlord_leases", lambda: _safe_count(sb, "leases", {"landlord_id": user_id, "status": "active"}))
+        )
+    if is_tenant:
+        tasks.append(("applications", lambda: _safe_count(sb, "applications", {"applicant_id": user_id})))
+        tasks.append(
+            ("tenant_leases", lambda: _safe_count(sb, "leases", {"tenant_id": user_id, "status": "active"}))
+        )
+    if is_admin:
+        tasks.append(("disputes", lambda: _safe_count(sb, "disputes", {"status": "open"})))
     else:
-        open_disputes_count = _safe_count(sb, "disputes", {"raised_by": user_id, "status": "open"})
+        tasks.append(
+            ("disputes", lambda: _safe_count(sb, "disputes", {"raised_by": user_id, "status": "open"}))
+        )
+
+    values = run_parallel(*(fn for _, fn in tasks))
+    counts = dict(zip((key for key, _ in tasks), values, strict=True))
 
     return DashboardSummary(
-        properties_count=properties_count,
-        applications_count=applications_count,
-        active_leases_count=landlord_leases + tenant_leases,
-        open_disputes_count=open_disputes_count,
+        properties_count=counts.get("properties", 0),
+        applications_count=counts.get("applications", 0),
+        active_leases_count=counts.get("landlord_leases", 0) + counts.get("tenant_leases", 0),
+        open_disputes_count=counts.get("disputes", 0),
     )
 
 
@@ -207,6 +233,7 @@ def update_profile(sb: Client, user_id: str, payload: ProfileUpdateRequest) -> P
     if not response.data:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Profile not found.")
 
+    invalidate_user_auth_cache(sb, user_id)
     return ProfileOut.model_validate(response.data[0])
 
 
@@ -238,5 +265,6 @@ def grant_secondary_role(
             {"user_id": user_id, "role": normalized},
             on_conflict="user_id,role",
         ).execute()
+        invalidate_user_auth_cache(sb, user_id)
 
     return get_user_roles(sb, user_id)

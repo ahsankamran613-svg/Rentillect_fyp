@@ -9,71 +9,72 @@
  * step tracking, notice generation, and private vault uploads.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import { FileText, Loader2 } from "lucide-react";
 
 import { LeaseWorkspace } from "@/components/leases/LeaseWorkspace";
 import { ApiError, fetchLeaseDetail, fetchLeases } from "@/lib/api";
 import { getLeaseStatusLabel } from "@/lib/leaseMeta";
-import { createClient } from "@/lib/supabase/client";
+import { getRequiredAccessToken, queryKeys } from "@/lib/queries";
 import { useAuthStore } from "@/stores/useAuthStore";
-import type { LeaseDetail, LeaseSummary } from "@/types";
 
 export default function TenantLeasePage() {
   const profile = useAuthStore((s) => s.profile);
-
-  const [summaries, setSummaries] = useState<LeaseSummary[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [activeLease, setActiveLease] = useState<LeaseDetail | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
-  const loadTenantLeases = useCallback(async (preferredId?: string | null) => {
-    setError(null);
-    try {
-      const {
-        data: { session },
-      } = await createClient().auth.getSession();
-      if (!session?.access_token) {
-        setError("Session expired. Sign in again to view your lease.");
-        return;
-      }
-      const list = await fetchLeases(session.access_token, "tenant");
-      setSummaries(list);
-
-      if (list.length === 0) {
-        setSelectedId(null);
-        setActiveLease(null);
-        return;
-      }
-
-      const targetId =
-        preferredId && list.some((l) => l.id === preferredId)
-          ? preferredId
-          : (list.find((l) => l.status === "active") ?? list[0]).id;
-
-      setSelectedId(targetId);
-      const detail = await fetchLeaseDetail(session.access_token, targetId);
-      setActiveLease(detail);
-    } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : "Could not load your lease workspace."
+  const {
+    data: summaries = [],
+    isLoading: loadingList,
+    error: listError,
+    refetch: refetchList,
+  } = useQuery({
+    queryKey: queryKeys.leases("tenant"),
+    queryFn: async () => {
+      const token = await getRequiredAccessToken(
+        "Session expired. Sign in again to view your lease."
       );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      return fetchLeases(token, "tenant");
+    },
+  });
 
-  useEffect(() => {
-    void loadTenantLeases();
-  }, [loadTenantLeases]);
+  const targetId =
+    selectedId && summaries.some((l) => l.id === selectedId)
+      ? selectedId
+      : summaries.length > 0
+        ? (summaries.find((l) => l.status === "active") ?? summaries[0]).id
+        : null;
 
-  async function handleSelectLease(nextId: string) {
-    setLoading(true);
-    await loadTenantLeases(nextId);
+  const {
+    data: activeLease = null,
+    isLoading: loadingDetail,
+    error: detailError,
+    refetch: refetchDetail,
+  } = useQuery({
+    queryKey: queryKeys.leaseDetail(targetId ?? ""),
+    enabled: Boolean(targetId),
+    queryFn: async () => {
+      const token = await getRequiredAccessToken(
+        "Session expired. Sign in again to view your lease."
+      );
+      return fetchLeaseDetail(token, targetId!);
+    },
+  });
+
+  const loading = loadingList || (Boolean(targetId) && loadingDetail && !activeLease);
+  const rawError = listError ?? detailError;
+  const error =
+    rawError instanceof ApiError || rawError instanceof Error
+      ? rawError.message
+      : null;
+
+  const handleRefresh = useCallback(async () => {
+    await Promise.all([refetchList(), refetchDetail()]);
+  }, [refetchDetail, refetchList]);
+
+  function handleSelectLease(nextId: string) {
+    setSelectedId(nextId);
   }
 
   if (loading) {
@@ -167,7 +168,7 @@ export default function TenantLeasePage() {
       <LeaseWorkspace
         lease={activeLease}
         currentUserId={profile?.id || activeLease.tenant_id}
-        onRefresh={() => loadTenantLeases(activeLease.id)}
+        onRefresh={handleRefresh}
       />
     </div>
   );

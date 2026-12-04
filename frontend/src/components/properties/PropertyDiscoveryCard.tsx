@@ -14,6 +14,7 @@ import { BedDouble, Building2, Flame, MapPin, Zap } from "lucide-react";
 
 import { JurisdictionSeal } from "@/components/properties/JurisdictionSeal";
 import { formatPKR } from "@/lib/api";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import {
   formatAreaSize,
   getMeterLabel,
@@ -53,8 +54,14 @@ export const PropertyDiscoveryCard = memo(function PropertyDiscoveryCard({
           {property.cover_image_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={property.cover_image_url}
+              src={optimizeCloudinaryUrl(property.cover_image_url, {
+                width: 640,
+                height: 400,
+                crop: "fill",
+              })}
               alt={property.title}
+              loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover"
             />
           ) : (

@@ -9,9 +9,10 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Columns2, LayoutGrid, Loader2, Map as MapIcon, RotateCcw } from "lucide-react";
 
-import { PropertiesMapView } from "@/components/map/PropertiesMapView";
 import { PropertyDiscoveryCard } from "@/components/properties/PropertyDiscoveryCard";
 import { PublicHeader } from "@/components/shell/PublicHeader";
 import {
@@ -26,17 +27,30 @@ import {
   OCCUPANCY_OPTIONS,
   PROPERTY_TYPE_OPTIONS,
 } from "@/lib/propertyMeta";
+import { queryKeys } from "@/lib/queries";
 import type {
-  Area,
-  City,
   ElectricityMeterType,
   LegalJurisdiction,
   OccupancyPreference,
-  PropertyListResponse,
-  PropertyMapPin,
   PropertySearchFilters,
   PropertyType,
 } from "@/types";
+
+const PropertiesMapView = dynamic(
+  () =>
+    import("@/components/map/PropertiesMapView").then(
+      (mod) => mod.PropertiesMapView
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full min-h-[380px] w-full items-center justify-center rounded-xl border border-border bg-muted/40 text-xs text-muted-foreground">
+        <Loader2 className="mr-2 h-4 w-4 animate-spin text-primary" />
+        Loading interactive map...
+      </div>
+    ),
+  }
+);
 
 const SELECT_CLASS =
   "rounded-md border border-input bg-white px-2.5 py-2 text-xs font-medium text-foreground focus:border-primary focus:outline-none";
@@ -51,19 +65,12 @@ const LOCAL_JURISDICTIONS: LegalJurisdiction[] = [
 ];
 
 export default function PropertiesDiscoveryPage() {
-  const [cities, setCities] = useState<City[]>([]);
-  const [areas, setAreas] = useState<Area[]>([]);
   const [filters, setFilters] = useState<PropertySearchFilters>({
     page: 1,
     page_size: 12,
   });
   const [minRentInput, setMinRentInput] = useState("");
   const [maxRentInput, setMaxRentInput] = useState("");
-
-  const [data, setData] = useState<PropertyListResponse | null>(null);
-  const [mapPins, setMapPins] = useState<PropertyMapPin[] | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   const [viewMode, setViewMode] = useState<"split" | "grid" | "map">("split");
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -81,31 +88,18 @@ export default function PropertiesDiscoveryPage() {
     setHoveredId((prev) => (prev === id ? null : prev));
   }, []);
 
-  useEffect(() => {
-    fetchCities()
-      .then(setCities)
-      .catch(() => {
-        // Non-fatal: properties fetch surfaces connectivity errors
-      });
-  }, []);
+  const { data: cities = [] } = useQuery({
+    queryKey: queryKeys.cities,
+    queryFn: fetchCities,
+    staleTime: 15 * 60 * 1000,
+  });
 
-  useEffect(() => {
-    if (!filters.city_id) {
-      setAreas([]);
-      return;
-    }
-    let active = true;
-    fetchAreasByCity(filters.city_id)
-      .then((list) => {
-        if (active) setAreas(list);
-      })
-      .catch(() => {
-        if (active) setAreas([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [filters.city_id]);
+  const { data: areas = [] } = useQuery({
+    queryKey: queryKeys.areas(filters.city_id),
+    queryFn: () => fetchAreasByCity(filters.city_id!),
+    enabled: Boolean(filters.city_id),
+    staleTime: 15 * 60 * 1000,
+  });
 
   const mapPinFilters = useMemo(
     () => ({
@@ -135,43 +129,32 @@ export default function PropertiesDiscoveryPage() {
   );
 
   // Fetch lightweight all-pages map pins only when non-pagination filters change
-  useEffect(() => {
-    let active = true;
-    fetchPropertyMapPins(mapPinFilters)
-      .then((pins) => {
-        if (!active) return;
-        setMapPins(pins);
-        setActiveId((prev) =>
-          prev && pins.some((pin) => pin.id === prev) ? prev : null
-        );
-      })
-      .catch(() => {
-        // Non-fatal: map gracefully falls back to the current page's listings
-        if (active) setMapPins(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [mapPinFilters]);
-
-  const loadProperties = useCallback(async (nextFilters: PropertySearchFilters) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetchPublicProperties(nextFilters);
-      setData(res);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not load property listings."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const { data: mapPins = null } = useQuery({
+    queryKey: queryKeys.propertyMapPins(mapPinFilters),
+    queryFn: () => fetchPropertyMapPins(mapPinFilters),
+    placeholderData: keepPreviousData,
+    staleTime: 2 * 60 * 1000,
+  });
 
   useEffect(() => {
-    loadProperties(filters);
-  }, [filters, loadProperties]);
+    if (!mapPins) return;
+    setActiveId((prev) =>
+      prev && mapPins.some((pin) => pin.id === prev) ? prev : null
+    );
+  }, [mapPins]);
+
+  const {
+    data = null,
+    isLoading: loading,
+    error: queryError,
+  } = useQuery({
+    queryKey: queryKeys.publicProperties(filters),
+    queryFn: () => fetchPublicProperties(filters),
+    placeholderData: keepPreviousData,
+  });
+
+  const error =
+    queryError instanceof Error ? queryError.message : null;
 
   function updateFilter<K extends keyof PropertySearchFilters>(
     key: K,

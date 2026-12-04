@@ -210,3 +210,21 @@ class ApplicationOut(BaseModel):
 
     created_at: str | None = None
     updated_at: str | None = None
+
+
+class LandlordPendingActionItem(BaseModel):
+    """Lightweight pending action card for the Landlord Dashboard queue."""
+
+    id: str
+    kind: Literal["application", "payment", "repair"]
+    title: str
+    subtitle: str
+    href: str
+    cta: str
+
+
+class LandlordPendingActionsResponse(BaseModel):
+    """Single-request response for the Landlord Dashboard pending action queue."""
+
+    items: list[LandlordPendingActionItem] = Field(default_factory=list)
+    total: int = 0

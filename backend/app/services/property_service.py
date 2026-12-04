@@ -16,12 +16,18 @@ import math
 import time
 from typing import Any
 
-import cloudinary
-import cloudinary.uploader
-import cloudinary.utils
 from fastapi import HTTPException, status
 from supabase import Client
 
+from app.cache import (
+    get_cached_area_by_id,
+    get_cached_area_names,
+    get_cached_areas_by_city,
+    get_cached_cities,
+    get_cached_cities_map,
+    get_cached_city_names,
+    run_parallel,
+)
 from app.config import get_settings
 from app.models.profile import AuthenticatedUser
 from app.models.property import (
@@ -41,28 +47,32 @@ from app.models.property import (
 
 
 def list_cities(sb: Client) -> list[CityOut]:
-    """Return all seeded Pakistani cities ordered alphabetically."""
-    response = sb.table("cities").select("*").order("name").execute()
-    return [CityOut.model_validate(row) for row in (response.data or [])]
+    """Return all seeded Pakistani cities ordered alphabetically (15-min TTL cache)."""
+    rows = get_cached_cities(sb)
+    return [CityOut.model_validate(row) for row in rows]
 
 
 def list_areas_by_city(sb: Client, city_id: int) -> list[AreaOut]:
-    """Return all areas/sectors for a city along with their legal jurisdictions."""
-    city_res = sb.table("cities").select("id").eq("id", city_id).limit(1).execute()
-    if not city_res.data:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="City not found.",
-        )
+    """Return all areas/sectors for a city along with their legal jurisdictions (15-min TTL cache)."""
+    cities_map = get_cached_cities_map(sb)
+    if int(city_id) not in cities_map:
+        city_res = sb.table("cities").select("id").eq("id", city_id).limit(1).execute()
+        if not city_res.data:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="City not found.",
+            )
 
-    areas_res = (
-        sb.table("areas")
-        .select("*")
-        .eq("city_id", city_id)
-        .order("name")
-        .execute()
-    )
-    return [AreaOut.model_validate(row) for row in (areas_res.data or [])]
+    areas_rows = get_cached_areas_by_city(sb, city_id)
+    if not areas_rows:
+        areas_rows = (
+            sb.table("areas")
+            .select("*")
+            .eq("city_id", city_id)
+            .order("name")
+            .execute()
+        ).data or []
+    return [AreaOut.model_validate(row) for row in areas_rows]
 
 
 def _fetch_area_for_jurisdiction(
@@ -76,15 +86,13 @@ def _fetch_area_for_jurisdiction(
     This is the single source of truth for `properties.jurisdiction` so Cantonment
     and Provincial rent statutes are never misrouted by client requests.
     """
-    res = sb.table("areas").select("*").eq("id", area_id).limit(1).execute()
-    rows = res.data or []
-    if not rows:
+    area = get_cached_area_by_id(sb, area_id)
+    if not area:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Selected area does not exist.",
         )
 
-    area = rows[0]
     if expected_city_id is not None and int(area["city_id"]) != int(expected_city_id):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -93,41 +101,93 @@ def _fetch_area_for_jurisdiction(
     return area
 
 
+def _sort_property_images(images: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return sorted(
+        images,
+        key=lambda img: (not bool(img.get("is_cover")), int(img.get("display_order") or 0)),
+    )
+
+
 def _lookup_maps(
     sb: Client,
     property_rows: list[dict[str, Any]],
 ) -> tuple[dict[int, str], dict[int, str], dict[str, list[dict[str, Any]]]]:
-    """Batch-fetch city names, area names, and property images to avoid N+1 queries."""
+    """Extract PostgREST embedded joins or batch-fetch cached city/area names + images."""
     if not property_rows:
         return {}, {}, {}
 
-    city_ids = sorted({int(r["city_id"]) for r in property_rows if r.get("city_id") is not None})
-    area_ids = sorted({int(r["area_id"]) for r in property_rows if r.get("area_id") is not None})
-    prop_ids = [str(r["id"]) for r in property_rows if r.get("id")]
-
     city_map: dict[int, str] = {}
-    if city_ids:
-        c_res = sb.table("cities").select("id,name").in_("id", city_ids).execute()
-        city_map = {int(c["id"]): str(c["name"]) for c in (c_res.data or [])}
-
     area_map: dict[int, str] = {}
-    if area_ids:
-        a_res = sb.table("areas").select("id,name").in_("id", area_ids).execute()
-        area_map = {int(a["id"]): str(a["name"]) for a in (a_res.data or [])}
-
     images_map: dict[str, list[dict[str, Any]]] = {}
-    if prop_ids:
-        img_res = (
-            sb.table("property_images")
-            .select("*")
-            .in_("property_id", prop_ids)
-            .order("is_cover", desc=True)
-            .order("display_order")
-            .execute()
+
+    missing_city_ids: set[int] = set()
+    missing_area_ids: set[int] = set()
+    missing_image_prop_ids: list[str] = []
+
+    for r in property_rows:
+        cid = r.get("city_id")
+        if cid is not None:
+            cid_int = int(cid)
+            embedded_city = r.get("cities")
+            if isinstance(embedded_city, dict) and embedded_city.get("name"):
+                city_map[cid_int] = str(embedded_city["name"])
+            else:
+                missing_city_ids.add(cid_int)
+
+        aid = r.get("area_id")
+        if aid is not None:
+            aid_int = int(aid)
+            embedded_area = r.get("areas")
+            if isinstance(embedded_area, dict) and embedded_area.get("name"):
+                area_map[aid_int] = str(embedded_area["name"])
+            else:
+                missing_area_ids.add(aid_int)
+
+        pid = str(r["id"]) if r.get("id") else ""
+        if pid:
+            embedded_imgs = r.get("property_images")
+            if isinstance(embedded_imgs, list):
+                images_map[pid] = _sort_property_images(embedded_imgs)
+            else:
+                missing_image_prop_ids.append(pid)
+
+    tasks: list[tuple[str, Any]] = []
+    if missing_city_ids:
+        tasks.append(("cities", lambda: get_cached_city_names(sb, missing_city_ids)))
+    if missing_area_ids:
+        tasks.append(("areas", lambda: get_cached_area_names(sb, missing_area_ids)))
+    if missing_image_prop_ids:
+        tasks.append(
+            (
+                "images",
+                lambda: (
+                    sb.table("property_images")
+                    .select("*")
+                    .in_("property_id", missing_image_prop_ids)
+                    .order("is_cover", desc=True)
+                    .order("display_order")
+                    .execute()
+                ).data
+                or [],
+            )
         )
-        for img in img_res.data or []:
-            pid = str(img["property_id"])
-            images_map.setdefault(pid, []).append(img)
+
+    if tasks:
+        results = dict(
+            zip(
+                (k for k, _ in tasks),
+                run_parallel(*(fn for _, fn in tasks)),
+                strict=True,
+            )
+        )
+        if "cities" in results:
+            city_map.update(results["cities"])
+        if "areas" in results:
+            area_map.update(results["areas"])
+        if "images" in results:
+            for img in results["images"]:
+                pid = str(img["property_id"])
+                images_map.setdefault(pid, []).append(img)
 
     return city_map, area_map, images_map
 
@@ -145,8 +205,13 @@ def _hydrate_summary(
     if cover is None and imgs:
         cover = imgs[0].get("cloudinary_url")
 
+    clean_row = {
+        k: v
+        for k, v in row.items()
+        if k not in ("cities", "areas", "property_images", "profiles")
+    }
     enriched = {
-        **row,
+        **clean_row,
         "city_name": city_map.get(int(row["city_id"])),
         "area_name": area_map.get(int(row["area_id"])),
         "cover_image_url": cover,
@@ -212,7 +277,9 @@ def search_properties(
 ) -> PropertyListResponse:
     """Paginated public discovery search over `status='active'` properties."""
     query = _apply_public_property_filters(
-        sb.table("properties").select("*", count="exact").eq("status", "active"),
+        sb.table("properties")
+        .select("*, cities(name), areas(name), property_images(*)", count="exact")
+        .eq("status", "active"),
         city_id=city_id,
         area_id=area_id,
         jurisdiction=jurisdiction,
@@ -341,7 +408,7 @@ def list_my_properties(sb: Client, owner_id: str) -> list[PropertySummaryOut]:
     """Return every property owned by the current landlord across all statuses."""
     res = (
         sb.table("properties")
-        .select("*")
+        .select("*, cities(name), areas(name), property_images(*)")
         .eq("owner_id", owner_id)
         .order("created_at", desc=True)
         .execute()
@@ -382,7 +449,13 @@ def get_property_detail(
     bypass_visibility: bool = False,
 ) -> PropertyDetailOut:
     """Return full property details, ordered gallery images, and owner contact info."""
-    res = sb.table("properties").select("*").eq("id", property_id).limit(1).execute()
+    res = (
+        sb.table("properties")
+        .select("*, cities(name), areas(name), property_images(*), profiles(id,full_name,phone)")
+        .eq("id", property_id)
+        .limit(1)
+        .execute()
+    )
     rows = res.data or []
     if not rows:
         raise HTTPException(
@@ -401,20 +474,25 @@ def get_property_detail(
             detail="Property not found.",
         )
 
-    city_map, area_map, images_map = _lookup_maps(sb, [row])
+    embedded_owner = row.get("profiles")
+    owner_summary: PropertyOwnerSummary | None = None
+    if isinstance(embedded_owner, dict) and embedded_owner.get("id"):
+        owner_summary = PropertyOwnerSummary.model_validate(embedded_owner)
+        city_map, area_map, images_map = _lookup_maps(sb, [row])
+    else:
+        (city_map, area_map, images_map), owner_res = run_parallel(
+            lambda: _lookup_maps(sb, [row]),
+            lambda: sb.table("profiles")
+            .select("id,full_name,phone")
+            .eq("id", row["owner_id"])
+            .limit(1)
+            .execute(),
+        )
+        if owner_res.data:
+            owner_summary = PropertyOwnerSummary.model_validate(owner_res.data[0])
+
     summary = _hydrate_summary(row, city_map, area_map, images_map)
     imgs = [PropertyImageOut.model_validate(i) for i in images_map.get(str(row["id"]), [])]
-
-    owner_summary: PropertyOwnerSummary | None = None
-    owner_res = (
-        sb.table("profiles")
-        .select("id,full_name,phone")
-        .eq("id", row["owner_id"])
-        .limit(1)
-        .execute()
-    )
-    if owner_res.data:
-        owner_summary = PropertyOwnerSummary.model_validate(owner_res.data[0])
 
     return PropertyDetailOut(
         **summary.model_dump(),
@@ -554,6 +632,8 @@ def create_cloudinary_upload_signature(
             detail="Cloudinary signed uploads are not configured on the server.",
         )
 
+    import cloudinary.utils
+
     folder = _expected_cloudinary_folder(owner_id, property_id)
     timestamp = int(time.time())
     signature = cloudinary.utils.api_sign_request(
@@ -659,6 +739,9 @@ def _destroy_cloudinary_asset(public_id: str) -> None:
         and "<cloud-name>" not in settings.cloudinary_cloud_name
     ):
         return
+
+    import cloudinary
+    import cloudinary.uploader
 
     cloudinary.config(
         cloud_name=settings.cloudinary_cloud_name,

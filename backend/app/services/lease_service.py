@@ -19,6 +19,7 @@ from dateutil.relativedelta import relativedelta
 from fastapi import BackgroundTasks, HTTPException, status
 from supabase import Client
 
+from app.cache import get_cached_area_names, get_cached_city_names, run_parallel
 from app.config import get_settings
 from app.models.application import GuarantorInput
 from app.models.lease import (
@@ -42,6 +43,7 @@ from app.services.vault_service import (
     LEASES_BUCKET,
     VAULT_BUCKET,
     create_signed_storage_url,
+    create_signed_storage_urls,
     ensure_lease_chat_room,
     generate_lease_notice,
     list_vault_documents,
@@ -166,28 +168,19 @@ def trigger_lease_ai_ingestion_hook(lease_id: str) -> None:
         )
 
 
-def _enrich_tenant_from_ocr(
-    sb: Client,
+def _apply_ocr_enrichment(
     tenant_profile: dict[str, Any],
-    application_id: str | None,
+    verifs: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Backfill father's name, CNIC, and address from verified M4 OCR if absent on profile."""
+    """Backfill father's name, CNIC, and address from pre-fetched M4 OCR rows."""
     enriched = dict(tenant_profile)
-    if not application_id:
+    if not verifs:
         return enriched
 
-    verifs = (
-        sb.table("tenant_verifications")
-        .select("document_type,status,extracted_data")
-        .eq("application_id", application_id)
-        .execute()
-    ).data or []
-
-    # Prioritize verified CNIC front, then verified back, then any non-rejected extraction
     priority = {"verified": 0, "flagged": 1, "pending": 2, "rejected": 3}
-    verifs.sort(key=lambda v: priority.get(str(v.get("status")), 4))
+    ordered = sorted(verifs, key=lambda v: priority.get(str(v.get("status")), 4))
 
-    for v in verifs:
+    for v in ordered:
         if v.get("status") == "rejected":
             continue
         data = v.get("extracted_data") or {}
@@ -200,37 +193,97 @@ def _enrich_tenant_from_ocr(
     return enriched
 
 
+def _enrich_tenant_from_ocr(
+    sb: Client,
+    tenant_profile: dict[str, Any],
+    application_id: str | None,
+) -> dict[str, Any]:
+    """Backfill father's name, CNIC, and address from verified M4 OCR if absent on profile."""
+    if not application_id:
+        return dict(tenant_profile)
+
+    verifs = (
+        sb.table("tenant_verifications")
+        .select("document_type,status,extracted_data")
+        .eq("application_id", application_id)
+        .execute()
+    ).data or []
+    return _apply_ocr_enrichment(tenant_profile, verifs)
+
+
 def _fetch_property_summary(sb: Client, property_id: str) -> tuple[dict[str, Any], LeasePropertySummary]:
-    """Load property row plus city/area names and cover photo for lease hydration."""
-    p_res = sb.table("properties").select("*").eq("id", property_id).limit(1).execute()
+    """Load property row plus city/area names and cover photo via embedded join + TTL cache."""
+    p_res = (
+        sb.table("properties")
+        .select("*, cities(name), areas(name), property_images(cloudinary_url,is_cover,display_order)")
+        .eq("id", property_id)
+        .limit(1)
+        .execute()
+    )
     if not p_res.data:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Property not found.")
     prop = p_res.data[0]
 
-    city_name = None
-    if prop.get("city_id") is not None:
-        c_rows = sb.table("cities").select("name").eq("id", prop["city_id"]).limit(1).execute().data
-        if c_rows:
-            city_name = str(c_rows[0]["name"])
+    embedded_city = prop.get("cities")
+    city_name: str | None = (
+        str(embedded_city["name"])
+        if isinstance(embedded_city, dict) and embedded_city.get("name")
+        else None
+    )
+    embedded_area = prop.get("areas")
+    area_name: str | None = (
+        str(embedded_area["name"])
+        if isinstance(embedded_area, dict) and embedded_area.get("name")
+        else None
+    )
+    embedded_imgs = prop.get("property_images")
+    cover_url: str | None = None
+    need_images = not isinstance(embedded_imgs, list)
+    if isinstance(embedded_imgs, list) and embedded_imgs:
+        ordered_imgs = sorted(
+            embedded_imgs,
+            key=lambda img: (not bool(img.get("is_cover")), int(img.get("display_order") or 0)),
+        )
+        cover_url = str(ordered_imgs[0]["cloudinary_url"])
 
-    area_name = None
-    if prop.get("area_id") is not None:
-        a_rows = sb.table("areas").select("name").eq("id", prop["area_id"]).limit(1).execute().data
-        if a_rows:
-            area_name = str(a_rows[0]["name"])
+    fallback_tasks: list[tuple[str, Any]] = []
+    if city_name is None and prop.get("city_id") is not None:
+        cid = int(prop["city_id"])
+        fallback_tasks.append(("city", lambda c=cid: get_cached_city_names(sb, [c]).get(c)))
+    if area_name is None and prop.get("area_id") is not None:
+        aid = int(prop["area_id"])
+        fallback_tasks.append(("area", lambda a=aid: get_cached_area_names(sb, [a]).get(a)))
+    if need_images:
+        fallback_tasks.append(
+            (
+                "cover",
+                lambda: (
+                    sb.table("property_images")
+                    .select("cloudinary_url,is_cover,display_order")
+                    .eq("property_id", property_id)
+                    .order("is_cover", desc=True)
+                    .order("display_order")
+                    .limit(1)
+                    .execute()
+                ).data
+                or [],
+            )
+        )
 
-    cover_url = None
-    imgs = (
-        sb.table("property_images")
-        .select("cloudinary_url,is_cover,display_order")
-        .eq("property_id", property_id)
-        .order("is_cover", desc=True)
-        .order("display_order")
-        .limit(1)
-        .execute()
-    ).data
-    if imgs:
-        cover_url = str(imgs[0]["cloudinary_url"])
+    if fallback_tasks:
+        res_map = dict(
+            zip(
+                (k for k, _ in fallback_tasks),
+                run_parallel(*(fn for _, fn in fallback_tasks)),
+                strict=True,
+            )
+        )
+        if "city" in res_map:
+            city_name = res_map["city"]
+        if "area" in res_map:
+            area_name = res_map["area"]
+        if "cover" in res_map and res_map["cover"]:
+            cover_url = str(res_map["cover"][0]["cloudinary_url"])
 
     summary_dict = {
         "id": str(prop["id"]),
@@ -333,12 +386,123 @@ def hydrate_lease_detail(
     *,
     caller_id: str,
 ) -> LeaseDetailOut:
-    """Hydrate complete lease workspace payload (PDF signed URLs, checklist, vault, witnesses)."""
-    summary = _hydrate_lease_summary(sb, row)
+    """Hydrate complete lease workspace payload in one parallel wave with zero duplicate queries."""
     lease_id = str(row["id"])
-    start = date.fromisoformat(summary.start_date)
+    property_id = str(row["property_id"])
+    landlord_id = str(row["landlord_id"])
+    tenant_id = str(row["tenant_id"])
+    app_id = str(row["application_id"]) if row.get("application_id") else None
+    start = date.fromisoformat(str(row["start_date"])[:10])
+    end = date.fromisoformat(str(row["end_date"])[:10])
+    duration = compute_duration_months(start, end)
 
-    vault_docs = list_vault_documents(sb, lease_id=lease_id, caller_id=caller_id)
+    party_ids = list(dict.fromkeys([landlord_id, tenant_id]))
+    lease_pdf_paths = [p for p in (row.get("draft_pdf_path"), row.get("signed_pdf_path")) if p]
+
+    def _fetch_payments_count() -> int:
+        res = (
+            sb.table("rent_payments")
+            .select("id", count="exact", head=True)
+            .eq("lease_id", lease_id)
+            .execute()
+        )
+        if res.count is not None:
+            return int(res.count)
+        return len(res.data or [])
+
+    tasks: list[tuple[str, Any]] = [
+        ("property", lambda: _fetch_property_summary(sb, property_id)),
+        (
+            "profiles",
+            lambda: (
+                sb.table("profiles")
+                .select("id,full_name,father_or_husband_name,phone,cnic,permanent_address,bank_name,iban")
+                .in_("id", party_ids)
+                .execute()
+            ).data
+            or [],
+        ),
+        (
+            "steps",
+            lambda: (
+                sb.table("compliance_checklists")
+                .select("*")
+                .eq("lease_id", lease_id)
+                .execute()
+            ).data
+            or [],
+        ),
+        ("payments_count", _fetch_payments_count),
+        (
+            "vault_docs",
+            lambda: list_vault_documents(
+                sb, lease_id=lease_id, caller_id=caller_id, skip_auth_check=True
+            ),
+        ),
+        (
+            "chat_rooms",
+            lambda: (
+                sb.table("chat_rooms")
+                .select("id")
+                .eq("lease_id", lease_id)
+                .limit(1)
+                .execute()
+            ).data
+            or [],
+        ),
+    ]
+    if app_id:
+        tasks.append(
+            (
+                "verifs",
+                lambda: (
+                    sb.table("tenant_verifications")
+                    .select("document_type,status,extracted_data")
+                    .eq("application_id", app_id)
+                    .execute()
+                ).data
+                or [],
+            )
+        )
+        tasks.append(
+            (
+                "application",
+                lambda: (
+                    sb.table("applications")
+                    .select("guarantors")
+                    .eq("id", app_id)
+                    .limit(1)
+                    .execute()
+                ).data
+                or [],
+            )
+        )
+    if lease_pdf_paths:
+        tasks.append(
+            (
+                "lease_pdf_urls",
+                lambda: create_signed_storage_urls(sb, LEASES_BUCKET, lease_pdf_paths),
+            )
+        )
+
+    fetched = dict(
+        zip(
+            (k for k, _ in tasks),
+            run_parallel(*(fn for _, fn in tasks)),
+            strict=True,
+        )
+    )
+
+    _, prop_summary = fetched["property"]
+    profiles_by_id = {str(p["id"]): dict(p) for p in fetched["profiles"]}
+    landlord_raw = profiles_by_id.get(landlord_id, {"id": landlord_id, "full_name": "Unknown User"})
+    tenant_raw = _apply_ocr_enrichment(
+        profiles_by_id.get(tenant_id, {"id": tenant_id, "full_name": "Unknown User"}),
+        fetched.get("verifs", []),
+    )
+
+    step_rows: list[dict[str, Any]] = fetched["steps"]
+    vault_docs = fetched["vault_docs"]
     vault_map = {
         d.id: {
             "id": d.id,
@@ -349,13 +513,6 @@ def hydrate_lease_detail(
         }
         for d in vault_docs
     }
-
-    step_rows = (
-        sb.table("compliance_checklists")
-        .select("*")
-        .eq("lease_id", lease_id)
-        .execute()
-    ).data or []
     checklist = hydrate_compliance_steps(
         sb,
         step_rows,
@@ -364,30 +521,53 @@ def hydrate_lease_detail(
     )
 
     guarantors: list[GuarantorInput] = []
-    if row.get("application_id"):
-        app_rows = (
-            sb.table("applications")
-            .select("guarantors")
-            .eq("id", row["application_id"])
-            .limit(1)
-            .execute()
-        ).data
-        if app_rows and app_rows[0].get("guarantors"):
-            guarantors = [GuarantorInput.model_validate(g) for g in app_rows[0]["guarantors"]]
+    app_rows = fetched.get("application", [])
+    if app_rows and app_rows[0].get("guarantors"):
+        guarantors = [GuarantorInput.model_validate(g) for g in app_rows[0]["guarantors"]]
 
-    chat_rooms = (
-        sb.table("chat_rooms")
-        .select("id")
-        .eq("lease_id", lease_id)
-        .limit(1)
-        .execute()
-    ).data or []
+    chat_rooms = fetched["chat_rooms"]
     chat_room_id = str(chat_rooms[0]["id"]) if chat_rooms else None
 
+    lease_pdf_urls: dict[str, str] = fetched.get("lease_pdf_urls", {})
+    draft_path = row.get("draft_pdf_path")
+    signed_path = row.get("signed_pdf_path")
+
     return LeaseDetailOut(
-        **summary.model_dump(),
-        draft_pdf_url=create_signed_storage_url(sb, LEASES_BUCKET, row.get("draft_pdf_path")),
-        signed_pdf_url=create_signed_storage_url(sb, LEASES_BUCKET, row.get("signed_pdf_path")),
+        id=lease_id,
+        property_id=property_id,
+        application_id=app_id,
+        landlord_id=landlord_id,
+        tenant_id=tenant_id,
+        parent_lease_id=str(row["parent_lease_id"]) if row.get("parent_lease_id") else None,
+        jurisdiction=row["jurisdiction"],
+        status=row["status"],
+        start_date=start.isoformat(),
+        end_date=end.isoformat(),
+        duration_months=duration,
+        monthly_rent=float(row["monthly_rent"]),
+        security_deposit=float(row["security_deposit"]),
+        advance_rent=float(row["advance_rent"]) if row.get("advance_rent") is not None else 0.0,
+        annual_increment_pct=(
+            float(row["annual_increment_pct"])
+            if row.get("annual_increment_pct") is not None
+            else 10.0
+        ),
+        payment_due_day=int(row.get("payment_due_day") or 5),
+        notice_period_days=int(row.get("notice_period_days") or 30),
+        draft_pdf_path=draft_path,
+        signed_pdf_path=signed_path,
+        signed_at=str(row["signed_at"]) if row.get("signed_at") else None,
+        property=prop_summary,
+        landlord=LeasePartySummary.model_validate(landlord_raw),
+        tenant=LeasePartySummary.model_validate(tenant_raw),
+        compliance_total=len(step_rows),
+        compliance_completed=sum(1 for s in step_rows if s.get("is_completed")),
+        requires_sub_registrar=duration >= 12,
+        payments_count=int(fetched["payments_count"]),
+        created_at=str(row["created_at"]) if row.get("created_at") else None,
+        updated_at=str(row["updated_at"]) if row.get("updated_at") else None,
+        draft_pdf_url=lease_pdf_urls.get(str(draft_path)) if draft_path else None,
+        signed_pdf_url=lease_pdf_urls.get(str(signed_path)) if signed_path else None,
         guarantors=guarantors,
         compliance_checklist=checklist,
         vault_documents=vault_docs,
@@ -814,96 +994,149 @@ def _hydrate_lease_summaries_batch(
     )
     app_ids = list({str(r["application_id"]) for r in rows if r.get("application_id")})
 
-    # 1. Properties + cities + areas + cover photos
-    props_raw: dict[str, dict[str, Any]] = {}
-    city_ids: set[int] = set()
-    area_ids: set[int] = set()
+    # Batch-fetch all independent hydration tables in one parallel wave + TTL-cached cities/areas
+    tasks: list[tuple[str, Any]] = [
+        (
+            "steps",
+            lambda: (
+                sb.table("compliance_checklists")
+                .select("lease_id,is_completed")
+                .in_("lease_id", lease_ids)
+                .execute()
+            ).data
+            or [],
+        ),
+        (
+            "payments",
+            lambda: (
+                sb.table("rent_payments")
+                .select("lease_id")
+                .in_("lease_id", lease_ids)
+                .execute()
+            ).data
+            or [],
+        ),
+    ]
     if prop_ids:
-        for p in (sb.table("properties").select("*").in_("id", prop_ids).execute().data or []):
-            props_raw[str(p["id"])] = p
-            if p.get("city_id") is not None:
-                city_ids.add(int(p["city_id"]))
-            if p.get("area_id") is not None:
-                area_ids.add(int(p["area_id"]))
-
-    city_map = (
-        {
-            int(c["id"]): str(c["name"])
-            for c in (
-                sb.table("cities").select("id,name").in_("id", sorted(city_ids)).execute().data or []
+        tasks.append(
+            (
+                "properties",
+                lambda: (
+                    sb.table("properties")
+                    .select("*, cities(name), areas(name)")
+                    .in_("id", prop_ids)
+                    .execute()
+                ).data
+                or [],
             )
-        }
-        if city_ids
-        else {}
-    )
-    area_map = (
-        {
-            int(a["id"]): str(a["name"])
-            for a in (
-                sb.table("areas").select("id,name").in_("id", sorted(area_ids)).execute().data or []
+        )
+        tasks.append(
+            (
+                "images",
+                lambda: (
+                    sb.table("property_images")
+                    .select("property_id,cloudinary_url,is_cover,display_order")
+                    .in_("property_id", prop_ids)
+                    .order("is_cover", desc=True)
+                    .order("display_order")
+                    .execute()
+                ).data
+                or [],
             )
-        }
-        if area_ids
-        else {}
-    )
-    cover_map: dict[str, str] = {}
-    if prop_ids:
-        img_rows = (
-            sb.table("property_images")
-            .select("property_id,cloudinary_url,is_cover,display_order")
-            .in_("property_id", prop_ids)
-            .order("is_cover", desc=True)
-            .order("display_order")
-            .execute()
-        ).data or []
-        for img in img_rows:
-            pid = str(img["property_id"])
-            if pid not in cover_map:
-                cover_map[pid] = str(img["cloudinary_url"])
-
-    # 2. Profiles + OCR verification backfill
-    profiles_map: dict[str, dict[str, Any]] = {}
+        )
     if user_ids:
-        p_rows = (
-            sb.table("profiles")
-            .select("id,full_name,father_or_husband_name,phone,cnic,permanent_address,bank_name,iban")
-            .in_("id", user_ids)
-            .execute()
-        ).data or []
-        profiles_map = {str(p["id"]): dict(p) for p in p_rows}
+        tasks.append(
+            (
+                "profiles",
+                lambda: (
+                    sb.table("profiles")
+                    .select("id,full_name,father_or_husband_name,phone,cnic,permanent_address,bank_name,iban")
+                    .in_("id", user_ids)
+                    .execute()
+                ).data
+                or [],
+            )
+        )
+    if app_ids:
+        tasks.append(
+            (
+                "verifs",
+                lambda: (
+                    sb.table("tenant_verifications")
+                    .select("application_id,document_type,status,extracted_data")
+                    .in_("application_id", app_ids)
+                    .execute()
+                ).data
+                or [],
+            )
+        )
+
+    fetched = dict(
+        zip(
+            (k for k, _ in tasks),
+            run_parallel(*(fn for _, fn in tasks)),
+            strict=True,
+        )
+    )
+
+    props_raw: dict[str, dict[str, Any]] = {}
+    city_map: dict[int, str] = {}
+    area_map: dict[int, str] = {}
+    missing_city_ids: set[int] = set()
+    missing_area_ids: set[int] = set()
+    for p in fetched.get("properties", []):
+        props_raw[str(p["id"])] = p
+        if p.get("city_id") is not None:
+            cid = int(p["city_id"])
+            if isinstance(p.get("cities"), dict) and p["cities"].get("name"):
+                city_map[cid] = str(p["cities"]["name"])
+            else:
+                missing_city_ids.add(cid)
+        if p.get("area_id") is not None:
+            aid = int(p["area_id"])
+            if isinstance(p.get("areas"), dict) and p["areas"].get("name"):
+                area_map[aid] = str(p["areas"]["name"])
+            else:
+                missing_area_ids.add(aid)
+
+    if missing_city_ids or missing_area_ids:
+        loc_tasks: list[tuple[str, Any]] = []
+        if missing_city_ids:
+            loc_tasks.append(("cities", lambda: get_cached_city_names(sb, missing_city_ids)))
+        if missing_area_ids:
+            loc_tasks.append(("areas", lambda: get_cached_area_names(sb, missing_area_ids)))
+        loc_res = dict(
+            zip(
+                (k for k, _ in loc_tasks),
+                run_parallel(*(fn for _, fn in loc_tasks)),
+                strict=True,
+            )
+        )
+        if "cities" in loc_res:
+            city_map.update(loc_res["cities"])
+        if "areas" in loc_res:
+            area_map.update(loc_res["areas"])
+
+    cover_map: dict[str, str] = {}
+    for img in fetched.get("images", []):
+        pid = str(img["property_id"])
+        if pid not in cover_map:
+            cover_map[pid] = str(img["cloudinary_url"])
+
+    profiles_map: dict[str, dict[str, Any]] = {
+        str(p["id"]): dict(p) for p in fetched.get("profiles", [])
+    }
 
     verifs_by_app: dict[str, list[dict[str, Any]]] = {}
-    if app_ids:
-        v_rows = (
-            sb.table("tenant_verifications")
-            .select("application_id,document_type,status,extracted_data")
-            .in_("application_id", app_ids)
-            .execute()
-        ).data or []
-        for v in v_rows:
-            verifs_by_app.setdefault(str(v["application_id"]), []).append(v)
+    for v in fetched.get("verifs", []):
+        verifs_by_app.setdefault(str(v["application_id"]), []).append(v)
 
-    # 3. Compliance checklist & rent payment counts
     steps_by_lease: dict[str, list[dict[str, Any]]] = {}
-    for s in (
-        sb.table("compliance_checklists")
-        .select("lease_id,is_completed")
-        .in_("lease_id", lease_ids)
-        .execute()
-        .data
-        or []
-    ):
+    for s in fetched.get("steps", []):
         steps_by_lease.setdefault(str(s["lease_id"]), []).append(s)
 
     payments_count_by_lease: dict[str, int] = {}
-    for pay in (
-        sb.table("rent_payments")
-        .select("lease_id")
-        .in_("lease_id", lease_ids)
-        .execute()
-        .data
-        or []
-    ):
+    for pay in fetched.get("payments", []):
         lid = str(pay["lease_id"])
         payments_count_by_lease[lid] = payments_count_by_lease.get(lid, 0) + 1
 
@@ -1033,12 +1266,10 @@ def list_user_leases(
             .execute()
         ).data or []
     else:
-        as_landlord = (
-            sb.table("leases").select("*").eq("landlord_id", caller_id).execute()
-        ).data or []
-        as_tenant = (
-            sb.table("leases").select("*").eq("tenant_id", caller_id).execute()
-        ).data or []
+        as_landlord, as_tenant = run_parallel(
+            lambda: (sb.table("leases").select("*").eq("landlord_id", caller_id).execute()).data or [],
+            lambda: (sb.table("leases").select("*").eq("tenant_id", caller_id).execute()).data or [],
+        )
         seen: dict[str, dict[str, Any]] = {}
         for r in [*as_landlord, *as_tenant]:
             seen[str(r["id"])] = r

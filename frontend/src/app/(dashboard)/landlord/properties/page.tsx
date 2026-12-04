@@ -8,19 +8,21 @@
  * jurisdiction badges, quick edit/view links, and occupied-safe delisting.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Building2, ExternalLink, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 
 import { JurisdictionSeal } from "@/components/properties/JurisdictionSeal";
 import { delistProperty, fetchMyProperties, formatPKR } from "@/lib/api";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import {
   formatAreaSize,
   getOccupancyLabel,
   getPropertyTypeLabel,
   PROPERTY_STATUS_META,
 } from "@/lib/propertyMeta";
-import { createClient } from "@/lib/supabase/client";
+import { getRequiredAccessToken, queryKeys } from "@/lib/queries";
 import type { PropertyStatus, PropertySummary } from "@/types";
 
 const STATUS_TABS: { value: "all" | PropertyStatus; label: string }[] = [
@@ -32,37 +34,26 @@ const STATUS_TABS: { value: "all" | PropertyStatus; label: string }[] = [
 ];
 
 export default function LandlordPropertiesPage() {
-  const [properties, setProperties] = useState<PropertySummary[]>([]);
+  const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<"all" | PropertyStatus>("all");
-  const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [mutationError, setMutationError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      try {
-        const {
-          data: { session },
-        } = await createClient().auth.getSession();
-        if (!session) return;
-        const rows = await fetchMyProperties(session.access_token);
-        if (active) setProperties(rows);
-      } catch (err) {
-        if (active) {
-          setError(
-            err instanceof Error ? err.message : "Could not load your properties."
-          );
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    load();
-    return () => {
-      active = false;
-    };
-  }, []);
+  const {
+    data: properties = [],
+    isLoading: loading,
+    error: queryError,
+  } = useQuery({
+    queryKey: queryKeys.myProperties,
+    queryFn: async () => {
+      const token = await getRequiredAccessToken("Sign in again to view your properties.");
+      return fetchMyProperties(token);
+    },
+  });
+
+  const error =
+    mutationError ??
+    (queryError instanceof Error ? queryError.message : null);
 
   const filtered = useMemo(
     () =>
@@ -74,17 +65,17 @@ export default function LandlordPropertiesPage() {
 
   async function handleDelist(prop: PropertySummary) {
     if (prop.status === "occupied") return;
-    setError(null);
+    setMutationError(null);
     setBusyId(prop.id);
     try {
-      const {
-        data: { session },
-      } = await createClient().auth.getSession();
-      if (!session) throw new Error("Sign in again to delist this property.");
-      const updated = await delistProperty(session.access_token, prop.id);
-      setProperties((prev) => prev.map((p) => (p.id === prop.id ? updated : p)));
+      const token = await getRequiredAccessToken("Sign in again to delist this property.");
+      const updated = await delistProperty(token, prop.id);
+      queryClient.setQueryData<PropertySummary[]>(
+        queryKeys.myProperties,
+        (prev) => (prev ?? []).map((p) => (p.id === prop.id ? updated : p))
+      );
     } catch (err) {
-      setError(
+      setMutationError(
         err instanceof Error ? err.message : "Could not delist property."
       );
     } finally {
@@ -195,8 +186,14 @@ export default function LandlordPropertiesPage() {
                   {prop.cover_image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={prop.cover_image_url}
+                      src={optimizeCloudinaryUrl(prop.cover_image_url, {
+                        width: 400,
+                        height: 260,
+                        crop: "fill",
+                      })}
                       alt={prop.title}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover"
                     />
                   ) : (

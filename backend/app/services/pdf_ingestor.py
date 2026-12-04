@@ -20,9 +20,6 @@ import logging
 import re
 from typing import Any
 
-import pymupdf
-from google.genai import types
-
 from app.db import get_supabase_admin
 from app.models.lease_ai import LeaseIngestResponse
 from app.services.gemini_client import generate_content_with_fallback
@@ -43,8 +40,10 @@ _CLAUSE_START_RE = re.compile(
 )
 
 
-def _ocr_scanned_page(page: pymupdf.Page, page_number: int) -> str:
+def _ocr_scanned_page(page: Any, page_number: int) -> str:
     """Render a scanned PDF page at 200 DPI PNG and transcribe via Gemini Vision."""
+    from google.genai import types
+
     pix = page.get_pixmap(dpi=OCR_RENDER_DPI)
     png_bytes = pix.tobytes("png")
 
@@ -73,6 +72,8 @@ def extract_pages_from_pdf(pdf_bytes: bytes) -> tuple[list[tuple[int, str]], int
 
     Returns `(pages, ocr_pages_count)`.
     """
+    import pymupdf
+
     try:
         doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
     except (pymupdf.FileDataError, RuntimeError, ValueError) as exc:

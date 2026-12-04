@@ -11,7 +11,8 @@
  *   4. Sticky Anonymized Clause Inspector + Semantic Clause Highlighter
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   FileText,
   Loader2,
@@ -32,7 +33,7 @@ import {
   searchLeaseAIClauses,
 } from "@/lib/api";
 import { JURISDICTION_META } from "@/lib/propertyMeta";
-import { createClient } from "@/lib/supabase/client";
+import { getRequiredAccessToken, queryKeys } from "@/lib/queries";
 import type {
   LeaseAIStateResponse,
   LeaseClause,
@@ -51,10 +52,9 @@ interface SmartLeaseAITabProps {
 }
 
 export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
+  const queryClient = useQueryClient();
   const [subView, setSubView] = useState<AISubView>("audit");
-  const [aiState, setAiState] = useState<LeaseAIStateResponse | null>(null);
-  const [loadingState, setLoadingState] = useState(true);
-  const [stateError, setStateError] = useState<string | null>(null);
+  const [manualStateError, setManualStateError] = useState<string | null>(null);
 
   // Action-scoped busy & error states
   const [ingesting, setIngesting] = useState(false);
@@ -79,37 +79,46 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
 
   const lawMeta = JURISDICTION_META[lease.jurisdiction];
 
-  const getToken = useCallback(async (): Promise<string> => {
-    const {
-      data: { session },
-    } = await createClient().auth.getSession();
-    if (!session?.access_token) {
-      throw new Error("Session expired. Sign in again to use Smart Lease AI.");
-    }
-    return session.access_token;
-  }, []);
+  const getToken = useCallback(
+    () =>
+      getRequiredAccessToken(
+        "Session expired. Sign in again to use Smart Lease AI."
+      ),
+    []
+  );
+
+  const {
+    data: aiState = null,
+    isLoading: loadingState,
+    error: queryError,
+    refetch,
+  } = useQuery({
+    queryKey: queryKeys.leaseAiState(lease.id),
+    queryFn: async () => {
+      const token = await getToken();
+      return fetchLeaseAIState(token, lease.id);
+    },
+  });
+
+  const stateError =
+    manualStateError ??
+    (queryError instanceof ApiError || queryError instanceof Error
+      ? queryError.message
+      : null);
+
+  const setStateError = setManualStateError;
+
+  const setAiState = useCallback(
+    (next: LeaseAIStateResponse) => {
+      queryClient.setQueryData(queryKeys.leaseAiState(lease.id), next);
+    },
+    [lease.id, queryClient]
+  );
 
   const loadState = useCallback(async () => {
-    setLoadingState(true);
-    setStateError(null);
-    try {
-      const token = await getToken();
-      const snapshot = await fetchLeaseAIState(token, lease.id);
-      setAiState(snapshot);
-    } catch (err) {
-      setStateError(
-        err instanceof ApiError || err instanceof Error
-          ? err.message
-          : "Could not load Smart Lease AI state."
-      );
-    } finally {
-      setLoadingState(false);
-    }
-  }, [getToken, lease.id]);
-
-  useEffect(() => {
-    void loadState();
-  }, [loadState]);
+    setManualStateError(null);
+    await refetch();
+  }, [refetch]);
 
   function formatUpstreamError(err: unknown, fallback: string): string {
     if (err instanceof ApiError && err.status === 503) {

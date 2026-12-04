@@ -7,8 +7,8 @@
  * to complete Pakistani identity/banking details before listing properties.
  */
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import {
   AlertTriangle,
   ArrowRight,
@@ -19,119 +19,24 @@ import {
   Wrench,
 } from "lucide-react";
 
-import {
-  fetchLandlordApplications,
-  fetchLeasePayments,
-  fetchLeaseTickets,
-  fetchLeases,
-  formatPKR,
-} from "@/lib/api";
-import { createClient } from "@/lib/supabase/client";
+import { fetchLandlordPendingActions } from "@/lib/api";
+import { getRequiredAccessToken, queryKeys } from "@/lib/queries";
 import { useAuthStore } from "@/stores/useAuthStore";
-
-interface ActionItem {
-  id: string;
-  kind: "application" | "payment" | "repair";
-  title: string;
-  subtitle: string;
-  href: string;
-  cta: string;
-}
 
 export default function LandlordDashboardPage() {
   const profile = useAuthStore((s) => s.profile);
   const summary = useAuthStore((s) => s.summary);
 
-  const [actionItems, setActionItems] = useState<ActionItem[]>([]);
-  const [loadingActions, setLoadingActions] = useState(true);
+  const { data: pendingData, isLoading: loadingActions } = useQuery({
+    queryKey: queryKeys.landlordPendingActions,
+    queryFn: async () => {
+      const token = await getRequiredAccessToken();
+      return fetchLandlordPendingActions(token);
+    },
+    staleTime: 45 * 1000,
+  });
 
-  useEffect(() => {
-    let active = true;
-    async function loadPendingActions() {
-      try {
-        const {
-          data: { session },
-        } = await createClient().auth.getSession();
-        if (!session?.access_token) return;
-        const token = session.access_token;
-
-        const [apps, leases] = await Promise.all([
-          fetchLandlordApplications(token).catch(() => []),
-          fetchLeases(token, "landlord").catch(() => []),
-        ]);
-
-        const items: ActionItem[] = [];
-
-        const pendingApps = apps.filter(
-          (a) =>
-            a.status === "submitted" ||
-            a.status === "verifying_docs" ||
-            a.status === "shortlisted"
-        );
-        for (const app of pendingApps.slice(0, 4)) {
-          items.push({
-            id: `app-${app.id}`,
-            kind: "application",
-            title: `${app.applicant?.full_name || "Tenant applicant"} applied for ${app.property?.title || "your property"}`,
-            subtitle: `Status: ${app.status.replace("_", " ")} · ${app.verifications.length} document${app.verifications.length === 1 ? "" : "s"} uploaded`,
-            href: "/landlord/applications",
-            cta: "Review applicant",
-          });
-        }
-
-        const activeLeases = leases.filter((l) => l.status === "active").slice(0, 3);
-        const leaseChecks = await Promise.all(
-          activeLeases.map(async (lease) => {
-            const [ledger, tickets] = await Promise.all([
-              fetchLeasePayments(token, lease.id).catch(() => null),
-              fetchLeaseTickets(token, lease.id).catch(() => []),
-            ]);
-            return { lease, ledger, tickets };
-          })
-        );
-
-        for (const { lease, ledger, tickets } of leaseChecks) {
-          const propName = lease.property?.title || "Active lease";
-          if (ledger) {
-            const pendingSlips = ledger.payments.filter(
-              (p) => p.status === "pending_verification"
-            );
-            for (const slip of pendingSlips) {
-              items.push({
-                id: `pay-${slip.id}`,
-                kind: "payment",
-                title: `Rent slip awaiting verification (${formatPKR(slip.amount)})`,
-                subtitle: `${propName} · ${lease.tenant?.full_name || "Tenant"}`,
-                href: `/landlord/leases/${lease.id}?tab=payments`,
-                cta: "Verify rent slip",
-              });
-            }
-          }
-          const pendingRepairs = tickets.filter(
-            (t) => t.status === "awaiting_approval"
-          );
-          for (const ticket of pendingRepairs) {
-            items.push({
-              id: `rep-${ticket.id}`,
-              kind: "repair",
-              title: `Repair request awaiting approval`,
-              subtitle: `${propName} — ${ticket.description.slice(0, 90)}${ticket.description.length > 90 ? "…" : ""}`,
-              href: `/landlord/leases/${lease.id}?tab=maintenance`,
-              cta: "Review repair",
-            });
-          }
-        }
-
-        if (active) setActionItems(items);
-      } finally {
-        if (active) setLoadingActions(false);
-      }
-    }
-    void loadPendingActions();
-    return () => {
-      active = false;
-    };
-  }, []);
+  const actionItems = pendingData?.items ?? [];
 
   const profileReady = Boolean(
     profile?.cnic && profile?.phone && profile?.permanent_address

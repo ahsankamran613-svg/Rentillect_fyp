@@ -9,6 +9,7 @@
  */
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -23,10 +24,21 @@ import {
 } from "lucide-react";
 
 import { ApplicationModal } from "@/components/applications/ApplicationModal";
-import { MapPinPicker } from "@/components/map/MapPinPicker";
 import { JurisdictionSeal } from "@/components/properties/JurisdictionSeal";
 import { PropertyGalleryLightbox } from "@/components/properties/PropertyGalleryLightbox";
 import { PublicHeader } from "@/components/shell/PublicHeader";
+
+const MapPinPicker = dynamic(
+  () => import("@/components/map/MapPinPicker").then((m) => m.MapPinPicker),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[280px] w-full items-center justify-center rounded-lg border border-border bg-muted/40 text-xs text-muted-foreground">
+        Loading neighborhood map...
+      </div>
+    ),
+  }
+);
 import { fetchMyProfile, fetchPropertyById, formatPKR } from "@/lib/api";
 import {
   formatAreaSize,

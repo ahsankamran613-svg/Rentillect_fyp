@@ -164,9 +164,11 @@ def list_vault_documents(
     *,
     lease_id: str,
     caller_id: str,
+    skip_auth_check: bool = False,
 ) -> list[VaultDocumentOut]:
     """Return all private vault documents for a lease with short-lived signed URLs."""
-    _assert_lease_participant(sb, lease_id, caller_id)
+    if not skip_auth_check:
+        _assert_lease_participant(sb, lease_id, caller_id)
     rows = (
         sb.table("vault_documents")
         .select("*")

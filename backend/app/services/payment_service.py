@@ -578,10 +578,40 @@ def verify_payment(
 # ---------------------------------------------------------------------------
 # 2. Utility Meter Handovers (`move_in` / `move_out`)
 # ---------------------------------------------------------------------------
-def _hydrate_handover(sb: Client, row: dict[str, Any]) -> UtilityHandoverOut:
-    rec_profile = _fetch_party_profile(sb, str(row["recorded_by"]))
+def _hydrate_handover(
+    sb: Client,
+    row: dict[str, Any],
+    *,
+    profiles_by_id: dict[str, dict[str, Any]] | None = None,
+    signed_urls: dict[str, str] | None = None,
+) -> UtilityHandoverOut:
+    rec_id = str(row["recorded_by"])
+    conf_id = str(row["confirmed_by"]) if row.get("confirmed_by") else None
+    rec_profile = (
+        profiles_by_id.get(rec_id, {"id": rec_id, "full_name": "Unknown User"})
+        if profiles_by_id is not None
+        else _fetch_party_profile(sb, rec_id)
+    )
     conf_profile = (
-        _fetch_party_profile(sb, str(row["confirmed_by"])) if row.get("confirmed_by") else None
+        (
+            profiles_by_id.get(conf_id)
+            if profiles_by_id is not None
+            else _fetch_party_profile(sb, conf_id)
+        )
+        if conf_id
+        else None
+    )
+    elec_path = row.get("electricity_photo_path")
+    gas_path = row.get("gas_photo_path")
+    elec_url = (
+        (signed_urls.get(str(elec_path)) if elec_path else None)
+        if signed_urls is not None
+        else create_signed_storage_url(sb, VAULT_BUCKET, elec_path)
+    )
+    gas_url = (
+        (signed_urls.get(str(gas_path)) if gas_path else None)
+        if signed_urls is not None
+        else create_signed_storage_url(sb, VAULT_BUCKET, gas_path)
     )
     return UtilityHandoverOut(
         id=str(row["id"]),
@@ -592,22 +622,20 @@ def _hydrate_handover(sb: Client, row: dict[str, Any]) -> UtilityHandoverOut:
             if row.get("electricity_meter_reading") is not None
             else None
         ),
-        electricity_photo_path=row.get("electricity_photo_path"),
-        electricity_photo_url=create_signed_storage_url(
-            sb, VAULT_BUCKET, row.get("electricity_photo_path")
-        ),
+        electricity_photo_path=elec_path,
+        electricity_photo_url=elec_url,
         gas_meter_reading=(
             float(row["gas_meter_reading"])
             if row.get("gas_meter_reading") is not None
             else None
         ),
-        gas_photo_path=row.get("gas_photo_path"),
-        gas_photo_url=create_signed_storage_url(sb, VAULT_BUCKET, row.get("gas_photo_path")),
+        gas_photo_path=gas_path,
+        gas_photo_url=gas_url,
         pending_utility_dues=float(row.get("pending_utility_dues") or 0),
         property_condition_notes=row.get("property_condition_notes"),
-        recorded_by=str(row["recorded_by"]),
+        recorded_by=rec_id,
         recorded_by_name=rec_profile.get("full_name"),
-        confirmed_by=str(row["confirmed_by"]) if row.get("confirmed_by") else None,
+        confirmed_by=conf_id,
         confirmed_by_name=conf_profile.get("full_name") if conf_profile else None,
         confirmed_at=str(row["confirmed_at"]) if row.get("confirmed_at") else None,
         created_at=str(row["created_at"]) if row.get("created_at") else None,
@@ -621,6 +649,8 @@ def list_utility_handovers(
     caller_id: str,
 ) -> LeaseHandoversResponse:
     """Return paired move-in and move-out meter records + consumption deltas."""
+    from app.cache import run_parallel
+
     _assert_lease_participant(sb, lease_id, caller_id)
     rows = (
         sb.table("utility_handovers")
@@ -629,10 +659,45 @@ def list_utility_handovers(
         .execute()
     ).data or []
 
+    user_ids = list(
+        {
+            uid
+            for row in rows
+            for uid in (str(row.get("recorded_by") or ""), str(row.get("confirmed_by") or ""))
+            if uid
+        }
+    )
+    photo_paths: list[str | None] = [
+        p
+        for row in rows
+        for p in (row.get("electricity_photo_path"), row.get("gas_photo_path"))
+        if p
+    ]
+
+    prof_rows, signed_urls = run_parallel(
+        lambda: (
+            sb.table("profiles")
+            .select("id,full_name")
+            .in_("id", user_ids)
+            .execute()
+            .data
+            or []
+        )
+        if user_ids
+        else [],
+        lambda: create_signed_storage_urls(sb, VAULT_BUCKET, photo_paths) if photo_paths else {},
+    )
+    profiles_by_id = {str(p["id"]): dict(p) for p in prof_rows}
+
     move_in: UtilityHandoverOut | None = None
     move_out: UtilityHandoverOut | None = None
     for row in rows:
-        hydrated = _hydrate_handover(sb, row)
+        hydrated = _hydrate_handover(
+            sb,
+            row,
+            profiles_by_id=profiles_by_id,
+            signed_urls=signed_urls,
+        )
         if hydrated.handover_type == "move_in":
             move_in = hydrated
         elif hydrated.handover_type == "move_out":

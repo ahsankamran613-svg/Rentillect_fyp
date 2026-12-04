@@ -8,6 +8,7 @@
 
 import type { Metadata } from "next";
 import { JetBrains_Mono, Public_Sans, Sora } from "next/font/google";
+import { QueryProvider } from "@/components/providers/QueryProvider";
 import "./globals.css";
 
 const sora = Sora({
@@ -45,7 +46,7 @@ export default function RootLayout({
       className={`${sora.variable} ${publicSans.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen bg-background text-foreground antialiased selection:bg-primary selection:text-primary-foreground">
-        {children}
+        <QueryProvider>{children}</QueryProvider>
       </body>
     </html>
   );

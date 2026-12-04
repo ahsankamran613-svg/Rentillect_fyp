@@ -14,6 +14,7 @@
  */
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -22,6 +23,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   FileText,
+  Loader2,
   MessageSquare,
   Receipt,
   Wrench,
@@ -35,11 +37,45 @@ import {
 } from "@/lib/leaseMeta";
 import { formatPropertyLocation } from "@/lib/propertyMeta";
 import type { LeaseDetail } from "@/types";
-import { SmartLeaseAITab } from "@/components/lease-ai/SmartLeaseAITab";
-import { MaintenanceTab } from "@/components/maintenance/MaintenanceTab";
-import { RentHandoverTab } from "@/components/payments/RentHandoverTab";
-import { ComplianceChecklistTab } from "./ComplianceChecklistTab";
 import { LeaseAgreementVaultTab } from "./LeaseAgreementVaultTab";
+
+function LeaseTabSkeleton({ label }: { label: string }) {
+  return (
+    <div className="flex items-center justify-center gap-2.5 rounded-lg border border-border bg-white p-10 text-sm text-muted-foreground">
+      <Loader2 className="h-4 w-4 animate-spin text-primary" />
+      <span>{label}</span>
+    </div>
+  );
+}
+
+const ComplianceChecklistTab = dynamic(
+  () => import("./ComplianceChecklistTab").then((m) => m.ComplianceChecklistTab),
+  { loading: () => <LeaseTabSkeleton label="Loading compliance checklist..." /> }
+);
+
+const SmartLeaseAITab = dynamic(
+  () =>
+    import("@/components/lease-ai/SmartLeaseAITab").then(
+      (m) => m.SmartLeaseAITab
+    ),
+  { loading: () => <LeaseTabSkeleton label="Loading Smart Lease AI..." /> }
+);
+
+const RentHandoverTab = dynamic(
+  () =>
+    import("@/components/payments/RentHandoverTab").then(
+      (m) => m.RentHandoverTab
+    ),
+  { loading: () => <LeaseTabSkeleton label="Loading rent & handover ledger..." /> }
+);
+
+const MaintenanceTab = dynamic(
+  () =>
+    import("@/components/maintenance/MaintenanceTab").then(
+      (m) => m.MaintenanceTab
+    ),
+  { loading: () => <LeaseTabSkeleton label="Loading maintenance dispatch..." /> }
+);
 
 type WorkspaceTab =
   | "agreement"

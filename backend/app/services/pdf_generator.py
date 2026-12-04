@@ -17,27 +17,72 @@ from io import BytesIO
 from typing import Any
 from xml.sax.saxutils import escape
 
-from reportlab.lib import colors
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.lib.units import mm
-from reportlab.platypus import (
-    HRFlowable,
-    Paragraph,
-    SimpleDocTemplate,
-    Spacer,
-    Table,
-    TableStyle,
-)
+_REPORTLAB_LOADED = False
+colors: Any = None
+A4: Any = None
+ParagraphStyle: Any = None
+getSampleStyleSheet: Any = None
+mm: Any = None
+HRFlowable: Any = None
+Paragraph: Any = None
+SimpleDocTemplate: Any = None
+Spacer: Any = None
+Table: Any = None
+TableStyle: Any = None
 
-# Rentillect Deed Palette for authoritative print PDFs
-CHINAR_FOREST = colors.HexColor("#0F3D2E")
-INKWELL = colors.HexColor("#13201B")
-MUTED_SLATE = colors.HexColor("#4C5E56")
-LIMESTONE_BG = colors.HexColor("#F4F7F5")
-BORDER_MIST = colors.HexColor("#CBD6CF")
-SEAL_AMBER = colors.HexColor("#92400E")
-AMBER_BG = colors.HexColor("#FFFBEB")
+# Rentillect Deed Palette for authoritative print PDFs (initialized lazily with reportlab)
+CHINAR_FOREST: Any = None
+INKWELL: Any = None
+MUTED_SLATE: Any = None
+LIMESTONE_BG: Any = None
+BORDER_MIST: Any = None
+SEAL_AMBER: Any = None
+AMBER_BG: Any = None
+
+
+def _ensure_reportlab() -> None:
+    """Lazy-import ReportLab on first PDF render to avoid paying cold-start import cost."""
+    global _REPORTLAB_LOADED, colors, A4, ParagraphStyle, getSampleStyleSheet, mm
+    global HRFlowable, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    global CHINAR_FOREST, INKWELL, MUTED_SLATE, LIMESTONE_BG, BORDER_MIST, SEAL_AMBER, AMBER_BG
+
+    if _REPORTLAB_LOADED:
+        return
+
+    from reportlab.lib import colors as _colors
+    from reportlab.lib.pagesizes import A4 as _A4
+    from reportlab.lib.styles import ParagraphStyle as _ParagraphStyle
+    from reportlab.lib.styles import getSampleStyleSheet as _getSampleStyleSheet
+    from reportlab.lib.units import mm as _mm
+    from reportlab.platypus import (
+        HRFlowable as _HRFlowable,
+        Paragraph as _Paragraph,
+        SimpleDocTemplate as _SimpleDocTemplate,
+        Spacer as _Spacer,
+        Table as _Table,
+        TableStyle as _TableStyle,
+    )
+
+    colors = _colors
+    A4 = _A4
+    ParagraphStyle = _ParagraphStyle
+    getSampleStyleSheet = _getSampleStyleSheet
+    mm = _mm
+    HRFlowable = _HRFlowable
+    Paragraph = _Paragraph
+    SimpleDocTemplate = _SimpleDocTemplate
+    Spacer = _Spacer
+    Table = _Table
+    TableStyle = _TableStyle
+
+    CHINAR_FOREST = colors.HexColor("#0F3D2E")
+    INKWELL = colors.HexColor("#13201B")
+    MUTED_SLATE = colors.HexColor("#4C5E56")
+    LIMESTONE_BG = colors.HexColor("#F4F7F5")
+    BORDER_MIST = colors.HexColor("#CBD6CF")
+    SEAL_AMBER = colors.HexColor("#92400E")
+    AMBER_BG = colors.HexColor("#FFFBEB")
+    _REPORTLAB_LOADED = True
 
 GOVERNING_LAW_META: dict[str, dict[str, str]] = {
     "punjab": {
@@ -134,8 +179,9 @@ def _format_date(raw: date | str | None) -> str:
     return "TBD"
 
 
-def _build_styles() -> dict[str, ParagraphStyle]:
+def _build_styles() -> dict[str, Any]:
     """Construct cohesive institutional styles for Rentillect legal documents."""
+    _ensure_reportlab()
     base = getSampleStyleSheet()
     return {
         "brand": ParagraphStyle(

@@ -8,7 +8,8 @@
  * plus the Tenant bilingual complaint intake drawer.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, Loader2, Plus, Wrench } from "lucide-react";
 
 import {
@@ -27,7 +28,7 @@ import {
   URGENCY_META,
 } from "@/lib/phase6Meta";
 import { JURISDICTION_META } from "@/lib/propertyMeta";
-import { createClient } from "@/lib/supabase/client";
+import { getRequiredAccessToken, queryKeys } from "@/lib/queries";
 import type {
   LeaseDetail,
   MaintenanceTicket,
@@ -48,57 +49,57 @@ export function MaintenanceTab({
   isLandlord,
   onBanner,
 }: MaintenanceTabProps) {
-  const [tickets, setTickets] = useState<MaintenanceTicket[]>([]);
-  const [vendors, setVendors] = useState<Vendor[]>([]);
+  const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [intakeOpen, setIntakeOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
 
   const lawMeta = JURISDICTION_META[lease.jurisdiction];
   const areaLabel =
     lease.property?.area_name || lease.property?.city_name || "your area";
 
-  const getToken = useCallback(async (): Promise<string> => {
-    const {
-      data: { session },
-    } = await createClient().auth.getSession();
-    if (!session?.access_token) {
-      throw new Error("Session expired. Sign in again to manage maintenance.");
-    }
-    return session.access_token;
-  }, []);
+  const getToken = useCallback(
+    () =>
+      getRequiredAccessToken(
+        "Session expired. Sign in again to manage maintenance."
+      ),
+    []
+  );
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setLoadError(null);
-    try {
+  const {
+    data: bundle,
+    isLoading: loading,
+    error: queryError,
+    refetch,
+  } = useQuery({
+    queryKey: queryKeys.leaseMaintenanceBundle(lease.id),
+    queryFn: async () => {
       const token = await getToken();
-      const [ticketList, vendorList] = await Promise.all([
+      const [tickets, vendors] = await Promise.all([
         fetchLeaseTickets(token, lease.id),
         fetchLeaseCityVendors(token, lease.id),
       ]);
-      setTickets(ticketList);
-      setVendors(vendorList);
-      setSelectedId((prev) =>
-        prev && ticketList.some((t) => t.id === prev)
-          ? prev
-          : ticketList[0]?.id ?? null
-      );
-    } catch (err) {
-      setLoadError(
-        err instanceof ApiError || err instanceof Error
-          ? err.message
-          : "Could not load maintenance tickets."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [getToken, lease.id]);
+      return { tickets, vendors };
+    },
+  });
+
+  const tickets = useMemo(() => bundle?.tickets ?? [], [bundle?.tickets]);
+  const vendors = useMemo(() => bundle?.vendors ?? [], [bundle?.vendors]);
+  const loadError =
+    queryError instanceof ApiError || queryError instanceof Error
+      ? queryError.message
+      : null;
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    setSelectedId((prev) =>
+      prev && tickets.some((t) => t.id === prev)
+        ? prev
+        : tickets[0]?.id ?? null
+    );
+  }, [tickets]);
+
+  const loadData = useCallback(async () => {
+    await refetch();
+  }, [refetch]);
 
   async function handleCreateTicket(payload: {
     description: string;
@@ -106,7 +107,16 @@ export function MaintenanceTab({
   }) {
     const token = await getToken();
     const created = await createLeaseTicket(token, lease.id, payload);
-    setTickets((prev) => [created, ...prev]);
+    queryClient.setQueryData<{ tickets: MaintenanceTicket[]; vendors: Vendor[] }>(
+      queryKeys.leaseMaintenanceBundle(lease.id),
+      (prev) => ({
+        tickets: [created, ...(prev?.tickets ?? [])],
+        vendors: prev?.vendors ?? [],
+      })
+    );
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.landlordPendingActions,
+    });
     setSelectedId(created.id);
     setIntakeOpen(false);
     onBanner(
@@ -120,12 +130,26 @@ export function MaintenanceTab({
   ) {
     const token = await getToken();
     const updated = await decideMaintenanceTicket(token, ticketId, payload);
-    setTickets((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+    queryClient.setQueryData<{ tickets: MaintenanceTicket[]; vendors: Vendor[] }>(
+      queryKeys.leaseMaintenanceBundle(lease.id),
+      (prev) => ({
+        tickets: (prev?.tickets ?? []).map((t) =>
+          t.id === updated.id ? updated : t
+        ),
+        vendors: prev?.vendors ?? [],
+      })
+    );
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.landlordPendingActions,
+    });
     if (payload.action === "approve") {
       onBanner("Technician approved and dispatch notice posted to chat.");
     } else if (payload.action === "start_work") {
       onBanner("Repair ticket marked in progress.");
     } else if (payload.action === "complete") {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.leaseRentBundle(lease.id),
+      });
       onBanner(
         updated.deduct_from_security
           ? `Repair completed (${formatPKR(updated.actual_cost ?? 0)}) and synced to Move-Out Security Settlement.`

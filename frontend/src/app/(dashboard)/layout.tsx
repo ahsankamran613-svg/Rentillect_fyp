@@ -11,6 +11,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { Ban, Loader2, ShieldAlert } from "lucide-react";
 
 import { AppShell } from "@/components/shell/AppShell";
@@ -22,6 +23,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const hydrated = useAuthStore((s) => s.hydrated);
   const roles = useAuthStore((s) => s.roles);
@@ -116,6 +118,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             onClick={async () => {
               const supabase = createClient();
               await supabase.auth.signOut();
+              queryClient.clear();
               reset();
               router.push("/login");
             }}

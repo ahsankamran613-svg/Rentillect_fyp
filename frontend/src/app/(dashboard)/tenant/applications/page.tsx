@@ -10,6 +10,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Building2,
   Calendar,
@@ -36,85 +37,81 @@ import {
   getIncomeSourceLabel,
   getOccupancyTypeLabel,
 } from "@/lib/applicationMeta";
-import { createClient } from "@/lib/supabase/client";
+import { getRequiredAccessToken, queryKeys } from "@/lib/queries";
 import type { LegalJurisdiction, TenancyApplication } from "@/types";
 
 export default function TenantApplicationsPage() {
-  const [applications, setApplications] = useState<TenancyApplication[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const [mutationError, setMutationError] = useState<string | null>(null);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
   const [withdrawingId, setWithdrawingId] = useState<string | null>(null);
 
-  const loadApplications = useCallback(async () => {
-    setError(null);
-    try {
-      const {
-        data: { session },
-      } = await createClient().auth.getSession();
-      if (!session?.access_token) {
-        setError("Session expired. Sign in again to view your applications.");
-        return;
-      }
-      const data = await fetchMyApplications(session.access_token);
-      setApplications(data);
-
-      // Auto-expand uploader for active applications still needing CNIC verification
-      setExpandedIds((prev) => {
-        const next = { ...prev };
-        for (const app of data) {
-          if (next[app.id] === undefined) {
-            const cnicDone =
-              app.verifications.filter(
-                (v) =>
-                  (v.document_type === "cnic_front" ||
-                    v.document_type === "cnic_back") &&
-                  v.status === "verified"
-              ).length === 2;
-            const isOpen =
-              app.status === "submitted" || app.status === "verifying_docs";
-            next[app.id] = isOpen && !cnicDone;
-          }
-        }
-        return next;
-      });
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Could not load your tenancy applications."
+  const {
+    data: applications = [],
+    isLoading: loading,
+    error: queryError,
+    refetch,
+  } = useQuery({
+    queryKey: queryKeys.myApplications,
+    queryFn: async () => {
+      const token = await getRequiredAccessToken(
+        "Session expired. Sign in again to view your applications."
       );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      return fetchMyApplications(token);
+    },
+  });
 
+  const error =
+    mutationError ??
+    (queryError instanceof Error ? queryError.message : null);
+
+  // Auto-expand uploader for active applications still needing CNIC verification
   useEffect(() => {
-    void loadApplications();
-  }, [loadApplications]);
+    if (applications.length === 0) return;
+    setExpandedIds((prev) => {
+      const next = { ...prev };
+      let changed = false;
+      for (const app of applications) {
+        if (next[app.id] === undefined) {
+          const cnicDone =
+            app.verifications.filter(
+              (v) =>
+                (v.document_type === "cnic_front" ||
+                  v.document_type === "cnic_back") &&
+                v.status === "verified"
+            ).length === 2;
+          const isOpen =
+            app.status === "submitted" || app.status === "verifying_docs";
+          next[app.id] = isOpen && !cnicDone;
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [applications]);
+
+  const loadApplications = useCallback(async () => {
+    setMutationError(null);
+    await refetch();
+  }, [refetch]);
 
   async function handleWithdraw(app: TenancyApplication) {
     setWithdrawingId(app.id);
-    setError(null);
+    setMutationError(null);
     try {
-      const {
-        data: { session },
-      } = await createClient().auth.getSession();
-      if (!session?.access_token) {
-        setError("Session expired. Sign in again.");
-        return;
-      }
+      const token = await getRequiredAccessToken("Session expired. Sign in again.");
       const updated = await updateApplicationStatus(
-        session.access_token,
+        token,
         app.id,
         { status: "withdrawn" }
       );
-      setApplications((prev) =>
-        prev.map((item) => (item.id === updated.id ? updated : item))
+      queryClient.setQueryData<TenancyApplication[]>(
+        queryKeys.myApplications,
+        (prev) => (prev ?? []).map((item) => (item.id === updated.id ? updated : item))
       );
     } catch (err) {
-      setError(
-        err instanceof ApiError
+      setMutationError(
+        err instanceof ApiError || err instanceof Error
           ? err.message
           : "Could not withdraw this application."
       );
