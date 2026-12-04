@@ -1,7 +1,7 @@
 # Rentillect — AI-Powered Pakistani Rental Lifecycle Platform
 
 **Live Web App (Frontend — Vercel):** [https://rentillect-web.vercel.app](https://rentillect-web.vercel.app)  
-**Live REST API (Backend — Vercel Fluid Compute):** [https://rentillect-api.vercel.app](https://rentillect-api.vercel.app)  
+**Live REST API (Backend — Vercel Fluid Compute):** [API Docs (`/docs`)](https://rentillect-api.vercel.app/docs) · [Health Check (`/api/v1/health`)](https://rentillect-api.vercel.app/api/v1/health)  
 **2-Stage Legal ML Microservice (GPU — Modal.com):** `rentillect-ml-api` *(Nvidia T4 GPU, scales to zero, authenticated via `X-Modal-Secret`)*
 
 > **Try it in 10 seconds:** Open [rentillect-web.vercel.app/login](https://rentillect-web.vercel.app/login) and click any of the **1-Click Live Demo** buttons (**Demo Landlord**, **Demo Tenant**, or **Demo Dual-Role**). You can explore 50 seeded Pakistani listings across 6 cities, an active 11-month showcase lease with pre-indexed Smart Lease AI, rent receipts, maintenance triage, and live chat without signing up.  
@@ -397,7 +397,6 @@ Rentillect_fyp/
 │   └── verify_e2e_viva.py            # 12-step automated end-to-end viva acceptance test
 ├── README.md                         # Complete project overview & documentation guide (this file)
 ├── Project_Description_and_Modules.md# Concise 9-module functional specification
-├── implementation_plan.md            # Detailed phase-by-phase engineering plan
 └── schema_design.md                  # Full ERD, SQL schema, vector RPCs & RLS matrix
 ```
 
@@ -480,9 +479,9 @@ python scripts/verify_e2e_viva.py --api-url https://rentillect-api.vercel.app/ap
 
 ---
 
-## 14. Additional Project Documentation
+## 14. Additional Project Documentation & License
 - **[Project Description & 9 Modules](Project_Description_and_Modules.md)** — Concise module-by-module functional specification
-- **[Engineering Implementation Plan](implementation_plan.md)** — Full phase-by-phase build log, algorithms, and deployment checklist
 - **[Database Schema & RLS Design](schema_design.md)** — Complete ERD diagram, SQL tables, vector RPCs, and Row Level Security matrix
 - **[ML Training Guide](ml_training/README.md)** — Step-by-step Colab Pro fine-tuning & ablation runbook
 - **[Adversarial Lease Audit Report](ml_training/results_audit/audit_benchmark_report.md)** — Detailed 12-contract evaluation results & Roman Urdu Q&A checks
+- **License:** MIT — see [LICENSE](LICENSE)

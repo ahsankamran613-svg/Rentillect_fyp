@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 
 from app.config import get_settings
 from app.dependencies import SuspendedAccountError
@@ -59,6 +59,11 @@ def create_app() -> FastAPI:
             status_code=403,
             content={"detail": "Account suspended", "reason": exc.reason},
         )
+
+    @application.get("/", include_in_schema=False)
+    async def root_redirect() -> RedirectResponse:
+        """Redirect bare API root requests to interactive OpenAPI docs."""
+        return RedirectResponse(url="/docs")
 
     application.include_router(health.router, prefix="/api/v1")
     application.include_router(profiles.router, prefix="/api/v1")
