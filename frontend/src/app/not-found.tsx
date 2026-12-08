@@ -28,7 +28,7 @@ export default function NotFound() {
         <div className="flex flex-wrap gap-3 pt-1">
           <Link
             href="/properties"
-            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
+            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
           >
             <Building2 className="h-4 w-4" aria-hidden="true" />
             Browse listings

@@ -708,7 +708,7 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
                     <button
                       type="submit"
                       disabled={searching || searchQuery.trim().length < 2}
-                      className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
+                      className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow disabled:opacity-60"
                     >
                       {searching ? "Searching..." : "Find"}
                     </button>
@@ -914,7 +914,7 @@ export function TenancyChatHub({ viewerRole }: TenancyChatHubProps) {
                   <button
                     type="submit"
                     disabled={sending || (!draftText.trim() && !attachmentFile)}
-                    className="shrink-0 inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2.5 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
+                    className="shrink-0 inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2.5 text-xs font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow disabled:opacity-60"
                   >
                     {sending ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />

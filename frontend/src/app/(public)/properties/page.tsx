@@ -599,7 +599,7 @@ export default function PropertiesDiscoveryPage() {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="mt-1 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
+                    className="mt-1 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
                   >
                     Reset filters
                   </button>

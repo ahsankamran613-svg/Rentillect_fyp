@@ -18,6 +18,7 @@ import {
   Loader2,
   RefreshCw,
   Scale,
+  Sparkles,
 } from "lucide-react";
 
 import { RAGPipelineProgress } from "./RAGPipelineProgress";
@@ -193,22 +194,32 @@ export function ComplianceAuditPanel({
       )}
 
       {/* Statutory Health Dossier Strip with Precision SVG Radial Gauge */}
-      <section className="rounded-xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden">
-        <div className="p-5">
+      <section className="relative rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden">
+        <div
+          className={`pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full blur-3xl opacity-60 ${
+            clampedScore >= 80
+              ? "bg-emerald-200"
+              : clampedScore >= 60
+                ? "bg-amber-200"
+                : "bg-rose-200"
+          }`}
+          aria-hidden="true"
+        />
+        <div className="relative p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-start gap-4 min-w-0 flex-1">
               <div
-                className="relative flex h-[68px] w-[68px] shrink-0 items-center justify-center"
+                className="relative flex h-[88px] w-[88px] shrink-0 items-center justify-center rounded-full bg-card shadow-sm"
                 aria-label={`Compliance health score ${clampedScore} out of 100`}
               >
-                <svg className="h-[68px] w-[68px] -rotate-90" viewBox="0 0 68 68">
+                <svg className="h-[88px] w-[88px] -rotate-90" viewBox="0 0 68 68">
                   <circle
                     cx="34"
                     cy="34"
                     r={ringRadius}
                     fill="none"
                     stroke="var(--divider)"
-                    strokeWidth="5"
+                    strokeWidth="6"
                   />
                   <circle
                     cx="34"
@@ -216,7 +227,7 @@ export function ComplianceAuditPanel({
                     r={ringRadius}
                     fill="none"
                     stroke={ringStrokeVar}
-                    strokeWidth="5"
+                    strokeWidth="6"
                     strokeLinecap="round"
                     strokeDasharray={ringCircumference}
                     strokeDashoffset={ringOffset}
@@ -225,7 +236,7 @@ export function ComplianceAuditPanel({
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <span
-                    className={`font-heading text-lg font-bold tabular-nums leading-none ${overallMeta.scoreClass}`}
+                    className={`font-heading text-2xl font-bold tabular-nums leading-none ${overallMeta.scoreClass}`}
                   >
                     {clampedScore}
                   </span>
@@ -249,7 +260,7 @@ export function ComplianceAuditPanel({
                   )}
                 </div>
 
-                <p className="text-sm text-muted-foreground max-w-[62ch] leading-relaxed">
+                <p className="text-[15px] text-foreground/80 max-w-[62ch] leading-relaxed">
                   {audit.executive_summary}
                 </p>
               </div>
@@ -259,7 +270,7 @@ export function ComplianceAuditPanel({
               type="button"
               disabled={running}
               onClick={() => void onRunAudit(true)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-ai-gradient px-3.5 py-2 text-xs font-semibold text-white shadow-glow-ai hover:brightness-110 disabled:opacity-50"
             >
               {running ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -271,37 +282,37 @@ export function ComplianceAuditPanel({
           </div>
         </div>
 
-        {/* Hairline Severity Tally Strip */}
-        <div className="grid grid-cols-3 gap-px border-t border-border bg-border">
-          <div className="bg-background px-4 py-3 flex items-center justify-between border-t-2 border-t-[var(--destructive)]/70">
-            <span className="text-xs text-muted-foreground">Violations</span>
-            <span className="font-heading text-sm font-semibold tabular-nums text-[var(--destructive-ink)]">
-              {counts.violations}
-            </span>
-          </div>
-          <div className="bg-background px-4 py-3 flex items-center justify-between border-t-2 border-t-[var(--brass)]/70">
-            <span className="text-xs text-muted-foreground">Warnings</span>
-            <span className="font-heading text-sm font-semibold tabular-nums text-[var(--brass-ink)]">
-              {counts.warnings}
-            </span>
-          </div>
-          <div className="bg-background px-4 py-3 flex items-center justify-between border-t-2 border-t-[var(--jade)]/70">
-            <span className="text-xs text-muted-foreground">Compliant</span>
-            <span className="font-heading text-sm font-semibold tabular-nums text-[var(--jade)]">
-              {counts.compliant}
-            </span>
-          </div>
+        {/* Severity tally tiles */}
+        <div className="relative grid grid-cols-3 gap-3 px-6 pb-6">
+          {[
+            { label: "Violations", value: counts.violations, tile: "bg-rose-50 ring-rose-100", num: "text-rose-600", icon: AlertOctagon },
+            { label: "Warnings", value: counts.warnings, tile: "bg-amber-50 ring-amber-100", num: "text-amber-600", icon: AlertTriangle },
+            { label: "Compliant", value: counts.compliant, tile: "bg-emerald-50 ring-emerald-100", num: "text-emerald-600", icon: CheckCircle2 },
+          ].map((t) => {
+            const TallyIcon = t.icon;
+            return (
+              <div key={t.label} className={`rounded-xl px-4 py-3 ring-1 ${t.tile}`}>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-muted-foreground">{t.label}</span>
+                  <TallyIcon className={`h-4 w-4 ${t.num}`} aria-hidden="true" />
+                </div>
+                <p className={`mt-1 font-heading text-2xl font-semibold tabular-nums ${t.num}`}>
+                  {t.value}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </section>
 
       {/* Hairline-Divided Clause Findings Ledger */}
-      <section className="rounded-xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-5 py-3">
+      <section className="rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--divider)] px-5 py-4">
           <h3 className="font-heading text-sm font-semibold text-foreground">
             Section-by-section legal check
           </h3>
 
-          <div className="flex flex-wrap gap-1" role="group" aria-label="Filter by issue type">
+          <div className="flex flex-wrap gap-1 rounded-lg bg-muted p-1" role="group" aria-label="Filter by issue type">
             {filterOptions.map((opt) => {
               const active = filter === opt.key;
               return (
@@ -311,8 +322,8 @@ export function ComplianceAuditPanel({
                   onClick={() => setFilter(opt.key)}
                   className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                     active
-                      ? "bg-[var(--ai)] text-white"
-                      : "text-muted-foreground hover:bg-card hover:text-foreground"
+                      ? "bg-card text-[var(--ai-ink)] shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {opt.label}{" "}
@@ -337,8 +348,27 @@ export function ComplianceAuditPanel({
               return (
                 <li
                   key={`${finding.clause_ref}-${finding.section_number}-${idx}`}
-                  className={`border-l-[3px] px-5 py-4 space-y-3 ${statusMeta.borderAccentClass}`}
+                  className="flex gap-4 px-5 py-5"
                 >
+                  <span
+                    className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                      finding.status === "violation"
+                        ? "bg-rose-100 text-rose-600"
+                        : finding.status === "warning"
+                          ? "bg-amber-100 text-amber-600"
+                          : "bg-emerald-100 text-emerald-600"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {finding.status === "violation" ? (
+                      <AlertOctagon className="h-4 w-4" />
+                    ) : finding.status === "warning" ? (
+                      <AlertTriangle className="h-4 w-4" />
+                    ) : (
+                      <CheckCircle2 className="h-4 w-4" />
+                    )}
+                  </span>
+                  <div className="min-w-0 flex-1 space-y-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
@@ -354,7 +384,7 @@ export function ComplianceAuditPanel({
                         {statusMeta.label}
                       </span>
 
-                      <span className="font-mono text-xs font-semibold text-foreground">
+                      <span className="font-heading text-sm font-semibold text-foreground">
                         {finding.clause_ref}
                       </span>
 
@@ -370,7 +400,7 @@ export function ComplianceAuditPanel({
                       <button
                         type="button"
                         onClick={() => onInspectClause(clauseNum)}
-                        className="inline-flex items-center gap-1 rounded-md border border-transparent bg-[var(--ai-soft)]/70 px-2.5 py-1 text-[11px] font-medium text-[var(--ai-ink)] hover:bg-[var(--ai-soft)]"
+                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-[var(--ai)] hover:bg-[var(--ai-soft)]"
                       >
                         <Eye className="h-3 w-3" aria-hidden="true" />
                         Inspect Clause {clauseNum}
@@ -379,17 +409,21 @@ export function ComplianceAuditPanel({
                   </div>
 
                   {finding.clause_excerpt && (
-                    <blockquote className="rounded-md border border-[var(--divider)] bg-background px-3.5 py-2.5 text-xs italic leading-relaxed text-muted-foreground">
+                    <blockquote className="border-l-2 border-[var(--divider)] pl-3 text-[13px] italic leading-relaxed text-muted-foreground">
                       &ldquo;{finding.clause_excerpt}&rdquo;
                     </blockquote>
                   )}
 
-                  <div className="space-y-2 text-xs leading-relaxed max-w-[68ch]">
+                  <div className="space-y-2 text-[13px] leading-relaxed max-w-[68ch]">
                     <p className="text-foreground">{finding.explanation}</p>
-                    <div className="rounded-md border border-transparent bg-[var(--ai-soft)]/50 px-3 py-2 text-[var(--ai-ink)]">
+                    <div className="flex items-start gap-2 rounded-lg bg-gradient-to-r from-[var(--ai-soft)] to-transparent px-3 py-2 text-[var(--ai-ink)]">
+                      <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ai)]" aria-hidden="true" />
+                      <span>
                       <span className="font-semibold">Recommended action:</span>{" "}
                       {finding.recommendation}
+                      </span>
                     </div>
+                  </div>
                   </div>
                 </li>
               );

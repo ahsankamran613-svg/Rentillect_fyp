@@ -14,7 +14,18 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, ArrowRight, Loader2, Shield, Sparkles } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeftRight,
+  ArrowRight,
+  Building2,
+  KeyRound,
+  Loader2,
+  Shield,
+  ShieldCheck,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
 
 import { AuthLedgerPanel } from "@/components/shell/AuthLedgerPanel";
 import { RentillectLogo } from "@/components/shell/RentillectLogo";
@@ -34,33 +45,48 @@ function getDemoPersonaClasses(demo: DemoAccountSpec): {
   card: string;
   badge: string;
   arrow: string;
+  tile: string;
+  chip: string;
+  icon: LucideIcon;
 } {
   const key = `${demo.id} ${demo.badge}`.toLowerCase();
   if (key.includes("dual")) {
     return {
-      card: "border-border bg-card hover:border-[var(--ai)]/40 hover:bg-muted/50",
+      card: "border-violet-200/70 bg-gradient-to-br from-violet-50 via-card to-card hover:border-violet-300",
       badge: "border-transparent bg-[var(--ai-soft)] text-[var(--ai-ink)]",
-      arrow: "text-[var(--ai)]",
+      arrow: "bg-violet-600 text-white",
+      tile: "bg-gradient-to-br from-violet-500 to-fuchsia-500",
+      chip: "bg-violet-100/70 text-violet-800",
+      icon: ArrowLeftRight,
     };
   }
   if (key.includes("tenant")) {
     return {
-      card: "border-border bg-card hover:border-[var(--jade)]/40 hover:bg-muted/50",
+      card: "border-emerald-200/70 bg-gradient-to-br from-emerald-50 via-card to-card hover:border-emerald-300",
       badge: "border-transparent bg-[var(--jade-soft)] text-[var(--jade-ink)]",
-      arrow: "text-[var(--jade)]",
+      arrow: "bg-emerald-600 text-white",
+      tile: "bg-gradient-to-br from-emerald-500 to-teal-500",
+      chip: "bg-emerald-100/70 text-emerald-800",
+      icon: KeyRound,
     };
   }
   if (key.includes("admin")) {
     return {
-      card: "border-border bg-card hover:border-[var(--brass)]/40 hover:bg-muted/50",
+      card: "border-amber-200/70 bg-gradient-to-br from-amber-50 via-card to-card hover:border-amber-300",
       badge: "border-transparent bg-[var(--brass-soft)] text-[var(--brass-ink)]",
-      arrow: "text-[var(--brass)]",
+      arrow: "bg-amber-600 text-white",
+      tile: "bg-gradient-to-br from-amber-400 to-orange-500",
+      chip: "bg-amber-100/70 text-amber-800",
+      icon: ShieldCheck,
     };
   }
   return {
-    card: "border-border bg-card hover:border-primary/40 hover:bg-muted/50",
+    card: "border-blue-200/70 bg-gradient-to-br from-blue-50 via-card to-card hover:border-blue-300",
     badge: "border-transparent bg-[var(--primary-soft)] text-primary",
-    arrow: "text-primary",
+    arrow: "bg-primary text-white",
+    tile: "bg-gradient-to-br from-blue-500 to-indigo-500",
+    chip: "bg-blue-100/70 text-blue-800",
+    icon: Building2,
   };
 }
 
@@ -174,59 +200,68 @@ function LoginFormContent() {
             className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-3.5"
           >
             <div className="flex items-start justify-between gap-3">
-              <div className="space-y-0.5">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ai)]">
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-ai-gradient px-2.5 py-1 text-xs font-semibold text-white shadow-glow-ai">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Explore Live Demo (1-Click)</span>
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted-foreground pt-1">
                   Pre-loaded with 50 listings, 3 Pakistani jurisdictions, instant
                   Smart Lease AI audits, rent receipts, and live chat.
                 </p>
               </div>
             </div>
 
-            <div className="space-y-2">
+            <div className="grid gap-3">
               {DEMO_ACCOUNTS.map((demo) => {
                 const isLoadingThis = activeDemoId === demo.id;
                 const tone = getDemoPersonaClasses(demo);
+                const PersonaIcon = tone.icon;
                 return (
                   <button
                     key={demo.id}
                     type="button"
                     disabled={isBusy}
                     onClick={() => handleDemoSignIn(demo)}
-                    className={`group flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors disabled:opacity-60 ${tone.card}`}
+                    className={`group relative flex w-full items-start gap-4 rounded-2xl border p-4 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)] disabled:opacity-60 ${tone.card}`}
                   >
-                    <div className="min-w-0 space-y-1">
+                    <span
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-sm ${tone.tile}`}
+                      aria-hidden="true"
+                    >
+                      <PersonaIcon className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-foreground">
+                        <span className="font-heading text-[15px] font-semibold text-foreground">
                           {demo.label}
                         </span>
                         <span
-                          className={`rounded-full border px-1.5 py-0.5 text-[11px] font-medium ${tone.badge}`}
+                          className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${tone.badge}`}
                         >
                           {demo.badge}
                         </span>
-                        <span className="text-[11px] text-muted-foreground truncate">
-                          · {demo.personaName}
-                        </span>
                       </div>
-                      <p className="text-xs text-muted-foreground leading-snug">
+                      <p className="text-xs font-medium text-muted-foreground">
+                        {demo.personaName}
+                      </p>
+                      <p className="text-[13px] text-foreground/75 leading-snug">
                         {demo.summary}
                       </p>
-                      <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
                         {demo.highlights.map((chip) => (
                           <span
                             key={chip}
-                            className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                            className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${tone.chip}`}
                           >
                             {chip}
                           </span>
                         ))}
                       </div>
                     </div>
-                    <span className={`shrink-0 ${tone.arrow}`}>
+                    <span
+                      className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-sm transition-transform group-hover:scale-105 ${tone.arrow}`}
+                    >
                       {isLoadingThis ? (
                         <Loader2
                           className="h-4 w-4 animate-spin"
@@ -303,7 +338,7 @@ function LoginFormContent() {
             <button
               type="submit"
               disabled={isBusy}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-xs transition-colors hover:bg-[var(--primary-hover)] disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-xs transition-colors hover:bg-[var(--primary-hover)] shadow-glow disabled:opacity-60"
             >
               {isSubmitting && (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

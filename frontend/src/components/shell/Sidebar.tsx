@@ -102,15 +102,18 @@ export function Sidebar({ onNavigate }: SidebarProps) {
     ? {
         icon: "text-[var(--brass)]",
         dot: "bg-[var(--brass)]",
+        active: "bg-[var(--brass-soft)] text-[var(--brass-ink)]",
       }
     : isLandlordView
       ? {
           icon: "text-primary",
           dot: "bg-primary",
+          active: "bg-[var(--primary-soft)] text-[var(--navy)]",
         }
       : {
           icon: "text-[var(--jade)]",
           dot: "bg-[var(--jade)]",
+          active: "bg-[var(--jade-soft)] text-[var(--jade-ink)]",
         };
 
   const handleSignOut = async () => {
@@ -205,7 +208,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
               aria-current={isActive ? "page" : undefined}
               className={`relative flex items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                 isActive
-                  ? "bg-muted text-foreground"
+                  ? roleAccent.active
                   : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
               }`}
             >
@@ -235,7 +238,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
       <div className="border-t border-[var(--sidebar-border)] p-3">
         <div className="flex items-center gap-3 rounded-lg px-2 py-1.5">
           <span
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--navy)] text-xs font-semibold text-white"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-gradient text-xs font-semibold text-white"
             aria-hidden="true"
           >
             {initials}

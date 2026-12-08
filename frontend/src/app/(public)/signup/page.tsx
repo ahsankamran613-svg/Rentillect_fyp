@@ -130,7 +130,7 @@ export default function SignupPage() {
               </div>
               <Link
                 href="/login"
-                className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs hover:bg-[var(--primary-hover)]"
+                className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs hover:bg-[var(--primary-hover)] shadow-glow"
               >
                 Go to sign in
               </Link>
@@ -279,7 +279,7 @@ export default function SignupPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-xs transition-colors hover:bg-[var(--primary-hover)] disabled:opacity-60"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-xs transition-colors hover:bg-[var(--primary-hover)] shadow-glow disabled:opacity-60"
                 >
                   {isSubmitting && (
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

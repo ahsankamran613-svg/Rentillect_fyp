@@ -122,7 +122,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               reset();
               router.push("/login");
             }}
-            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
+            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
           >
             Sign out
           </button>
@@ -143,7 +143,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
+              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
             >
               Try again
             </button>
@@ -192,7 +192,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <div className="flex flex-wrap gap-3 pt-1">
             <Link
               href={fallbackRoute}
-              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
+              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
             >
               Return to your workspace
             </Link>

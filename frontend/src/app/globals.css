@@ -82,30 +82,30 @@
    Deep Civic Navy (#13213C), Multani Cobalt (#1D4ED8), Burnished Brass (#B4690E),
    Verified Jade (#0F766E), Royal Indigo (#4F46E5), Crimson (#BE123C). */
 :root {
-  --background: #f8f8f6;
+  --background: #f5f6fa;
   --foreground: #0f172a;
   --card: #ffffff;
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  --surface-subtle: #f3f2ee;
-  --divider: #f0eee9;
+  --surface-subtle: #f0f2f7;
+  --divider: #eef0f5;
 
-  --primary: #1d4ed8;
-  --primary-hover: #1e40af;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
   --primary-foreground: #ffffff;
-  --primary-soft: #eff6ff;
+  --primary-soft: #eaf1ff;
 
-  --secondary: #f3f2ee;
+  --secondary: #f0f2f7;
   --secondary-foreground: #0f172a;
-  --muted: #f3f2ee;
+  --muted: #f0f2f7;
   --muted-foreground: #475569;
-  --accent: #eff6ff;
-  --accent-foreground: #1d4ed8;
+  --accent: #eaf1ff;
+  --accent-foreground: #2563eb;
 
-  --border: #e7e5df;
-  --input: #d9d6ce;
-  --ring: #1d4ed8;
+  --border: #e3e6ee;
+  --input: #d3d8e3;
+  --ring: #2563eb;
   --radius: 0.625rem;
 
   /* Civic Navy Structural Anchor */
@@ -117,31 +117,31 @@
   /* Sidebar Rail (Deep Civic Navy) */
   --sidebar: #ffffff;
   --sidebar-foreground: #0f172a;
-  --sidebar-primary: #1d4ed8;
+  --sidebar-primary: #2563eb;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f3f2ee;
+  --sidebar-accent: #f0f2f7;
   --sidebar-accent-foreground: #0f172a;
-  --sidebar-border: #e7e5df;
-  --sidebar-ring: #1d4ed8;
+  --sidebar-border: #e3e6ee;
+  --sidebar-ring: #2563eb;
 
   /* Burnished Brass — Cantonment Seals, Statutory Deadlines, Pending, Admin */
   --brass: #b4690e;
-  --brass-soft: #fef7e6;
+  --brass-soft: #fff6e0;
   --brass-ink: #854d0e;
 
   /* Verified Jade — Verified CNICs, Paid Receipts, Active Leases, Tenant */
   --jade: #0f766e;
-  --jade-soft: #ecfaf7;
+  --jade-soft: #e3f8f2;
   --jade-ink: #115e59;
 
   /* Royal Indigo — Smart Lease AI, Bilingual Q&A, PII Redaction, AI Triage */
   --ai: #4f46e5;
-  --ai-soft: #eef2ff;
+  --ai-soft: #efedff;
   --ai-ink: #3730a3;
 
   /* Crimson — Law Conflicts, Overdue Rent, Emergency Repairs, Destructive */
   --destructive: #be123c;
-  --destructive-soft: #fff1f2;
+  --destructive-soft: #ffeef1;
   --destructive-ink: #9f1239;
 }
 
@@ -224,7 +224,11 @@
 
 /* Deep Civic Navy header bands (the kashi motif is kept as a variable but no longer painted, for a calmer surface) */
 .kashi-navy-surface {
-  background-color: var(--navy);
+  background-color: #1e1b4b;
+  background-image:
+    radial-gradient(80% 120% at 100% 0%, rgba(139, 92, 246, 0.45), transparent 60%),
+    radial-gradient(70% 100% at 0% 100%, rgba(37, 99, 235, 0.45), transparent 60%),
+    linear-gradient(135deg, #172554 0%, #1e1b4b 55%, #2e1065 100%);
   --kashi-motif: url("data:image/svg+xml,%3Csvg width='48' height='48' viewBox='0 0 48 48' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.055' stroke-width='1'%3E%3Cpath d='M24 0L48 24L24 48L0 24Z'/%3E%3Cpath d='M24 8L40 24L24 40L8 24Z'/%3E%3Ccircle cx='24' cy='24' r='3'/%3E%3C/g%3E%3C/svg%3E");
 }
 
@@ -246,6 +250,31 @@
 /* Quiet Cobalt/Brass ambient wash for the Landing Hero */
 .hero-travertine-grid {
   background-image:
-    radial-gradient(60% 80% at 90% 0%, rgba(29, 78, 216, 0.07), transparent 70%),
-    radial-gradient(50% 60% at 0% 100%, rgba(180, 105, 14, 0.05), transparent 70%);
+    radial-gradient(45% 60% at 85% 10%, rgba(124, 58, 237, 0.16), transparent 70%),
+    radial-gradient(40% 55% at 10% 20%, rgba(37, 99, 235, 0.14), transparent 70%),
+    radial-gradient(40% 50% at 50% 100%, rgba(20, 184, 166, 0.12), transparent 70%);
+}
+
+/* ----- Colour utilities (brand gradient, AI gradient, gradient text, glow) ----- */
+.bg-brand-gradient {
+  background-image: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #7c3aed 100%);
+}
+.bg-ai-gradient {
+  background-image: linear-gradient(135deg, #4f46e5 0%, #7c3aed 60%, #a855f7 100%);
+}
+.text-brand-gradient {
+  background-image: linear-gradient(100deg, #2563eb 0%, #7c3aed 55%, #db2777 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.shadow-glow {
+  box-shadow: 0 8px 20px -8px rgba(37, 99, 235, 0.55);
+}
+.shadow-glow-ai {
+  box-shadow: 0 8px 20px -8px rgba(124, 58, 237, 0.55);
+}
+.bg-dots {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px);
+  background-size: 18px 18px;
 }

@@ -103,7 +103,7 @@ export function PublicHeader() {
               )}
               <Link
                 href={workspaceHref}
-                className="rounded-lg bg-primary px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium whitespace-nowrap text-primary-foreground shadow-xs hover:bg-[var(--primary-hover)]"
+                className="rounded-lg bg-primary px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium whitespace-nowrap text-primary-foreground shadow-xs hover:bg-[var(--primary-hover)] shadow-glow"
               >
                 Open workspace
               </Link>
@@ -118,7 +118,7 @@ export function PublicHeader() {
               </Link>
               <Link
                 href="/signup"
-                className="rounded-lg bg-primary px-2.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium whitespace-nowrap text-primary-foreground shadow-xs hover:bg-[var(--primary-hover)]"
+                className="rounded-lg bg-primary px-2.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium whitespace-nowrap text-primary-foreground shadow-xs hover:bg-[var(--primary-hover)] shadow-glow"
               >
                 Create account
               </Link>

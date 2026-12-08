@@ -444,7 +444,7 @@ export function SettlementRenewalPanel({
                   type="button"
                   disabled={busy}
                   onClick={() => void handlePropose("proposed")}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow disabled:opacity-60"
                 >
                   {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   {existing
@@ -476,7 +476,7 @@ export function SettlementRenewalPanel({
                 type="button"
                 disabled={busy}
                 onClick={() => void handleRespond("accept")}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-xs font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow disabled:opacity-60"
               >
                 {busy ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />

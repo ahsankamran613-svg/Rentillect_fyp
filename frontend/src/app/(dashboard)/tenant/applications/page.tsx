@@ -134,7 +134,7 @@ export default function TenantApplicationsPage() {
         </div>
         <Link
           href="/properties"
-          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
+          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
         >
           Browse listings
         </Link>
@@ -171,7 +171,7 @@ export default function TenantApplicationsPage() {
           </div>
           <Link
             href="/properties"
-            className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
+            className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
           >
             Browse available properties
           </Link>
@@ -296,7 +296,7 @@ export default function TenantApplicationsPage() {
                       {app.status === "accepted" && (
                         <Link
                           href="/tenant/lease"
-                          className="rounded border border-primary bg-primary px-2.5 py-1 font-medium text-white hover:bg-[var(--primary-hover)]"
+                          className="rounded border border-primary bg-primary px-2.5 py-1 font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
                         >
                           Accepted — open lease
                         </Link>

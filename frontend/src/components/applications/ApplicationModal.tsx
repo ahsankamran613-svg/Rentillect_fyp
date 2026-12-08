@@ -246,7 +246,7 @@ export function ApplicationModal({
                 type="button"
                 onClick={handleEnableTenantRole}
                 disabled={grantingRole}
-                className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow disabled:opacity-60"
               >
                 {grantingRole && (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -546,7 +546,7 @@ export function ApplicationModal({
                   onClose();
                   router.push("/tenant/applications");
                 }}
-                className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
+                className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
               >
                 Open My Applications
               </button>
@@ -565,7 +565,7 @@ export function ApplicationModal({
                   type="submit"
                   form="tenancy-application-form"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow disabled:opacity-60"
                 >
                   {isSubmitting && (
                     <Loader2

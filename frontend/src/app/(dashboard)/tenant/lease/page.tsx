@@ -133,7 +133,7 @@ export default function TenantLeasePage() {
             </Link>
             <Link
               href="/properties"
-              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
+              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
             >
               Browse listings
             </Link>

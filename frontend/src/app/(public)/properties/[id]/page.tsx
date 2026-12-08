@@ -175,7 +175,7 @@ export default function PropertyDetailPage() {
             </p>
             <Link
               href="/properties"
-              className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
+              className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
             >
               Browse available properties
             </Link>
@@ -376,7 +376,7 @@ export default function PropertyDetailPage() {
                     type="button"
                     disabled={checkingAuth}
                     onClick={handleApplyClick}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow disabled:opacity-60"
                   >
                     {checkingAuth && (
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -399,7 +399,7 @@ export default function PropertyDetailPage() {
                       <div className="flex flex-wrap items-center gap-2 pt-0.5">
                         <Link
                           href={`/login?next=${encodeURIComponent(`/properties/${property.id}`)}`}
-                          className="rounded-md bg-primary px-3 py-1.5 font-medium text-white hover:bg-[var(--primary-hover)]"
+                          className="rounded-md bg-primary px-3 py-1.5 font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
                         >
                           Sign in
                         </Link>

@@ -278,7 +278,7 @@ export function ComplianceChecklistTab({
                     className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 ${
                       step.is_completed
                         ? "border border-input bg-card text-muted-foreground hover:text-foreground"
-                        : "bg-primary text-white hover:bg-[var(--primary-hover)]"
+                        : "bg-primary text-white hover:bg-[var(--primary-hover)] shadow-glow"
                     }`}
                   >
                     {busy ? (

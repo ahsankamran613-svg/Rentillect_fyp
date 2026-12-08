@@ -42,7 +42,7 @@ export function RentillectLogo({
   return (
     <span
       className={`relative inline-flex shrink-0 items-center justify-center rounded-lg shadow-xs ${
-        isLight ? "bg-card" : "bg-[var(--navy)]"
+        isLight ? "bg-card" : "bg-brand-gradient shadow-glow"
       } ${dims.box} ${className}`}
       aria-hidden="true"
     >
@@ -55,7 +55,7 @@ export function RentillectLogo({
         {/* Architectural pitched roofline in Multani Cobalt / luminous sky accent */}
         <path
           d="M12 3.5L21 10.6L19.55 12.15L12 6.2L4.45 12.15L3 10.6L12 3.5Z"
-          fill={isLight ? "#1D4ED8" : "#60A5FA"}
+          fill={isLight ? "#1D4ED8" : "#BFDBFE"}
         />
         {/* House walls with arched doorway cutout */}
         <path

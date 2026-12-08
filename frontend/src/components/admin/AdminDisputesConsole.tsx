@@ -408,7 +408,7 @@ export function AdminDisputesConsole() {
                       href={selected.evidence_pdf_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)]"
+                      className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
                     >
                       Inspect evidence PDF
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -481,7 +481,7 @@ export function AdminDisputesConsole() {
                     <button
                       type="submit"
                       disabled={saving}
-                      className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow disabled:opacity-60"
                     >
                       {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                       Save mediation decision

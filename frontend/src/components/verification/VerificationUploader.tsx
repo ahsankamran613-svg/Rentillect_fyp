@@ -314,7 +314,7 @@ export function VerificationUploader({
                         ? "pointer-events-none bg-border text-muted-foreground"
                         : record
                           ? "border border-input bg-card text-foreground hover:bg-muted"
-                          : "bg-primary text-white hover:bg-[var(--primary-hover)]"
+                          : "bg-primary text-white hover:bg-[var(--primary-hover)] shadow-glow"
                     }`}
                   >
                     {record ? (

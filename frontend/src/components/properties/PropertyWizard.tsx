@@ -443,7 +443,7 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
               <button
                 type="button"
                 onClick={goNext}
-                className="rounded-md bg-primary px-5 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
+                className="rounded-md bg-primary px-5 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
               >
                 Continue
               </button>
@@ -453,7 +453,7 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow disabled:opacity-60"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                 {isEditMode ? "Save changes & manage photos" : "Save draft & add photos"}
@@ -476,7 +476,7 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
                       type="button"
                       disabled={publishing}
                       onClick={() => void handlePublishListing()}
-                      className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow disabled:opacity-60"
                     >
                       {publishing && (
                         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -495,7 +495,7 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
                     <button
                       type="button"
                       onClick={() => router.push("/landlord/properties")}
-                      className="rounded-md bg-primary px-5 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
+                      className="rounded-md bg-primary px-5 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
                     >
                       Done
                     </button>

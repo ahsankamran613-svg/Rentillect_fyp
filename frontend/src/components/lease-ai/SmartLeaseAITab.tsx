@@ -306,26 +306,29 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
   return (
     <div className="space-y-5">
       {/* Studio Command Header — Deep Civic Navy Kashi anchor with crisp Royal Indigo top rule */}
-      <section className="rounded-xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden">
-        <div className="border-t-2 border-t-[var(--ai)] kashi-navy-surface px-5 py-4 text-white">
+      <section className="rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden">
+        <div className="relative overflow-hidden bg-ai-gradient px-6 py-6 text-white">
+          <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-fuchsia-300/30 blur-3xl" aria-hidden="true" />
+          <div className="pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-sky-300/25 blur-3xl" aria-hidden="true" />
+          <div className="relative">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-start gap-3.5 min-w-0">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-indigo-400/30 bg-[var(--ai)]/25 text-indigo-200">
-                <BrainCircuit className="h-4 w-4" aria-hidden="true" />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white ring-1 ring-white/25 backdrop-blur">
+                <BrainCircuit className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="min-w-0 space-y-0.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-heading text-base font-semibold tracking-tight text-white">
+                  <h2 className="font-heading text-xl font-semibold tracking-tight text-white">
                     Smart Lease AI
                   </h2>
                   {ingested && (
-                    <span className="inline-flex items-center gap-1 rounded border border-emerald-400/30 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-200">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/20 px-2 py-0.5 text-[11px] font-medium text-emerald-50 ring-1 ring-emerald-300/40">
                       <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
                       PII redacted
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-[#CBD5E1] leading-relaxed">
+                <p className="text-sm text-violet-100 leading-relaxed">
                   {ingested
                     ? `${docKindLabel} indexed (${clauses.length} clauses). Personal identifiers are scrubbed before analysis.`
                     : hasSourcePdf
@@ -342,8 +345,8 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
                 onClick={() => void handleIngest()}
                 className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-medium transition-colors disabled:opacity-50 ${
                   ingested
-                    ? "border border-[var(--navy-border)] bg-[var(--navy-muted)] text-white hover:bg-[#243b66]"
-                    : "bg-[var(--ai)] text-white hover:bg-[var(--ai-ink)]"
+                    ? "border border-white/25 bg-white/10 text-white backdrop-blur hover:bg-white/20"
+                    : "bg-white text-[var(--ai-ink)] shadow-sm hover:bg-violet-50"
                 }`}
               >
                 {ingesting ? (
@@ -359,12 +362,13 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
               </button>
             </div>
           </div>
+          </div>
         </div>
 
         {/* Studio Tool Navigation + Governing Statute Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card px-5 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-card px-4 py-3">
           <div
-            className="flex flex-wrap items-center gap-1"
+            className="flex flex-wrap items-center gap-1 rounded-xl bg-muted p-1"
             role="tablist"
             aria-label="Smart Lease AI tools"
           >
@@ -378,10 +382,10 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSubView(tab.key)}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all ${
                     active
-                      ? "bg-[var(--ai-soft)] text-[var(--ai-ink)] ring-1 ring-inset ring-[var(--ai)]/25"
-                      : "text-muted-foreground hover:bg-background hover:text-foreground"
+                      ? "bg-card text-[var(--ai-ink)] shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <Icon
@@ -393,8 +397,8 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
                     <span
                       className={`rounded px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
                         active
-                          ? "bg-[var(--ai)] text-white"
-                          : "bg-muted text-muted-foreground"
+                          ? "bg-ai-gradient text-white"
+                          : "bg-card text-muted-foreground"
                       }`}
                     >
                       {tab.badge}

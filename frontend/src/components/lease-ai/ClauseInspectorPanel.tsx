@@ -98,8 +98,8 @@ export function ClauseInspectorPanel({
   }
 
   return (
-    <aside className="rounded-xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden lg:sticky lg:top-6">
-      <div className="border-b border-border bg-background/90 px-4 py-3.5 space-y-3">
+    <aside className="rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden lg:sticky lg:top-6">
+      <div className="border-b border-[var(--divider)] bg-gradient-to-b from-[var(--ai-soft)] to-card px-4 py-4 space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div className="space-y-0.5">
             <h2 className="font-heading text-sm font-semibold text-foreground">
@@ -120,10 +120,10 @@ export function ClauseInspectorPanel({
 
         {/* Live PII Privacy Shield Tally + Raw Token Toggle */}
         {ingested && redactionStats.total > 0 && (
-          <div className="rounded-lg border border-[var(--navy-border)]/20 bg-[var(--navy)] px-3 py-2.5 text-white space-y-2">
+          <div className="rounded-xl bg-card px-3 py-2.5 ring-1 ring-violet-200/70 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-200">
-                <Lock className="h-3 w-3 shrink-0 text-emerald-300" aria-hidden="true" />
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-700">
+                <Lock className="h-3 w-3 shrink-0 text-emerald-600" aria-hidden="true" />
                 <span className="tabular-nums">
                   {redactionStats.total} personal identifiers scrubbed · 0 sent to LLM
                 </span>
@@ -131,7 +131,7 @@ export function ClauseInspectorPanel({
               <button
                 type="button"
                 onClick={() => setShowRawTokens((prev) => !prev)}
-                className="inline-flex items-center gap-1 rounded border border-white/15 bg-card/10 px-2 py-0.5 text-[11px] font-medium text-[#E2E8F0] hover:bg-card/15"
+                className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground"
               >
                 <Code2 className="h-2.5 w-2.5" aria-hidden="true" />
                 {showRawTokens ? "Readable pills" : "Raw tokens"}
@@ -141,10 +141,10 @@ export function ClauseInspectorPanel({
               {redactionStats.byCategory.slice(0, 5).map((cat) => (
                 <span
                   key={cat.token}
-                  className="inline-flex items-center gap-1 rounded bg-card/10 px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-[#CBD5E1]"
+                  className="inline-flex items-center gap-1 rounded-full bg-[var(--ai-soft)] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[var(--ai-ink)]"
                 >
                   <span>{cat.label}</span>
-                  <span className="text-indigo-200 font-semibold">×{cat.count}</span>
+                  <span className="text-[var(--ai)] font-semibold">×{cat.count}</span>
                 </span>
               ))}
             </div>
@@ -165,7 +165,7 @@ export function ClauseInspectorPanel({
               disabled={!hasSourcePdf || searching}
               placeholder="Search clauses (e.g., bijli, security, notice)"
               aria-label="Search agreement sections"
-              className="w-full rounded-md border border-input bg-card py-1.5 pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground focus:border-[var(--ai)] focus:ring-2 focus:ring-[var(--ai)]/15 focus:outline-none disabled:opacity-60"
+              className="w-full rounded-lg border border-input bg-card py-2 pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground focus:border-[var(--ai)] focus:ring-2 focus:ring-[var(--ai)]/15 focus:outline-none disabled:opacity-60"
             />
             {(draftQuery || isSearchMode) && (
               <button
@@ -184,7 +184,7 @@ export function ClauseInspectorPanel({
           <button
             type="submit"
             disabled={!hasSourcePdf || searching || draftQuery.trim().length < 2}
-            className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[var(--ai)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--ai-ink)] disabled:opacity-50"
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-ai-gradient px-3.5 py-2 text-xs font-semibold text-white shadow-glow-ai hover:brightness-110 disabled:opacity-50"
           >
             {searching ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -206,7 +206,7 @@ export function ClauseInspectorPanel({
                   setDraftQuery(topic.label);
                   void onSearch(topic.query);
                 }}
-                className="rounded border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground hover:border-[var(--ai)]/40 hover:bg-[var(--ai-soft)] hover:text-[var(--ai-ink)] disabled:opacity-50"
+                className="rounded-full border border-violet-200/70 bg-card px-2.5 py-1 text-[11px] font-medium text-violet-700 hover:border-[var(--ai)]/40 hover:bg-[var(--ai-soft)] hover:text-[var(--ai-ink)] disabled:opacity-50"
               >
                 {topic.label}
               </button>
@@ -289,22 +289,24 @@ export function ClauseInspectorPanel({
                 className={`cursor-pointer border-l-[3px] px-4 py-3.5 transition-colors ${
                   isSelected
                     ? "border-l-[var(--ai)] bg-[var(--ai-soft)]/70"
-                    : "border-l-transparent bg-card hover:bg-background"
+                    : "border-l-transparent bg-card hover:bg-muted/50"
                 } ${isFlashing ? "animate-clause-flash" : ""}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5">
                   <div className="flex items-center gap-2 min-w-0">
                     <span
-                      className={`inline-flex shrink-0 items-center rounded-full border px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
+                      className={`inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums ${
                         isSelected
-                          ? "border-[var(--ai)] bg-[var(--ai)] text-white"
-                          : "border-border bg-background text-foreground"
+                          ? "bg-ai-gradient text-white"
+                          : "bg-[var(--ai-soft)] text-[var(--ai-ink)]"
                       }`}
+                      title={`Clause ${clause.clause_index}`}
                     >
-                      Clause {clause.clause_index}
+                      <span className="sr-only">Clause </span>
+                      {clause.clause_index}
                     </span>
                     {formatClauseHeading(clause.clause_heading) && (
-                      <span className="truncate text-xs font-medium text-foreground">
+                      <span className="truncate text-[13px] font-semibold text-foreground">
                         {formatClauseHeading(clause.clause_heading)}
                       </span>
                     )}
@@ -324,7 +326,7 @@ export function ClauseInspectorPanel({
                   </div>
                 </div>
 
-                <p className="text-xs leading-relaxed text-muted-foreground">
+                <p className="text-[13px] leading-relaxed text-muted-foreground">
                   {segments.map((seg, idx) =>
                     seg.isRedacted ? (
                       <span
@@ -333,12 +335,12 @@ export function ClauseInspectorPanel({
                         className={`mx-0.5 inline-flex items-center gap-1 rounded px-1.5 py-0.25 font-mono text-[11px] font-medium align-baseline ${
                           showRawTokens
                             ? "border border-transparent bg-[var(--ai-soft)] text-[var(--ai-ink)]"
-                            : "bg-[var(--navy)] text-indigo-100 shadow-2xs"
+                            : "bg-violet-100 text-violet-800"
                         }`}
                       >
                         {!showRawTokens && (
                           <Lock
-                            className="h-2.5 w-2.5 shrink-0 text-emerald-300"
+                            className="h-2.5 w-2.5 shrink-0 text-violet-500"
                             aria-hidden="true"
                           />
                         )}

@@ -664,7 +664,7 @@ export function PropertiesMapView({
             </span>
             <Link
               href={`/properties/${selectedProperty.id}`}
-              className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-[var(--primary-hover)]"
+              className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-[var(--primary-hover)] shadow-glow"
             >
               View listing
             </Link>
@@ -693,7 +693,7 @@ export function PropertiesMapView({
               <div className="flex items-center gap-2 shrink-0">
                 <Link
                   href={`/properties/${selectedPin.id}`}
-                  className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-[var(--primary-hover)]"
+                  className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-[var(--primary-hover)] shadow-glow"
                 >
                   View listing
                 </Link>

@@ -649,7 +649,7 @@ export function AdminCatalogConsole() {
             <button
               type="submit"
               disabled={savingVendor}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow disabled:opacity-60"
             >
               {savingVendor ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -903,7 +903,7 @@ export function AdminCatalogConsole() {
             <button
               type="submit"
               disabled={savingLaw}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow disabled:opacity-60"
             >
               {savingLaw ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

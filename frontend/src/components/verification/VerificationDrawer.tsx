@@ -422,7 +422,7 @@ export function VerificationDrawer({
                       type="button"
                       disabled={overriding !== null}
                       onClick={() => void handleOverride("verified")}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow disabled:opacity-60"
                     >
                       {overriding === "verified" ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -485,7 +485,7 @@ export function VerificationDrawer({
             <Link
               href={`/landlord/leases/${application.lease_id}`}
               onClick={onClose}
-              className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)]"
+              className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
             >
               {application.lease_status === "active"
                 ? "Open active lease"
@@ -496,7 +496,7 @@ export function VerificationDrawer({
               type="button"
               disabled={isActionBusy || application.status === "withdrawn"}
               onClick={() => onAcceptApplication(application)}
-              className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow disabled:opacity-60"
             >
               {isActionBusy && (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

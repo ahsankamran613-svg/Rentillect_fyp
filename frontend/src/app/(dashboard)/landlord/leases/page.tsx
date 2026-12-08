@@ -86,7 +86,7 @@ export default function LandlordLeasesPage() {
         </div>
         <Link
           href="/landlord/applications"
-          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
+          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
         >
           Draft from applicants
         </Link>
@@ -148,7 +148,7 @@ export default function LandlordLeasesPage() {
           {leases.length === 0 && (
             <Link
               href="/landlord/applications"
-              className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
+              className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
             >
               Review tenancy applicants
             </Link>
@@ -232,7 +232,7 @@ export default function LandlordLeasesPage() {
 
                   <Link
                     href={`/landlord/leases/${lease.id}`}
-                    className="rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)]"
+                    className="rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
                   >
                     Open workspace
                   </Link>

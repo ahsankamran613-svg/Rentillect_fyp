@@ -235,16 +235,15 @@ export function LeaseWorkspace({
       )}
 
       {/* Signature Anchor: Notarized Deed Folio Header */}
-      <section className="rounded-xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden">
+      <section className="rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden">
         {/* Double Hairline Civic Navy + Burnished Brass Deed Rule */}
-        <div className="h-1 bg-[var(--navy)]" aria-hidden="true" />
-        <div className="h-[2px] bg-[var(--brass)]/75" aria-hidden="true" />
+        <div className="h-1.5 bg-brand-gradient" aria-hidden="true" />
 
         <div className="p-6 grid gap-6 lg:grid-cols-12 items-start">
           {/* Left 8 Columns: Lease Identity & Parties */}
           <div className="lg:col-span-8 space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded border border-[var(--navy)]/20 bg-[var(--navy)]/5 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[var(--navy)]">
+              <span className="rounded-full bg-muted px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[var(--navy)]">
                 {deedRef}
               </span>
               <span
@@ -311,7 +310,7 @@ export function LeaseWorkspace({
               </div>
               <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-[var(--jade)] transition-all"
+                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all"
                   style={{ width: `${compliancePct}%` }}
                 />
               </div>
@@ -366,27 +365,27 @@ export function LeaseWorkspace({
         </div>
 
         {/* Hairline Financial Ledger Strip */}
-        <div className="grid gap-px bg-border border-t border-border sm:grid-cols-4">
-          <div className="bg-background px-5 py-3">
+        <div className="grid gap-3 border-t border-[var(--divider)] p-4 sm:grid-cols-4">
+          <div className="rounded-xl bg-blue-50/80 px-4 py-3">
             <p className="text-xs text-muted-foreground">Monthly rent</p>
             <p className="font-heading text-base font-semibold tabular-nums text-foreground">
               {formatPKR(lease.monthly_rent)}{" "}
               <span className="text-xs font-normal text-muted-foreground">/ month</span>
             </p>
           </div>
-          <div className="bg-background px-5 py-3">
+          <div className="rounded-xl bg-emerald-50/80 px-4 py-3">
             <p className="text-xs text-muted-foreground">Security deposit</p>
             <p className="font-heading text-base font-semibold tabular-nums text-foreground">
               {formatPKR(lease.security_deposit)}
             </p>
           </div>
-          <div className="bg-background px-5 py-3">
+          <div className="rounded-xl bg-amber-50/80 px-4 py-3">
             <p className="text-xs text-muted-foreground">Rent due date</p>
             <p className="font-heading text-base font-semibold tabular-nums text-foreground">
               Day {lease.payment_due_day} monthly
             </p>
           </div>
-          <div className="bg-background px-5 py-3">
+          <div className="rounded-xl bg-violet-50/80 px-4 py-3">
             <p className="text-xs text-muted-foreground">Notice &amp; yearly increase</p>
             <p className="font-heading text-base font-semibold tabular-nums text-foreground">
               {lease.notice_period_days}-day notice · +{lease.annual_increment_pct}%
@@ -404,7 +403,7 @@ export function LeaseWorkspace({
 
       {/* Architectural 5-Tab Navigation Bar */}
       <div
-        className="flex flex-wrap sm:flex-nowrap gap-1 overflow-x-auto no-scrollbar border-b border-border"
+        className="flex flex-wrap sm:flex-nowrap gap-1 overflow-x-auto no-scrollbar rounded-xl bg-card p-1 ring-1 ring-border shadow-xs"
         role="tablist"
         aria-label="Lease workspace sections"
       >
@@ -421,30 +420,28 @@ export function LeaseWorkspace({
               aria-selected={active}
               aria-controls={`lease-panel-${tab.key}`}
               onClick={() => setActiveTab(tab.key)}
-              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-xs font-medium transition-colors ${
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-all ${
                 active
                   ? isAiTab
-                    ? "border-transparent bg-[var(--ai-soft)]/50 text-[var(--ai-ink)] rounded-t-md"
-                    : "border-primary text-primary"
+                    ? "bg-ai-gradient text-white shadow-glow-ai"
+                    : "bg-brand-gradient text-white shadow-glow"
                   : isAiTab
-                    ? "border-transparent text-foreground hover:bg-[var(--ai-soft)]/35 hover:text-[var(--ai-ink)] rounded-t-md"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
+                    ? "text-[var(--ai-ink)] hover:bg-[var(--ai-soft)]"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
               <Icon
-                className={`h-3.5 w-3.5 ${isAiTab ? "text-[var(--ai)]" : ""}`}
+                className={`h-3.5 w-3.5 ${isAiTab && !active ? "text-[var(--ai)]" : ""}`}
                 aria-hidden="true"
               />
               <span>{tab.label}</span>
               {tab.badge && (
                 <span
                   className={`rounded px-1.5 py-0.5 text-[11px] font-medium tabular-nums ${
-                    isAiTab
-                      ? active
-                        ? "bg-[var(--ai)] text-white"
-                        : "bg-[var(--ai-soft)] text-[var(--ai-ink)] border border-[var(--ai)]/25"
-                      : active
-                        ? "bg-[var(--primary-soft)] text-primary"
+                    active
+                      ? "bg-white/20 text-white"
+                      : isAiTab
+                        ? "bg-[var(--ai-soft)] text-[var(--ai-ink)]"
                         : "bg-muted text-muted-foreground"
                   }`}
                 >

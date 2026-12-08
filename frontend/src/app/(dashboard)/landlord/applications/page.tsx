@@ -203,8 +203,8 @@ export default function LandlordApplicationsPage() {
       </header>
 
       {/* Filter & Status Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border">
-        <div className="flex flex-wrap gap-1 -mb-px" role="tablist">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap gap-1 rounded-xl bg-card p-1 ring-1 ring-border shadow-xs" role="tablist">
           {STATUS_TABS.map((tab) => {
             const active = statusTab === tab.key;
             return (
@@ -214,10 +214,10 @@ export default function LandlordApplicationsPage() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setStatusTab(tab.key)}
-                className={`border-b-2 px-3 py-2.5 text-xs font-medium transition-colors ${
+                className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-all ${
                   active
-                    ? "border-primary text-primary"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
+                    ? "bg-brand-gradient text-white shadow-glow"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
                 {tab.label}
@@ -227,7 +227,7 @@ export default function LandlordApplicationsPage() {
         </div>
 
         {propertyOptions.length > 1 && (
-          <div className="pb-2">
+          <div>
             <label className="sr-only" htmlFor="property-filter">
               Filter by property
             </label>
@@ -292,7 +292,7 @@ export default function LandlordApplicationsPage() {
           {applications.length === 0 && (
             <Link
               href="/landlord/properties"
-              className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
+              className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
             >
               Review active listings
             </Link>
@@ -316,6 +316,21 @@ export default function LandlordApplicationsPage() {
               >
                 {/* Top Row: Applicant Identity + Muted Advisory Tie-Breaker Stamp */}
                 <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="flex items-start gap-3.5 min-w-0">
+                  <span
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white shadow-sm ${
+                      ["bg-gradient-to-br from-blue-500 to-indigo-500", "bg-gradient-to-br from-emerald-500 to-teal-500", "bg-gradient-to-br from-violet-500 to-fuchsia-500", "bg-gradient-to-br from-amber-400 to-orange-500"][
+                        (app.applicant?.full_name || "A").charCodeAt(0) % 4
+                      ]
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {(app.applicant?.full_name || "Applicant")
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((part) => part[0]?.toUpperCase())
+                      .join("")}
+                  </span>
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="font-heading text-lg font-semibold text-foreground">
@@ -347,6 +362,7 @@ export default function LandlordApplicationsPage() {
                         {getOccupancyTypeLabel(app.occupancy_type)} ({app.household_size})
                       </span>
                     </div>
+                  </div>
                   </div>
 
                   {/* Deliberately Muted Advisory Fit Stamp (Low-Potency Tie-Breaker) */}
@@ -486,7 +502,7 @@ export default function LandlordApplicationsPage() {
                     {hasLinkedLease ? (
                       <Link
                         href={`/landlord/leases/${app.lease_id}`}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)]"
+                        className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow"
                       >
                         {app.lease_status === "active"
                           ? "Open active lease"
@@ -497,7 +513,7 @@ export default function LandlordApplicationsPage() {
                         type="button"
                         disabled={busy || app.status === "withdrawn"}
                         onClick={() => setDraftApp(app)}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow disabled:opacity-60"
                       >
                         {busy && (
                           <Loader2
