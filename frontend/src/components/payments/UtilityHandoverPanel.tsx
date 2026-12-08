@@ -129,7 +129,7 @@ export function UtilityHandoverPanel({
       record && !record.confirmed_by && record.recorded_by !== currentUserId;
 
     return (
-      <section className="rounded-lg border border-border bg-white overflow-hidden flex flex-col">
+      <section className="rounded-lg border border-border bg-card overflow-hidden flex flex-col">
         <div className="px-5 py-3.5 border-b border-[var(--divider)] flex items-center justify-between gap-2">
           <div>
             <h3 className="font-heading text-sm font-semibold text-foreground">
@@ -144,7 +144,7 @@ export function UtilityHandoverPanel({
           <button
             type="button"
             onClick={() => openEditor(type, record)}
-            className="rounded-md border border-input bg-white px-3 py-1.5 text-xs font-medium text-foreground hover:border-primary hover:text-primary"
+            className="rounded-md border border-input bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:border-primary hover:text-primary"
           >
             {record ? "Update readings" : "Record readings"}
           </button>
@@ -230,7 +230,7 @@ export function UtilityHandoverPanel({
                 </span>
 
                 {record.confirmed_by ? (
-                  <span className="inline-flex items-center gap-1 rounded border border-primary/30 bg-[var(--primary-soft)] px-2 py-0.5 text-[11px] font-medium text-primary">
+                  <span className="inline-flex items-center gap-1 rounded border border-transparent bg-[var(--primary-soft)] px-2 py-0.5 text-[11px] font-medium text-primary">
                     <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                     Confirmed by {record.confirmed_by_name || "counter-party"}
                   </span>
@@ -249,7 +249,7 @@ export function UtilityHandoverPanel({
                     Confirm meter readings
                   </button>
                 ) : (
-                  <span className="rounded border border-[var(--brass)]/30 bg-[var(--brass-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--brass-ink)]">
+                  <span className="rounded border border-transparent bg-[var(--brass-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--brass-ink)]">
                     Awaiting counter-party confirmation
                   </span>
                 )}
@@ -273,7 +273,7 @@ export function UtilityHandoverPanel({
       {(handovers.electricity_units_consumed !== null ||
         handovers.gas_units_consumed !== null) && (
         <div className="grid gap-px rounded-lg border border-border bg-border overflow-hidden sm:grid-cols-2">
-          <div className="bg-white px-5 py-3 flex items-center justify-between">
+          <div className="bg-card px-5 py-3 flex items-center justify-between">
             <span className="text-xs text-muted-foreground">
               Total tenancy electricity consumption
             </span>
@@ -283,7 +283,7 @@ export function UtilityHandoverPanel({
                 : "N/A"}
             </span>
           </div>
-          <div className="bg-white px-5 py-3 flex items-center justify-between">
+          <div className="bg-card px-5 py-3 flex items-center justify-between">
             <span className="text-xs text-muted-foreground">
               Total tenancy gas consumption
             </span>
@@ -297,7 +297,7 @@ export function UtilityHandoverPanel({
       )}
 
       {error && (
-        <div className="flex items-start gap-2 rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]">
+        <div className="flex items-start gap-2 rounded-md border border-transparent bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
           <span>{error}</span>
         </div>
@@ -312,7 +312,7 @@ export function UtilityHandoverPanel({
       {editingType && (
         <form
           onSubmit={handleSave}
-          className="rounded-lg border border-primary/35 bg-white p-5 space-y-4"
+          className="rounded-lg border border-primary/35 bg-card p-5 space-y-4"
         >
           <div className="flex items-center justify-between border-b border-[var(--divider)] pb-3">
             <h4 className="font-heading text-sm font-semibold text-foreground">

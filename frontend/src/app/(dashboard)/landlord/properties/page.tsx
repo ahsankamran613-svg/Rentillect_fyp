@@ -85,9 +85,9 @@ export default function LandlordPropertiesPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold text-foreground">
+          <h1 className="font-heading text-2xl sm:text-[1.75rem] font-semibold text-foreground">
             Your properties
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -119,7 +119,7 @@ export default function LandlordPropertiesPage() {
               className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                 active
                   ? "border-primary bg-primary text-white"
-                  : "border-border bg-white text-muted-foreground hover:bg-background"
+                  : "border-border bg-card text-muted-foreground hover:bg-background"
               }`}
             >
               <span>{tab.label}</span>
@@ -132,7 +132,7 @@ export default function LandlordPropertiesPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
+          className="rounded-lg border border-transparent bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
         >
           {error}
         </div>
@@ -144,7 +144,7 @@ export default function LandlordPropertiesPage() {
           <span>Loading your property inventory...</span>
         </div>
       ) : filtered.length === 0 ? (
-        <section className="rounded-lg border border-border bg-white p-10 text-center space-y-3">
+        <section className="rounded-xl border border-border bg-card shadow-xs p-10 text-center space-y-3">
           <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-md bg-[var(--primary-soft)] text-primary">
             <Building2 className="h-5 w-5" aria-hidden="true" />
           </div>
@@ -171,7 +171,7 @@ export default function LandlordPropertiesPage() {
           )}
         </section>
       ) : (
-        <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-white">
+        <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
           {filtered.map((prop) => {
             const statusMeta = PROPERTY_STATUS_META[prop.status];
             const isOccupied = prop.status === "occupied";
@@ -206,7 +206,7 @@ export default function LandlordPropertiesPage() {
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`inline-flex rounded border px-2 py-0.5 text-xs font-medium ${statusMeta.badgeClass}`}
+                      className={`inline-flex rounded-full border px-2 py-0.5 text-xs font-medium ${statusMeta.badgeClass}`}
                     >
                       {statusMeta.label}
                     </span>
@@ -236,14 +236,14 @@ export default function LandlordPropertiesPage() {
                   <div className="flex items-center gap-2">
                     <Link
                       href={`/properties/${prop.id}`}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-input bg-white px-3 py-1.5 text-xs font-medium text-foreground hover:bg-background"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
                     >
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                       View
                     </Link>
                     <Link
                       href={`/landlord/properties/${prop.id}/edit`}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-input bg-white px-3 py-1.5 text-xs font-medium text-foreground hover:bg-background"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
                     >
                       <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                       Edit

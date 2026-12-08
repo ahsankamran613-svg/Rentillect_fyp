@@ -13,11 +13,11 @@ export default function DashboardLoading() {
         {Array.from({ length: 3 }).map((_, idx) => (
           <div
             key={idx}
-            className="h-28 rounded-lg border border-border bg-white"
+            className="h-28 rounded-lg border border-border bg-card"
           />
         ))}
       </div>
-      <div className="h-64 rounded-lg border border-border bg-white" />
+      <div className="h-64 rounded-lg border border-border bg-card" />
     </div>
   );
 }

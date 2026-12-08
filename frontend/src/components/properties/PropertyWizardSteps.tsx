@@ -19,7 +19,7 @@ const MapPinPicker = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-[280px] w-full items-center justify-center rounded-lg border border-border bg-muted/40 text-xs text-muted-foreground">
+      <div className="flex h-[280px] w-full items-center justify-center rounded-lg border border-transparent bg-muted/40 text-xs text-muted-foreground">
         Loading map picker...
       </div>
     ),
@@ -38,7 +38,7 @@ import type { PropertyWizardValues } from "@/lib/validators";
 import type { Area, City } from "@/types";
 
 const INPUT_CLASS =
-  "w-full rounded-md border border-input bg-white px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
+  "w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
 
 const LABEL_CLASS = "block text-xs font-medium text-muted-foreground mb-1.5";
 
@@ -194,7 +194,7 @@ export function StepSpecs({ register, errors, watch, setValue }: StepProps) {
         </div>
       </div>
 
-      <label className="flex items-center gap-3 rounded-md border border-border bg-background px-4 py-3 cursor-pointer">
+      <label className="flex items-center gap-3 rounded-lg bg-muted/60 px-4 py-3 cursor-pointer">
         <input
           type="checkbox"
           checked={isFurnished}
@@ -479,8 +479,8 @@ export function StepTerms({
                 aria-pressed={checked}
                 className={`rounded-md border px-3 py-2 text-left text-xs font-medium transition-colors ${
                   checked
-                    ? "border-primary bg-[var(--primary-soft)] text-primary"
-                    : "border-border bg-white text-muted-foreground hover:bg-background"
+                    ? "border-transparent bg-[var(--primary-soft)] text-primary"
+                    : "border-border bg-card text-muted-foreground hover:bg-background"
                 }`}
               >
                 {amenity.label}

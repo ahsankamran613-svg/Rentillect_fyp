@@ -69,7 +69,7 @@ export default function EditPropertyPage() {
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Back to your properties
         </Link>
-        <h1 className="font-heading text-2xl font-semibold text-foreground">
+        <h1 className="font-heading text-2xl sm:text-[1.75rem] font-semibold text-foreground">
           Edit property listing
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -83,7 +83,7 @@ export default function EditPropertyPage() {
           <span>Loading property details...</span>
         </div>
       ) : error || !property ? (
-        <div className="rounded-lg border border-[var(--destructive)]/30 bg-white p-6 space-y-3">
+        <div className="rounded-lg border border-[var(--destructive)]/30 bg-card p-6 space-y-3">
           <p className="text-sm text-[var(--destructive-ink)]">{error || "Property not found."}</p>
           <Link
             href="/landlord/properties"

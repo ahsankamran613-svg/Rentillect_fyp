@@ -45,12 +45,12 @@ function getActivePillClasses(id: DemoPersonaId, active: boolean): string {
     return "border-border bg-card text-muted-foreground hover:border-input hover:bg-muted hover:text-foreground";
   }
   if (id === "tenant") {
-    return "border-[var(--jade)] bg-[var(--jade-soft)] text-[var(--jade-ink)] font-semibold";
+    return "border-transparent bg-[var(--jade-soft)] text-[var(--jade-ink)] font-semibold";
   }
   if (id === "dual") {
-    return "border-[var(--ai)] bg-[var(--ai-soft)] text-[var(--ai-ink)] font-semibold";
+    return "border-transparent bg-[var(--ai-soft)] text-[var(--ai-ink)] font-semibold";
   }
-  return "border-primary bg-[var(--primary-soft)] text-primary font-semibold";
+  return "border-transparent bg-[var(--primary-soft)] text-primary font-semibold";
 }
 
 function getPersonaBadgeLabel(id: DemoPersonaId): string {
@@ -166,7 +166,7 @@ export function DemoReviewerBar() {
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2.5 px-5 py-2.5 sm:px-8 lg:px-10">
         {/* Left: Live Demo Indicator + 1-Click Persona Switcher */}
         <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-[var(--ai)]/25 bg-[var(--ai-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ai-ink)]">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-transparent bg-[var(--ai-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ai-ink)]">
             <Sparkles className="h-3 w-3 text-[var(--ai)]" aria-hidden="true" />
             Live Demo
           </span>
@@ -187,7 +187,7 @@ export function DemoReviewerBar() {
                   aria-pressed={isCurrent}
                   onClick={() => void switchToPersona(demo)}
                   title={`Switch to ${demo.personaName} (${demo.badge})`}
-                  className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors disabled:opacity-60 ${getActivePillClasses(
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors disabled:opacity-60 ${getActivePillClasses(
                     demo.id,
                     isCurrent
                   )}`}
@@ -207,7 +207,7 @@ export function DemoReviewerBar() {
           type="button"
           aria-expanded={tourOpen}
           onClick={() => setTourOpen((prev) => !prev)}
-          className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
             tourOpen
               ? "border-[var(--navy)] bg-[var(--navy)] text-white"
               : "border-border bg-background text-foreground hover:border-primary/40 hover:bg-[var(--primary-soft)] hover:text-primary"
@@ -216,9 +216,9 @@ export function DemoReviewerBar() {
           <Compass className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Reviewer tour</span>
           <span
-            className={`rounded px-1.5 py-0.25 text-[10px] font-semibold tabular-nums ${
+            className={`rounded px-1.5 py-0.25 text-[11px] font-semibold tabular-nums ${
               tourOpen
-                ? "bg-white/15 text-white"
+                ? "bg-card/15 text-white"
                 : "bg-card text-muted-foreground border border-border"
             }`}
           >
@@ -236,7 +236,7 @@ export function DemoReviewerBar() {
         <div className="mx-auto max-w-5xl px-5 pb-2.5 sm:px-8 lg:px-10">
           <div
             role="alert"
-            className="flex items-center justify-between gap-2 rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-3 py-1.5 text-xs text-[var(--destructive-ink)]"
+            className="flex items-center justify-between gap-2 rounded-md border border-transparent bg-[var(--destructive-soft)] px-3 py-1.5 text-xs text-[var(--destructive-ink)]"
           >
             <span>{switchError}</span>
             <button
@@ -281,13 +281,13 @@ export function DemoReviewerBar() {
                     onClick={() => void handleTourStepClick(step)}
                     className={`group flex flex-col justify-between gap-2.5 rounded-lg border p-3 text-left transition-all disabled:opacity-60 ${
                       visited
-                        ? "border-[var(--jade)]/35 bg-[var(--jade-soft)]/50 hover:border-[var(--jade)]"
+                        ? "border-transparent bg-[var(--jade-soft)]/50 hover:border-[var(--jade)]"
                         : "border-border bg-card hover:border-primary/45 hover:shadow-xs"
                     }`}
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between gap-1.5">
-                        <span className="rounded border border-border bg-background px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                        <span className="rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                           {getPersonaBadgeLabel(step.personaId)}
                         </span>
                         {visited ? (

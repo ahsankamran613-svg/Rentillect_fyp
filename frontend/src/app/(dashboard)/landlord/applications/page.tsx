@@ -185,9 +185,9 @@ export default function LandlordApplicationsPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold text-foreground">
+          <h1 className="font-heading text-2xl sm:text-[1.75rem] font-semibold text-foreground">
             Applicant screening &amp; CNIC verification
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -196,7 +196,7 @@ export default function LandlordApplicationsPage() {
         </div>
         <Link
           href="/landlord/properties"
-          className="rounded-md border border-input bg-white px-3.5 py-2 text-sm font-medium text-foreground hover:bg-background"
+          className="rounded-md border border-border bg-card px-3.5 py-2 text-sm font-medium text-foreground hover:bg-muted"
         >
           Manage listings
         </Link>
@@ -235,7 +235,7 @@ export default function LandlordApplicationsPage() {
               id="property-filter"
               value={selectedPropertyId}
               onChange={(e) => setSelectedPropertyId(e.target.value)}
-              className="rounded-md border border-input bg-white px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
+              className="rounded-md border border-input bg-card px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
             >
               <option value="all">All properties ({applications.length})</option>
               {propertyOptions.map(([id, title]) => (
@@ -251,14 +251,14 @@ export default function LandlordApplicationsPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
+          className="rounded-md border border-transparent bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
         >
           {error}
         </div>
       )}
 
       {actionBanner && (
-        <div className="flex items-start gap-2.5 rounded-md border border-primary/25 bg-[var(--primary-soft)] px-4 py-3 text-sm text-primary">
+        <div className="flex items-start gap-2.5 rounded-md border border-transparent bg-[var(--primary-soft)] px-4 py-3 text-sm text-primary">
           <CheckCircle2
             className="h-4 w-4 shrink-0 mt-0.5"
             aria-hidden="true"
@@ -268,12 +268,12 @@ export default function LandlordApplicationsPage() {
       )}
 
       {loading ? (
-        <div className="flex items-center gap-2.5 rounded-lg border border-border bg-white p-10 text-sm text-muted-foreground">
+        <div className="flex items-center gap-2.5 rounded-xl border border-border bg-card shadow-xs p-10 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin text-primary" />
           <span>Loading applicants across your listings...</span>
         </div>
       ) : filteredApplications.length === 0 ? (
-        <section className="rounded-lg border border-border bg-white p-10 space-y-4">
+        <section className="rounded-xl border border-border bg-card shadow-xs p-10 space-y-4">
           <div className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-background text-primary">
             <Building2 className="h-5 w-5" aria-hidden="true" />
           </div>
@@ -312,7 +312,7 @@ export default function LandlordApplicationsPage() {
             return (
               <article
                 key={app.id}
-                className="rounded-lg border border-border bg-white p-5 sm:p-6 space-y-4"
+                className="rounded-xl border border-border bg-card shadow-xs p-5 sm:p-6 space-y-4"
               >
                 {/* Top Row: Applicant Identity + Muted Advisory Tie-Breaker Stamp */}
                 <div className="flex flex-wrap items-start justify-between gap-4">
@@ -360,7 +360,7 @@ export default function LandlordApplicationsPage() {
                     )}
                     {app.match_score != null && (
                       <div
-                        className="rounded-md border border-[var(--divider)] bg-background px-3 py-1.5 text-right"
+                        className="rounded-lg bg-muted/60 px-3 py-1.5 text-right"
                         title="Guide score only — you can approve or decline any applicant"
                       >
                         <p className="text-[11px] text-muted-foreground">
@@ -381,7 +381,7 @@ export default function LandlordApplicationsPage() {
                 <div className="grid gap-2.5 sm:grid-cols-3">
                   {/* Chip 1: CNIC Verification Readiness */}
                   <div
-                    className={`flex items-start gap-2.5 rounded-md border px-3.5 py-2.5 ${cnicTone.box}`}
+                    className={`flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 ${cnicTone.box}`}
                   >
                     <cnicTone.Icon
                       className={`h-4 w-4 shrink-0 mt-0.5 ${cnicTone.icon}`}
@@ -401,12 +401,12 @@ export default function LandlordApplicationsPage() {
 
                   {/* Chip 2: Rent-to-Income % */}
                   <div
-                    className={`rounded-md border px-3.5 py-2.5 space-y-0.5 ${
+                    className={`rounded-lg border px-3.5 py-2.5 space-y-0.5 ${
                       rti.tone === "positive"
-                        ? "border-primary/20 bg-[var(--primary-soft)]/60"
+                        ? "border-transparent bg-[var(--primary-soft)]/60"
                         : rti.tone === "neutral"
-                          ? "border-border bg-background"
-                          : "border-[var(--brass)]/30 bg-[var(--brass-soft)]"
+                          ? "border-transparent bg-muted/60"
+                          : "border-transparent bg-[var(--brass-soft)]"
                     }`}
                   >
                     <p className="text-xs font-semibold tabular-nums text-foreground">
@@ -420,7 +420,7 @@ export default function LandlordApplicationsPage() {
                   </div>
 
                   {/* Chip 3: 2 Witnesses & Occupancy Alignment */}
-                  <div className="rounded-md border border-border bg-background px-3.5 py-2.5">
+                  <div className="rounded-lg bg-muted/60 px-3.5 py-2.5">
                     <p className="text-xs font-semibold text-foreground">
                       {app.guarantors.length >= 2
                         ? "2 witnesses ready"
@@ -445,7 +445,7 @@ export default function LandlordApplicationsPage() {
                   <button
                     type="button"
                     onClick={() => setInspectAppId(app.id)}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-primary bg-white px-3.5 py-2 text-xs font-medium text-primary hover:bg-[var(--primary-soft)]"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3.5 py-2 text-xs font-medium text-foreground hover:bg-muted"
                   >
                     <FileSearch className="h-3.5 w-3.5" aria-hidden="true" />
                     Inspect verification ({app.verifications.length})
@@ -461,7 +461,7 @@ export default function LandlordApplicationsPage() {
                           onClick={() =>
                             void handleStatusChange(app, "shortlisted")
                           }
-                          className="rounded-md border border-input bg-white px-3 py-2 text-xs font-medium text-foreground hover:bg-background disabled:opacity-60"
+                          className="rounded-md border border-border bg-card px-3 py-2 text-xs font-medium text-foreground hover:bg-muted disabled:opacity-60"
                         >
                           Shortlist
                         </button>
@@ -477,7 +477,7 @@ export default function LandlordApplicationsPage() {
                           onClick={() =>
                             void handleStatusChange(app, "rejected")
                           }
-                          className="rounded-md border border-[var(--destructive)]/30 bg-white px-3 py-2 text-xs font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)] disabled:opacity-60"
+                          className="rounded-md border border-[var(--destructive)]/30 bg-card px-3 py-2 text-xs font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)] disabled:opacity-60"
                         >
                           Decline
                         </button>
@@ -577,7 +577,7 @@ function getCnicChipTone(verificationPts?: number) {
   if (verificationPts === 25) {
     return {
       Icon: CheckCircle2,
-      box: "border-primary/25 bg-[var(--primary-soft)]",
+      box: "border-transparent bg-[var(--primary-soft)]",
       icon: "text-primary",
       title: "text-primary",
     };
@@ -585,7 +585,7 @@ function getCnicChipTone(verificationPts?: number) {
   if (verificationPts === 15) {
     return {
       Icon: AlertTriangle,
-      box: "border-[var(--brass)]/35 bg-[var(--brass-soft)]",
+      box: "border-transparent bg-[var(--brass-soft)]",
       icon: "text-[var(--brass)]",
       title: "text-[var(--brass-ink)]",
     };
@@ -593,14 +593,14 @@ function getCnicChipTone(verificationPts?: number) {
   if (verificationPts === 0) {
     return {
       Icon: ShieldAlert,
-      box: "border-[var(--destructive)]/30 bg-[var(--destructive-soft)]",
+      box: "border-transparent bg-[var(--destructive-soft)]",
       icon: "text-[var(--destructive-ink)]",
       title: "text-[var(--destructive-ink)]",
     };
   }
   return {
     Icon: Clock,
-    box: "border-border bg-background",
+    box: "border-transparent bg-muted/60",
     icon: "text-muted-foreground",
     title: "text-foreground",
   };
@@ -609,16 +609,16 @@ function getCnicChipTone(verificationPts?: number) {
 function ApplicationStatusChip({ status }: { status: ApplicationStatus }) {
   const styles: Record<ApplicationStatus, string> = {
     submitted: "border-border bg-background text-muted-foreground",
-    verifying_docs: "border-[var(--brass)]/30 bg-[var(--brass-soft)] text-[var(--brass-ink)]",
-    shortlisted: "border-primary/25 bg-[var(--primary-soft)] text-primary",
+    verifying_docs: "border-transparent bg-[var(--brass-soft)] text-[var(--brass-ink)]",
+    shortlisted: "border-transparent bg-[var(--primary-soft)] text-primary",
     accepted: "border-primary bg-primary text-white",
-    rejected: "border-[var(--destructive)]/30 bg-[var(--destructive-soft)] text-[var(--destructive-ink)]",
+    rejected: "border-transparent bg-[var(--destructive-soft)] text-[var(--destructive-ink)]",
     withdrawn: "border-border bg-background text-muted-foreground",
   };
 
   return (
     <span
-      className={`rounded border px-2 py-0.5 text-[11px] font-medium ${styles[status]}`}
+      className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${styles[status]}`}
     >
       {getApplicationStatusLabel(status)}
     </span>

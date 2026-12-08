@@ -44,7 +44,7 @@ const PropertiesMapView = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full min-h-[380px] w-full items-center justify-center rounded-xl border border-border bg-muted/40 text-xs text-muted-foreground">
+      <div className="flex h-full min-h-[380px] w-full items-center justify-center rounded-xl border border-transparent bg-muted/40 text-xs text-muted-foreground">
         <Loader2 className="mr-2 h-4 w-4 animate-spin text-primary" />
         Loading interactive map...
       </div>
@@ -53,7 +53,7 @@ const PropertiesMapView = dynamic(
 );
 
 const SELECT_CLASS =
-  "rounded-md border border-input bg-white px-2.5 py-2 text-xs font-medium text-foreground focus:border-primary focus:outline-none";
+  "rounded-md border border-input bg-card px-2.5 py-2 text-xs font-medium text-foreground focus:border-primary focus:outline-none";
 
 const LOCAL_JURISDICTIONS: LegalJurisdiction[] = [
   "islamabad",
@@ -216,7 +216,7 @@ export default function PropertiesDiscoveryPage() {
       {/* Filter Bar */}
       <section
         aria-label="Property search filters"
-        className="border-b border-border bg-white"
+        className="border-b border-border bg-card"
       >
         <div className="mx-auto max-w-[1440px] px-5 py-3.5 sm:px-6 space-y-3">
           {/* Keyword Search Bar */}
@@ -234,7 +234,7 @@ export default function PropertiesDiscoveryPage() {
               onKeyDown={(e) => {
                 if (e.key === "Enter") applySearchNow();
               }}
-              className="w-full rounded-lg border border-input bg-background/50 py-2 pl-9 pr-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/15 transition-colors"
+              className="w-full rounded-lg border border-input bg-background/50 py-2 pl-9 pr-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-card focus:outline-none focus:ring-2 focus:ring-primary/15 transition-colors"
             />
             {searchInput && (
               <button
@@ -294,7 +294,7 @@ export default function PropertiesDiscoveryPage() {
                   }
                   className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                     active
-                      ? "border-primary bg-[var(--primary-soft)] text-primary font-semibold"
+                      ? "border-transparent bg-[var(--primary-soft)] text-primary font-semibold"
                       : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
                   }`}
                 >
@@ -316,8 +316,8 @@ export default function PropertiesDiscoveryPage() {
               }
               className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                 filters.jurisdiction === "cantonment"
-                  ? "border-[var(--brass)] bg-[var(--brass-soft)] text-[var(--brass-ink)] font-semibold"
-                  : "border-[var(--brass)]/35 bg-[var(--brass-soft)]/50 text-[var(--brass-ink)] hover:border-[var(--brass)]"
+                  ? "border-transparent bg-[var(--brass-soft)] text-[var(--brass-ink)] font-semibold"
+                  : "border-transparent bg-[var(--brass-soft)]/50 text-[var(--brass-ink)] hover:border-[var(--brass)]"
               }`}
             >
               <Scale className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -459,7 +459,7 @@ export default function PropertiesDiscoveryPage() {
                 onChange={(e) => setMinRentInput(e.target.value)}
                 onBlur={applyRentRange}
                 onKeyDown={(e) => e.key === "Enter" && applyRentRange()}
-                className="w-24 rounded-md border border-input bg-white px-2.5 py-2 text-xs tabular-nums text-foreground focus:border-primary focus:outline-none"
+                className="w-24 rounded-md border border-input bg-card px-2.5 py-2 text-xs tabular-nums text-foreground focus:border-primary focus:outline-none"
               />
               <span className="text-xs text-muted-foreground">to</span>
               <input
@@ -470,7 +470,7 @@ export default function PropertiesDiscoveryPage() {
                 onChange={(e) => setMaxRentInput(e.target.value)}
                 onBlur={applyRentRange}
                 onKeyDown={(e) => e.key === "Enter" && applyRentRange()}
-                className="w-24 rounded-md border border-input bg-white px-2.5 py-2 text-xs tabular-nums text-foreground focus:border-primary focus:outline-none"
+                className="w-24 rounded-md border border-input bg-card px-2.5 py-2 text-xs tabular-nums text-foreground focus:border-primary focus:outline-none"
               />
             </div>
 
@@ -483,7 +483,7 @@ export default function PropertiesDiscoveryPage() {
               className={`rounded-md border px-2.5 py-2 text-xs font-medium transition-colors ${
                 filters.is_furnished
                   ? "border-primary bg-primary text-white"
-                  : "border-input bg-white text-muted-foreground hover:bg-background"
+                  : "border-input bg-card text-muted-foreground hover:bg-background"
               }`}
             >
               Furnished
@@ -516,7 +516,7 @@ export default function PropertiesDiscoveryPage() {
           </div>
 
           <div
-            className="inline-flex rounded-md border border-border bg-white p-0.5"
+            className="inline-flex rounded-md border border-border bg-card p-0.5"
             role="group"
             aria-label="Display mode"
           >
@@ -565,7 +565,7 @@ export default function PropertiesDiscoveryPage() {
         {error && (
           <div
             role="alert"
-            className="rounded-lg border border-[var(--destructive)]/30 bg-white px-4 py-3 text-sm text-[var(--destructive-ink)]"
+            className="rounded-lg border border-[var(--destructive)]/30 bg-card px-4 py-3 text-sm text-[var(--destructive-ink)]"
           >
             {error}
           </div>
@@ -584,12 +584,12 @@ export default function PropertiesDiscoveryPage() {
               }`}
             >
               {loading ? (
-                <div className="flex items-center gap-2.5 rounded-lg border border-border bg-white p-8 text-sm text-muted-foreground">
+                <div className="flex items-center gap-2.5 rounded-xl border border-border bg-card shadow-xs p-8 text-sm text-muted-foreground">
                   <Loader2 className="h-4 w-4 animate-spin text-primary" />
                   <span>Loading verified Pakistani listings...</span>
                 </div>
               ) : items.length === 0 ? (
-                <div className="rounded-lg border border-border bg-white p-10 text-center space-y-2.5">
+                <div className="rounded-xl border border-border bg-card shadow-xs p-10 text-center space-y-2.5">
                   <h2 className="font-heading text-base font-semibold text-foreground">
                     No active properties match your filters
                   </h2>
@@ -637,7 +637,7 @@ export default function PropertiesDiscoveryPage() {
                       onClick={() =>
                         setFilters((p) => ({ ...p, page: Math.max(1, (p.page ?? 1) - 1) }))
                       }
-                      className="rounded-md border border-input bg-white px-3 py-1.5 font-medium text-foreground hover:bg-background disabled:opacity-45"
+                      className="rounded-md border border-border bg-card px-3 py-1.5 font-medium text-foreground hover:bg-muted disabled:opacity-45"
                     >
                       Previous
                     </button>
@@ -647,7 +647,7 @@ export default function PropertiesDiscoveryPage() {
                       onClick={() =>
                         setFilters((p) => ({ ...p, page: (p.page ?? 1) + 1 }))
                       }
-                      className="rounded-md border border-input bg-white px-3 py-1.5 font-medium text-foreground hover:bg-background disabled:opacity-45"
+                      className="rounded-md border border-border bg-card px-3 py-1.5 font-medium text-foreground hover:bg-muted disabled:opacity-45"
                     >
                       Next
                     </button>

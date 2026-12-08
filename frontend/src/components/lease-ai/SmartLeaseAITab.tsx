@@ -255,7 +255,7 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
 
   if (loadingState) {
     return (
-      <section className="rounded-xl border border-border bg-white p-10 shadow-[var(--shadow-card)] flex items-center justify-center gap-2.5 text-sm text-muted-foreground">
+      <section className="rounded-xl border border-border bg-card p-10 shadow-[var(--shadow-card)] flex items-center justify-center gap-2.5 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin text-[var(--ai)]" />
         <span>Loading Smart Lease AI workbench...</span>
       </section>
@@ -306,7 +306,7 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
   return (
     <div className="space-y-5">
       {/* Studio Command Header — Deep Civic Navy Kashi anchor with crisp Royal Indigo top rule */}
-      <section className="rounded-xl border border-border bg-white shadow-[var(--shadow-card)] overflow-hidden">
+      <section className="rounded-xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden">
         <div className="border-t-2 border-t-[var(--ai)] kashi-navy-surface px-5 py-4 text-white">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-start gap-3.5 min-w-0">
@@ -362,7 +362,7 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
         </div>
 
         {/* Studio Tool Navigation + Governing Statute Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-white px-5 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card px-5 py-2">
           <div
             className="flex flex-wrap items-center gap-1"
             role="tablist"
@@ -391,7 +391,7 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
                   <span>{tab.label}</span>
                   {tab.badge && (
                     <span
-                      className={`rounded px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+                      className={`rounded px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
                         active
                           ? "bg-[var(--ai)] text-white"
                           : "bg-muted text-muted-foreground"
@@ -414,7 +414,7 @@ export function SmartLeaseAITab({ lease, onBanner }: SmartLeaseAITabProps) {
       {stateError && (
         <div
           role="alert"
-          className="rounded-lg border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
+          className="rounded-lg border border-transparent bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
         >
           {stateError}
         </div>

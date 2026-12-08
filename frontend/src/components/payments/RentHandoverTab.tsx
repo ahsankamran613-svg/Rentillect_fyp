@@ -195,7 +195,7 @@ export function RentHandoverTab({
 
   if (loading) {
     return (
-      <section className="rounded-lg border border-border bg-white p-8 flex items-center justify-center gap-2.5 text-sm text-muted-foreground">
+      <section className="rounded-xl border border-border bg-card shadow-xs p-8 flex items-center justify-center gap-2.5 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin text-primary" />
         <span>Loading rent register, meter handovers, and deposit settlement...</span>
       </section>
@@ -204,7 +204,7 @@ export function RentHandoverTab({
 
   if (loadError || !ledger || !handovers || !settlement) {
     return (
-      <section className="rounded-lg border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] p-5 flex items-start gap-2.5 text-sm text-[var(--destructive-ink)]">
+      <section className="rounded-lg border border-transparent bg-[var(--destructive-soft)] p-5 flex items-start gap-2.5 text-sm text-[var(--destructive-ink)]">
         <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
         <span>{loadError || "Unable to load rent and settlement records."}</span>
       </section>
@@ -219,7 +219,7 @@ export function RentHandoverTab({
     <div className="space-y-5">
       {/* Hairline Tenancy Balance Strip */}
       <div className="grid gap-px rounded-lg border border-border bg-border overflow-hidden sm:grid-cols-4">
-        <div className="bg-white px-4 py-3">
+        <div className="bg-card px-4 py-3">
           <p className="text-[11px] text-muted-foreground">
             {isLandlord ? "Verified rent collected" : "Rent paid & confirmed"}
           </p>
@@ -230,7 +230,7 @@ export function RentHandoverTab({
             {ledger.paid_count} of {ledger.total_count} months paid
           </p>
         </div>
-        <div className="bg-white px-4 py-3">
+        <div className="bg-card px-4 py-3">
           <p className="text-[11px] text-muted-foreground">Awaiting confirmation</p>
           <p className="font-heading text-base font-semibold tabular-nums text-[var(--brass-ink)]">
             {formatPKR(ledger.total_pending_verification)}
@@ -239,14 +239,14 @@ export function RentHandoverTab({
             {pendingCount} slip{pendingCount === 1 ? "" : "s"} pending review
           </p>
         </div>
-        <div className="bg-white px-4 py-3">
+        <div className="bg-card px-4 py-3">
           <p className="text-[11px] text-muted-foreground">Upcoming scheduled rent</p>
           <p className="font-heading text-base font-semibold tabular-nums text-foreground">
             {formatPKR(ledger.total_unpaid)}
           </p>
           <p className="text-[11px] text-muted-foreground">Remaining months</p>
         </div>
-        <div className="bg-white px-4 py-3">
+        <div className="bg-card px-4 py-3">
           <p className="text-[11px] text-muted-foreground">Security deposit held</p>
           <p className="font-heading text-base font-semibold tabular-nums text-foreground">
             {formatPKR(settlement.held_deposit)}
@@ -293,16 +293,16 @@ export function RentHandoverTab({
               className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-xs font-medium transition-colors ${
                 active
                   ? "border-primary bg-primary text-white"
-                  : "border-border bg-white text-muted-foreground hover:border-primary/50 hover:text-foreground"
+                  : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground"
               }`}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{item.label}</span>
               {item.count && (
                 <span
-                  className={`rounded px-1.5 py-0.5 text-[10px] tabular-nums ${
+                  className={`rounded px-1.5 py-0.5 text-[11px] tabular-nums ${
                     active
-                      ? "bg-white/15 text-white"
+                      ? "bg-card/15 text-white"
                       : "bg-muted text-muted-foreground"
                   }`}
                 >

@@ -38,9 +38,9 @@ export function RuleBriefPanel({
 }: RuleBriefPanelProps) {
   if (!summaryResponse) {
     return (
-      <section className="rounded-xl border border-border bg-white p-6 shadow-[var(--shadow-card)] space-y-5">
+      <section className="rounded-xl border border-border bg-card p-6 shadow-[var(--shadow-card)] space-y-5">
         <div className="flex items-start gap-3.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--ai)]/25 bg-[var(--ai-soft)] text-[var(--ai)]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-transparent bg-[var(--ai-soft)] text-[var(--ai)]">
             <Scale className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="space-y-1">
@@ -58,7 +58,7 @@ export function RuleBriefPanel({
         {error && (
           <div
             role="alert"
-            className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
+            className="rounded-md border border-transparent bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
           >
             {error}
           </div>
@@ -109,13 +109,13 @@ export function RuleBriefPanel({
       {error && (
         <div
           role="alert"
-          className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
+          className="rounded-md border border-transparent bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
         >
           {error}
         </div>
       )}
 
-      <section className="rounded-xl border border-border bg-white shadow-[var(--shadow-card)] overflow-hidden">
+      <section className="rounded-xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-5 py-3.5">
           <div>
             <h3 className="font-heading text-sm font-semibold text-foreground">
@@ -129,7 +129,7 @@ export function RuleBriefPanel({
             type="button"
             disabled={loading}
             onClick={() => void onGenerate(true)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-input bg-white px-3 py-1.5 text-xs font-medium text-foreground hover:bg-background disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted disabled:opacity-50"
           >
             {loading ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -146,7 +146,7 @@ export function RuleBriefPanel({
             return (
               <div key={pillar.title} className="p-5 space-y-3">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--ai)]/20 bg-[var(--ai-soft)] text-[var(--ai)]">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-transparent bg-[var(--ai-soft)] text-[var(--ai)]">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <div>
@@ -173,7 +173,7 @@ export function RuleBriefPanel({
           })}
         </div>
 
-        <div className="border-t border-border bg-[var(--ai-soft)]/70 px-5 py-3.5 flex items-start gap-2.5">
+        <div className="border-t border-[var(--divider)] bg-[var(--ai-soft)]/70 px-5 py-3.5 flex items-start gap-2.5">
           <Scale
             className="h-4 w-4 shrink-0 text-[var(--ai)] mt-0.5"
             aria-hidden="true"

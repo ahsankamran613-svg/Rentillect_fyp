@@ -129,7 +129,7 @@ export function HeroLeaseSpecimen() {
       <div className="kashi-navy-surface border-b border-[var(--navy-border)] px-5 py-4 text-white space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#FDE68A]">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#FDE68A]">
               {spec.deedCode} · Live Kiraya Nama Preview
             </p>
             <p className="font-heading text-sm font-semibold text-white truncate mt-0.5">
@@ -137,7 +137,7 @@ export function HeroLeaseSpecimen() {
             </p>
           </div>
           <span
-            className={`shrink-0 inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold ${
+            className={`shrink-0 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
               spec.isCantonment
                 ? "border-[#F59E0B]/45 bg-[#B4690E]/25 text-[#FDE68A]"
                 : "border-blue-400/35 bg-blue-500/20 text-blue-100"
@@ -167,7 +167,7 @@ export function HeroLeaseSpecimen() {
                   active
                     ? item.isCantonment
                       ? "bg-[#FEF7E6] text-[#854D0E] font-semibold shadow-2xs"
-                      : "bg-white text-[var(--navy)] font-semibold shadow-2xs"
+                      : "bg-card text-[var(--navy)] font-semibold shadow-2xs"
                     : "text-[#CBD5E1] hover:bg-[var(--navy-muted)] hover:text-white"
                 }`}
               >
@@ -187,10 +187,10 @@ export function HeroLeaseSpecimen() {
           <button
             type="button"
             onClick={() => setPiiRedacted((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
               piiRedacted
-                ? "border-[var(--ai)]/30 bg-[var(--ai-soft)] text-[var(--ai-ink)]"
-                : "border-border bg-muted text-foreground hover:bg-background"
+                ? "border-transparent bg-[var(--ai-soft)] text-[var(--ai-ink)]"
+                : "border-transparent bg-muted text-foreground hover:bg-background"
             }`}
           >
             {piiRedacted ? (
@@ -212,17 +212,17 @@ export function HeroLeaseSpecimen() {
           {piiRedacted ? (
             <p>
               Landlord{" "}
-              <span className="mx-0.5 inline-flex items-center gap-1 rounded bg-[var(--navy)] px-1.5 py-0.25 font-mono text-[10px] font-medium text-indigo-100">
+              <span className="mx-0.5 inline-flex items-center gap-1 rounded bg-[var(--navy)] px-1.5 py-0.25 font-mono text-[11px] font-medium text-indigo-100">
                 <Lock className="h-2.5 w-2.5 text-emerald-300" aria-hidden="true" />
                 LANDLORD_NAME
               </span>{" "}
               (CNIC{" "}
-              <span className="mx-0.5 inline-flex items-center gap-1 rounded bg-[var(--navy)] px-1.5 py-0.25 font-mono text-[10px] font-medium text-indigo-100">
+              <span className="mx-0.5 inline-flex items-center gap-1 rounded bg-[var(--navy)] px-1.5 py-0.25 font-mono text-[11px] font-medium text-indigo-100">
                 <Lock className="h-2.5 w-2.5 text-emerald-300" aria-hidden="true" />
                 CNIC redacted
               </span>
               , IBAN{" "}
-              <span className="mx-0.5 inline-flex items-center gap-1 rounded bg-[var(--navy)] px-1.5 py-0.25 font-mono text-[10px] font-medium text-indigo-100">
+              <span className="mx-0.5 inline-flex items-center gap-1 rounded bg-[var(--navy)] px-1.5 py-0.25 font-mono text-[11px] font-medium text-indigo-100">
                 <Lock className="h-2.5 w-2.5 text-emerald-300" aria-hidden="true" />
                 IBAN redacted
               </span>
@@ -251,8 +251,8 @@ export function HeroLeaseSpecimen() {
         <div
           className={`flex items-center gap-3.5 rounded-lg border p-3 ${
             spec.isHighRisk
-              ? "border-[var(--destructive)]/30 bg-[var(--destructive-soft)]/70"
-              : "border-[var(--jade)]/30 bg-[var(--jade-soft)]/60"
+              ? "border-transparent bg-[var(--destructive-soft)]/70"
+              : "border-transparent bg-[var(--jade-soft)]/60"
           }`}
         >
           <div className="relative flex h-11 w-11 shrink-0 items-center justify-center">
@@ -319,19 +319,19 @@ export function HeroLeaseSpecimen() {
         {/* Compact Ledger Specs Row */}
         <dl className="grid grid-cols-3 gap-2 border-t border-[var(--divider)] pt-3 text-center">
           <div>
-            <dt className="text-[10px] text-muted-foreground">Coverage</dt>
+            <dt className="text-[11px] text-muted-foreground">Coverage</dt>
             <dd className="text-xs font-semibold tabular-nums text-foreground">
               6 cities · 45 areas
             </dd>
           </div>
           <div>
-            <dt className="text-[10px] text-muted-foreground">Rent Laws</dt>
+            <dt className="text-[11px] text-muted-foreground">Rent Laws</dt>
             <dd className="text-xs font-semibold tabular-nums text-foreground">
               248 sections
             </dd>
           </div>
           <div>
-            <dt className="text-[10px] text-muted-foreground">Filing Rule</dt>
+            <dt className="text-[11px] text-muted-foreground">Filing Rule</dt>
             <dd className="text-xs font-semibold text-primary truncate" title={spec.deadline}>
               {spec.deadline.split(" ")[0]} {spec.deadline.split(" ")[1]}
             </dd>
@@ -340,7 +340,7 @@ export function HeroLeaseSpecimen() {
       </div>
 
       {/* Footer CTA */}
-      <div className="border-t border-border bg-muted px-5 py-3 flex items-center justify-between text-xs">
+      <div className="border-t border-[var(--divider)] bg-muted px-5 py-3 flex items-center justify-between text-xs">
         <span className="inline-flex items-center gap-1.5 text-muted-foreground">
           <ShieldCheck className="h-3.5 w-3.5 text-[var(--jade)]" aria-hidden="true" />
           Try this live in Smart Lease AI

@@ -122,9 +122,9 @@ export default function TenantApplicationsPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold text-foreground">
+          <h1 className="font-heading text-2xl sm:text-[1.75rem] font-semibold text-foreground">
             My tenancy applications
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -143,19 +143,19 @@ export default function TenantApplicationsPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
+          className="rounded-md border border-transparent bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
         >
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="flex items-center gap-2.5 rounded-lg border border-border bg-white p-10 text-sm text-muted-foreground">
+        <div className="flex items-center gap-2.5 rounded-xl border border-border bg-card shadow-xs p-10 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin text-primary" />
           <span>Loading your applications...</span>
         </div>
       ) : applications.length === 0 ? (
-        <section className="rounded-lg border border-border bg-white p-10 text-left space-y-4">
+        <section className="rounded-xl border border-border bg-card shadow-xs p-10 text-left space-y-4">
           <div className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-background text-primary">
             <Building2 className="h-5 w-5" aria-hidden="true" />
           </div>
@@ -200,14 +200,14 @@ export default function TenantApplicationsPage() {
             return (
               <article
                 key={app.id}
-                className="rounded-lg border border-border bg-white overflow-hidden"
+                className="rounded-lg border border-border bg-card overflow-hidden"
               >
                 {/* Top Summary Header */}
                 <div className="p-5 sm:p-6 space-y-5">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="space-y-1.5 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded border border-border bg-background px-2 py-0.5 text-xs font-medium text-foreground">
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-foreground">
                           {getApplicationStatusLabel(app.status)}
                         </span>
                         {app.property?.jurisdiction && (
@@ -274,9 +274,9 @@ export default function TenantApplicationsPage() {
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 font-medium ${
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium ${
                           verifiedCount === 2
-                            ? "border-primary/25 bg-[var(--primary-soft)] text-primary"
+                            ? "border-transparent bg-[var(--primary-soft)] text-primary"
                             : "border-border bg-background text-muted-foreground"
                         }`}
                       >
@@ -290,7 +290,7 @@ export default function TenantApplicationsPage() {
                               ? app.score_breakdown.verification_label
                               : "CNIC photos pending upload"}
                       </span>
-                      <span className="rounded border border-border bg-background px-2.5 py-1 text-muted-foreground">
+                      <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">
                         {app.guarantors.length} witnesses attached
                       </span>
                       {app.status === "accepted" && (
@@ -309,7 +309,7 @@ export default function TenantApplicationsPage() {
                           type="button"
                           disabled={withdrawingId === app.id}
                           onClick={() => void handleWithdraw(app)}
-                          className="rounded-md border border-input bg-white px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-[var(--destructive)]/40 hover:text-[var(--destructive-ink)] disabled:opacity-60"
+                          className="rounded-md border border-input bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-[var(--destructive)]/40 hover:text-[var(--destructive-ink)] disabled:opacity-60"
                         >
                           {withdrawingId === app.id
                             ? "Withdrawing..."
@@ -324,7 +324,7 @@ export default function TenantApplicationsPage() {
                             [app.id]: !expanded,
                           }))
                         }
-                        className="inline-flex items-center gap-1.5 rounded-md border border-primary bg-white px-3 py-1.5 text-xs font-medium text-primary hover:bg-[var(--primary-soft)]"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
                       >
                         {expanded ? (
                           <>
@@ -366,7 +366,7 @@ export default function TenantApplicationsPage() {
                     />
 
                     {app.review_notes && (
-                      <div className="rounded-md border border-border bg-white px-4 py-3 text-xs text-muted-foreground">
+                      <div className="rounded-md border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
                         <span className="font-semibold text-foreground">
                           Landlord note:{" "}
                         </span>

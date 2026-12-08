@@ -162,7 +162,7 @@ export function MaintenanceTab({
 
   if (loading) {
     return (
-      <section className="rounded-lg border border-border bg-white p-8 flex items-center justify-center gap-2.5 text-sm text-muted-foreground">
+      <section className="rounded-xl border border-border bg-card shadow-xs p-8 flex items-center justify-center gap-2.5 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin text-primary" />
         <span>Loading maintenance dispatch and local technician catalog...</span>
       </section>
@@ -171,7 +171,7 @@ export function MaintenanceTab({
 
   if (loadError) {
     return (
-      <section className="rounded-lg border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] p-5 flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--destructive-ink)]">
+      <section className="rounded-lg border border-transparent bg-[var(--destructive-soft)] p-5 flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--destructive-ink)]">
         <div className="flex items-start gap-2.5">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
           <span>{loadError}</span>
@@ -179,7 +179,7 @@ export function MaintenanceTab({
         <button
           type="button"
           onClick={() => void loadData()}
-          className="rounded-md border border-[var(--destructive)]/40 bg-white px-3 py-1.5 text-xs font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)]"
+          className="rounded-md border border-[var(--destructive)]/40 bg-card px-3 py-1.5 text-xs font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)]"
         >
           Retry
         </button>
@@ -199,7 +199,7 @@ export function MaintenanceTab({
   return (
     <div className="space-y-5">
       {/* Top Action & Queue Summary Bar */}
-      <div className="rounded-lg border border-border bg-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-lg border border-border bg-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-4 text-xs">
           <span className="text-muted-foreground">
             Awaiting approval:{" "}
@@ -243,7 +243,7 @@ export function MaintenanceTab({
       )}
 
       {tickets.length === 0 ? (
-        <section className="rounded-lg border border-border bg-white p-6 space-y-2.5">
+        <section className="rounded-xl border border-border bg-card shadow-xs p-6 space-y-2.5">
           <div className="flex items-center gap-2 text-primary">
             <Wrench className="h-4 w-4" aria-hidden="true" />
             <h3 className="font-heading text-base font-semibold text-foreground">
@@ -271,7 +271,7 @@ export function MaintenanceTab({
       ) : (
         <div className="grid gap-5 lg:grid-cols-12 items-start">
           {/* Left 5 Columns: Hairline Ticket Queue Rail */}
-          <aside className="lg:col-span-5 rounded-lg border border-border bg-white overflow-hidden">
+          <aside className="lg:col-span-5 rounded-lg border border-border bg-card overflow-hidden">
             <div className="px-4 py-3 border-b border-[var(--divider)] bg-background">
               <h3 className="font-heading text-xs font-semibold text-foreground">
                 Repair queue ({tickets.length})
@@ -305,7 +305,7 @@ export function MaintenanceTab({
                           {catName}
                         </span>
                         <span
-                          className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${sMeta.badgeClass}`}
+                          className={`rounded-full border px-1.5 py-0.5 text-[11px] font-medium ${sMeta.badgeClass}`}
                         >
                           {sMeta.label}
                         </span>
@@ -319,14 +319,14 @@ export function MaintenanceTab({
                         <div className="flex flex-wrap gap-1.5">
                           {uMeta && (
                             <span
-                              className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${uMeta.badgeClass}`}
+                              className={`rounded-full border px-1.5 py-0.5 text-[11px] font-medium ${uMeta.badgeClass}`}
                             >
                               {uMeta.label}
                             </span>
                           )}
                           {rMeta && (
                             <span
-                              className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${rMeta.badgeClass}`}
+                              className={`rounded-full border px-1.5 py-0.5 text-[11px] font-medium ${rMeta.badgeClass}`}
                             >
                               {rMeta.label}
                             </span>

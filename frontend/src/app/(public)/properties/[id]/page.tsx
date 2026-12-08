@@ -33,7 +33,7 @@ const MapPinPicker = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-[280px] w-full items-center justify-center rounded-lg border border-border bg-muted/40 text-xs text-muted-foreground">
+      <div className="flex h-[280px] w-full items-center justify-center rounded-lg border border-transparent bg-muted/40 text-xs text-muted-foreground">
         Loading neighborhood map...
       </div>
     ),
@@ -161,12 +161,12 @@ export default function PropertyDetailPage() {
         </div>
 
         {loading ? (
-          <div className="flex items-center gap-2.5 rounded-lg border border-border bg-white p-10 text-sm text-muted-foreground">
+          <div className="flex items-center gap-2.5 rounded-xl border border-border bg-card shadow-xs p-10 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin text-primary" />
             <span>Loading property dossier...</span>
           </div>
         ) : error || !property ? (
-          <div className="rounded-lg border border-border bg-white p-8 space-y-3">
+          <div className="rounded-xl border border-border bg-card shadow-xs p-8 space-y-3">
             <h1 className="font-heading text-lg font-semibold text-foreground">
               Listing unavailable
             </h1>
@@ -192,7 +192,7 @@ export default function PropertyDetailPage() {
               <div className="lg:col-span-8 space-y-6">
                 <section className="space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded border border-border bg-white px-2.5 py-0.5 text-xs font-medium text-foreground">
+                    <span className="rounded border border-border bg-card px-2.5 py-0.5 text-xs font-medium text-foreground">
                       {getPropertyTypeLabel(property.property_type)}
                     </span>
                     <JurisdictionSeal jurisdiction={property.jurisdiction} />
@@ -221,25 +221,25 @@ export default function PropertyDetailPage() {
 
                 {/* Core Pakistani Spec Grid */}
                 <section className="grid gap-px rounded-lg border border-border bg-border overflow-hidden sm:grid-cols-4">
-                  <div className="bg-white p-4 space-y-1">
+                  <div className="bg-card p-4 space-y-1">
                     <p className="text-xs text-muted-foreground">Area size</p>
                     <p className="font-heading text-base font-semibold text-foreground">
                       {formatAreaSize(property.area_size, property.area_unit)}
                     </p>
                   </div>
-                  <div className="bg-white p-4 space-y-1">
+                  <div className="bg-card p-4 space-y-1">
                     <p className="text-xs text-muted-foreground">Layout</p>
                     <p className="font-heading text-base font-semibold tabular-nums text-foreground">
                       {property.bedrooms} bed, {property.bathrooms} bath
                     </p>
                   </div>
-                  <div className="bg-white p-4 space-y-1">
+                  <div className="bg-card p-4 space-y-1">
                     <p className="text-xs text-muted-foreground">Occupancy</p>
                     <p className="font-heading text-base font-semibold text-foreground">
                       {getOccupancyLabel(property.occupancy_preference)}
                     </p>
                   </div>
-                  <div className="bg-white p-4 space-y-1">
+                  <div className="bg-card p-4 space-y-1">
                     <p className="text-xs text-muted-foreground">Furnishing</p>
                     <p className="font-heading text-base font-semibold text-foreground">
                       {property.is_furnished ? "Furnished" : "Unfurnished"}
@@ -248,7 +248,7 @@ export default function PropertyDetailPage() {
                 </section>
 
                 {/* Utility Meters */}
-                <section className="rounded-lg border border-border bg-white p-5 space-y-3">
+                <section className="rounded-xl border border-border bg-card shadow-xs p-5 space-y-3">
                   <h2 className="font-heading text-base font-semibold text-foreground">
                     Utility meters
                   </h2>
@@ -276,7 +276,7 @@ export default function PropertyDetailPage() {
 
                 {/* Amenities */}
                 {property.amenities.length > 0 && (
-                  <section className="rounded-lg border border-border bg-white p-5 space-y-3">
+                  <section className="rounded-xl border border-border bg-card shadow-xs p-5 space-y-3">
                     <h2 className="font-heading text-base font-semibold text-foreground">
                       Amenities
                     </h2>
@@ -296,7 +296,7 @@ export default function PropertyDetailPage() {
 
                 {/* Description */}
                 {property.description && (
-                  <section className="rounded-lg border border-border bg-white p-5 space-y-2.5">
+                  <section className="rounded-xl border border-border bg-card shadow-xs p-5 space-y-2.5">
                     <h2 className="font-heading text-base font-semibold text-foreground">
                       Property notes
                     </h2>
@@ -308,7 +308,7 @@ export default function PropertyDetailPage() {
 
                 {/* Embedded MapLibre GL Location */}
                 {property.latitude != null && property.longitude != null && (
-                  <section className="rounded-lg border border-border bg-white p-5 space-y-3">
+                  <section className="rounded-xl border border-border bg-card shadow-xs p-5 space-y-3">
                     <h2 className="font-heading text-base font-semibold text-foreground">
                       Location on map
                     </h2>
@@ -327,7 +327,7 @@ export default function PropertyDetailPage() {
 
               {/* Right Column: Sticky Financial Term Sheet */}
               <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
-                <div className="rounded-lg border border-border bg-white p-6 space-y-5">
+                <div className="rounded-xl border border-border bg-card shadow-xs p-6 space-y-5">
                   <div className="space-y-1 border-b border-[var(--divider)] pb-4">
                     <p className="text-xs text-muted-foreground">Monthly rent</p>
                     <p className="font-heading text-3xl font-semibold tabular-nums text-primary">
@@ -387,7 +387,7 @@ export default function PropertyDetailPage() {
                   {needsSignInPrompt && (
                     <div
                       role="status"
-                      className="rounded-md border border-primary/25 bg-[var(--primary-soft)] p-3.5 space-y-2.5 text-xs text-foreground"
+                      className="rounded-md border border-transparent bg-[var(--primary-soft)] p-3.5 space-y-2.5 text-xs text-foreground"
                     >
                       <p className="font-semibold text-primary">
                         Sign in to submit your rental application
@@ -405,7 +405,7 @@ export default function PropertyDetailPage() {
                         </Link>
                         <Link
                           href={`/signup?next=${encodeURIComponent(`/properties/${property.id}`)}`}
-                          className="rounded-md border border-primary/30 bg-white px-3 py-1.5 font-medium text-primary hover:bg-background"
+                          className="rounded-md border border-primary/30 bg-card px-3 py-1.5 font-medium text-primary hover:bg-background"
                         >
                           Create account
                         </Link>
@@ -414,7 +414,7 @@ export default function PropertyDetailPage() {
                   )}
 
                   {applyNotice && (
-                    <p className="rounded-md border border-primary/25 bg-[var(--primary-soft)] px-3.5 py-2.5 text-xs leading-relaxed text-primary">
+                    <p className="rounded-md border border-transparent bg-[var(--primary-soft)] px-3.5 py-2.5 text-xs leading-relaxed text-primary">
                       {applyNotice}
                     </p>
                   )}

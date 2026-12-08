@@ -169,9 +169,9 @@ export function AdminDisputesConsole() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold text-foreground">
+          <h1 className="font-heading text-2xl sm:text-[1.75rem] font-semibold text-foreground">
             Disputes mediation queue
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -182,13 +182,13 @@ export function AdminDisputesConsole() {
 
         {overview && (
           <div className="flex flex-wrap items-center gap-4 text-xs">
-            <div className="rounded-md border border-border bg-white px-3.5 py-2">
+            <div className="rounded-md border border-border bg-card px-3.5 py-2">
               <span className="text-muted-foreground">Open queue: </span>
               <strong className="tabular-nums text-[var(--brass-ink)]">
                 {overview.open_disputes_count}
               </strong>
             </div>
-            <div className="rounded-md border border-border bg-white px-3.5 py-2">
+            <div className="rounded-md border border-border bg-card px-3.5 py-2">
               <span className="text-muted-foreground">Under mediation: </span>
               <strong className="tabular-nums text-primary">
                 {overview.under_mediation_count}
@@ -210,7 +210,7 @@ export function AdminDisputesConsole() {
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                 active
                   ? "bg-primary text-white"
-                  : "bg-white border border-border text-muted-foreground hover:text-foreground"
+                  : "bg-card border border-border text-muted-foreground hover:text-foreground"
               }`}
             >
               {tab.label}
@@ -220,14 +220,14 @@ export function AdminDisputesConsole() {
       </div>
 
       {error && (
-        <div className="flex items-start gap-2.5 rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]">
+        <div className="flex items-start gap-2.5 rounded-md border border-transparent bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       {banner && (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-primary/25 bg-[var(--primary-soft)] px-4 py-2.5 text-xs text-primary">
+        <div className="flex items-center justify-between gap-3 rounded-md border border-transparent bg-[var(--primary-soft)] px-4 py-2.5 text-xs text-primary">
           <span className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             {banner}
@@ -243,12 +243,12 @@ export function AdminDisputesConsole() {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center rounded-lg border border-border bg-white py-16 text-xs text-muted-foreground gap-2">
+        <div className="flex items-center justify-center rounded-lg border border-border bg-card py-16 text-xs text-muted-foreground gap-2">
           <Loader2 className="h-4 w-4 animate-spin text-primary" />
           Loading mediation docket...
         </div>
       ) : disputes.length === 0 ? (
-        <section className="rounded-lg border border-border bg-white p-10 text-center space-y-2">
+        <section className="rounded-xl border border-border bg-card shadow-xs p-10 text-center space-y-2">
           <Scale className="mx-auto h-6 w-6 text-muted-foreground" aria-hidden="true" />
           <h2 className="font-heading text-base font-semibold text-foreground">
             No disputes in this queue
@@ -262,7 +262,7 @@ export function AdminDisputesConsole() {
       ) : (
         <div className="grid gap-5 lg:grid-cols-12 items-start">
           {/* Left 5 Columns: Case Docket List */}
-          <aside className="lg:col-span-5 rounded-lg border border-border bg-white overflow-hidden">
+          <aside className="lg:col-span-5 rounded-lg border border-border bg-card overflow-hidden">
             <div className="border-b border-[var(--divider)] bg-background px-4 py-2.5 flex items-center justify-between text-xs">
               <span className="font-semibold text-foreground">Case docket</span>
               <span className="tabular-nums text-muted-foreground">
@@ -290,7 +290,7 @@ export function AdminDisputesConsole() {
                           CASE-{d.id.slice(0, 8).toUpperCase()}
                         </span>
                         <span
-                          className={`rounded border px-2 py-0.5 text-[11px] font-medium ${sMeta.badgeClass}`}
+                          className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${sMeta.badgeClass}`}
                         >
                           {sMeta.label}
                         </span>
@@ -322,7 +322,7 @@ export function AdminDisputesConsole() {
 
           {/* Right 7 Columns: Selected Case Dossier */}
           {selected && (
-            <section className="lg:col-span-7 rounded-lg border border-border bg-white overflow-hidden">
+            <section className="lg:col-span-7 rounded-lg border border-border bg-card overflow-hidden">
               <div className="border-b border-[var(--divider)] px-6 py-4 flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -343,7 +343,7 @@ export function AdminDisputesConsole() {
                 </div>
 
                 <span
-                  className={`rounded border px-2.5 py-1 text-xs font-medium ${
+                  className={`rounded-full border px-2.5 py-1 text-xs font-medium ${
                     DISPUTE_STATUS_META[selected.status].badgeClass
                   }`}
                 >
@@ -385,7 +385,7 @@ export function AdminDisputesConsole() {
                 </div>
 
                 {/* Chronological Evidence Dossier Box */}
-                <div className="rounded-md border border-primary/25 bg-[var(--primary-soft)] p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="rounded-md border border-transparent bg-[var(--primary-soft)] p-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-start gap-2.5">
                     <FileText
                       className="h-4 w-4 text-primary mt-0.5 shrink-0"
@@ -440,7 +440,7 @@ export function AdminDisputesConsole() {
                               | "dismissed"
                           )
                         }
-                        className="w-full rounded-md border border-input bg-white px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                        className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                       >
                         <option value="under_mediation">Under mediation</option>
                         <option value="resolved">Resolved</option>
@@ -473,7 +473,7 @@ export function AdminDisputesConsole() {
                       value={resolutionNotes}
                       onChange={(e) => setResolutionNotes(e.target.value)}
                       placeholder="Record factual findings from the evidence PDF and the agreed settlement or directive..."
-                      className="w-full rounded-md border border-input bg-white px-3 py-2 text-sm text-foreground leading-relaxed focus:border-primary focus:outline-none"
+                      className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground leading-relaxed focus:border-primary focus:outline-none"
                     />
                   </div>
 

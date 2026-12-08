@@ -141,154 +141,164 @@ export default function HomePage() {
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <PublicHeader />
 
-      <main className="flex-1 mx-auto w-full max-w-6xl px-5 py-12 sm:px-6 lg:py-16 space-y-16">
-        {/* Hero with subtle architectural travertine grid */}
-        <section className="relative grid gap-10 lg:grid-cols-12 lg:items-center rounded-2xl border border-border/70 bg-card/50 p-6 sm:p-8 lg:p-10 hero-travertine-grid shadow-xs">
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1 text-xs font-medium text-[var(--navy)] shadow-xs">
-              <Scale className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              <span>Built for rent laws across all major Pakistani cities &amp; Cantt areas</span>
+      <main className="flex-1">
+        {/* Hero */}
+        <section className="hero-travertine-grid border-b border-border">
+          <div className="mx-auto grid w-full max-w-6xl gap-12 px-5 py-16 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-24">
+            <div className="lg:col-span-7 space-y-7">
+              <div className="inline-flex items-center gap-2 rounded-full bg-card px-3 py-1 text-xs font-medium text-muted-foreground ring-1 ring-border">
+                <Scale className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span>Built for rent laws across all major Pakistani cities &amp; Cantt areas</span>
+              </div>
+
+              <h1 className="font-heading text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold leading-[1.05] tracking-tight text-foreground">
+                Residential rentals built for Pakistani law and everyday paperwork.
+              </h1>
+
+              <p className="text-base sm:text-lg leading-relaxed text-muted-foreground max-w-xl">
+                Rentillect brings together property search, fast CNIC verification,
+                ready-to-sign 11-month <em>Kiraya Nama</em> agreements, AI rent-law
+                checks in English &amp; Roman Urdu, monthly rent receipts, and fair
+                security deposit refunds in one place.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href="/properties"
+                  className="group inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-[var(--primary-hover)]"
+                >
+                  <Building2 className="h-4 w-4" aria-hidden="true" />
+                  Browse 50+ listings on map
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </Link>
+
+                <Link
+                  href="/login#demo"
+                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-medium text-foreground shadow-xs transition-colors hover:bg-muted"
+                >
+                  <Sparkles className="h-4 w-4 text-[var(--ai)]" aria-hidden="true" />
+                  Try 1-click live demo
+                </Link>
+              </div>
+
+              <p className="text-sm text-muted-foreground">
+                New here?{" "}
+                <Link
+                  href="/signup"
+                  className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                >
+                  Create account
+                </Link>
+              </p>
             </div>
 
-            <h1 className="font-heading text-3xl sm:text-5xl font-semibold leading-[1.08] tracking-tight text-foreground">
-              Residential rentals built for Pakistani law and everyday paperwork.
-            </h1>
-
-            <p className="text-base sm:text-lg leading-relaxed text-muted-foreground max-w-2xl">
-              Rentillect brings together property search, fast CNIC verification,
-              ready-to-sign 11-month <em>Kiraya Nama</em> agreements, AI rent-law
-              checks in English &amp; Roman Urdu, monthly rent receipts, and fair
-              security deposit refunds in one place.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                href="/properties"
-                className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-medium text-primary-foreground shadow-xs transition-colors hover:bg-[var(--primary-hover)]"
-              >
-                <Building2 className="h-4 w-4" aria-hidden="true" />
-                Browse 50+ listings on map
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-
-              <Link
-                href="/login#demo"
-                className="inline-flex items-center gap-2 rounded-lg border border-[var(--ai)]/30 bg-[var(--ai-soft)] px-5 py-3 text-sm font-medium text-[var(--ai-ink)] transition-colors hover:bg-[var(--ai)]/15"
-              >
-                <Sparkles className="h-4 w-4 text-[var(--ai)]" aria-hidden="true" />
-                Try 1-click live demo
-              </Link>
-
-              <Link
-                href="/signup"
-                className="inline-flex items-center rounded-lg border border-input bg-card px-4 py-3 text-sm font-medium text-foreground shadow-xs transition-colors hover:bg-muted"
-              >
-                Create account
-              </Link>
+            {/* Right Interactive Kiraya Nama & AI Privacy Specimen */}
+            <div className="lg:col-span-5">
+              <HeroLeaseSpecimen />
             </div>
-          </div>
-
-          {/* Right Interactive Kiraya Nama & AI Privacy Specimen */}
-          <div className="lg:col-span-5">
-            <HeroLeaseSpecimen />
           </div>
         </section>
 
-        {/* 6-Stage Rental Lifecycle Grid */}
-        <section className="space-y-5">
-          <div className="space-y-1">
-            <h2 className="font-heading text-xl sm:text-2xl font-semibold text-foreground">
-              Complete Pakistani rental lifecycle
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Every module feeds verified data forward—no duplicate forms from
-              discovery to move-out settlement.
-            </p>
-          </div>
+        <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-6 space-y-24">
+          {/* 6-Stage Rental Lifecycle Grid */}
+          <section className="space-y-10">
+            <div className="max-w-2xl space-y-3">
+              <p className="text-sm font-medium text-primary">How it works</p>
+              <h2 className="font-heading text-2xl sm:text-3xl font-semibold text-foreground">
+                Complete Pakistani rental lifecycle
+              </h2>
+              <p className="text-base text-muted-foreground">
+                Every module feeds verified data forward—no duplicate forms from
+                discovery to move-out settlement.
+              </p>
+            </div>
 
-          <div className="grid gap-px bg-border border border-border rounded-xl overflow-hidden shadow-xs sm:grid-cols-2 lg:grid-cols-3">
-            {LIFECYCLE_STAGES.map((stage) => {
-              const Icon = stage.icon;
-              return (
-                <div key={stage.step} className="bg-card p-6 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`inline-flex h-9 w-9 items-center justify-center rounded-lg ${stage.accentClass}`}
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <span className="font-mono text-xs font-semibold tabular-nums text-muted-foreground">
-                      {stage.step}
-                    </span>
+            <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+              {LIFECYCLE_STAGES.map((stage) => {
+                const Icon = stage.icon;
+                return (
+                  <div key={stage.step} className="space-y-3">
+                    <div className="flex items-center gap-3">
+                      <span
+                        className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${stage.accentClass}`}
+                      >
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <span className="font-mono text-xs tabular-nums text-muted-foreground/70">
+                        {stage.step}
+                      </span>
+                    </div>
+                    <h3 className="font-heading text-base font-semibold text-foreground">
+                      {stage.title}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      {stage.detail}
+                    </p>
                   </div>
-                  <h3 className="font-heading text-base font-semibold text-foreground">
-                    {stage.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    {stage.detail}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+                );
+              })}
+            </div>
+          </section>
 
-        {/* 6 Pakistani Legal Jurisdictions Band */}
-        <section className="space-y-5">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div className="space-y-1">
-              <h2 className="font-heading text-xl sm:text-2xl font-semibold text-foreground">
+          {/* 6 Pakistani Legal Jurisdictions Band */}
+          <section className="grid gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-5 space-y-4">
+              <p className="text-sm font-medium text-primary">Legal coverage</p>
+              <h2 className="font-heading text-2xl sm:text-3xl font-semibold text-foreground">
                 Automatic local rent-law matching
               </h2>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 Pick your sector or Cantt area and Rentillect automatically
                 applies the right local rent law, checklist, and forms—including
                 separate Cantonment Board rules.
               </p>
-            </div>
-            <Link
-              href="/properties"
-              className="text-xs font-semibold text-primary hover:underline"
-            >
-              Filter by city or Cantt area →
-            </Link>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {JURISDICTIONS.map((item) => (
-              <div
-                key={item.name}
-                className="rounded-xl border border-border bg-card p-4 shadow-xs space-y-1.5"
+              <Link
+                href="/properties"
+                className="group inline-flex items-center gap-1 text-sm font-medium text-primary"
               >
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`h-2 w-2 rounded-full shrink-0 ${
-                      item.isCantonment ? "bg-[var(--brass)]" : "bg-primary"
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <p
-                    className={`font-heading text-sm font-semibold ${
-                      item.isCantonment
-                        ? "text-[var(--brass-ink)]"
-                        : "text-[var(--navy)]"
-                    }`}
-                  >
-                    {item.name}
-                  </p>
+                Filter by city or Cantt area
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="lg:col-span-7 rounded-2xl border border-border bg-card shadow-xs divide-y divide-[var(--divider)]">
+              {JURISDICTIONS.map((item) => (
+                <div
+                  key={item.name}
+                  className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-4"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className={`h-2 w-2 rounded-full shrink-0 ${
+                        item.isCantonment ? "bg-[var(--brass)]" : "bg-primary"
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p
+                        className={`font-heading text-sm font-semibold ${
+                          item.isCantonment
+                            ? "text-[var(--brass-ink)]"
+                            : "text-foreground"
+                        }`}
+                      >
+                        {item.name}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {item.statute}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{item.deadline}</p>
                 </div>
-                <p className="text-xs font-medium text-foreground">
-                  {item.statute}
-                </p>
-                <p className="text-xs text-muted-foreground">{item.deadline}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
+        </div>
       </main>
 
-      <footer className="border-t border-border bg-card">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-6 text-xs text-muted-foreground">
+      <footer className="border-t border-border">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-6 sm:px-6 text-xs text-muted-foreground">
           <span>Rentillect Pakistan — Residential Rental Management</span>
           <div className="flex items-center gap-2 tabular-nums">
             <span

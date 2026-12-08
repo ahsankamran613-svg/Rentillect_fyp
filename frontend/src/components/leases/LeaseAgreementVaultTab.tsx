@@ -273,7 +273,7 @@ export function LeaseAgreementVaultTab({
       {/* Left 7 Columns: Executed Lease Folio + Official Notices + Parties Ledger */}
       <div className="lg:col-span-7 space-y-6">
         {/* Executed Lease Documents */}
-        <section className="rounded-lg border border-border bg-white overflow-hidden">
+        <section className="rounded-lg border border-border bg-card overflow-hidden">
           <div className="border-b border-border bg-background px-5 py-3.5 flex items-center justify-between gap-3">
             <div>
               <h2 className="font-heading text-sm font-semibold text-foreground">
@@ -309,7 +309,7 @@ export function LeaseAgreementVaultTab({
                   href={lease.draft_pdf_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-md border border-primary bg-white px-3.5 py-2 text-xs font-medium text-primary hover:bg-[var(--primary-soft)]"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3.5 py-2 text-xs font-medium text-foreground hover:bg-muted"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   Download draft PDF
@@ -403,7 +403,7 @@ export function LeaseAgreementVaultTab({
                 <div
                   role="status"
                   aria-live="polite"
-                  className="flex flex-wrap items-start justify-between gap-3 rounded-md border border-primary/25 bg-[var(--primary-soft)] px-4 py-3 text-xs text-primary"
+                  className="flex flex-wrap items-start justify-between gap-3 rounded-md border border-transparent bg-[var(--primary-soft)] px-4 py-3 text-xs text-primary"
                 >
                   <div className="flex items-start gap-2.5 max-w-[64ch]">
                     <Loader2
@@ -427,7 +427,7 @@ export function LeaseAgreementVaultTab({
               {aiIndexing.status === "indexed" && (
                 <div
                   role="status"
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary/30 bg-[var(--primary-soft)] px-4 py-3 text-xs text-primary"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-transparent bg-[var(--primary-soft)] px-4 py-3 text-xs text-primary"
                 >
                   <div className="flex items-start gap-2.5 max-w-[60ch]">
                     <ShieldCheck
@@ -453,7 +453,7 @@ export function LeaseAgreementVaultTab({
                     <button
                       type="button"
                       onClick={onOpenAiTab}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-primary bg-white px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary hover:text-white transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-primary bg-card px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary hover:text-white transition-colors"
                     >
                       <BrainCircuit className="h-3.5 w-3.5" aria-hidden="true" />
                       Open Smart Lease AI
@@ -465,7 +465,7 @@ export function LeaseAgreementVaultTab({
               {aiIndexing.status === "failed" && (
                 <div
                   role="alert"
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[var(--brass)]/40 bg-[var(--brass-soft)] px-4 py-3 text-xs text-[var(--brass-ink)]"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-transparent bg-[var(--brass-soft)] px-4 py-3 text-xs text-[var(--brass-ink)]"
                 >
                   <div className="flex items-start gap-2.5 max-w-[58ch]">
                     <AlertTriangle
@@ -486,7 +486,7 @@ export function LeaseAgreementVaultTab({
                   <button
                     type="button"
                     onClick={() => void runPostUploadAiIndexing()}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[var(--brass)]/50 bg-white px-3 py-1.5 text-xs font-medium text-[var(--brass-ink)] hover:bg-[#FEF3C7] transition-colors shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[var(--brass)]/50 bg-card px-3 py-1.5 text-xs font-medium text-[var(--brass-ink)] hover:bg-[#FEF3C7] transition-colors shrink-0"
                   >
                     <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                     Retry AI Indexing
@@ -497,7 +497,7 @@ export function LeaseAgreementVaultTab({
               {signedError && (
                 <div
                   role="alert"
-                  className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-3.5 py-2 text-xs text-[var(--destructive-ink)]"
+                  className="rounded-md border border-transparent bg-[var(--destructive-soft)] px-3.5 py-2 text-xs text-[var(--destructive-ink)]"
                 >
                   {signedError}
                 </div>
@@ -507,7 +507,7 @@ export function LeaseAgreementVaultTab({
         </section>
 
         {/* Official Legal Notices & Registration Packets */}
-        <section className="rounded-lg border border-border bg-white overflow-hidden">
+        <section className="rounded-lg border border-border bg-card overflow-hidden">
           <div className="border-b border-border bg-background px-5 py-3.5">
             <h2 className="font-heading text-sm font-semibold text-foreground">
               Official notices and filing packets
@@ -529,8 +529,8 @@ export function LeaseAgreementVaultTab({
                     onClick={() => setNoticeType(opt.value)}
                     className={`rounded-md border px-3 py-2.5 text-left transition-colors ${
                       selected
-                        ? "border-primary bg-[var(--primary-soft)] text-primary"
-                        : "border-border bg-white text-foreground hover:bg-background"
+                        ? "border-transparent bg-[var(--primary-soft)] text-primary"
+                        : "border-border bg-card text-foreground hover:bg-background"
                     }`}
                   >
                     <p className="text-xs font-semibold leading-snug">
@@ -559,7 +559,7 @@ export function LeaseAgreementVaultTab({
                     type="date"
                     value={effectiveDate}
                     onChange={(e) => setEffectiveDate(e.target.value)}
-                    className="w-full rounded-md border border-input bg-white px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
+                    className="w-full rounded-md border border-input bg-card px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1">
@@ -575,7 +575,7 @@ export function LeaseAgreementVaultTab({
                     placeholder="e.g., End of term or personal residence"
                     value={noticeReason}
                     onChange={(e) => setNoticeReason(e.target.value)}
-                    className="w-full rounded-md border border-input bg-white px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
+                    className="w-full rounded-md border border-input bg-card px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
               </div>
@@ -597,7 +597,7 @@ export function LeaseAgreementVaultTab({
                     max={60}
                     value={renewalMonths}
                     onChange={(e) => setRenewalMonths(e.target.value)}
-                    className="w-full rounded-md border border-input bg-white px-3 py-1.5 text-xs tabular-nums text-foreground focus:border-primary focus:outline-none"
+                    className="w-full rounded-md border border-input bg-card px-3 py-1.5 text-xs tabular-nums text-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1">
@@ -615,10 +615,10 @@ export function LeaseAgreementVaultTab({
                     step="0.5"
                     value={renewalIncrement}
                     onChange={(e) => setRenewalIncrement(e.target.value)}
-                    className="w-full rounded-md border border-input bg-white px-3 py-1.5 text-xs tabular-nums text-foreground focus:border-primary focus:outline-none"
+                    className="w-full rounded-md border border-input bg-card px-3 py-1.5 text-xs tabular-nums text-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
-                <div className="rounded-md border border-border bg-background px-3 py-1.5">
+                <div className="rounded-lg bg-muted/60 px-3 py-1.5">
                   <p className="text-[11px] text-muted-foreground">Proposed rent</p>
                   <p className="text-xs font-semibold tabular-nums text-primary">
                     {formatPKR(proposedRenewalRent)} / month
@@ -640,14 +640,14 @@ export function LeaseAgreementVaultTab({
                 placeholder="Any specific filing or handover instructions"
                 value={noticeNotes}
                 onChange={(e) => setNoticeNotes(e.target.value)}
-                className="w-full rounded-md border border-input bg-white px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
+                className="w-full rounded-md border border-input bg-card px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
               />
             </div>
 
             {noticeError && (
               <div
                 role="alert"
-                className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-3 py-2 text-xs text-[var(--destructive-ink)]"
+                className="rounded-md border border-transparent bg-[var(--destructive-soft)] px-3 py-2 text-xs text-[var(--destructive-ink)]"
               >
                 {noticeError}
               </div>
@@ -671,7 +671,7 @@ export function LeaseAgreementVaultTab({
         </section>
 
         {/* Parties & Two Witnesses Ledger */}
-        <section className="rounded-lg border border-border bg-white overflow-hidden">
+        <section className="rounded-lg border border-border bg-card overflow-hidden">
           <div className="border-b border-border bg-background px-5 py-3">
             <h2 className="font-heading text-sm font-semibold text-foreground">
               Contracting parties and witnesses
@@ -679,7 +679,7 @@ export function LeaseAgreementVaultTab({
           </div>
 
           <div className="grid gap-px bg-border sm:grid-cols-2">
-            <div className="bg-white p-4 space-y-1">
+            <div className="bg-card p-4 space-y-1">
               <p className="text-xs font-medium text-muted-foreground">Landlord</p>
               <p className="text-sm font-semibold text-foreground">
                 {lease.landlord?.full_name || "Landlord"}
@@ -699,7 +699,7 @@ export function LeaseAgreementVaultTab({
               )}
             </div>
 
-            <div className="bg-white p-4 space-y-1">
+            <div className="bg-card p-4 space-y-1">
               <p className="text-xs font-medium text-muted-foreground">Tenant</p>
               <p className="text-sm font-semibold text-foreground">
                 {lease.tenant?.full_name || "Tenant"}
@@ -720,7 +720,7 @@ export function LeaseAgreementVaultTab({
             </div>
 
             {lease.guarantors.map((w, idx) => (
-              <div key={`${w.cnic}-${idx}`} className="bg-white p-4 space-y-1">
+              <div key={`${w.cnic}-${idx}`} className="bg-card p-4 space-y-1">
                 <p className="text-xs font-medium text-muted-foreground">
                   Witness {idx + 1} ({w.relation})
                 </p>
@@ -738,7 +738,7 @@ export function LeaseAgreementVaultTab({
       </div>
 
       {/* Right 5 Columns: Private Document Vault */}
-      <aside className="lg:col-span-5 rounded-lg border border-border bg-white overflow-hidden">
+      <aside className="lg:col-span-5 rounded-lg border border-border bg-card overflow-hidden">
         <div className="border-b border-border bg-background px-5 py-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Lock className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -758,7 +758,7 @@ export function LeaseAgreementVaultTab({
               setShowVaultUpload((prev) => !prev);
               setVaultError(null);
             }}
-            className="rounded-md border border-input bg-white px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-[var(--primary-soft)]"
+            className="rounded-md border border-input bg-card px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-[var(--primary-soft)]"
           >
             {showVaultUpload ? "Close" : "Upload file"}
           </button>
@@ -782,7 +782,7 @@ export function LeaseAgreementVaultTab({
                 onChange={(e) =>
                   setVaultCategory(e.target.value as VaultDocCategory)
                 }
-                className="w-full rounded-md border border-input bg-white px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
+                className="w-full rounded-md border border-input bg-card px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
               >
                 {VAULT_CATEGORY_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -806,7 +806,7 @@ export function LeaseAgreementVaultTab({
                 placeholder="e.g., Khidmat Markaz Police Receipt"
                 value={vaultTitle}
                 onChange={(e) => setVaultTitle(e.target.value)}
-                className="w-full rounded-md border border-input bg-white px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
+                className="w-full rounded-md border border-input bg-card px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
               />
             </div>
 
@@ -823,7 +823,7 @@ export function LeaseAgreementVaultTab({
                 type="file"
                 accept=".pdf,.png,.jpg,.jpeg,.webp"
                 onChange={(e) => setVaultFile(e.target.files?.[0] ?? null)}
-                className="block w-full text-xs text-muted-foreground file:mr-3 file:rounded file:border file:border-input file:bg-white file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-foreground"
+                className="block w-full text-xs text-muted-foreground file:mr-3 file:rounded file:border file:border-input file:bg-card file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-foreground"
               />
             </div>
 
@@ -845,7 +845,7 @@ export function LeaseAgreementVaultTab({
         {vaultError && (
           <div
             role="alert"
-            className="mx-4 mt-3 rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-3 py-2 text-xs text-[var(--destructive-ink)]"
+            className="mx-4 mt-3 rounded-md border border-transparent bg-[var(--destructive-soft)] px-3 py-2 text-xs text-[var(--destructive-ink)]"
           >
             {vaultError}
           </div>
@@ -878,7 +878,7 @@ export function LeaseAgreementVaultTab({
                       {doc.title}
                     </p>
                     <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-                      <span className="rounded border border-border bg-background px-1.5 py-0.5 text-muted-foreground">
+                      <span className="rounded-full bg-muted px-1.5 py-0.5 text-muted-foreground">
                         {getVaultCategoryLabel(doc.category)}
                       </span>
                       {doc.created_at && (
@@ -893,7 +893,7 @@ export function LeaseAgreementVaultTab({
                         href={doc.signed_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="rounded border border-input bg-white px-2.5 py-1 text-[11px] font-medium text-primary hover:bg-[var(--primary-soft)]"
+                        className="rounded border border-input bg-card px-2.5 py-1 text-[11px] font-medium text-primary hover:bg-[var(--primary-soft)]"
                       >
                         Open
                       </a>

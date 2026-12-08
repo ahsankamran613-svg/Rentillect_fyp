@@ -152,7 +152,7 @@ export default function ProfilePage() {
   return (
     <div className="space-y-8">
       <header className="border-b border-border pb-5 space-y-1.5">
-        <h1 className="font-heading text-2xl font-semibold text-foreground">
+        <h1 className="font-heading text-2xl sm:text-[1.75rem] font-semibold text-foreground">
           {hasLandlord
             ? "Profile, CNIC & bank details"
             : "Profile & CNIC details"}
@@ -165,7 +165,7 @@ export default function ProfilePage() {
 
       {/* Dual-Role Account Access Panel */}
       {!isAdminOnly && (
-        <section className="rounded-lg border border-border bg-white p-6 space-y-4">
+        <section className="rounded-xl border border-border bg-card shadow-xs p-6 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
@@ -213,7 +213,7 @@ export default function ProfilePage() {
           </div>
 
           {roleMessage && (
-            <div className="flex items-center gap-2 rounded-md border border-primary/25 bg-[var(--primary-soft)] px-3.5 py-2.5 text-sm text-primary">
+            <div className="flex items-center gap-2 rounded-md border border-transparent bg-[var(--primary-soft)] px-3.5 py-2.5 text-sm text-primary">
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{roleMessage}</span>
             </div>
@@ -222,7 +222,7 @@ export default function ProfilePage() {
           {roleError && (
             <div
               role="alert"
-              className="flex items-center gap-2 rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-3.5 py-2.5 text-sm text-[var(--destructive-ink)]"
+              className="flex items-center gap-2 rounded-md border border-transparent bg-[var(--destructive-soft)] px-3.5 py-2.5 text-sm text-[var(--destructive-ink)]"
             >
               <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{roleError}</span>
@@ -234,7 +234,7 @@ export default function ProfilePage() {
       {/* Identity & Banking Form */}
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
         {saveMessage && (
-          <div className="flex items-center gap-2 rounded-md border border-primary/25 bg-[var(--primary-soft)] px-4 py-3 text-sm text-primary">
+          <div className="flex items-center gap-2 rounded-md border border-transparent bg-[var(--primary-soft)] px-4 py-3 text-sm text-primary">
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{saveMessage}</span>
           </div>
@@ -243,14 +243,14 @@ export default function ProfilePage() {
         {saveError && (
           <div
             role="alert"
-            className="flex items-center gap-2 rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
+            className="flex items-center gap-2 rounded-md border border-transparent bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
           >
             <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{saveError}</span>
           </div>
         )}
 
-        <section className="rounded-lg border border-border bg-white p-6 space-y-5">
+        <section className="rounded-xl border border-border bg-card shadow-xs p-6 space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--divider)] pb-3">
             <div>
               <h2 className="font-heading text-base font-semibold text-foreground">
@@ -261,12 +261,12 @@ export default function ProfilePage() {
               </p>
             </div>
             {profile?.cnic ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--jade)]/30 bg-[var(--jade-soft)] px-3 py-1 text-xs font-medium text-[var(--jade-ink)] tabular-nums">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-transparent bg-[var(--jade-soft)] px-3 py-1 text-xs font-medium text-[var(--jade-ink)] tabular-nums">
                 <ShieldCheck className="h-3.5 w-3.5 text-[var(--jade)]" aria-hidden="true" />
                 CNIC on file: <span className="font-mono">{profile.cnic}</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--brass)]/35 bg-[var(--brass-soft)] px-3 py-1 text-xs font-medium text-[var(--brass-ink)]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-transparent bg-[var(--brass-soft)] px-3 py-1 text-xs font-medium text-[var(--brass-ink)]">
                 CNIC not added yet
               </span>
             )}
@@ -298,7 +298,7 @@ export default function ProfilePage() {
                 id="full_name"
                 type="text"
                 {...register("full_name")}
-                className="w-full rounded-md border border-input bg-white px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+                className="w-full rounded-md border border-input bg-card px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
               />
               {errors.full_name && (
                 <p className="text-xs text-[var(--destructive)]">
@@ -319,7 +319,7 @@ export default function ProfilePage() {
                 type="text"
                 placeholder="Required for Kiraya Nama"
                 {...register("father_or_husband_name")}
-                className="w-full rounded-md border border-input bg-white px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+                className="w-full rounded-md border border-input bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
               />
               {errors.father_or_husband_name && (
                 <p className="text-xs text-[var(--destructive)]">
@@ -340,7 +340,7 @@ export default function ProfilePage() {
                 type="text"
                 placeholder="37405-1234567-1"
                 {...register("cnic")}
-                className="w-full rounded-md border border-input bg-white px-3.5 py-2.5 font-mono text-sm tabular-nums text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+                className="w-full rounded-md border border-input bg-card px-3.5 py-2.5 font-mono text-sm tabular-nums text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
               />
               {errors.cnic && (
                 <p className="text-xs text-[var(--destructive)]">{errors.cnic.message}</p>
@@ -359,7 +359,7 @@ export default function ProfilePage() {
                 type="tel"
                 placeholder="+923001234567"
                 {...register("phone")}
-                className="w-full rounded-md border border-input bg-white px-3.5 py-2.5 text-sm tabular-nums text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+                className="w-full rounded-md border border-input bg-card px-3.5 py-2.5 text-sm tabular-nums text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
               />
               {errors.phone && (
                 <p className="text-xs text-[var(--destructive)]">{errors.phone.message}</p>
@@ -379,7 +379,7 @@ export default function ProfilePage() {
               rows={3}
               placeholder="House/Flat no., Street, Sector/Mohalla, City (as on CNIC)"
               {...register("permanent_address")}
-              className="w-full rounded-md border border-input bg-white px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+              className="w-full rounded-md border border-input bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
             />
             {errors.permanent_address && (
               <p className="text-xs text-[var(--destructive)]">
@@ -390,7 +390,7 @@ export default function ProfilePage() {
         </section>
 
         {hasLandlord && (
-          <section className="rounded-lg border border-border bg-white p-6 space-y-5">
+          <section className="rounded-xl border border-border bg-card shadow-xs p-6 space-y-5">
             <div className="border-b border-[var(--divider)] pb-3">
               <h2 className="font-heading text-base font-semibold text-foreground">
                 Bank account for receiving rent (optional)
@@ -414,7 +414,7 @@ export default function ProfilePage() {
                   type="text"
                   placeholder="e.g. Meezan Bank, HBL, UBL"
                   {...register("bank_name")}
-                  className="w-full rounded-md border border-input bg-white px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+                  className="w-full rounded-md border border-input bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
                 />
                 {errors.bank_name && (
                   <p className="text-xs text-[var(--destructive)]">
@@ -435,7 +435,7 @@ export default function ProfilePage() {
                   type="text"
                   placeholder="PK36MEZN0002120101234567"
                   {...register("iban")}
-                  className="w-full rounded-md border border-input bg-white px-3.5 py-2.5 font-mono text-sm tabular-nums uppercase text-foreground placeholder:normal-case placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+                  className="w-full rounded-md border border-input bg-card px-3.5 py-2.5 font-mono text-sm tabular-nums uppercase text-foreground placeholder:normal-case placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
                 />
                 {errors.iban && (
                   <p className="text-xs text-[var(--destructive)]">{errors.iban.message}</p>

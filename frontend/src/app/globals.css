@@ -66,11 +66,14 @@
   /* Architectural Radii */
   --radius-sm: 6px;
   --radius-md: 8px;
-  --radius-lg: 10px;
-  --radius-xl: 14px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
 
   /* Architectural Elevation */
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.035);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow-card-hover: 0 8px 20px -6px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.06);
 }
 
@@ -79,31 +82,31 @@
    Deep Civic Navy (#13213C), Multani Cobalt (#1D4ED8), Burnished Brass (#B4690E),
    Verified Jade (#0F766E), Royal Indigo (#4F46E5), Crimson (#BE123C). */
 :root {
-  --background: #f6f5f0;
+  --background: #f8f8f6;
   --foreground: #0f172a;
   --card: #ffffff;
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  --surface-subtle: #efede6;
-  --divider: #ebe8e0;
+  --surface-subtle: #f3f2ee;
+  --divider: #f0eee9;
 
   --primary: #1d4ed8;
   --primary-hover: #1e40af;
   --primary-foreground: #ffffff;
   --primary-soft: #eff6ff;
 
-  --secondary: #efede6;
+  --secondary: #f3f2ee;
   --secondary-foreground: #0f172a;
-  --muted: #efede6;
+  --muted: #f3f2ee;
   --muted-foreground: #475569;
   --accent: #eff6ff;
   --accent-foreground: #1d4ed8;
 
-  --border: #dfdcd2;
-  --input: #cbc7bb;
+  --border: #e7e5df;
+  --input: #d9d6ce;
   --ring: #1d4ed8;
-  --radius: 0.5rem;
+  --radius: 0.625rem;
 
   /* Civic Navy Structural Anchor */
   --navy: #13213c;
@@ -112,14 +115,14 @@
   --navy-subtle: #0c172b;
 
   /* Sidebar Rail (Deep Civic Navy) */
-  --sidebar: #13213c;
-  --sidebar-foreground: #f1f5f9;
-  --sidebar-primary: #ffffff;
-  --sidebar-primary-foreground: #13213c;
-  --sidebar-accent: #1c3054;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1f3358;
-  --sidebar-ring: #60a5fa;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #1d4ed8;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f3f2ee;
+  --sidebar-accent-foreground: #0f172a;
+  --sidebar-border: #e7e5df;
+  --sidebar-ring: #1d4ed8;
 
   /* Burnished Brass — Cantonment Seals, Statutory Deadlines, Pending, Admin */
   --brass: #b4690e;
@@ -155,7 +158,11 @@
   h3,
   h4 {
     font-family: var(--font-heading);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
   a,
   button,
@@ -215,10 +222,10 @@
   display: none;
 }
 
-/* Subtle Multani Kashi interlocking geometric motif for Deep Civic Navy header bands */
+/* Deep Civic Navy header bands (the kashi motif is kept as a variable but no longer painted, for a calmer surface) */
 .kashi-navy-surface {
   background-color: var(--navy);
-  background-image: url("data:image/svg+xml,%3Csvg width='48' height='48' viewBox='0 0 48 48' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.055' stroke-width='1'%3E%3Cpath d='M24 0L48 24L24 48L0 24Z'/%3E%3Cpath d='M24 8L40 24L24 40L8 24Z'/%3E%3Ccircle cx='24' cy='24' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  --kashi-motif: url("data:image/svg+xml,%3Csvg width='48' height='48' viewBox='0 0 48 48' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.055' stroke-width='1'%3E%3Cpath d='M24 0L48 24L24 48L0 24Z'/%3E%3Cpath d='M24 8L40 24L24 40L8 24Z'/%3E%3Ccircle cx='24' cy='24' r='3'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 /* Brief Royal Indigo highlight flash when jumping to a cited lease clause */
@@ -236,12 +243,9 @@
   animation: clause-jump-flash 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Subtle travertine architectural grid with quiet Cobalt/Brass ambient wash for Landing Hero */
+/* Quiet Cobalt/Brass ambient wash for the Landing Hero */
 .hero-travertine-grid {
   background-image:
-    radial-gradient(circle at 85% 15%, rgba(29, 78, 216, 0.06), transparent 42%),
-    radial-gradient(circle at 12% 88%, rgba(180, 105, 14, 0.055), transparent 38%),
-    linear-gradient(to right, rgba(223, 220, 210, 0.35) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(223, 220, 210, 0.35) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    radial-gradient(60% 80% at 90% 0%, rgba(29, 78, 216, 0.07), transparent 70%),
+    radial-gradient(50% 60% at 0% 100%, rgba(180, 105, 14, 0.05), transparent 70%);
 }

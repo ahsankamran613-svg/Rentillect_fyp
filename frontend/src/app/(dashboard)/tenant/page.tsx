@@ -19,6 +19,7 @@ import {
   FileText,
   MessageSquare,
   Receipt,
+  UserCheck,
   Wrench,
 } from "lucide-react";
 
@@ -51,21 +52,24 @@ export default function TenantDashboardPage() {
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
-        <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold text-foreground">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1.5">
+          <p className="text-sm text-muted-foreground">
+            Welcome back, {profile?.full_name || "Tenant"}
+          </p>
+          <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-foreground">
             Tenant workspace
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Welcome back, {profile?.full_name || "Tenant"}. Track your rental
-            applications, CNIC verification, and current rent agreement.
+          <p className="text-sm text-muted-foreground max-w-xl">
+            Track your rental applications, CNIC verification, and current
+            rent agreement.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           {summary.active_leases_count > 0 && (
             <Link
               href="/tenant/lease"
-              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-[var(--primary-hover)]"
             >
               <FileText className="h-4 w-4" aria-hidden="true" />
               Open my lease
@@ -73,15 +77,15 @@ export default function TenantDashboardPage() {
           )}
           <Link
             href="/tenant/applications"
-            className="rounded-md border border-input bg-white px-3.5 py-2 text-sm font-medium text-foreground hover:bg-background"
+            className="rounded-lg px-3.5 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             My applications
           </Link>
           <Link
             href="/properties"
-            className={`rounded-md px-4 py-2 text-sm font-medium ${
+            className={`rounded-lg px-4 py-2 text-sm font-medium ${
               summary.active_leases_count > 0
-                ? "border border-input bg-white text-foreground hover:bg-background"
+                ? "border border-border bg-card text-foreground hover:bg-muted"
                 : "bg-primary text-white hover:bg-[var(--primary-hover)]"
             }`}
           >
@@ -91,7 +95,7 @@ export default function TenantDashboardPage() {
       </header>
 
       {!profileReady ? (
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--brass)]/35 bg-[var(--brass-soft)] p-5">
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[var(--brass-soft)] p-5">
           <div className="flex items-start gap-3">
             <AlertTriangle
               className="h-5 w-5 text-[var(--brass)] mt-0.5 shrink-0"
@@ -115,69 +119,70 @@ export default function TenantDashboardPage() {
           </Link>
         </section>
       ) : (
-        <section className="flex items-center gap-2.5 rounded-xl border border-[var(--jade)]/30 bg-[var(--jade-soft)] px-4 py-3 text-sm text-[var(--jade-ink)]">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--jade)]" aria-hidden="true" />
+        <p className="inline-flex items-center gap-2 rounded-full bg-[var(--jade-soft)] px-3 py-1 text-xs text-[var(--jade-ink)]">
+          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--jade)]" aria-hidden="true" />
           <span>
             Profile details complete (CNIC{" "}
             <span className="font-mono tabular-nums font-medium">{profile?.cnic}</span>).
           </span>
-        </section>
+        </p>
       )}
 
-      <section className="grid gap-px bg-border border border-border rounded-xl overflow-hidden shadow-xs sm:grid-cols-3">
-        <Link
-          href="/tenant/applications"
-          className="group bg-card p-5 space-y-1.5 border-t-2 border-t-primary hover:bg-background transition-colors"
-        >
-          <p className="text-xs text-muted-foreground">Submitted applications</p>
-          <div className="flex items-baseline justify-between">
-            <p className="font-heading text-2xl font-semibold tabular-nums text-foreground">
-              {summary.applications_count}
-            </p>
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-primary group-hover:underline">
-              View <ArrowRight className="h-3 w-3" aria-hidden="true" />
-            </span>
-          </div>
-        </Link>
-        <Link
-          href="/tenant/lease"
-          className="group bg-card p-5 space-y-1.5 border-t-2 border-t-[var(--jade)] hover:bg-background transition-colors"
-        >
-          <p className="text-xs text-muted-foreground">Active leases</p>
-          <div className="flex items-baseline justify-between">
-            <p className="font-heading text-2xl font-semibold tabular-nums text-foreground">
-              {summary.active_leases_count}
-            </p>
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--jade)] group-hover:underline">
-              {summary.active_leases_count > 0 ? "Open lease" : "View"}{" "}
-              <ArrowRight className="h-3 w-3" aria-hidden="true" />
-            </span>
-          </div>
-        </Link>
-        <Link
-          href="/tenant/chat"
-          className="group bg-card p-5 space-y-1.5 border-t-2 border-t-[var(--brass)] hover:bg-background transition-colors"
-        >
-          <p className="text-xs text-muted-foreground">Open mediation / help cases</p>
-          <div className="flex items-baseline justify-between">
-            <p className="font-heading text-2xl font-semibold tabular-nums text-foreground">
-              {summary.open_disputes_count}
-            </p>
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--brass-ink)] group-hover:underline">
-              <MessageSquare className="h-3 w-3" aria-hidden="true" />
-              View in chat
-            </span>
-          </div>
-        </Link>
+      <section className="grid gap-4 sm:grid-cols-3">
+        {[
+          {
+            href: "/tenant/applications",
+            label: "Submitted applications",
+            value: summary.applications_count,
+            cta: "View",
+            icon: UserCheck,
+            tone: "text-primary",
+          },
+          {
+            href: "/tenant/lease",
+            label: "Active leases",
+            value: summary.active_leases_count,
+            cta: summary.active_leases_count > 0 ? "Open lease" : "View",
+            icon: FileText,
+            tone: "text-[var(--jade)]",
+          },
+          {
+            href: "/tenant/chat",
+            label: "Open mediation / help cases",
+            value: summary.open_disputes_count,
+            cta: "View in chat",
+            icon: MessageSquare,
+            tone: "text-[var(--brass)]",
+          },
+        ].map((stat) => {
+          const StatIcon = stat.icon;
+          return (
+            <Link
+              key={stat.href}
+              href={stat.href}
+              className="group rounded-xl border border-border bg-card p-5 shadow-xs transition-shadow hover:shadow-[var(--shadow-card-hover)]"
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-muted-foreground">{stat.label}</p>
+                <StatIcon className={`h-4 w-4 ${stat.tone}`} aria-hidden="true" />
+              </div>
+              <p className="mt-3 font-heading text-3xl font-semibold tabular-nums text-foreground">
+                {stat.value}
+              </p>
+              <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground group-hover:text-foreground">
+                {stat.cta} <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </Link>
+          );
+        })}
       </section>
 
       {/* Active Tenancy Command Card */}
       {primaryLease ? (
         <section className="rounded-xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden">
-          <div className="h-1 bg-[var(--navy)]" aria-hidden="true" />
           <div className="p-5 sm:p-6 grid gap-5 lg:grid-cols-12 items-center">
             {/* Property Thumbnail */}
-            <div className="lg:col-span-4 relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-border bg-muted">
+            <div className="lg:col-span-4 relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-transparent bg-muted">
               {primaryLease.property?.cover_image_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -194,7 +199,7 @@ export default function TenantDashboardPage() {
                 </div>
               )}
               <span
-                className={`absolute left-2.5 top-2.5 rounded-md border px-2 py-0.5 text-[11px] font-medium shadow-xs ${
+                className={`absolute left-2.5 top-2.5 rounded-full border px-2 py-0.5 text-[11px] font-medium shadow-xs ${
                   LEASE_STATUS_META[primaryLease.status].badgeClass
                 }`}
               >
@@ -276,7 +281,7 @@ export default function TenantDashboardPage() {
               <div className="grid gap-2 sm:grid-cols-4">
                 <Link
                   href="/tenant/lease?tab=ai"
-                  className="group flex items-center justify-between gap-2 rounded-lg border border-[var(--ai)]/30 bg-[var(--ai-soft)]/70 px-3 py-2.5 text-xs font-semibold text-[var(--ai-ink)] hover:border-[var(--ai)] hover:bg-[var(--ai-soft)]"
+                  className="group flex items-center justify-between gap-2 rounded-lg border border-transparent bg-[var(--ai-soft)]/70 px-3 py-2.5 text-xs font-semibold text-[var(--ai-ink)] hover:border-[var(--ai)] hover:bg-[var(--ai-soft)]"
                 >
                   <span className="inline-flex items-center gap-1.5 truncate">
                     <BrainCircuit className="h-3.5 w-3.5 shrink-0 text-[var(--ai)]" aria-hidden="true" />

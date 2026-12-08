@@ -32,7 +32,7 @@ export function ApplicationPipelineRail({
       <div
         className={`flex items-center gap-2.5 rounded-md border px-3.5 py-2.5 text-xs font-medium ${
           isRejected
-            ? "border-[var(--destructive)]/25 bg-[var(--destructive-soft)] text-[var(--destructive-ink)]"
+            ? "border-transparent bg-[var(--destructive-soft)] text-[var(--destructive-ink)]"
             : "border-border bg-background text-muted-foreground"
         }`}
       >
@@ -72,7 +72,7 @@ export function ApplicationPipelineRail({
                     : isDone
                       ? "border-primary bg-primary text-white"
                       : isCurrent
-                        ? "border-primary bg-[var(--primary-soft)] text-primary"
+                        ? "border-transparent bg-[var(--primary-soft)] text-primary"
                         : "border-input bg-card text-muted-foreground"
                 }`}
               >

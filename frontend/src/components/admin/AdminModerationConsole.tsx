@@ -213,9 +213,9 @@ export function AdminModerationConsole() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold text-foreground">
+          <h1 className="font-heading text-2xl sm:text-[1.75rem] font-semibold text-foreground">
             Trust and moderation
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -224,7 +224,7 @@ export function AdminModerationConsole() {
           </p>
         </div>
 
-        <div className="flex items-center rounded-md border border-border bg-white p-1">
+        <div className="flex items-center rounded-md border border-border bg-card p-1">
           <button
             type="button"
             onClick={() => {
@@ -273,7 +273,7 @@ export function AdminModerationConsole() {
                 ? "Filter by full name, CNIC, or mobile number..."
                 : "Filter by listing title, owner, sector, or city..."
             }
-            className="w-full rounded-md border border-input bg-white pl-9 pr-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+            className="w-full rounded-md border border-input bg-card pl-9 pr-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
           />
         </div>
 
@@ -281,7 +281,7 @@ export function AdminModerationConsole() {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           aria-label="Filter by status"
-          className="rounded-md border border-input bg-white px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+          className="rounded-md border border-input bg-card px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
         >
           <option value="all">All statuses</option>
           {tab === "users" ? (
@@ -301,14 +301,14 @@ export function AdminModerationConsole() {
       </div>
 
       {error && (
-        <div className="flex items-start gap-2.5 rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]">
+        <div className="flex items-start gap-2.5 rounded-md border border-transparent bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       {banner && (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-primary/25 bg-[var(--primary-soft)] px-4 py-2.5 text-xs text-primary">
+        <div className="flex items-center justify-between gap-3 rounded-md border border-transparent bg-[var(--primary-soft)] px-4 py-2.5 text-xs text-primary">
           <span className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             {banner}
@@ -324,12 +324,12 @@ export function AdminModerationConsole() {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center rounded-lg border border-border bg-white py-14 text-xs text-muted-foreground gap-2">
+        <div className="flex items-center justify-center rounded-lg border border-border bg-card py-14 text-xs text-muted-foreground gap-2">
           <Loader2 className="h-4 w-4 animate-spin text-primary" />
           Loading register...
         </div>
       ) : tab === "users" ? (
-        <section className="rounded-lg border border-border bg-white overflow-hidden">
+        <section className="rounded-lg border border-border bg-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-[var(--divider)] bg-background text-muted-foreground">
@@ -379,7 +379,7 @@ export function AdminModerationConsole() {
                             {u.roles.map((r) => (
                               <span
                                 key={r}
-                                className="rounded border border-border bg-background px-2 py-0.5 text-[11px] capitalize text-foreground"
+                                className="rounded-full bg-muted px-2 py-0.5 text-[11px] capitalize text-foreground"
                               >
                                 {r}
                               </span>
@@ -393,10 +393,10 @@ export function AdminModerationConsole() {
                         </td>
                         <td className="px-4 py-3.5">
                           <span
-                            className={`rounded border px-2 py-0.5 text-[11px] font-medium ${
+                            className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${
                               isSuspended
-                                ? "border-[var(--destructive)]/35 bg-[var(--destructive-soft)] text-[var(--destructive-ink)]"
-                                : "border-primary/30 bg-[var(--primary-soft)] text-primary"
+                                ? "border-transparent bg-[var(--destructive-soft)] text-[var(--destructive-ink)]"
+                                : "border-transparent bg-[var(--primary-soft)] text-primary"
                             }`}
                           >
                             {isSuspended ? "Suspended" : "Active"}
@@ -412,7 +412,7 @@ export function AdminModerationConsole() {
                               type="button"
                               disabled={busyId === u.id}
                               onClick={() => handleReinstate(u)}
-                              className="inline-flex items-center gap-1.5 rounded-md border border-primary/35 bg-white px-2.5 py-1.5 text-[11px] font-medium text-primary hover:bg-[var(--primary-soft)] disabled:opacity-60"
+                              className="inline-flex items-center gap-1.5 rounded-md border border-primary/35 bg-card px-2.5 py-1.5 text-[11px] font-medium text-primary hover:bg-[var(--primary-soft)] disabled:opacity-60"
                             >
                               <RotateCcw className="h-3 w-3" />
                               Reinstate
@@ -456,7 +456,7 @@ export function AdminModerationConsole() {
                                 setSuspendingUserId(u.id);
                                 setSuspendReason("");
                               }}
-                              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--destructive)]/35 bg-white px-2.5 py-1.5 text-[11px] font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)]"
+                              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--destructive)]/35 bg-card px-2.5 py-1.5 text-[11px] font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)]"
                             >
                               <Ban className="h-3 w-3" />
                               Suspend
@@ -472,7 +472,7 @@ export function AdminModerationConsole() {
           </div>
         </section>
       ) : (
-        <section className="rounded-lg border border-border bg-white overflow-hidden">
+        <section className="rounded-lg border border-border bg-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-[var(--divider)] bg-background text-muted-foreground">
@@ -523,11 +523,11 @@ export function AdminModerationConsole() {
                         </td>
                         <td className="px-4 py-3.5">
                           <span
-                            className={`rounded border px-2 py-0.5 text-[11px] capitalize font-medium ${
+                            className={`rounded-full border px-2 py-0.5 text-[11px] capitalize font-medium ${
                               isDelisted
-                                ? "border-[var(--destructive)]/35 bg-[var(--destructive-soft)] text-[var(--destructive-ink)]"
+                                ? "border-transparent bg-[var(--destructive-soft)] text-[var(--destructive-ink)]"
                                 : p.status === "active"
-                                  ? "border-primary/30 bg-[var(--primary-soft)] text-primary"
+                                  ? "border-transparent bg-[var(--primary-soft)] text-primary"
                                   : "border-input bg-background text-muted-foreground"
                             }`}
                           >
@@ -544,7 +544,7 @@ export function AdminModerationConsole() {
                               type="button"
                               disabled={busyId === p.id}
                               onClick={() => handleDelist(p)}
-                              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--destructive)]/35 bg-white px-2.5 py-1.5 text-[11px] font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)] disabled:opacity-60"
+                              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--destructive)]/35 bg-card px-2.5 py-1.5 text-[11px] font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)] disabled:opacity-60"
                             >
                               {busyId === p.id ? (
                                 <Loader2 className="h-3 w-3 animate-spin" />

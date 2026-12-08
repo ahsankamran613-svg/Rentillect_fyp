@@ -38,28 +38,28 @@ function getDemoPersonaClasses(demo: DemoAccountSpec): {
   const key = `${demo.id} ${demo.badge}`.toLowerCase();
   if (key.includes("dual")) {
     return {
-      card: "border-[var(--ai)]/25 bg-[var(--ai-soft)]/60 hover:border-[var(--ai)] hover:bg-[var(--ai-soft)]",
-      badge: "border-[var(--ai)]/30 bg-card text-[var(--ai-ink)]",
+      card: "border-border bg-card hover:border-[var(--ai)]/40 hover:bg-muted/50",
+      badge: "border-transparent bg-[var(--ai-soft)] text-[var(--ai-ink)]",
       arrow: "text-[var(--ai)]",
     };
   }
   if (key.includes("tenant")) {
     return {
-      card: "border-[var(--jade)]/25 bg-[var(--jade-soft)]/60 hover:border-[var(--jade)] hover:bg-[var(--jade-soft)]",
-      badge: "border-[var(--jade)]/30 bg-card text-[var(--jade-ink)]",
+      card: "border-border bg-card hover:border-[var(--jade)]/40 hover:bg-muted/50",
+      badge: "border-transparent bg-[var(--jade-soft)] text-[var(--jade-ink)]",
       arrow: "text-[var(--jade)]",
     };
   }
   if (key.includes("admin")) {
     return {
-      card: "border-[var(--brass)]/30 bg-[var(--brass-soft)]/70 hover:border-[var(--brass)] hover:bg-[var(--brass-soft)]",
-      badge: "border-[var(--brass)]/35 bg-card text-[var(--brass-ink)]",
+      card: "border-border bg-card hover:border-[var(--brass)]/40 hover:bg-muted/50",
+      badge: "border-transparent bg-[var(--brass-soft)] text-[var(--brass-ink)]",
       arrow: "text-[var(--brass)]",
     };
   }
   return {
-    card: "border-primary/25 bg-[var(--primary-soft)]/60 hover:border-primary hover:bg-[var(--primary-soft)]",
-    badge: "border-primary/30 bg-card text-primary",
+    card: "border-border bg-card hover:border-primary/40 hover:bg-muted/50",
+    badge: "border-transparent bg-[var(--primary-soft)] text-primary",
     arrow: "text-primary",
   };
 }
@@ -139,7 +139,7 @@ function LoginFormContent() {
       <AuthLedgerPanel />
 
       <main className="flex-1 flex items-center justify-center px-5 py-8 sm:px-10">
-        <div className="w-full max-w-[460px] space-y-5">
+        <div className="w-full max-w-[440px] space-y-6">
           <div className="space-y-1.5">
             <Link
               href="/"
@@ -148,7 +148,7 @@ function LoginFormContent() {
               <RentillectLogo variant="navy" size="sm" />
               Rentillect
             </Link>
-            <h2 className="font-heading text-2xl font-semibold text-foreground">
+            <h2 className="font-heading text-2xl sm:text-[1.75rem] font-semibold text-foreground">
               Sign in to Rentillect
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -160,7 +160,7 @@ function LoginFormContent() {
           {serverError && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-xl border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
+              className="flex items-start gap-2.5 rounded-xl border border-transparent bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
             >
               <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" aria-hidden="true" />
               <span>{serverError}</span>
@@ -171,7 +171,7 @@ function LoginFormContent() {
           <section
             id="demo"
             aria-label="Explore Live Demo accounts"
-            className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-3.5"
+            className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-3.5"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-0.5">
@@ -196,7 +196,7 @@ function LoginFormContent() {
                     type="button"
                     disabled={isBusy}
                     onClick={() => handleDemoSignIn(demo)}
-                    className={`group flex w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors disabled:opacity-60 ${tone.card}`}
+                    className={`group flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors disabled:opacity-60 ${tone.card}`}
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -204,7 +204,7 @@ function LoginFormContent() {
                           {demo.label}
                         </span>
                         <span
-                          className={`rounded-md border px-1.5 py-0.5 text-[10px] font-medium ${tone.badge}`}
+                          className={`rounded-full border px-1.5 py-0.5 text-[11px] font-medium ${tone.badge}`}
                         >
                           {demo.badge}
                         </span>
@@ -219,7 +219,7 @@ function LoginFormContent() {
                         {demo.highlights.map((chip) => (
                           <span
                             key={chip}
-                            className="rounded bg-card/90 border border-border/80 px-1.5 py-0.5 text-[10px] font-medium text-foreground/85"
+                            className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
                           >
                             {chip}
                           </span>
@@ -256,7 +256,7 @@ function LoginFormContent() {
           <form
             onSubmit={handleSubmit(onSubmit)}
             noValidate
-            className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4"
+            className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4"
           >
             <div className="space-y-1.5">
               <label

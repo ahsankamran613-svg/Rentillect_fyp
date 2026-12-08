@@ -89,7 +89,7 @@ export function RentLedgerPanel({
 
   if (payments.length === 0) {
     return (
-      <section className="rounded-lg border border-border bg-white p-6 space-y-2.5">
+      <section className="rounded-xl border border-border bg-card shadow-xs p-6 space-y-2.5">
         <div className="flex items-center gap-2 text-primary">
           <Receipt className="h-4 w-4" aria-hidden="true" />
           <h3 className="font-heading text-base font-semibold text-foreground">
@@ -164,7 +164,7 @@ export function RentLedgerPanel({
   return (
     <div className="grid gap-5 lg:grid-cols-12 items-start">
       {/* Left 8 Columns: Accounting Ledger Table */}
-      <section className="lg:col-span-8 min-w-0 rounded-lg border border-border bg-white overflow-hidden">
+      <section className="lg:col-span-8 min-w-0 rounded-lg border border-border bg-card overflow-hidden">
         <div className="px-4 py-3.5 border-b border-[var(--divider)] flex items-center justify-between gap-3">
           <div>
             <h3 className="font-heading text-sm font-semibold text-foreground">
@@ -248,7 +248,7 @@ export function RentLedgerPanel({
                     </td>
                     <td className="py-2.5 px-2 whitespace-nowrap">
                       <span
-                        className={`inline-flex rounded border px-1.5 py-0.5 text-[11px] font-medium ${statusMeta.badgeClass}`}
+                        className={`inline-flex rounded-full border px-1.5 py-0.5 text-[11px] font-medium ${statusMeta.badgeClass}`}
                       >
                         {statusMeta.label}
                       </span>
@@ -260,7 +260,7 @@ export function RentLedgerPanel({
                           target="_blank"
                           rel="noreferrer"
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 rounded border border-[var(--jade)]/35 bg-[var(--jade-soft)]/60 px-2 py-1 text-[11px] font-medium text-[var(--jade-ink)] hover:bg-[var(--jade-soft)]"
+                          className="inline-flex items-center gap-1 rounded border border-transparent bg-[var(--jade-soft)]/60 px-2 py-1 text-[11px] font-medium text-[var(--jade-ink)] hover:bg-[var(--jade-soft)]"
                         >
                           <Download className="h-3 w-3" aria-hidden="true" />
                           Receipt PDF
@@ -293,7 +293,7 @@ export function RentLedgerPanel({
       </section>
 
       {/* Right 4 Columns: Focused Payment Inspector */}
-      <aside className="lg:col-span-4 rounded-lg border border-border bg-white p-5 space-y-4">
+      <aside className="lg:col-span-4 rounded-xl border border-border bg-card shadow-xs p-5 space-y-4">
         {selected ? (
           <>
             <div className="border-b border-[var(--divider)] pb-3 space-y-1">
@@ -312,7 +312,7 @@ export function RentLedgerPanel({
             </div>
 
             {error && (
-              <div className="flex items-start gap-2 rounded border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] p-3 text-xs text-[var(--destructive-ink)]">
+              <div className="flex items-start gap-2 rounded border border-transparent bg-[var(--destructive-soft)] p-3 text-xs text-[var(--destructive-ink)]">
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{error}</span>
               </div>
@@ -361,7 +361,7 @@ export function RentLedgerPanel({
 
             {/* Paid State: Official Receipt Download */}
             {selected.status === "paid" && (
-              <div className="rounded-md border border-[var(--jade)]/30 bg-[var(--jade-soft)] p-4 space-y-3">
+              <div className="rounded-md border border-transparent bg-[var(--jade-soft)] p-4 space-y-3">
                 <div className="flex items-start gap-2 text-xs text-[var(--jade-ink)]">
                   <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-[var(--jade)]" aria-hidden="true" />
                   <div>
@@ -390,7 +390,7 @@ export function RentLedgerPanel({
               (selected.status === "unpaid" || selected.status === "overdue") && (
                 <form onSubmit={handleTenantSubmit} className="space-y-3">
                   {selected.notes && (
-                    <div className="rounded border border-[var(--brass)]/30 bg-[var(--brass-soft)] p-3 text-xs text-[var(--brass-ink)]">
+                    <div className="rounded border border-transparent bg-[var(--brass-soft)] p-3 text-xs text-[var(--brass-ink)]">
                       Landlord note: {selected.notes}
                     </div>
                   )}
@@ -406,7 +406,7 @@ export function RentLedgerPanel({
                       id="payment-method"
                       value={method}
                       onChange={(e) => setMethod(e.target.value as PaymentMethod)}
-                      className="w-full rounded-md border border-input bg-white px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                      className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                     >
                       {PAYMENT_METHODS.map((m) => (
                         <option key={m} value={m}>
@@ -429,7 +429,7 @@ export function RentLedgerPanel({
                       value={transactionRef}
                       onChange={(e) => setTransactionRef(e.target.value)}
                       placeholder={PAYMENT_METHOD_META[method].refPlaceholder}
-                      className="w-full rounded-md border border-input bg-white px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                      className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                     />
                   </div>
 
@@ -462,7 +462,7 @@ export function RentLedgerPanel({
                       value={proofNotes}
                       onChange={(e) => setProofNotes(e.target.value)}
                       placeholder="e.g. Transferred via Meezan app"
-                      className="w-full rounded-md border border-input bg-white px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                      className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                     />
                   </div>
 
@@ -505,7 +505,7 @@ export function RentLedgerPanel({
                     value={verifyNotes}
                     onChange={(e) => setVerifyNotes(e.target.value)}
                     placeholder="e.g. Credited in bank statement / Slip reference illegible"
-                    className="w-full rounded-md border border-input bg-white px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                    className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
 
@@ -527,7 +527,7 @@ export function RentLedgerPanel({
                     type="button"
                     disabled={busy}
                     onClick={() => void handleLandlordDecision("reject")}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[var(--destructive)]/35 bg-white px-3 py-2 text-xs font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)] disabled:opacity-60"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[var(--destructive)]/35 bg-card px-3 py-2 text-xs font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)] disabled:opacity-60"
                   >
                     <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                     Return unpaid

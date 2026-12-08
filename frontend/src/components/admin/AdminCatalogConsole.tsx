@@ -343,9 +343,9 @@ export function AdminCatalogConsole() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold text-foreground">
+          <h1 className="font-heading text-2xl sm:text-[1.75rem] font-semibold text-foreground">
             Master catalog
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -354,7 +354,7 @@ export function AdminCatalogConsole() {
           </p>
         </div>
 
-        <div className="flex items-center rounded-md border border-border bg-white p-1">
+        <div className="flex items-center rounded-md border border-border bg-card p-1">
           <button
             type="button"
             onClick={() => setTab("vendors")}
@@ -383,14 +383,14 @@ export function AdminCatalogConsole() {
       </header>
 
       {error && (
-        <div className="flex items-start gap-2.5 rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]">
+        <div className="flex items-start gap-2.5 rounded-md border border-transparent bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       {banner && (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-primary/25 bg-[var(--primary-soft)] px-4 py-2.5 text-xs text-primary">
+        <div className="flex items-center justify-between gap-3 rounded-md border border-transparent bg-[var(--primary-soft)] px-4 py-2.5 text-xs text-primary">
           <span className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             {banner}
@@ -408,7 +408,7 @@ export function AdminCatalogConsole() {
       {tab === "vendors" ? (
         <div className="grid gap-6 lg:grid-cols-12 items-start">
           {/* Left 7 Cols: Vendor Directory */}
-          <section className="lg:col-span-7 rounded-lg border border-border bg-white overflow-hidden">
+          <section className="lg:col-span-7 rounded-lg border border-border bg-card overflow-hidden">
             <div className="border-b border-[var(--divider)] bg-background px-4 py-3 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-foreground">
                 Technician directory ({vendors.length})
@@ -417,7 +417,7 @@ export function AdminCatalogConsole() {
                 value={vendorCityFilter}
                 onChange={(e) => setVendorCityFilter(e.target.value)}
                 aria-label="Filter technicians by city"
-                className="rounded border border-input bg-white px-2.5 py-1 text-xs text-foreground"
+                className="rounded border border-input bg-card px-2.5 py-1 text-xs text-foreground"
               >
                 <option value="all">All cities</option>
                 {cities.map((c) => (
@@ -447,12 +447,12 @@ export function AdminCatalogConsole() {
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-semibold text-foreground">{v.name}</p>
-                        <span className="rounded border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground">
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
                           {MAINTENANCE_CATEGORY_META[v.specialty]?.label ||
                             v.specialty}
                         </span>
                         {!v.is_available && (
-                          <span className="rounded border border-[var(--brass)]/35 bg-[var(--brass-soft)] px-2 py-0.5 text-[11px] text-[var(--brass-ink)]">
+                          <span className="rounded border border-transparent bg-[var(--brass-soft)] px-2 py-0.5 text-[11px] text-[var(--brass-ink)]">
                             Unavailable
                           </span>
                         )}
@@ -515,7 +515,7 @@ export function AdminCatalogConsole() {
           {/* Right 5 Cols: Add / Edit Technician Form */}
           <form
             onSubmit={handleSaveVendor}
-            className="lg:col-span-5 rounded-lg border border-border bg-white p-5 space-y-4"
+            className="lg:col-span-5 rounded-xl border border-border bg-card shadow-xs p-5 space-y-4"
           >
             <div className="flex items-center justify-between border-b border-[var(--divider)] pb-3">
               <h2 className="font-heading text-sm font-semibold text-foreground">
@@ -564,7 +564,7 @@ export function AdminCatalogConsole() {
                   <select
                     value={vCityId}
                     onChange={(e) => setVCityId(Number(e.target.value))}
-                    className="w-full rounded-md border border-input bg-white px-3 py-2 text-foreground"
+                    className="w-full rounded-md border border-input bg-card px-3 py-2 text-foreground"
                   >
                     {cities.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -585,7 +585,7 @@ export function AdminCatalogConsole() {
                     onChange={(e) =>
                       setVSpecialty(e.target.value as MaintenanceCategory)
                     }
-                    className="w-full rounded-md border border-input bg-white px-3 py-2 text-foreground"
+                    className="w-full rounded-md border border-input bg-card px-3 py-2 text-foreground"
                   >
                     {SPECIALTIES.map((sp) => (
                       <option key={sp} value={sp}>
@@ -663,7 +663,7 @@ export function AdminCatalogConsole() {
       ) : (
         <div className="grid gap-6 lg:grid-cols-12 items-start">
           {/* Left 7 Cols: Statutory Law Corpus */}
-          <section className="lg:col-span-7 rounded-lg border border-border bg-white overflow-hidden">
+          <section className="lg:col-span-7 rounded-lg border border-border bg-card overflow-hidden">
             <div className="border-b border-[var(--divider)] bg-background px-4 py-3 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-foreground">
                 Statutory provisions ({laws.length})
@@ -672,7 +672,7 @@ export function AdminCatalogConsole() {
                 value={lawJurisdictionFilter}
                 onChange={(e) => setLawJurisdictionFilter(e.target.value)}
                 aria-label="Filter laws by jurisdiction"
-                className="rounded border border-input bg-white px-2.5 py-1 text-xs text-foreground"
+                className="rounded border border-input bg-card px-2.5 py-1 text-xs text-foreground"
               >
                 <option value="all">All 6 jurisdictions + Federal</option>
                 {JURISDICTION_FILTER_OPTIONS.map((opt) => (
@@ -706,7 +706,7 @@ export function AdminCatalogConsole() {
                             {law.statute_name} — Sec. {law.section_number}
                           </span>
                           {law.has_embedding && (
-                            <span className="inline-flex items-center gap-1 rounded border border-primary/25 bg-[var(--primary-soft)] px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                            <span className="inline-flex items-center gap-1 rounded border border-transparent bg-[var(--primary-soft)] px-1.5 py-0.5 text-[11px] font-medium text-primary">
                               <Cpu className="h-2.5 w-2.5" />
                               pgvector synced
                             </span>
@@ -768,7 +768,7 @@ export function AdminCatalogConsole() {
           {/* Right 5 Cols: Add / Edit Legal Provision with Live Modal Embedding */}
           <form
             onSubmit={handleSaveLaw}
-            className="lg:col-span-5 rounded-lg border border-border bg-white p-5 space-y-4"
+            className="lg:col-span-5 rounded-xl border border-border bg-card shadow-xs p-5 space-y-4"
           >
             <div className="flex items-center justify-between border-b border-[var(--divider)] pb-3">
               <div>
@@ -803,7 +803,7 @@ export function AdminCatalogConsole() {
                     onChange={(e) =>
                       setLJurisdiction(e.target.value as LegalJurisdiction)
                     }
-                    className="w-full rounded-md border border-input bg-white px-3 py-2 text-foreground"
+                    className="w-full rounded-md border border-input bg-card px-3 py-2 text-foreground"
                   >
                     {JURISDICTION_FILTER_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -822,7 +822,7 @@ export function AdminCatalogConsole() {
                     onChange={(e) =>
                       setLCategory(e.target.value as LawCategory)
                     }
-                    className="w-full rounded-md border border-input bg-white px-3 py-2 text-foreground"
+                    className="w-full rounded-md border border-input bg-card px-3 py-2 text-foreground"
                   >
                     {LAW_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>

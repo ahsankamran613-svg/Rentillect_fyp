@@ -76,7 +76,7 @@ export function EscalateDisputeModal({
       aria-modal="true"
       aria-labelledby="escalate-dispute-title"
     >
-      <div className="mx-auto w-full max-w-lg rounded-lg border border-border bg-white shadow-lg overflow-hidden">
+      <div className="mx-auto w-full max-w-lg rounded-lg border border-border bg-card shadow-lg overflow-hidden">
         <div className="flex items-center justify-between border-b border-[var(--divider)] px-5 py-4">
           <div className="flex items-center gap-2.5">
             <Scale className="h-4 w-4 text-[var(--brass)]" aria-hidden="true" />
@@ -115,7 +115,7 @@ export function EscalateDisputeModal({
               id="dispute-category"
               value={category}
               onChange={(e) => setCategory(e.target.value as DisputeCategory)}
-              className="w-full rounded-md border border-input bg-white px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
+              className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -141,11 +141,11 @@ export function EscalateDisputeModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Explain the amount, agreement term, or date in dispute so our mediation team can check your record."
-              className="w-full rounded-md border border-input bg-white px-3 py-2 text-sm text-foreground leading-relaxed focus:border-primary focus:outline-none"
+              className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground leading-relaxed focus:border-primary focus:outline-none"
             />
           </div>
 
-          <label className="flex items-start gap-2.5 rounded-md border border-border bg-background px-3.5 py-3 text-xs text-foreground cursor-pointer">
+          <label className="flex items-start gap-2.5 rounded-lg bg-muted/60 px-3.5 py-3 text-xs text-foreground cursor-pointer">
             <input
               type="checkbox"
               checked={attachEvidence}
@@ -164,7 +164,7 @@ export function EscalateDisputeModal({
           </label>
 
           {error && (
-            <div className="flex items-start gap-2 rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-3 py-2 text-xs text-[var(--destructive-ink)]">
+            <div className="flex items-start gap-2 rounded-md border border-transparent bg-[var(--destructive-soft)] px-3 py-2 text-xs text-[var(--destructive-ink)]">
               <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -174,7 +174,7 @@ export function EscalateDisputeModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-input bg-card px-3.5 py-2 text-xs font-medium text-foreground hover:bg-background"
+              className="rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-medium text-foreground hover:bg-muted"
             >
               Cancel
             </button>

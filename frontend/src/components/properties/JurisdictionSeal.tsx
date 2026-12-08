@@ -30,10 +30,10 @@ export function JurisdictionSeal({
   if (variant === "badge") {
     return (
       <span
-        className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium ${
+        className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ${
           isCantt
-            ? "border-[var(--brass)]/35 bg-[var(--brass-soft)] text-[var(--brass-ink)]"
-            : "border-primary/25 bg-[var(--primary-soft)] text-primary"
+            ? "bg-[var(--brass-soft)] text-[var(--brass-ink)]"
+            : "bg-muted text-[var(--navy-muted)]"
         } ${className}`}
         title={meta.statute}
       >
@@ -47,8 +47,8 @@ export function JurisdictionSeal({
     <div
       className={`rounded-lg border p-4 space-y-1.5 ${
         isCantt
-          ? "border-[var(--brass)]/35 bg-[var(--brass-soft)]"
-          : "border-primary/25 bg-[var(--primary-soft)]"
+          ? "border-transparent bg-[var(--brass-soft)]"
+          : "border-transparent bg-[var(--primary-soft)]"
       } ${className}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">

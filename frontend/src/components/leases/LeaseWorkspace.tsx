@@ -41,7 +41,7 @@ import { LeaseAgreementVaultTab } from "./LeaseAgreementVaultTab";
 
 function LeaseTabSkeleton({ label }: { label: string }) {
   return (
-    <div className="flex items-center justify-center gap-2.5 rounded-lg border border-border bg-white p-10 text-sm text-muted-foreground">
+    <div className="flex items-center justify-center gap-2.5 rounded-xl border border-border bg-card shadow-xs p-10 text-sm text-muted-foreground">
       <Loader2 className="h-4 w-4 animate-spin text-primary" />
       <span>{label}</span>
     </div>
@@ -235,7 +235,7 @@ export function LeaseWorkspace({
       )}
 
       {/* Signature Anchor: Notarized Deed Folio Header */}
-      <section className="rounded-xl border border-border bg-white shadow-[var(--shadow-card)] overflow-hidden">
+      <section className="rounded-xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden">
         {/* Double Hairline Civic Navy + Burnished Brass Deed Rule */}
         <div className="h-1 bg-[var(--navy)]" aria-hidden="true" />
         <div className="h-[2px] bg-[var(--brass)]/75" aria-hidden="true" />
@@ -248,21 +248,21 @@ export function LeaseWorkspace({
                 {deedRef}
               </span>
               <span
-                className={`rounded border px-2 py-0.5 text-xs font-medium ${statusMeta.badgeClass}`}
+                className={`rounded-full border px-2 py-0.5 text-xs font-medium ${statusMeta.badgeClass}`}
               >
                 {statusMeta.label}
               </span>
-              <span className="rounded border border-border bg-background px-2 py-0.5 text-xs font-medium tabular-nums text-foreground">
+              <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium tabular-nums text-foreground">
                 {lease.duration_months}-month term
               </span>
               {lease.requires_sub_registrar && (
-                <span className="rounded border border-[var(--brass)]/35 bg-[var(--brass-soft)] px-2 py-0.5 text-xs font-medium text-[var(--brass-ink)]">
+                <span className="rounded border border-transparent bg-[var(--brass-soft)] px-2 py-0.5 text-xs font-medium text-[var(--brass-ink)]">
                   Sub-Registrar required
                 </span>
               )}
             </div>
 
-            <h1 className="font-heading text-2xl font-semibold text-foreground">
+            <h1 className="font-heading text-2xl sm:text-[1.75rem] font-semibold text-foreground">
               {lease.property?.title || "Residential Lease"}
             </h1>
 
@@ -341,12 +341,12 @@ export function LeaseWorkspace({
                   className="group flex w-full items-center gap-2 rounded-lg border border-transparent px-2 py-1.5 text-left transition-colors hover:border-border hover:bg-background"
                 >
                   <span
-                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[10px] font-semibold tabular-nums ${
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-semibold tabular-nums ${
                       step.state === "done"
                         ? "bg-[var(--jade)] text-white"
                         : step.state === "current"
                           ? "bg-primary text-white ring-2 ring-primary/20"
-                          : "border border-border bg-muted text-muted-foreground"
+                          : "border border-transparent bg-muted text-muted-foreground"
                     }`}
                   >
                     {step.state === "done" ? "✓" : idx + 1}
@@ -355,7 +355,7 @@ export function LeaseWorkspace({
                     <span className="block truncate text-[11px] font-semibold text-foreground group-hover:text-primary">
                       {step.label}
                     </span>
-                    <span className="block truncate text-[10px] tabular-nums text-muted-foreground">
+                    <span className="block truncate text-[11px] tabular-nums text-muted-foreground">
                       {step.detail}
                     </span>
                   </span>
@@ -396,7 +396,7 @@ export function LeaseWorkspace({
       </section>
 
       {banner && (
-        <div className="flex items-start gap-2.5 rounded-lg border border-[var(--jade)]/30 bg-[var(--jade-soft)] px-4 py-3 text-sm text-[var(--jade-ink)]">
+        <div className="flex items-start gap-2.5 rounded-lg border border-transparent bg-[var(--jade-soft)] px-4 py-3 text-sm text-[var(--jade-ink)]">
           <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-[var(--jade)]" aria-hidden="true" />
           <span>{banner}</span>
         </div>
@@ -424,7 +424,7 @@ export function LeaseWorkspace({
               className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-xs font-medium transition-colors ${
                 active
                   ? isAiTab
-                    ? "border-[var(--ai)] bg-[var(--ai-soft)]/50 text-[var(--ai-ink)] rounded-t-md"
+                    ? "border-transparent bg-[var(--ai-soft)]/50 text-[var(--ai-ink)] rounded-t-md"
                     : "border-primary text-primary"
                   : isAiTab
                     ? "border-transparent text-foreground hover:bg-[var(--ai-soft)]/35 hover:text-[var(--ai-ink)] rounded-t-md"
@@ -438,7 +438,7 @@ export function LeaseWorkspace({
               <span>{tab.label}</span>
               {tab.badge && (
                 <span
-                  className={`rounded px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
+                  className={`rounded px-1.5 py-0.5 text-[11px] font-medium tabular-nums ${
                     isAiTab
                       ? active
                         ? "bg-[var(--ai)] text-white"

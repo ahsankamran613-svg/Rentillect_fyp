@@ -64,7 +64,7 @@ export function TicketIntakeForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-lg border border-primary/35 bg-white p-5 space-y-4"
+      className="rounded-lg border border-primary/35 bg-card p-5 space-y-4"
     >
       <div className="flex items-start justify-between gap-3 border-b border-[var(--divider)] pb-3">
         <div>
@@ -88,7 +88,7 @@ export function TicketIntakeForm({
       </div>
 
       {error && (
-        <div className="flex items-start gap-2 rounded border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] p-3 text-xs text-[var(--destructive-ink)]">
+        <div className="flex items-start gap-2 rounded border border-transparent bg-[var(--destructive-soft)] p-3 text-xs text-[var(--destructive-ink)]">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
           <span>{error}</span>
         </div>
@@ -105,7 +105,7 @@ export function TicketIntakeForm({
               key={ex.label}
               type="button"
               onClick={() => setDescription(ex.text)}
-              className="rounded border border-border bg-background px-2.5 py-1 text-[11px] text-foreground hover:border-primary hover:bg-[var(--primary-soft)]"
+              className="rounded-full bg-muted px-2.5 py-1 text-[11px] text-foreground hover:border-primary hover:bg-[var(--primary-soft)]"
             >
               {ex.label} ({ex.language})
             </button>
@@ -126,7 +126,7 @@ export function TicketIntakeForm({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="e.g. Master bedroom ki ceiling se pani tapak raha hai barish ke baad..."
-          className="w-full rounded-md border border-input bg-white px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+          className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
         />
       </div>
 

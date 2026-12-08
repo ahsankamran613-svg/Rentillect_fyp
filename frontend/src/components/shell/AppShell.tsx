@@ -31,7 +31,7 @@ export function AppShell({ children }: AppShellProps) {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-[#0B1324]/55 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#0B1324]/40 backdrop-blur-[2px]"
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
@@ -41,7 +41,7 @@ export function AppShell({ children }: AppShellProps) {
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation menu"
-              className="absolute right-2 top-2 rounded-md p-1.5 text-[#CBD5E1] hover:bg-[var(--navy-muted)] hover:text-white"
+              className="absolute right-2 top-2 rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <X className="h-5 w-5" />
             </button>
@@ -51,7 +51,7 @@ export function AppShell({ children }: AppShellProps) {
 
       {/* Main workspace column */}
       <div className="flex flex-1 flex-col lg:pl-64 min-w-0">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-card px-4 py-3 shadow-xs lg:hidden">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-card/90 px-4 py-2.5 backdrop-blur lg:hidden">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
@@ -69,7 +69,7 @@ export function AppShell({ children }: AppShellProps) {
 
         <DemoReviewerBar />
 
-        <main className="flex-1 min-w-0 overflow-x-clip px-5 py-7 sm:px-8 lg:px-10 lg:py-9">
+        <main className="flex-1 min-w-0 overflow-x-clip px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
           <div className="mx-auto max-w-5xl min-w-0">{children}</div>
         </main>
       </div>

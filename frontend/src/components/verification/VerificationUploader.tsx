@@ -150,7 +150,7 @@ export function VerificationUploader({
 
   return (
     <div className="space-y-3">
-      <div className="divide-y divide-[var(--divider)] rounded-lg border border-border bg-white overflow-hidden">
+      <div className="divide-y divide-[var(--divider)] rounded-lg border border-border bg-card overflow-hidden">
         {DOC_ORDER.map((docType) => {
           const meta = VERIFICATION_DOC_META[docType];
           const record = records[docType];
@@ -167,7 +167,7 @@ export function VerificationUploader({
                       {meta.title}
                     </h4>
                     {meta.requiredForCnic && (
-                      <span className="rounded border border-border bg-background px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                      <span className="rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                         Required for CNIC check
                       </span>
                     )}
@@ -182,7 +182,7 @@ export function VerificationUploader({
               {failure && (
                 <div
                   role="alert"
-                  className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-3.5 py-3 text-xs text-[var(--destructive-ink)] space-y-1.5"
+                  className="rounded-md border border-transparent bg-[var(--destructive-soft)] px-3.5 py-3 text-xs text-[var(--destructive-ink)] space-y-1.5"
                 >
                   <div className="flex items-start gap-2 font-medium">
                     <ShieldAlert
@@ -222,8 +222,8 @@ export function VerificationUploader({
                   <div
                     className={`rounded-md border px-3.5 py-2.5 text-xs ${
                       record.status === "rejected" || record.is_cnic_expired
-                        ? "border-[var(--destructive)]/30 bg-[var(--destructive-soft)] text-[var(--destructive-ink)]"
-                        : "border-[var(--brass)]/35 bg-[var(--brass-soft)] text-[var(--brass-ink)]"
+                        ? "border-transparent bg-[var(--destructive-soft)] text-[var(--destructive-ink)]"
+                        : "border-transparent bg-[var(--brass-soft)] text-[var(--brass-ink)]"
                     }`}
                   >
                     <p className="font-medium">
@@ -242,7 +242,7 @@ export function VerificationUploader({
 
               {/* Verified Extraction Summary */}
               {record && record.status === "verified" && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--jade)]/30 bg-[var(--jade-soft)] px-3.5 py-2 text-xs text-[var(--jade-ink)]">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-transparent bg-[var(--jade-soft)] px-3.5 py-2 text-xs text-[var(--jade-ink)]">
                   <span className="flex items-center gap-2 font-medium">
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--jade)]" aria-hidden="true" />
                     <span>
@@ -273,7 +273,7 @@ export function VerificationUploader({
                 }}
                 className={`flex flex-wrap items-center justify-between gap-3 rounded-md border border-dashed px-4 py-3 transition-colors ${
                   isDragOver
-                    ? "border-primary bg-[var(--primary-soft)]"
+                    ? "border-transparent bg-[var(--primary-soft)]"
                     : "border-input bg-background"
                 } ${disabled ? "opacity-60" : ""}`}
               >
@@ -313,7 +313,7 @@ export function VerificationUploader({
                       disabled || isUploading
                         ? "pointer-events-none bg-border text-muted-foreground"
                         : record
-                          ? "border border-input bg-white text-foreground hover:bg-muted"
+                          ? "border border-input bg-card text-foreground hover:bg-muted"
                           : "bg-primary text-white hover:bg-[var(--primary-hover)]"
                     }`}
                   >
@@ -347,7 +347,7 @@ function StatusStamp({
 }) {
   if (!record) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded border border-border bg-background px-2 py-0.5 text-xs font-medium text-muted-foreground">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
         <Clock className="h-3.5 w-3.5" aria-hidden="true" />
         Not uploaded
       </span>
@@ -356,7 +356,7 @@ function StatusStamp({
 
   if (record.status === "verified") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded border border-[var(--jade)]/30 bg-[var(--jade-soft)] px-2 py-0.5 text-xs font-medium text-[var(--jade-ink)]">
+      <span className="inline-flex items-center gap-1.5 rounded border border-transparent bg-[var(--jade-soft)] px-2 py-0.5 text-xs font-medium text-[var(--jade-ink)]">
         <CheckCircle2 className="h-3.5 w-3.5 text-[var(--jade)]" aria-hidden="true" />
         {getVerificationStatusLabel(record.status)}
       </span>
@@ -365,7 +365,7 @@ function StatusStamp({
 
   if (record.status === "flagged") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded border border-[var(--brass)]/35 bg-[var(--brass-soft)] px-2 py-0.5 text-xs font-medium text-[var(--brass-ink)]">
+      <span className="inline-flex items-center gap-1.5 rounded border border-transparent bg-[var(--brass-soft)] px-2 py-0.5 text-xs font-medium text-[var(--brass-ink)]">
         <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
         {getVerificationStatusLabel(record.status)}
       </span>
@@ -373,7 +373,7 @@ function StatusStamp({
   }
 
   return (
-    <span className="inline-flex items-center gap-1.5 rounded border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-2 py-0.5 text-xs font-medium text-[var(--destructive-ink)]">
+    <span className="inline-flex items-center gap-1.5 rounded border border-transparent bg-[var(--destructive-soft)] px-2 py-0.5 text-xs font-medium text-[var(--destructive-ink)]">
       <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
       {record.is_cnic_expired
         ? "Expired CNIC"

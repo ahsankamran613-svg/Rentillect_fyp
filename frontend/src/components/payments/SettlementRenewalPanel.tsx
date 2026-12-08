@@ -190,7 +190,7 @@ export function SettlementRenewalPanel({
   return (
     <div className="grid gap-5 lg:grid-cols-12 items-start">
       {/* Left 7 Columns: Signature Double-Ruled Deposit Reconciliation Statement */}
-      <section className="lg:col-span-7 rounded-lg border border-border bg-white overflow-hidden">
+      <section className="lg:col-span-7 rounded-lg border border-border bg-card overflow-hidden">
         <div className="px-5 py-4 border-b border-[var(--divider)] flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-heading text-base font-semibold text-foreground">
@@ -203,7 +203,7 @@ export function SettlementRenewalPanel({
           </div>
           {statusMeta && (
             <span
-              className={`rounded border px-2.5 py-0.5 text-xs font-medium ${statusMeta.badgeClass}`}
+              className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusMeta.badgeClass}`}
             >
               {statusMeta.label}
             </span>
@@ -358,7 +358,7 @@ export function SettlementRenewalPanel({
                 <button
                   type="button"
                   onClick={addCustomDeduction}
-                  className="inline-flex items-center gap-1 rounded-md border border-input bg-white px-3 py-1.5 text-xs font-medium text-foreground hover:border-primary"
+                  className="inline-flex items-center gap-1 rounded-md border border-input bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:border-primary"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   Add
@@ -384,7 +384,7 @@ export function SettlementRenewalPanel({
         </div>
 
         {liveMath.shortfall > 0 && (
-          <div className="px-5 py-3 border-t border-[var(--brass)]/25 bg-[var(--brass-soft)] flex items-start gap-2 text-xs text-[var(--brass-ink)]">
+          <div className="px-5 py-3 border-t border-[var(--divider)] bg-[var(--brass-soft)] flex items-start gap-2 text-xs text-[var(--brass-ink)]">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
             <span>
               Deductions exceed the security deposit. Remaining balance:{" "}
@@ -399,13 +399,13 @@ export function SettlementRenewalPanel({
 
       {/* Right 5 Columns: Settlement Actions + Chained Lease Renewal */}
       <div className="lg:col-span-5 space-y-5">
-        <section className="rounded-lg border border-border bg-white p-5 space-y-4">
+        <section className="rounded-xl border border-border bg-card shadow-xs p-5 space-y-4">
           <h4 className="font-heading text-sm font-semibold text-foreground">
             Settlement actions &amp; statement PDF
           </h4>
 
           {error && (
-            <div className="flex items-start gap-2 rounded border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] p-3 text-xs text-[var(--destructive-ink)]">
+            <div className="flex items-start gap-2 rounded border border-transparent bg-[var(--destructive-soft)] p-3 text-xs text-[var(--destructive-ink)]">
               <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>{error}</span>
             </div>
@@ -416,7 +416,7 @@ export function SettlementRenewalPanel({
               href={existing.settlement_pdf_url}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-primary/35 bg-[var(--primary-soft)] px-4 py-2 text-xs font-medium text-primary hover:bg-[var(--primary-soft)]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-transparent bg-[var(--primary-soft)] px-4 py-2 text-xs font-medium text-primary hover:bg-[var(--primary-soft)]"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               Download settlement statement PDF
@@ -424,7 +424,7 @@ export function SettlementRenewalPanel({
           )}
 
           {existing?.dispute_id && (
-            <div className="rounded-md border border-[var(--brass)]/35 bg-[var(--brass-soft)] p-3 text-xs text-[var(--brass-ink)] flex items-start gap-2">
+            <div className="rounded-md border border-transparent bg-[var(--brass-soft)] p-3 text-xs text-[var(--brass-ink)] flex items-start gap-2">
               <Scale className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 Escalated to Platform Mediation (Ref:{" "}
@@ -460,7 +460,7 @@ export function SettlementRenewalPanel({
                     type="button"
                     disabled={busy}
                     onClick={() => void handleRespond("settle")}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-primary bg-white px-4 py-2 text-xs font-medium text-primary hover:bg-[var(--primary-soft)] disabled:opacity-60"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-border bg-card px-4 py-2 text-xs font-medium text-foreground hover:bg-muted disabled:opacity-60"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                     Mark refund settled
@@ -490,7 +490,7 @@ export function SettlementRenewalPanel({
                 type="button"
                 disabled={busy}
                 onClick={() => setEscalateOpen((v) => !v)}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-[var(--destructive)]/35 bg-white px-4 py-2 text-xs font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-[var(--destructive)]/35 bg-card px-4 py-2 text-xs font-medium text-[var(--destructive-ink)] hover:bg-[var(--destructive-soft)]"
               >
                 <Scale className="h-3.5 w-3.5" aria-hidden="true" />
                 Escalate deposit dispute
@@ -503,7 +503,7 @@ export function SettlementRenewalPanel({
                     value={escalateReason}
                     onChange={(e) => setEscalateReason(e.target.value)}
                     placeholder="Specify which deduction is inaccurate so Admin Mediation can review this statement..."
-                    className="w-full rounded-md border border-input bg-white px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                    className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                   />
                   <button
                     type="button"
@@ -533,7 +533,7 @@ export function SettlementRenewalPanel({
           (lease.status === "active" || lease.status === "expired") && (
             <form
               onSubmit={handleRenewSubmit}
-              className="rounded-lg border border-border bg-white p-5 space-y-3.5"
+              className="rounded-xl border border-border bg-card shadow-xs p-5 space-y-3.5"
             >
               <div className="flex items-center gap-2">
                 <RefreshCw
@@ -597,7 +597,7 @@ export function SettlementRenewalPanel({
               <button
                 type="submit"
                 disabled={renewBusy}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-primary bg-white px-4 py-2 text-xs font-medium text-primary hover:bg-[var(--primary-soft)] disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-border bg-card px-4 py-2 text-xs font-medium text-foreground hover:bg-muted disabled:opacity-60"
               >
                 {renewBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 Draft renewal agreement

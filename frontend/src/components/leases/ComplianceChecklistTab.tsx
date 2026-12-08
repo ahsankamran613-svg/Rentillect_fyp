@@ -110,7 +110,7 @@ export function ComplianceChecklistTab({
       <JurisdictionSeal jurisdiction={lease.jurisdiction} variant="panel" />
 
       {lease.requires_sub_registrar && (
-        <div className="flex items-start gap-3 rounded-lg border border-[var(--brass)]/40 bg-[var(--brass-soft)] p-4">
+        <div className="flex items-start gap-3 rounded-lg border border-transparent bg-[var(--brass-soft)] p-4">
           <AlertTriangle
             className="h-5 w-5 shrink-0 text-[var(--brass)] mt-0.5"
             aria-hidden="true"
@@ -133,13 +133,13 @@ export function ComplianceChecklistTab({
       {error && (
         <div
           role="alert"
-          className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
+          className="rounded-md border border-transparent bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
         >
           {error}
         </div>
       )}
 
-      <section className="rounded-lg border border-border bg-white overflow-hidden">
+      <section className="rounded-lg border border-border bg-card overflow-hidden">
         <div className="border-b border-border bg-background px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-heading text-sm font-semibold text-foreground">
@@ -170,7 +170,7 @@ export function ComplianceChecklistTab({
               <li
                 key={step.id}
                 className={`px-5 py-4 flex flex-wrap items-start justify-between gap-4 ${
-                  step.is_completed ? "bg-background/60" : "bg-white"
+                  step.is_completed ? "bg-background/60" : "bg-card"
                 }`}
               >
                 <div className="flex items-start gap-3.5 min-w-0 flex-1">
@@ -180,7 +180,7 @@ export function ComplianceChecklistTab({
                       step.is_completed
                         ? "border-[var(--jade)] bg-[var(--jade)] text-white"
                         : isSubRegistrar || isUrgent
-                          ? "border-[var(--brass)]/45 bg-[var(--brass-soft)] text-[var(--brass-ink)]"
+                          ? "border-transparent bg-[var(--brass-soft)] text-[var(--brass-ink)]"
                           : "border-input bg-background text-muted-foreground"
                     }`}
                   >
@@ -201,12 +201,12 @@ export function ComplianceChecklistTab({
 
                       {deadlineLabel && (
                         <span
-                          className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-medium ${
+                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${
                             step.is_completed
-                              ? "border-border bg-muted text-muted-foreground"
+                              ? "border-transparent bg-muted text-muted-foreground"
                               : isUrgent
-                                ? "border-[var(--brass)]/45 bg-[var(--brass-soft)] text-[var(--brass-ink)]"
-                                : "border-primary/25 bg-[var(--primary-soft)] text-primary"
+                                ? "border-transparent bg-[var(--brass-soft)] text-[var(--brass-ink)]"
+                                : "border-transparent bg-[var(--primary-soft)] text-primary"
                           }`}
                         >
                           <Clock className="h-3 w-3" aria-hidden="true" />
@@ -265,7 +265,7 @@ export function ComplianceChecklistTab({
                     type="button"
                     disabled={busy}
                     onClick={() => fileInputs.current[step.id]?.click()}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-input bg-white px-3 py-1.5 text-xs font-medium text-foreground hover:bg-background disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted disabled:opacity-60"
                   >
                     <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
                     Attach proof
@@ -277,7 +277,7 @@ export function ComplianceChecklistTab({
                     onClick={() => void handleToggle(step)}
                     className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 ${
                       step.is_completed
-                        ? "border border-input bg-white text-muted-foreground hover:text-foreground"
+                        ? "border border-input bg-card text-muted-foreground hover:text-foreground"
                         : "bg-primary text-white hover:bg-[var(--primary-hover)]"
                     }`}
                   >

@@ -21,7 +21,7 @@ export default function NewPropertyPage() {
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Back to your properties
         </Link>
-        <h1 className="font-heading text-2xl font-semibold text-foreground">
+        <h1 className="font-heading text-2xl sm:text-[1.75rem] font-semibold text-foreground">
           Add a rental property
         </h1>
         <p className="text-sm text-muted-foreground">

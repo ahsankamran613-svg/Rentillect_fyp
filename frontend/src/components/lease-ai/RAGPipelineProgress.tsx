@@ -94,7 +94,7 @@ export function RAGPipelineProgress({
     <div
       role="status"
       aria-live="polite"
-      className="w-full max-w-xl rounded-lg border border-[var(--ai)]/20 bg-[var(--ai-soft)]/40 px-3.5 py-3"
+      className="w-full max-w-xl rounded-lg border border-transparent bg-[var(--ai-soft)]/40 px-3.5 py-3"
     >
       <div className="flex items-center justify-between gap-3 min-w-0">
         <span className="inline-flex items-center gap-2 min-w-0 text-xs font-medium text-foreground">

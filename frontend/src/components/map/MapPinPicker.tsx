@@ -118,7 +118,7 @@ export function MapPinPicker({
     <div className="space-y-2">
       <div
         ref={containerRef}
-        className={`w-full overflow-hidden rounded-xl border border-border bg-muted ${heightClassName}`}
+        className={`w-full overflow-hidden rounded-xl border border-transparent bg-muted ${heightClassName}`}
         aria-label={readOnly ? "Property location map" : "Interactive property map pin picker"}
       />
       {!readOnly && (

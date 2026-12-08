@@ -60,7 +60,7 @@ export function PublicHeader() {
     pathname === "/properties" || pathname.startsWith("/properties/");
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3.5 py-3 sm:gap-4 sm:px-6 sm:py-3.5">
         <div className="flex items-center gap-2.5 sm:gap-6 min-w-0">
           <Link href="/" className="flex items-center gap-2 shrink-0">

@@ -79,7 +79,7 @@ export const PropertyDiscoveryCard = memo(function PropertyDiscoveryCard({
           {(property.is_furnished ||
             (property.electricity_meter === "separate" &&
               property.gas_meter === "separate")) && (
-            <span className="absolute bottom-2 left-2.5 rounded bg-[var(--navy)]/85 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
+            <span className="absolute bottom-2 left-2.5 rounded bg-[var(--navy)]/85 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
               {property.is_furnished ? "Furnished" : "Separate Meters"}
             </span>
           )}

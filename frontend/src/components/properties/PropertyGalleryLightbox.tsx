@@ -46,7 +46,7 @@ export function PropertyGalleryLightbox({
 
   if (images.length === 0) {
     return (
-      <div className="flex aspect-[21/9] w-full flex-col items-center justify-center gap-2 rounded-lg border border-border bg-muted text-muted-foreground">
+      <div className="flex aspect-[21/9] w-full flex-col items-center justify-center gap-2 rounded-lg border border-transparent bg-muted text-muted-foreground">
         <Building2 className="h-8 w-8" aria-hidden="true" />
         <p className="text-sm">No listing photographs uploaded yet</p>
       </div>
@@ -139,7 +139,7 @@ export function PropertyGalleryLightbox({
               type="button"
               onClick={() => setActiveIndex(null)}
               aria-label="Close photograph viewer"
-              className="rounded-md p-1.5 text-white/80 hover:bg-white/10 hover:text-white"
+              className="rounded-md p-1.5 text-white/80 hover:bg-card/10 hover:text-white"
             >
               <X className="h-5 w-5" />
             </button>
@@ -153,7 +153,7 @@ export function PropertyGalleryLightbox({
                   setActiveIndex((activeIndex - 1 + images.length) % images.length)
                 }
                 aria-label="Previous photo"
-                className="absolute left-4 z-10 rounded-full bg-white/10 p-2.5 text-white hover:bg-white/20"
+                className="absolute left-4 z-10 rounded-full bg-card/10 p-2.5 text-white hover:bg-card/20"
               >
                 <ChevronLeft className="h-6 w-6" />
               </button>
@@ -175,7 +175,7 @@ export function PropertyGalleryLightbox({
                 type="button"
                 onClick={() => setActiveIndex((activeIndex + 1) % images.length)}
                 aria-label="Next photo"
-                className="absolute right-4 z-10 rounded-full bg-white/10 p-2.5 text-white hover:bg-white/20"
+                className="absolute right-4 z-10 rounded-full bg-card/10 p-2.5 text-white hover:bg-card/20"
               >
                 <ChevronRight className="h-6 w-6" />
               </button>

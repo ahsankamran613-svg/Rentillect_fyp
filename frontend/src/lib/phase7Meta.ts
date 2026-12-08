@@ -23,24 +23,24 @@ export const ATTACHMENT_TAG_META: Record<
     label: "Payment slip / proof",
     shortLabel: "Payment proof",
     badgeClass:
-      "border-[var(--jade)]/30 bg-[var(--jade-soft)] text-[var(--jade-ink)]",
+      "border-transparent bg-[var(--jade-soft)] text-[var(--jade-ink)]",
   },
   utility_bill: {
     label: "Electricity or gas bill",
     shortLabel: "Utility bill",
     badgeClass:
-      "border-[var(--brass)]/35 bg-[var(--brass-soft)] text-[var(--brass-ink)]",
+      "border-transparent bg-[var(--brass-soft)] text-[var(--brass-ink)]",
   },
   repair_photo: {
     label: "Maintenance / repair photo",
     shortLabel: "Repair photo",
     badgeClass:
-      "border-[var(--ai)]/30 bg-[var(--ai-soft)] text-[var(--ai-ink)]",
+      "border-transparent bg-[var(--ai-soft)] text-[var(--ai-ink)]",
   },
   document: {
     label: "General tenancy document",
     shortLabel: "Document",
-    badgeClass: "border-border bg-muted text-muted-foreground",
+    badgeClass: "border-transparent bg-muted text-muted-foreground",
   },
 };
 
@@ -81,11 +81,11 @@ export const DISPUTE_STATUS_META: Record<
   open: {
     label: "Open queue",
     badgeClass:
-      "border-[var(--brass)]/40 bg-[var(--brass-soft)] text-[var(--brass-ink)]",
+      "border-transparent bg-[var(--brass-soft)] text-[var(--brass-ink)]",
   },
   under_mediation: {
     label: "Under mediation",
-    badgeClass: "border-primary/30 bg-[var(--primary-soft)] text-primary",
+    badgeClass: "border-transparent bg-[var(--primary-soft)] text-primary",
   },
   resolved: {
     label: "Resolved",
@@ -93,7 +93,7 @@ export const DISPUTE_STATUS_META: Record<
   },
   dismissed: {
     label: "Dismissed",
-    badgeClass: "border-border bg-muted text-muted-foreground",
+    badgeClass: "border-transparent bg-muted text-muted-foreground",
   },
 };
 

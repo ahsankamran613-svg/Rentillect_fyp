@@ -70,10 +70,10 @@ export function ComplianceAuditPanel({
 
   if (!auditResponse) {
     return (
-      <section className="rounded-xl border border-border bg-white shadow-[var(--shadow-card)] overflow-hidden">
+      <section className="rounded-xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden">
         <div className="p-6 space-y-5">
           <div className="flex items-start gap-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--ai)]/25 bg-[var(--ai-soft)] text-[var(--ai)]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-transparent bg-[var(--ai-soft)] text-[var(--ai)]">
               <Scale className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="space-y-1">
@@ -112,7 +112,7 @@ export function ComplianceAuditPanel({
           {error && (
             <div
               role="alert"
-              className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
+              className="rounded-md border border-transparent bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
             >
               {error}
             </div>
@@ -182,7 +182,7 @@ export function ComplianceAuditPanel({
       {error && (
         <div
           role="alert"
-          className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
+          className="rounded-md border border-transparent bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
         >
           {error}
         </div>
@@ -193,7 +193,7 @@ export function ComplianceAuditPanel({
       )}
 
       {/* Statutory Health Dossier Strip with Precision SVG Radial Gauge */}
-      <section className="rounded-xl border border-border bg-white shadow-[var(--shadow-card)] overflow-hidden">
+      <section className="rounded-xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden">
         <div className="p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-start gap-4 min-w-0 flex-1">
@@ -229,7 +229,7 @@ export function ComplianceAuditPanel({
                   >
                     {clampedScore}
                   </span>
-                  <span className="text-[10px] tabular-nums text-muted-foreground mt-0.5">
+                  <span className="text-[11px] tabular-nums text-muted-foreground mt-0.5">
                     / 100
                   </span>
                 </div>
@@ -238,12 +238,12 @@ export function ComplianceAuditPanel({
               <div className="space-y-1.5 min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`rounded border px-2 py-0.5 text-xs font-medium ${overallMeta.badgeClass}`}
+                    className={`rounded-full border px-2 py-0.5 text-xs font-medium ${overallMeta.badgeClass}`}
                   >
                     {overallMeta.label}
                   </span>
                   {auditResponse.cached && (
-                    <span className="rounded border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground">
+                    <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
                       Saved check
                     </span>
                   )}
@@ -259,7 +259,7 @@ export function ComplianceAuditPanel({
               type="button"
               disabled={running}
               onClick={() => void onRunAudit(true)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-input bg-white px-3 py-1.5 text-xs font-medium text-foreground hover:bg-background disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted disabled:opacity-50"
             >
               {running ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -295,7 +295,7 @@ export function ComplianceAuditPanel({
       </section>
 
       {/* Hairline-Divided Clause Findings Ledger */}
-      <section className="rounded-xl border border-border bg-white shadow-[var(--shadow-card)] overflow-hidden">
+      <section className="rounded-xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-5 py-3">
           <h3 className="font-heading text-sm font-semibold text-foreground">
             Section-by-section legal check
@@ -312,7 +312,7 @@ export function ComplianceAuditPanel({
                   className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                     active
                       ? "bg-[var(--ai)] text-white"
-                      : "text-muted-foreground hover:bg-white hover:text-foreground"
+                      : "text-muted-foreground hover:bg-card hover:text-foreground"
                   }`}
                 >
                   {opt.label}{" "}
@@ -342,7 +342,7 @@ export function ComplianceAuditPanel({
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-medium ${statusMeta.badgeClass}`}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${statusMeta.badgeClass}`}
                       >
                         {finding.status === "violation" ? (
                           <AlertOctagon className="h-3 w-3" aria-hidden="true" />
@@ -358,7 +358,7 @@ export function ComplianceAuditPanel({
                         {finding.clause_ref}
                       </span>
 
-                      <span className="rounded border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground">
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
                         {finding.statute_name}
                         {formatStatuteSection(finding.section_number)
                           ? ` (${formatStatuteSection(finding.section_number)})`
@@ -370,7 +370,7 @@ export function ComplianceAuditPanel({
                       <button
                         type="button"
                         onClick={() => onInspectClause(clauseNum)}
-                        className="inline-flex items-center gap-1 rounded-md border border-[var(--ai)]/30 bg-[var(--ai-soft)]/70 px-2.5 py-1 text-[11px] font-medium text-[var(--ai-ink)] hover:bg-[var(--ai-soft)]"
+                        className="inline-flex items-center gap-1 rounded-md border border-transparent bg-[var(--ai-soft)]/70 px-2.5 py-1 text-[11px] font-medium text-[var(--ai-ink)] hover:bg-[var(--ai-soft)]"
                       >
                         <Eye className="h-3 w-3" aria-hidden="true" />
                         Inspect Clause {clauseNum}
@@ -386,7 +386,7 @@ export function ComplianceAuditPanel({
 
                   <div className="space-y-2 text-xs leading-relaxed max-w-[68ch]">
                     <p className="text-foreground">{finding.explanation}</p>
-                    <div className="rounded-md border border-[var(--ai)]/20 bg-[var(--ai-soft)]/50 px-3 py-2 text-[var(--ai-ink)]">
+                    <div className="rounded-md border border-transparent bg-[var(--ai-soft)]/50 px-3 py-2 text-[var(--ai-ink)]">
                       <span className="font-semibold">Recommended action:</span>{" "}
                       {finding.recommendation}
                     </div>

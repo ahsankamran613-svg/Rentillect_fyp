@@ -98,7 +98,7 @@ export function ClauseInspectorPanel({
   }
 
   return (
-    <aside className="rounded-xl border border-border bg-white shadow-[var(--shadow-card)] overflow-hidden lg:sticky lg:top-6">
+    <aside className="rounded-xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden lg:sticky lg:top-6">
       <div className="border-b border-border bg-background/90 px-4 py-3.5 space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div className="space-y-0.5">
@@ -111,7 +111,7 @@ export function ClauseInspectorPanel({
             </p>
           </div>
           {ingested && (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded border border-[var(--ai)]/25 bg-[var(--ai-soft)] px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-[var(--ai-ink)]">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded border border-transparent bg-[var(--ai-soft)] px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-[var(--ai-ink)]">
               <ShieldCheck className="h-3 w-3 text-[var(--ai)]" aria-hidden="true" />
               {clauses.length} clauses
             </span>
@@ -131,7 +131,7 @@ export function ClauseInspectorPanel({
               <button
                 type="button"
                 onClick={() => setShowRawTokens((prev) => !prev)}
-                className="inline-flex items-center gap-1 rounded border border-white/15 bg-white/10 px-2 py-0.5 text-[10px] font-medium text-[#E2E8F0] hover:bg-white/15"
+                className="inline-flex items-center gap-1 rounded border border-white/15 bg-card/10 px-2 py-0.5 text-[11px] font-medium text-[#E2E8F0] hover:bg-card/15"
               >
                 <Code2 className="h-2.5 w-2.5" aria-hidden="true" />
                 {showRawTokens ? "Readable pills" : "Raw tokens"}
@@ -141,7 +141,7 @@ export function ClauseInspectorPanel({
               {redactionStats.byCategory.slice(0, 5).map((cat) => (
                 <span
                   key={cat.token}
-                  className="inline-flex items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#CBD5E1]"
+                  className="inline-flex items-center gap-1 rounded bg-card/10 px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-[#CBD5E1]"
                 >
                   <span>{cat.label}</span>
                   <span className="text-indigo-200 font-semibold">×{cat.count}</span>
@@ -165,7 +165,7 @@ export function ClauseInspectorPanel({
               disabled={!hasSourcePdf || searching}
               placeholder="Search clauses (e.g., bijli, security, notice)"
               aria-label="Search agreement sections"
-              className="w-full rounded-md border border-input bg-white py-1.5 pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground focus:border-[var(--ai)] focus:ring-2 focus:ring-[var(--ai)]/15 focus:outline-none disabled:opacity-60"
+              className="w-full rounded-md border border-input bg-card py-1.5 pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground focus:border-[var(--ai)] focus:ring-2 focus:ring-[var(--ai)]/15 focus:outline-none disabled:opacity-60"
             />
             {(draftQuery || isSearchMode) && (
               <button
@@ -206,7 +206,7 @@ export function ClauseInspectorPanel({
                   setDraftQuery(topic.label);
                   void onSearch(topic.query);
                 }}
-                className="rounded border border-border bg-white px-2 py-0.5 text-[11px] text-muted-foreground hover:border-[var(--ai)]/40 hover:bg-[var(--ai-soft)] hover:text-[var(--ai-ink)] disabled:opacity-50"
+                className="rounded border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground hover:border-[var(--ai)]/40 hover:bg-[var(--ai-soft)] hover:text-[var(--ai-ink)] disabled:opacity-50"
               >
                 {topic.label}
               </button>
@@ -218,7 +218,7 @@ export function ClauseInspectorPanel({
       {searchError && (
         <div
           role="alert"
-          className="mx-4 mt-3 rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-3 py-2 text-xs text-[var(--destructive-ink)]"
+          className="mx-4 mt-3 rounded-md border border-transparent bg-[var(--destructive-soft)] px-3 py-2 text-xs text-[var(--destructive-ink)]"
         >
           {searchError}
         </div>
@@ -295,7 +295,7 @@ export function ClauseInspectorPanel({
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5">
                   <div className="flex items-center gap-2 min-w-0">
                     <span
-                      className={`inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
+                      className={`inline-flex shrink-0 items-center rounded-full border px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
                         isSelected
                           ? "border-[var(--ai)] bg-[var(--ai)] text-white"
                           : "border-border bg-background text-foreground"
@@ -312,7 +312,7 @@ export function ClauseInspectorPanel({
 
                   <div className="flex items-center gap-1.5 shrink-0">
                     {simLabel && (
-                      <span className="rounded border border-[var(--ai)]/30 bg-[var(--ai-soft)] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[var(--ai-ink)]">
+                      <span className="rounded border border-transparent bg-[var(--ai-soft)] px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--ai-ink)]">
                         {simLabel}
                       </span>
                     )}
@@ -330,9 +330,9 @@ export function ClauseInspectorPanel({
                       <span
                         key={idx}
                         title={seg.description || seg.text}
-                        className={`mx-0.5 inline-flex items-center gap-1 rounded px-1.5 py-0.25 font-mono text-[10px] font-medium align-baseline ${
+                        className={`mx-0.5 inline-flex items-center gap-1 rounded px-1.5 py-0.25 font-mono text-[11px] font-medium align-baseline ${
                           showRawTokens
-                            ? "border border-[var(--ai)]/35 bg-[var(--ai-soft)] text-[var(--ai-ink)]"
+                            ? "border border-transparent bg-[var(--ai-soft)] text-[var(--ai-ink)]"
                             : "bg-[var(--navy)] text-indigo-100 shadow-2xs"
                         }`}
                       >

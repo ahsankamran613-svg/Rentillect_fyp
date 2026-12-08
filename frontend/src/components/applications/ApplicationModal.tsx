@@ -179,7 +179,7 @@ export function ApplicationModal({
     >
       <div className="my-auto w-full max-w-3xl rounded-lg border border-border bg-background text-foreground overflow-hidden max-h-[92vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-border bg-white px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-border bg-card px-6 py-4">
           <div className="space-y-0.5">
             <h2
               id="apply-modal-title"
@@ -204,7 +204,7 @@ export function ApplicationModal({
         </div>
 
         {/* Step Indicator Strip */}
-        <div className="grid grid-cols-2 border-b border-border bg-white text-xs">
+        <div className="grid grid-cols-2 border-b border-border bg-card text-xs">
           <div
             className={`px-6 py-2.5 font-medium border-b-2 ${
               !createdApp
@@ -228,7 +228,7 @@ export function ApplicationModal({
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
           {!hasTenantRole && !createdApp ? (
-            <div className="rounded-lg border border-[var(--brass)]/35 bg-[var(--brass-soft)] p-5 space-y-3">
+            <div className="rounded-lg border border-transparent bg-[var(--brass-soft)] p-5 space-y-3">
               <h3 className="font-heading text-sm font-semibold text-[var(--brass-ink)]">
                 Enable Tenant mode to apply
               </h3>
@@ -256,7 +256,7 @@ export function ApplicationModal({
             </div>
           ) : createdApp ? (
             <div className="space-y-4">
-              <div className="flex items-start gap-2.5 rounded-lg border border-primary/25 bg-[var(--primary-soft)] px-4 py-3 text-sm text-primary">
+              <div className="flex items-start gap-2.5 rounded-lg border border-transparent bg-[var(--primary-soft)] px-4 py-3 text-sm text-primary">
                 <CheckCircle2
                   className="h-4 w-4 shrink-0 mt-0.5"
                   aria-hidden="true"
@@ -299,14 +299,14 @@ export function ApplicationModal({
               {submitError && (
                 <div
                   role="alert"
-                  className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-xs font-medium text-[var(--destructive-ink)]"
+                  className="rounded-md border border-transparent bg-[var(--destructive-soft)] px-4 py-3 text-xs font-medium text-[var(--destructive-ink)]"
                 >
                   {submitError}
                 </div>
               )}
 
               {/* Section A: Household & Tenancy Terms */}
-              <section className="rounded-lg border border-border bg-white p-5 space-y-4">
+              <section className="rounded-xl border border-border bg-card shadow-xs p-5 space-y-4">
                 <h3 className="font-heading text-sm font-semibold text-foreground">
                   Household &amp; tenancy terms
                 </h3>
@@ -367,7 +367,7 @@ export function ApplicationModal({
               </section>
 
               {/* Section B: Income & Employment */}
-              <section className="rounded-lg border border-border bg-white p-5 space-y-4">
+              <section className="rounded-xl border border-border bg-card shadow-xs p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-heading text-sm font-semibold text-foreground">
                     Income &amp; occupation
@@ -442,7 +442,7 @@ export function ApplicationModal({
               </section>
 
               {/* Section C: 2 Statutory Guarantors / Witnesses */}
-              <section className="rounded-lg border border-border bg-white p-5 space-y-4">
+              <section className="rounded-xl border border-border bg-card shadow-xs p-5 space-y-4">
                 <div className="space-y-0.5">
                   <h3 className="font-heading text-sm font-semibold text-foreground">
                     Two adult witnesses / guarantors
@@ -530,7 +530,7 @@ export function ApplicationModal({
         </div>
 
         {/* Sticky Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-white px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card px-6 py-4">
           {createdApp ? (
             <>
               <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -556,7 +556,7 @@ export function ApplicationModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-md border border-input bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-background"
+                className="rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
               >
                 Cancel
               </button>
@@ -585,7 +585,7 @@ export function ApplicationModal({
 }
 
 const inputClass =
-  "w-full rounded-md border border-input bg-white px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
+  "w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
 
 function Field({
   label,

@@ -330,14 +330,14 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
                     isCurrent
                       ? "border-primary bg-primary text-white"
                       : isDone
-                        ? "border-primary/30 bg-white text-foreground hover:bg-[var(--primary-soft)]"
-                        : "border-border bg-white text-muted-foreground cursor-not-allowed"
+                        ? "border-primary/30 bg-card text-foreground hover:bg-[var(--primary-soft)]"
+                        : "border-border bg-card text-muted-foreground cursor-not-allowed"
                   }`}
                 >
                   <span
                     className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums ${
                       isCurrent
-                        ? "bg-white text-primary"
+                        ? "bg-card text-primary"
                         : isDone
                           ? "bg-[var(--primary-soft)] text-primary"
                           : "bg-muted text-muted-foreground"
@@ -360,21 +360,21 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
+          className="rounded-lg border border-transparent bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
         >
           {error}
         </div>
       )}
 
       {saveNotice && (
-        <div className="rounded-lg border border-primary/25 bg-[var(--primary-soft)] px-4 py-3 text-sm text-primary">
+        <div className="rounded-lg border border-transparent bg-[var(--primary-soft)] px-4 py-3 text-sm text-primary">
           {saveNotice}
         </div>
       )}
 
       <form
         onSubmit={handleSubmit(persistListing)}
-        className="rounded-lg border border-border bg-white p-6 sm:p-7 space-y-6"
+        className="rounded-xl border border-border bg-card shadow-xs p-6 sm:p-7 space-y-6"
       >
         {step === 1 && (
           <StepSpecs
@@ -424,14 +424,14 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
               <button
                 type="button"
                 onClick={() => setStep((step - 1) as 1 | 2 | 3)}
-                className="rounded-md border border-input bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-background"
+                className="rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
               >
                 Back
               </button>
             ) : (
               <Link
                 href="/landlord/properties"
-                className="rounded-md border border-input bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-background"
+                className="rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
               >
                 Cancel
               </Link>
@@ -468,7 +468,7 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
                       type="button"
                       disabled={publishing}
                       onClick={() => router.push("/landlord/properties")}
-                      className="rounded-md border border-input bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-background disabled:opacity-60"
+                      className="rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-muted disabled:opacity-60"
                     >
                       Keep as draft
                     </button>
@@ -488,7 +488,7 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
                   <>
                     <Link
                       href={`/properties/${savedPropertyId}`}
-                      className="rounded-md border border-input bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-background"
+                      className="rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
                     >
                       View public listing
                     </Link>

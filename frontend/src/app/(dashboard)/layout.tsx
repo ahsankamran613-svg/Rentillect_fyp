@@ -103,7 +103,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   if (suspendedReason) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-6">
-        <div className="w-full max-w-md rounded-lg border border-[var(--destructive)]/30 bg-white p-7 space-y-4">
+        <div className="w-full max-w-md rounded-lg border border-[var(--destructive)]/30 bg-card p-7 space-y-4">
           <div className="flex items-center gap-2.5 text-[var(--destructive-ink)]">
             <Ban className="h-5 w-5" aria-hidden="true" />
             <h1 className="font-heading text-lg font-semibold">
@@ -134,7 +134,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   if (loadError) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-6">
-        <div className="w-full max-w-md rounded-lg border border-border bg-white p-7 space-y-4">
+        <div className="w-full max-w-md rounded-xl border border-border bg-card shadow-xs p-7 space-y-4">
           <h1 className="font-heading text-lg font-semibold text-foreground">
             Unable to load workspace
           </h1>
@@ -175,7 +175,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     const fallbackRoute = getDefaultRouteForRoles(roles);
     return (
       <AppShell>
-        <div className="rounded-lg border border-[var(--destructive)]/25 bg-white p-8 space-y-4">
+        <div className="rounded-lg border border-[var(--destructive)]/25 bg-card p-8 space-y-4">
           <div className="flex items-center gap-2.5 text-[var(--destructive-ink)]">
             <ShieldAlert className="h-5 w-5" aria-hidden="true" />
             <h1 className="font-heading text-xl font-semibold">

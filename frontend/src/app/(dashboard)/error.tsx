@@ -22,7 +22,7 @@ export default function DashboardError({ error, reset }: DashboardErrorProps) {
   }, [error]);
 
   return (
-    <div className="rounded-lg border border-border bg-white p-7 space-y-4">
+    <div className="rounded-xl border border-border bg-card shadow-xs p-7 space-y-4">
       <div className="flex items-center gap-2.5 text-[var(--destructive-ink)]">
         <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />
         <h1 className="font-heading text-lg font-semibold text-foreground">
@@ -44,7 +44,7 @@ export default function DashboardError({ error, reset }: DashboardErrorProps) {
         </button>
         <Link
           href="/profile"
-          className="rounded-md border border-input bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-background"
+          className="rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
         >
           Open profile
         </Link>

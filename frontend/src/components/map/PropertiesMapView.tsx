@@ -587,7 +587,7 @@ export function PropertiesMapView({
   }, [selectedPin]);
 
   return (
-    <div className="relative h-full w-full min-h-[420px] overflow-hidden rounded-xl border border-border bg-muted shadow-xs">
+    <div className="relative h-full w-full min-h-[420px] overflow-hidden rounded-xl border border-transparent bg-muted shadow-xs">
       <div
         ref={containerRef}
         className="h-full w-full"

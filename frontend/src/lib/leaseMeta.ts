@@ -20,12 +20,12 @@ export const LEASE_STATUS_META: Record<
   draft: {
     label: "Draft lease",
     badgeClass:
-      "border-[var(--brass)]/35 bg-[var(--brass-soft)] text-[var(--brass-ink)]",
+      "border-transparent bg-[var(--brass-soft)] text-[var(--brass-ink)]",
   },
   pending_signatures: {
     label: "Pending signatures",
     badgeClass:
-      "border-[var(--brass)]/35 bg-[var(--brass-soft)] text-[var(--brass-ink)]",
+      "border-transparent bg-[var(--brass-soft)] text-[var(--brass-ink)]",
   },
   active: {
     label: "Active lease",
@@ -34,16 +34,16 @@ export const LEASE_STATUS_META: Record<
   renewed: {
     label: "Renewed",
     badgeClass:
-      "border-[var(--jade)]/30 bg-[var(--jade-soft)] text-[var(--jade-ink)]",
+      "border-transparent bg-[var(--jade-soft)] text-[var(--jade-ink)]",
   },
   expired: {
     label: "Expired",
-    badgeClass: "border-border bg-muted text-muted-foreground",
+    badgeClass: "border-transparent bg-muted text-muted-foreground",
   },
   terminated: {
     label: "Terminated",
     badgeClass:
-      "border-[var(--destructive)]/30 bg-[var(--destructive-soft)] text-[var(--destructive-ink)]",
+      "border-transparent bg-[var(--destructive-soft)] text-[var(--destructive-ink)]",
   },
 };
 

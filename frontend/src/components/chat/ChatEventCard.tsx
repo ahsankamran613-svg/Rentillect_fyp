@@ -99,7 +99,7 @@ export function ChatEventCard({
             />
             <span>{kindLabel}</span>
             {statusText && (
-              <span className="rounded border border-border bg-background px-2 py-0.5 text-[11px] font-medium capitalize text-muted-foreground">
+              <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium capitalize text-muted-foreground">
                 {statusText}
               </span>
             )}

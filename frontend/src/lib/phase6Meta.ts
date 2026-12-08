@@ -80,25 +80,25 @@ export const PAYMENT_STATUS_META: Record<
   paid: {
     label: "Paid & verified",
     badgeClass:
-      "border-[var(--jade)]/30 bg-[var(--jade-soft)] text-[var(--jade-ink)]",
+      "border-transparent bg-[var(--jade-soft)] text-[var(--jade-ink)]",
   },
   pending_verification: {
     label: "Pending verification",
     badgeClass:
-      "border-[var(--brass)]/35 bg-[var(--brass-soft)] text-[var(--brass-ink)]",
+      "border-transparent bg-[var(--brass-soft)] text-[var(--brass-ink)]",
   },
   unpaid: {
     label: "Unpaid",
-    badgeClass: "border-border bg-muted text-muted-foreground",
+    badgeClass: "border-transparent bg-muted text-muted-foreground",
   },
   overdue: {
     label: "Overdue",
     badgeClass:
-      "border-[var(--destructive)]/35 bg-[var(--destructive-soft)] text-[var(--destructive-ink)]",
+      "border-transparent bg-[var(--destructive-soft)] text-[var(--destructive-ink)]",
   },
   waived: {
     label: "Waived",
-    badgeClass: "border-border bg-muted text-muted-foreground",
+    badgeClass: "border-transparent bg-muted text-muted-foreground",
   },
 };
 
@@ -108,17 +108,17 @@ export const SETTLEMENT_STATUS_META: Record<
 > = {
   draft: {
     label: "Draft calculation",
-    badgeClass: "border-border bg-muted text-muted-foreground",
+    badgeClass: "border-transparent bg-muted text-muted-foreground",
   },
   proposed: {
     label: "Proposed to tenant",
     badgeClass:
-      "border-[var(--brass)]/35 bg-[var(--brass-soft)] text-[var(--brass-ink)]",
+      "border-transparent bg-[var(--brass-soft)] text-[var(--brass-ink)]",
   },
   accepted: {
     label: "Accepted by tenant",
     badgeClass:
-      "border-[var(--jade)]/35 bg-[var(--jade-soft)] text-[var(--jade-ink)]",
+      "border-transparent bg-[var(--jade-soft)] text-[var(--jade-ink)]",
   },
   settled: {
     label: "Refund settled",
@@ -223,12 +223,12 @@ export const URGENCY_META: Record<
 > = {
   low: {
     label: "Low priority",
-    badgeClass: "border-border bg-muted text-muted-foreground",
+    badgeClass: "border-transparent bg-muted text-muted-foreground",
   },
   medium: {
     label: "Medium priority",
     badgeClass:
-      "border-[var(--brass)]/30 bg-[var(--brass-soft)] text-[var(--brass-ink)]",
+      "border-transparent bg-[var(--brass-soft)] text-[var(--brass-ink)]",
   },
   high: {
     label: "High priority",
@@ -238,7 +238,7 @@ export const URGENCY_META: Record<
   emergency: {
     label: "Emergency",
     badgeClass:
-      "border-[var(--destructive)]/40 bg-[var(--destructive-soft)] text-[var(--destructive-ink)]",
+      "border-transparent bg-[var(--destructive-soft)] text-[var(--destructive-ink)]",
   },
 };
 
@@ -248,19 +248,19 @@ export const RESPONSIBILITY_META: Record<
 > = {
   landlord: {
     label: "Landlord pays",
-    badgeClass: "border-primary/25 bg-[var(--primary-soft)] text-primary",
+    badgeClass: "border-transparent bg-[var(--primary-soft)] text-primary",
     summary: "Major or structural repair covered by the landlord under rent law.",
   },
   tenant: {
     label: "Tenant pays",
     badgeClass:
-      "border-[var(--brass)]/35 bg-[var(--brass-soft)] text-[var(--brass-ink)]",
+      "border-transparent bg-[var(--brass-soft)] text-[var(--brass-ink)]",
     summary: "Minor everyday upkeep or tenant-caused damage; can be adjusted from security deposit if landlord pays.",
   },
   shared: {
     label: "Shared cost",
     badgeClass:
-      "border-[var(--ai)]/30 bg-[var(--ai-soft)] text-[var(--ai-ink)]",
+      "border-transparent bg-[var(--ai-soft)] text-[var(--ai-ink)]",
     summary: "Cost split by mutual agreement between landlord and tenant.",
   },
 };
@@ -272,16 +272,16 @@ export const TICKET_STATUS_META: Record<
   triaging: {
     label: "Analyzing",
     badgeClass:
-      "border-[var(--ai)]/30 bg-[var(--ai-soft)] text-[var(--ai-ink)]",
+      "border-transparent bg-[var(--ai-soft)] text-[var(--ai-ink)]",
   },
   awaiting_approval: {
     label: "Awaiting landlord approval",
     badgeClass:
-      "border-[var(--brass)]/35 bg-[var(--brass-soft)] text-[var(--brass-ink)]",
+      "border-transparent bg-[var(--brass-soft)] text-[var(--brass-ink)]",
   },
   approved: {
     label: "Technician approved",
-    badgeClass: "border-primary/30 bg-[var(--primary-soft)] text-primary",
+    badgeClass: "border-transparent bg-[var(--primary-soft)] text-primary",
   },
   in_progress: {
     label: "Repair in progress",
@@ -295,7 +295,7 @@ export const TICKET_STATUS_META: Record<
   rejected: {
     label: "Rejected",
     badgeClass:
-      "border-[var(--destructive)]/35 bg-[var(--destructive-soft)] text-[var(--destructive-ink)]",
+      "border-transparent bg-[var(--destructive-soft)] text-[var(--destructive-ink)]",
   },
 };
 

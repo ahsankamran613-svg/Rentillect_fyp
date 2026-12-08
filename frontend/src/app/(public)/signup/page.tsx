@@ -140,7 +140,7 @@ export default function SignupPage() {
               {serverError && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2.5 rounded-xl border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
+                  className="flex items-start gap-2.5 rounded-xl border border-transparent bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
                 >
                   <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" aria-hidden="true" />
                   <span>{serverError}</span>
@@ -163,7 +163,7 @@ export default function SignupPage() {
                       aria-pressed={selectedRole === "tenant"}
                       className={`flex flex-col items-start gap-1 rounded-lg border p-3.5 text-left transition-colors ${
                         selectedRole === "tenant"
-                          ? "border-[var(--jade)] bg-[var(--jade-soft)] text-[var(--jade-ink)]"
+                          ? "border-transparent bg-[var(--jade-soft)] text-[var(--jade-ink)]"
                           : "border-border bg-card text-foreground hover:border-input hover:bg-muted/50"
                       }`}
                     >
@@ -187,7 +187,7 @@ export default function SignupPage() {
                       aria-pressed={selectedRole === "landlord"}
                       className={`flex flex-col items-start gap-1 rounded-lg border p-3.5 text-left transition-colors ${
                         selectedRole === "landlord"
-                          ? "border-primary bg-[var(--primary-soft)] text-primary"
+                          ? "border-transparent bg-[var(--primary-soft)] text-primary"
                           : "border-border bg-card text-foreground hover:border-input hover:bg-muted/50"
                       }`}
                     >

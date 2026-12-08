@@ -42,7 +42,7 @@ export function RentillectLogo({
   return (
     <span
       className={`relative inline-flex shrink-0 items-center justify-center rounded-lg shadow-xs ${
-        isLight ? "bg-white" : "bg-[var(--navy)]"
+        isLight ? "bg-card" : "bg-[var(--navy)]"
       } ${dims.box} ${className}`}
       aria-hidden="true"
     >

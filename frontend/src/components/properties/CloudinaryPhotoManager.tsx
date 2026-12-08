@@ -124,7 +124,7 @@ export function CloudinaryPhotoManager({
   return (
     <div className="space-y-4">
       <div className="rounded-lg border border-dashed border-input bg-background p-6 text-center space-y-3">
-        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-md bg-white border border-border text-primary">
+        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-md bg-card border border-border text-primary">
           {uploading ? (
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
           ) : (
@@ -164,7 +164,7 @@ export function CloudinaryPhotoManager({
       {error && (
         <div
           role="alert"
-          className="rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
+          className="rounded-md border border-transparent bg-[var(--destructive-soft)] px-4 py-3 text-sm text-[var(--destructive-ink)]"
         >
           {error}
         </div>
@@ -175,7 +175,7 @@ export function CloudinaryPhotoManager({
           {images.map((img) => (
             <div
               key={img.id}
-              className="group relative overflow-hidden rounded-lg border border-border bg-white"
+              className="group relative overflow-hidden rounded-lg border border-border bg-card"
             >
               <div className="aspect-[16/10] w-full bg-muted">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
