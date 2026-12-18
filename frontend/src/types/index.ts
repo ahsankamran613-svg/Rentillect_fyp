@@ -597,6 +597,7 @@ export interface LeaseSummary {
   compliance_total: number;
   compliance_completed: number;
   requires_sub_registrar: boolean;
+  is_govt_hiring?: boolean;
   payments_count: number;
 
   created_at: string | null;

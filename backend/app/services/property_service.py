@@ -12,6 +12,7 @@ Cloudinary listing images. Enforces key Module 2 business invariants:
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import math
 import re
 import time
@@ -490,8 +491,12 @@ def list_my_properties(sb: Client, owner_id: str) -> list[PropertySummaryOut]:
         .execute()
     )
     rows = res.data or []
-    city_map, area_map, images_map = _lookup_maps(sb, rows)
-    return [_hydrate_summary(r, city_map, area_map, images_map) for r in rows]
+    prop_ids = [str(r["id"]) for r in rows if r.get("id")]
+    (city_map, area_map, images_map), review_stats = run_parallel(
+        lambda: _lookup_maps(sb, rows),
+        lambda: _fetch_review_stats(sb, prop_ids),
+    )
+    return [_hydrate_summary(r, city_map, area_map, images_map, review_stats) for r in rows]
 
 
 def _can_view_non_active_property(
@@ -685,9 +690,22 @@ def update_property(
     elif "is_furnished" in update_data and update_data["is_furnished"] is not None:
         update_data["furnishing_status"] = "furnished" if update_data["is_furnished"] else "unfurnished"
 
-    if update_data.get("govt_hiring_mode") == "not_eligible":
-        update_data["govt_hiring_bps_min"] = None
-        update_data["govt_hiring_bps_max"] = None
+    effective_hiring_mode = update_data.get(
+        "govt_hiring_mode", existing.get("govt_hiring_mode") or "not_eligible"
+    )
+    if effective_hiring_mode == "not_eligible":
+        if "govt_hiring_mode" in update_data:
+            update_data["govt_hiring_bps_min"] = None
+            update_data["govt_hiring_bps_max"] = None
+            update_data["govt_hiring_notes"] = None
+    else:
+        eff_bps_min = update_data.get("govt_hiring_bps_min", existing.get("govt_hiring_bps_min"))
+        eff_bps_max = update_data.get("govt_hiring_bps_max", existing.get("govt_hiring_bps_max"))
+        if eff_bps_min is not None and eff_bps_max is not None and int(eff_bps_min) > int(eff_bps_max):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="govt_hiring_bps_min cannot be greater than govt_hiring_bps_max.",
+            )
 
     sb.table("properties").update(update_data).eq("id", property_id).execute()
     return get_property_detail(sb, property_id, bypass_visibility=True)
@@ -1091,12 +1109,17 @@ def upsert_property_review(
     """Create or update a property review by any logged-in non-owner user."""
     prop_res = (
         sb.table("properties")
-        .select("id,owner_id")
+        .select("id,owner_id,status")
         .eq("id", property_id)
         .limit(1)
         .execute()
     )
     if not prop_res.data:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Property not found.",
+        )
+    if str(prop_res.data[0].get("status") or "active") == "draft":
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Property not found.",
@@ -1132,7 +1155,7 @@ def upsert_property_review(
     if existing:
         res = (
             sb.table("property_reviews")
-            .update(record)
+            .update({**record, "updated_at": datetime.now(timezone.utc).isoformat()})
             .eq("id", existing[0]["id"])
             .execute()
         )

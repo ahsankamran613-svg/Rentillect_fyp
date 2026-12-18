@@ -165,13 +165,15 @@ export const propertyWizardSchema = z
       .enum(["not_eligible", "accepted", "only"])
       .default("not_eligible"),
     govt_hiring_bps_min: z
-      .union([z.coerce.number().int().min(1).max(22), z.literal(""), z.null()])
-      .optional()
-      .transform((v) => (v === "" || v === undefined ? null : v)),
+      .preprocess(
+        (v) => (v === "" || v === null || v === undefined ? null : v),
+        z.coerce.number().int().min(1, "BPS must be 1–22").max(22, "BPS must be 1–22").nullable()
+      ),
     govt_hiring_bps_max: z
-      .union([z.coerce.number().int().min(1).max(22), z.literal(""), z.null()])
-      .optional()
-      .transform((v) => (v === "" || v === undefined ? null : v)),
+      .preprocess(
+        (v) => (v === "" || v === null || v === undefined ? null : v),
+        z.coerce.number().int().min(1, "BPS must be 1–22").max(22, "BPS must be 1–22").nullable()
+      ),
     govt_hiring_notes: optionalText(1000),
     occupancy_preference: z.enum([
       "any",
@@ -296,14 +298,16 @@ export const applicationFormSchema = z
     additional_notes: optionalText(1000),
     is_govt_hiring: z.boolean().default(false),
     govt_bps_grade: z
-      .union([z.coerce.number().int().min(1).max(22), z.literal(""), z.null()])
-      .optional()
-      .transform((v) => (v === "" || v === undefined ? null : v)),
+      .preprocess(
+        (v) => (v === "" || v === null || v === undefined ? null : v),
+        z.coerce.number().int().min(1, "BPS must be 1–22").max(22, "BPS must be 1–22").nullable()
+      ),
     govt_department: optionalText(180),
     govt_entitlement_ceiling: z
-      .union([z.coerce.number().min(0).max(10_000_000), z.literal(""), z.null()])
-      .optional()
-      .transform((v) => (v === "" || v === undefined ? null : v)),
+      .preprocess(
+        (v) => (v === "" || v === null || v === undefined ? null : v),
+        z.coerce.number().min(0, "Ceiling cannot be negative").max(10_000_000).nullable()
+      ),
   })
   .superRefine((val, ctx) => {
     if (

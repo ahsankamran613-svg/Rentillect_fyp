@@ -258,6 +258,24 @@ class FakeSupabase:
     def table(self, name: str) -> FakeQuery:
         return FakeQuery(self, name)
 
+    @property
+    def storage(self) -> Any:
+        class _Bucket:
+            def upload(self, **_kwargs: Any) -> dict[str, Any]:
+                return {"Key": "ok"}
+
+            def create_signed_url(self, path: str, _ttl: int) -> dict[str, str]:
+                return {"signedURL": f"https://signed.local/{path}"}
+
+            def create_signed_urls(self, paths: list[str], _ttl: int) -> list[dict[str, str]]:
+                return [{"path": p, "signedURL": f"https://signed.local/{p}"} for p in paths]
+
+        class _Storage:
+            def from_(self, _bucket: str) -> _Bucket:
+                return _Bucket()
+
+        return _Storage()
+
 
 def _mint_jwt(user_id: str) -> str:
     exp = datetime.now(timezone.utc) + timedelta(hours=1)
@@ -276,6 +294,7 @@ def env(monkeypatch: pytest.MonkeyPatch) -> tuple[TestClient, FakeSupabase]:
     monkeypatch.setattr("app.dependencies.get_supabase_admin", lambda: fake_db)
     monkeypatch.setattr("app.routers.properties.get_supabase_admin", lambda: fake_db)
     monkeypatch.setattr("app.routers.applications.get_supabase_admin", lambda: fake_db)
+    monkeypatch.setattr("app.routers.leases.get_supabase_admin", lambda: fake_db)
     app = create_app()
     return TestClient(app), fake_db
 
@@ -550,3 +569,113 @@ def test_property_reviews_open_eligibility_and_verified_badge(env: tuple[TestCli
         headers=tenant2_headers,
     )
     assert ok_del.status_code == 200
+
+
+# ---------------------------------------------------------------------------
+# 5. Review Audit Regressions (Lease Mismatch Guard, Partial BPS PATCH,
+#    Draft Review Guard, CNIC Recalculation Cap & Non-Auto-Shortlist)
+# ---------------------------------------------------------------------------
+def test_lease_draft_cannot_bypass_hard_mismatch_confirmation_and_exposes_govt_hiring(
+    env: tuple[TestClient, FakeSupabase],
+) -> None:
+    client, fake_db = env
+    landlord_headers = {"Authorization": f"Bearer {_mint_jwt('landlord-1')}"}
+    tenant_headers = {"Authorization": f"Bearer {_mint_jwt('tenant-1')}"}
+
+    # Submit Bachelor Male + Govt Hiring application to Female-Only listing
+    app_res = client.post(
+        "/api/v1/applications",
+        headers=tenant_headers,
+        json={
+            "property_id": "prop-female-1",
+            "occupancy_type": "bachelors",
+            "applicant_gender": "male",
+            "household_size": 1,
+            "income_source": "salaried",
+            "employer_or_institution": "Federal Directorate of Education",
+            "monthly_income": 200000,
+            "move_in_date": "2026-11-01",
+            "intended_months": 11,
+            "is_govt_hiring": True,
+            "govt_bps_grade": 17,
+            "govt_department": "FDE",
+            "govt_entitlement_ceiling": 55000,
+            "guarantors": _TWO_GUARANTORS,
+        },
+    )
+    assert app_res.status_code == 201, app_res.text
+    app_id = app_res.json()["id"]
+    assert app_res.json()["score_breakdown"]["hard_mismatch"] is True
+    assert app_res.json()["match_score"] <= HARD_MISMATCH_SCORE_CAP
+
+    # Verify CNIC OCR recalculation keeps score capped <= 45 and does NOT auto-shortlist
+    from app.services.verification_service import recalculate_application_after_verification
+
+    fake_db.tables["tenant_verifications"].extend(
+        [
+            {"id": "v1", "application_id": app_id, "document_type": "cnic_front", "status": "verified"},
+            {"id": "v2", "application_id": app_id, "document_type": "cnic_back", "status": "verified"},
+        ]
+    )
+    recomp_score, recomp_status = recalculate_application_after_verification(fake_db, app_id)  # type: ignore[arg-type]
+    assert recomp_score <= HARD_MISMATCH_SCORE_CAP
+    assert recomp_status == "verifying_docs"
+
+    # Attempting to draft a lease directly without explicit mismatch confirmation must fail (409)
+    blocked_lease = client.post(
+        "/api/v1/leases",
+        headers=landlord_headers,
+        json={"application_id": app_id},
+    )
+    assert blocked_lease.status_code == 409
+    assert "mismatch" in blocked_lease.json()["detail"].lower()
+
+    # Explicitly confirm & accept first, then drafting the lease succeeds and exposes is_govt_hiring=True
+    accept_ok = client.patch(
+        f"/api/v1/applications/{app_id}/status",
+        headers=landlord_headers,
+        json={"status": "accepted", "confirm_mismatch": True},
+    )
+    assert accept_ok.status_code == 200, accept_ok.text
+
+    lease_ok = client.post(
+        "/api/v1/leases",
+        headers=landlord_headers,
+        json={"application_id": app_id},
+    )
+    assert lease_ok.status_code == 201, lease_ok.text
+    lease_data = lease_ok.json()
+    assert lease_data["is_govt_hiring"] is True
+    step_keys = [s["step_key"] for s in lease_data["compliance_checklist"]]
+    assert "govt_hiring_agpr_submission" in step_keys
+
+
+def test_partial_patch_rejects_inverted_bps_range_and_draft_property_blocks_reviews(
+    env: tuple[TestClient, FakeSupabase],
+) -> None:
+    client, fake_db = env
+    landlord_headers = {"Authorization": f"Bearer {_mint_jwt('landlord-1')}"}
+    tenant_headers = {"Authorization": f"Bearer {_mint_jwt('tenant-1')}"}
+
+    # Partial PATCH on prop-female-1 (bps_min=14, bps_max=19) setting bps_min=21 -> 422
+    bad_patch = client.patch(
+        "/api/v1/properties/prop-female-1",
+        headers=landlord_headers,
+        json={"govt_hiring_bps_min": 21},
+    )
+    assert bad_patch.status_code == 422
+
+    # Draft property cannot be reviewed (404)
+    fake_db.tables["properties"].append(
+        {
+            **fake_db.tables["properties"][0],
+            "id": "prop-draft-1",
+            "status": "draft",
+        }
+    )
+    draft_rev = client.post(
+        "/api/v1/properties/prop-draft-1/reviews",
+        headers=tenant_headers,
+        json={"rating": 4, "comment": "Trying to review an unpublished draft listing."},
+    )
+    assert draft_rev.status_code == 404

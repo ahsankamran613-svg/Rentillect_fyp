@@ -403,7 +403,7 @@ def recalculate_application_after_verification(
         by_type = {str(v["document_type"]): v for v in verifications}
         front_ok = (by_type.get("cnic_front") or {}).get("status") == "verified"
         back_ok = (by_type.get("cnic_back") or {}).get("status") == "verified"
-        if front_ok and back_ok:
+        if front_ok and back_ok and not breakdown.hard_mismatch:
             new_status = "shortlisted"
         elif verifications:
             new_status = "verifying_docs"

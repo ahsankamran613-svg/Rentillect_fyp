@@ -159,6 +159,7 @@ class LeaseSummaryOut(BaseModel):
     compliance_total: int = 0
     compliance_completed: int = 0
     requires_sub_registrar: bool = False
+    is_govt_hiring: bool = False
     payments_count: int = 0
 
     created_at: str | None = None

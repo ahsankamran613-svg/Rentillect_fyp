@@ -374,6 +374,7 @@ def _hydrate_lease_summary(sb: Client, row: dict[str, Any]) -> LeaseSummaryOut:
         compliance_total=len(steps),
         compliance_completed=sum(1 for s in steps if s.get("is_completed")),
         requires_sub_registrar=duration >= 12,
+        is_govt_hiring=bool(row.get("is_govt_hiring")),
         payments_count=len(payments),
         created_at=str(row["created_at"]) if row.get("created_at") else None,
         updated_at=str(row["updated_at"]) if row.get("updated_at") else None,
@@ -563,6 +564,7 @@ def hydrate_lease_detail(
         compliance_total=len(step_rows),
         compliance_completed=sum(1 for s in step_rows if s.get("is_completed")),
         requires_sub_registrar=duration >= 12,
+        is_govt_hiring=bool(row.get("is_govt_hiring")),
         payments_count=int(fetched["payments_count"]),
         created_at=str(row["created_at"]) if row.get("created_at") else None,
         updated_at=str(row["updated_at"]) if row.get("updated_at") else None,
@@ -674,6 +676,15 @@ def create_lease_from_application(
 
     # Accept the chosen application and auto-reject competing open applications on this property
     if app_row.get("status") != "accepted":
+        breakdown = app_row.get("score_breakdown") or {}
+        if isinstance(breakdown, dict) and breakdown.get("hard_mismatch"):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=(
+                    "This applicant has a hard occupancy/gender preference mismatch. "
+                    "Confirm and accept the application explicitly before drafting a lease."
+                ),
+            )
         sb.table("applications").update({"status": "accepted"}).eq(
             "id", payload.application_id
         ).execute()

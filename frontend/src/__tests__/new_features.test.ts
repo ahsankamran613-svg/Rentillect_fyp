@@ -127,6 +127,66 @@ describe("Property Wizard & Application Zod schemas (Migration 004 fields)", () 
     });
     expect(parsed.success).toBe(true);
   });
+
+  it("preserves null for blank/null optional govt hiring numeric fields instead of coercing to 0", () => {
+    const appParsed = applicationFormSchema.safeParse({
+      occupancy_type: "family",
+      applicant_gender: "",
+      household_size: 3,
+      income_source: "salaried",
+      employer_or_institution: "NUST",
+      monthly_income: 150000,
+      move_in_date: "2026-12-01",
+      intended_months: 11,
+      is_govt_hiring: false,
+      govt_bps_grade: "",
+      govt_department: "",
+      govt_entitlement_ceiling: "",
+      guarantors: [
+        { name: "Ali Khan", cnic: "61101-1111111-1", phone: "03001112233", relation: "Brother" },
+        { name: "Omar Tariq", cnic: "61101-2222222-3", phone: "03214445566", relation: "Colleague" },
+      ],
+    });
+    expect(appParsed.success).toBe(true);
+    if (appParsed.success) {
+      expect(appParsed.data.applicant_gender).toBeUndefined();
+      expect(appParsed.data.govt_bps_grade).toBeNull();
+      expect(appParsed.data.govt_entitlement_ceiling).toBeNull();
+    }
+
+    const nullCeilingParsed = applicationFormSchema.safeParse({
+      occupancy_type: "family",
+      applicant_gender: undefined,
+      household_size: 2,
+      income_source: "salaried",
+      employer_or_institution: "NUST",
+      monthly_income: 150000,
+      move_in_date: "2026-12-01",
+      intended_months: 11,
+      is_govt_hiring: true,
+      govt_bps_grade: null,
+      govt_entitlement_ceiling: null,
+      guarantors: [
+        { name: "Ali Khan", cnic: "61101-1111111-1", phone: "03001112233", relation: "Brother" },
+        { name: "Omar Tariq", cnic: "61101-2222222-3", phone: "03214445566", relation: "Colleague" },
+      ],
+    });
+    expect(nullCeilingParsed.success).toBe(true);
+    if (nullCeilingParsed.success) {
+      expect(nullCeilingParsed.data.govt_entitlement_ceiling).toBeNull();
+    }
+
+    const propParsed = propertyWizardSchema.safeParse({
+      ...baseProperty,
+      govt_hiring_bps_min: "",
+      govt_hiring_bps_max: "",
+    });
+    expect(propParsed.success).toBe(true);
+    if (propParsed.success) {
+      expect(propParsed.data.govt_hiring_bps_min).toBeNull();
+      expect(propParsed.data.govt_hiring_bps_max).toBeNull();
+    }
+  });
 });
 
 describe("Post-login / post-signup property redirect preservation", () => {

@@ -276,6 +276,11 @@ export function StepSpecs({ register, errors, watch, setValue }: StepProps) {
                 {...register("govt_hiring_bps_min")}
                 className={`${INPUT_CLASS} tabular-nums`}
               />
+              {errors.govt_hiring_bps_min && (
+                <p className="mt-1 text-xs text-[var(--destructive)]">
+                  {errors.govt_hiring_bps_min.message}
+                </p>
+              )}
             </div>
             <div>
               <label htmlFor="govt_hiring_bps_max" className={LABEL_CLASS}>
@@ -307,6 +312,11 @@ export function StepSpecs({ register, errors, watch, setValue }: StepProps) {
                 {...register("govt_hiring_notes")}
                 className={INPUT_CLASS}
               />
+              {errors.govt_hiring_notes && (
+                <p className="mt-1 text-xs text-[var(--destructive)]">
+                  {errors.govt_hiring_notes.message}
+                </p>
+              )}
             </div>
           </div>
         )}

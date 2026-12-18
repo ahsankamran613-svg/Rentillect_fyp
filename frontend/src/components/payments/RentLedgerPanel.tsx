@@ -78,7 +78,9 @@ export function RentLedgerPanel({
   const [selectedId, setSelectedId] = useState<string | null>(
     defaultSelected?.id ?? null
   );
-  const [method, setMethod] = useState<PaymentMethod>("ibft");
+  const [method, setMethod] = useState<PaymentMethod>(
+    lease.is_govt_hiring ? "govt_treasury_direct" : "ibft"
+  );
   const [transactionRef, setTransactionRef] = useState("");
   const [proofNotes, setProofNotes] = useState("");
   const [slipFile, setSlipFile] = useState<File | null>(null);
