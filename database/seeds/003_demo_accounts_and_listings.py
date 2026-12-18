@@ -47,6 +47,13 @@ from supabase import Client, create_client
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT_DIR / "backend"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from specimen_docs import (  # noqa: E402
+    render_raast_slip_png,
+    render_smart_id_back_png,
+    render_smart_id_front_png,
+)
 
 from app.models.lease_ai import (  # noqa: E402
     AuditFinding,
@@ -243,6 +250,9 @@ EXTRA_HIGH_TRAFFIC_SPECS: list[dict[str, Any]] = [
         "bedrooms": 5,
         "bathrooms": 6,
         "is_furnished": True,
+        "furnishing_status": "furnished",
+        "govt_hiring_mode": "not_eligible",
+        "view_count": 312,
         "occupancy_preference": "family_only",
         "electricity_meter": "separate",
         "gas_meter": "separate",
@@ -259,7 +269,13 @@ EXTRA_HIGH_TRAFFIC_SPECS: list[dict[str, Any]] = [
         "rent_amount": 82000,
         "bedrooms": 2,
         "bathrooms": 2,
-        "is_furnished": True,
+        "is_furnished": False,
+        "furnishing_status": "semi_furnished",
+        "govt_hiring_mode": "accepted",
+        "govt_hiring_bps_min": 16,
+        "govt_hiring_bps_max": 20,
+        "govt_hiring_notes": "Accepts Federal Govt Hiring (PIMS / FDE / AGPR direct credit) as well as private tenants.",
+        "view_count": 295,
         "occupancy_preference": "any",
         "electricity_meter": "separate",
         "gas_meter": "lpg_cylinder",
@@ -277,6 +293,12 @@ EXTRA_HIGH_TRAFFIC_SPECS: list[dict[str, Any]] = [
         "bedrooms": 4,
         "bathrooms": 4,
         "is_furnished": False,
+        "furnishing_status": "semi_furnished",
+        "govt_hiring_mode": "only",
+        "govt_hiring_bps_min": 17,
+        "govt_hiring_bps_max": 21,
+        "govt_hiring_notes": "Govt Hiring Only — Federal / Provincial officers (BPS 17–21) via AGPR direct bank credit.",
+        "view_count": 230,
         "occupancy_preference": "family_only",
         "electricity_meter": "separate",
         "gas_meter": "separate",
@@ -294,6 +316,9 @@ EXTRA_HIGH_TRAFFIC_SPECS: list[dict[str, Any]] = [
         "bedrooms": 3,
         "bathrooms": 4,
         "is_furnished": False,
+        "furnishing_status": "unfurnished",
+        "govt_hiring_mode": "not_eligible",
+        "view_count": 274,
         "occupancy_preference": "family_only",
         "electricity_meter": "separate",
         "gas_meter": "separate",
@@ -311,6 +336,9 @@ EXTRA_HIGH_TRAFFIC_SPECS: list[dict[str, Any]] = [
         "bedrooms": 3,
         "bathrooms": 3,
         "is_furnished": True,
+        "furnishing_status": "furnished",
+        "govt_hiring_mode": "not_eligible",
+        "view_count": 289,
         "occupancy_preference": "family_only",
         "electricity_meter": "separate",
         "gas_meter": "separate",
@@ -507,6 +535,12 @@ def reset_demo_records(sb: Client, demo_user_ids: list[str]) -> None:
     )
     lease_ids = [r["id"] for r in (leases_res.data or [])]
 
+    # Delete property reviews written by demo/background users
+    try:
+        sb.table("property_reviews").delete().in_("reviewer_id", demo_user_ids).execute()
+    except Exception:
+        pass
+
     # Delete disputes raised by or against demo users
     sb.table("disputes").delete().in_("raised_by", demo_user_ids).execute()
     sb.table("disputes").delete().in_("against_user_id", demo_user_ids).execute()
@@ -600,6 +634,12 @@ def _build_area_listing_spec(
             "bedrooms": 3,
             "bathrooms": 3,
             "is_furnished": False,
+            "furnishing_status": "semi_furnished",
+            "govt_hiring_mode": "accepted",
+            "govt_hiring_bps_min": 17,
+            "govt_hiring_bps_max": 20,
+            "govt_hiring_notes": "Federal Estate Office / AGPR 6-month direct transfer accepted; landlord IBAN verified.",
+            "view_count": 284,
             "occupancy_preference": "family_only",
             "electricity_meter": "separate",
             "gas_meter": "separate",
@@ -629,6 +669,12 @@ def _build_area_listing_spec(
             "bedrooms": 3,
             "bathrooms": 4,
             "is_furnished": False,
+            "furnishing_status": "unfurnished",
+            "govt_hiring_mode": "accepted",
+            "govt_hiring_bps_min": 16,
+            "govt_hiring_bps_max": 20,
+            "govt_hiring_notes": "Accepts Federal/Provincial Govt Hiring (AGPR direct bank credit) as well as private families.",
+            "view_count": 218,
             "occupancy_preference": "family_only",
             "electricity_meter": "separate",
             "gas_meter": "separate",
@@ -658,6 +704,12 @@ def _build_area_listing_spec(
             "bedrooms": 3,
             "bathrooms": 3,
             "is_furnished": False,
+            "furnishing_status": "semi_furnished",
+            "govt_hiring_mode": "not_eligible",
+            "govt_hiring_bps_min": None,
+            "govt_hiring_bps_max": None,
+            "govt_hiring_notes": None,
+            "view_count": 265,
             "occupancy_preference": "family_only",
             "electricity_meter": "separate",
             "gas_meter": "separate",
@@ -730,6 +782,38 @@ def _build_area_listing_spec(
         else f"{jurisdiction.upper()} rental compliance regime"
     )
 
+    furnishing_status = (
+        "furnished"
+        if furnished
+        else ("semi_furnished" if idx % 3 == 0 and ptype != "commercial" else "unfurnished")
+    )
+
+    # Seed realistic Govt Hiring eligibility across residential houses/portions/flats
+    if ptype in ("upper_portion", "lower_portion", "full_house", "apartment") and idx % 4 == 1:
+        govt_hiring_mode = "only" if idx % 8 == 1 else "accepted"
+        govt_hiring_bps_min = 14 if rent <= 100000 else 17
+        govt_hiring_bps_max = 19 if rent <= 100000 else 21
+        govt_hiring_notes = (
+            "Federal/Provincial Govt Hiring (AGPR / Finance Dept direct bank payout). "
+            "Ideal for civil servants, university faculty, and govt school teachers."
+        )
+    else:
+        govt_hiring_mode = "not_eligible"
+        govt_hiring_bps_min = None
+        govt_hiring_bps_max = None
+        govt_hiring_notes = None
+
+    # Realistic city-weighted view counts so Society Popularity & Most Viewed feel alive
+    base_views = {
+        "Islamabad": 145,
+        "Lahore": 130,
+        "Karachi": 125,
+        "Rawalpindi": 95,
+        "Peshawar": 70,
+        "Quetta": 55,
+    }.get(city_name, 80)
+    view_count = base_views + ((idx * 37) % 140)
+
     return {
         "title": f"{unit_label} {adj} {type_label} — {area_name}, {city_name}",
         "description": (
@@ -747,7 +831,13 @@ def _build_area_listing_spec(
         "society_maintenance_fee": 3000 if ptype in ("apartment", "commercial") else 1500,
         "bedrooms": beds,
         "bathrooms": baths,
-        "is_furnished": furnished,
+        "is_furnished": furnishing_status == "furnished",
+        "furnishing_status": furnishing_status,
+        "govt_hiring_mode": govt_hiring_mode,
+        "govt_hiring_bps_min": govt_hiring_bps_min,
+        "govt_hiring_bps_max": govt_hiring_bps_max,
+        "govt_hiring_notes": govt_hiring_notes,
+        "view_count": view_count,
         "occupancy_preference": occ,
         "electricity_meter": elec,
         "gas_meter": gas,
@@ -816,6 +906,9 @@ def seed_50_listings(
             lat_offset += 0.0045
             lng_offset -= 0.0038
 
+        furnishing_status = spec.get("furnishing_status") or (
+            "furnished" if spec.get("is_furnished") else "unfurnished"
+        )
         prop_payload = {
             "owner_id": owner["id"],
             "title": spec["title"],
@@ -836,7 +929,13 @@ def seed_50_listings(
             "society_maintenance_fee": spec["society_maintenance_fee"],
             "bedrooms": spec["bedrooms"],
             "bathrooms": spec["bathrooms"],
-            "is_furnished": spec["is_furnished"],
+            "is_furnished": furnishing_status == "furnished",
+            "furnishing_status": furnishing_status,
+            "govt_hiring_mode": spec.get("govt_hiring_mode", "not_eligible"),
+            "govt_hiring_bps_min": spec.get("govt_hiring_bps_min"),
+            "govt_hiring_bps_max": spec.get("govt_hiring_bps_max"),
+            "govt_hiring_notes": spec.get("govt_hiring_notes"),
+            "view_count": int(spec.get("view_count", 95)),
             "occupancy_preference": spec["occupancy_preference"],
             "electricity_meter": spec["electricity_meter"],
             "gas_meter": spec["gas_meter"],
@@ -875,6 +974,13 @@ def seed_50_listings(
             pinned["flagged_cantt"] = inserted
         if spec.get("is_dual_app_target"):
             pinned["dual_e11"] = inserted
+        if (
+            "female_only_demo" not in pinned
+            and spec.get("owner_key") == "landlord"
+            and spec.get("occupancy_preference") == "female_only"
+            and spec.get("status") == "active"
+        ):
+            pinned["female_only_demo"] = inserted
 
     required_keys = {"showcase", "cantt_app", "dual_lahore", "flagged_cantt", "dual_e11"}
     missing = required_keys - set(pinned.keys())
@@ -917,6 +1023,7 @@ def seed_pending_applicant_on_cantt(
         employer_or_institution="Systems Limited Pakistan",
         guarantors=guarantors,
         verifications=verified_cnic_stub,
+        applicant_gender="male",
     )
     app_row = (
         sb.table("applications")
@@ -926,6 +1033,7 @@ def seed_pending_applicant_on_cantt(
                 "applicant_id": applicant["id"],
                 "status": "shortlisted",
                 "occupancy_type": "family",
+                "applicant_gender": "male",
                 "household_size": 4,
                 "income_source": "salaried",
                 "occupation": "Principal Software Architect",
@@ -943,31 +1051,29 @@ def seed_pending_applicant_on_cantt(
         .data[0]
     )
 
-    # Generate crisp sample CNIC front/back images in private `verification-docs` bucket
-    for doc_type, headline, lines in [
+    # Generate realistic synthetic Smart ID (DEMO SPECIMEN) front/back images in private `verification-docs` bucket
+    for doc_type, png_bytes in [
         (
             "cnic_front",
-            "NADRA PAKISTAN — SMART NATIONAL IDENTITY CARD (DEMO)",
-            [
-                f"Name: {applicant['full_name']}",
-                f"Father Name: {applicant['father_or_husband_name']}",
-                f"Identity Number: {applicant['cnic']}",
-                "Date of Birth: 14-08-1991   |   Date of Expiry: 14-08-2031",
-                "Gender: M   |   Country of Stay: Pakistan",
-            ],
+            render_smart_id_front_png(
+                full_name=applicant["full_name"],
+                father_name=applicant["father_or_husband_name"],
+                cnic=applicant["cnic"],
+                dob="14-08-1991",
+                expiry="14-08-2031",
+                gender="M",
+            ),
         ),
         (
             "cnic_back",
-            "NADRA PAKISTAN — PERMANENT ADDRESS RECORD (DEMO)",
-            [
-                f"Identity Number: {applicant['cnic']}",
-                f"Permanent Address: {applicant['permanent_address']}",
-                "District: Lahore   |   Tehsil: Gulberg",
-                "Issuing Authority: NADRA Registrar General",
-            ],
+            render_smart_id_back_png(
+                cnic=applicant["cnic"],
+                permanent_address=applicant["permanent_address"],
+                district="Lahore",
+                tehsil="Gulberg",
+            ),
         ),
     ]:
-        png_bytes = _make_sample_document_png(headline, lines)
         storage_path = f"{applicant['id']}/{app_row['id']}/{doc_type}.png"
         _upload_storage_bytes(sb, "verification-docs", storage_path, png_bytes, "image/png")
         sb.table("tenant_verifications").insert(
@@ -1028,6 +1134,7 @@ def seed_pending_applicant_on_cantt(
         employer_or_institution="Self-Employed UI/UX Consultant (Upwork)",
         guarantors=comp_guarantors,
         verifications=comp_verif_stub,
+        applicant_gender="male",
     )
     comp_app_row = (
         sb.table("applications")
@@ -1037,6 +1144,7 @@ def seed_pending_applicant_on_cantt(
                 "applicant_id": comp_applicant["id"],
                 "status": "submitted",
                 "occupancy_type": "family",
+                "applicant_gender": "male",
                 "household_size": 3,
                 "income_source": "freelancer",
                 "occupation": "Independent Product Designer",
@@ -1057,15 +1165,14 @@ def seed_pending_applicant_on_cantt(
         .data[0]
     )
 
-    # Flagged blurry CNIC front + Verified CNIC back
-    front_png = _make_sample_document_png(
-        "NADRA PAKISTAN — SMART NATIONAL IDENTITY CARD (DEMO)",
-        [
-            f"Name: {comp_applicant['full_name']}",
-            f"Father Name: {comp_applicant['father_or_husband_name']}",
-            f"Identity Number: {comp_applicant['cnic']}",
-            "Date of Birth: 05-11-1994   |   Date of Expiry: 05-11-2034",
-        ],
+    # Flagged blurry/glared Smart ID front + crisp Verified Smart ID back
+    front_png = render_smart_id_front_png(
+        full_name=comp_applicant["full_name"],
+        father_name=comp_applicant["father_or_husband_name"],
+        cnic=comp_applicant["cnic"],
+        dob="05-11-1994",
+        expiry="05-11-2034",
+        gender="M",
         blurry=True,
     )
     front_path = f"{comp_applicant['id']}/{comp_app_row['id']}/cnic_front.png"
@@ -1102,14 +1209,11 @@ def seed_pending_applicant_on_cantt(
         }
     ).execute()
 
-    back_png = _make_sample_document_png(
-        "NADRA PAKISTAN — PERMANENT ADDRESS RECORD (DEMO)",
-        [
-            f"Identity Number: {comp_applicant['cnic']}",
-            f"Permanent Address: {comp_applicant['permanent_address']}",
-            "District: Rawalpindi   |   Tehsil: Rawalpindi",
-            "Issuing Authority: NADRA Registrar General",
-        ],
+    back_png = render_smart_id_back_png(
+        cnic=comp_applicant["cnic"],
+        permanent_address=comp_applicant["permanent_address"],
+        district="Rawalpindi",
+        tehsil="Rawalpindi",
     )
     back_path = f"{comp_applicant['id']}/{comp_app_row['id']}/cnic_back.png"
     _upload_storage_bytes(sb, "verification-docs", back_path, back_png, "image/png")
@@ -1178,6 +1282,13 @@ def seed_dual_incoming_applicant(
         employer_or_institution="Pakistan Institute of Medical Sciences (PIMS)",
         guarantors=guarantors,
         verifications=verif_stub,
+        applicant_gender="female",
+        is_govt_hiring=True,
+        govt_entitlement_ceiling=85000,
+        govt_bps_grade=18,
+        govt_hiring_mode=str(dual_e11_prop.get("govt_hiring_mode") or "accepted"),
+        govt_hiring_bps_min=dual_e11_prop.get("govt_hiring_bps_min"),
+        govt_hiring_bps_max=dual_e11_prop.get("govt_hiring_bps_max"),
     )
     app_row = (
         sb.table("applications")
@@ -1187,15 +1298,23 @@ def seed_dual_incoming_applicant(
                 "applicant_id": applicant["id"],
                 "status": "submitted",
                 "occupancy_type": "individual",
+                "applicant_gender": "female",
+                "is_govt_hiring": True,
+                "govt_bps_grade": 18,
+                "govt_department": "Pakistan Institute of Medical Sciences (PIMS) — Ministry of NHSR&C",
+                "govt_entitlement_ceiling": 85000,
                 "household_size": 1,
                 "income_source": "salaried",
-                "occupation": "Consultant Cardiologist",
+                "occupation": "Consultant Cardiologist (BPS-18)",
                 "employer_or_institution": "Pakistan Institute of Medical Sciences (PIMS)",
                 "monthly_income": 360000,
                 "move_in_date": (date.today() + timedelta(days=10)).isoformat(),
                 "intended_months": 11,
                 "guarantors": guarantors,
-                "additional_notes": "Looking for a serviced 2-bed flat in E-11 with elevator and backup generator.",
+                "additional_notes": (
+                    "Federal Govt Hiring (BPS-18) — AGPR direct bank credit covers PKR 85,000 ceiling; "
+                    "looking for a semi-furnished 2-bed flat in E-11 with elevator and backup generator."
+                ),
                 "match_score": score,
                 "score_breakdown": breakdown.model_dump(),
             }
@@ -1204,28 +1323,28 @@ def seed_dual_incoming_applicant(
         .data[0]
     )
 
-    for doc_type, headline, lines in [
+    for doc_type, png_bytes in [
         (
             "cnic_front",
-            "NADRA PAKISTAN — SMART NATIONAL IDENTITY CARD (DEMO)",
-            [
-                f"Name: {applicant['full_name']}",
-                f"Father Name: {applicant['father_or_husband_name']}",
-                f"Identity Number: {applicant['cnic']}",
-                "Date of Birth: 19-06-1989   |   Date of Expiry: 19-06-2029",
-            ],
+            render_smart_id_front_png(
+                full_name=applicant["full_name"],
+                father_name=applicant["father_or_husband_name"],
+                cnic=applicant["cnic"],
+                dob="19-06-1989",
+                expiry="19-06-2029",
+                gender="F",
+            ),
         ),
         (
             "cnic_back",
-            "NADRA PAKISTAN — PERMANENT ADDRESS RECORD (DEMO)",
-            [
-                f"Identity Number: {applicant['cnic']}",
-                f"Permanent Address: {applicant['permanent_address']}",
-                "District: Islamabad   |   Tehsil: Islamabad",
-            ],
+            render_smart_id_back_png(
+                cnic=applicant["cnic"],
+                permanent_address=applicant["permanent_address"],
+                district="Islamabad",
+                tehsil="Islamabad",
+            ),
         ),
     ]:
-        png_bytes = _make_sample_document_png(headline, lines)
         storage_path = f"{applicant['id']}/{app_row['id']}/{doc_type}.png"
         _upload_storage_bytes(sb, "verification-docs", storage_path, png_bytes, "image/png")
         sb.table("tenant_verifications").insert(
@@ -1385,30 +1504,28 @@ def seed_showcase_tenancy(
         .data[0]
     )
 
-    for doc_type, headline, lines in [
+    for doc_type, png_bytes in [
         (
             "cnic_front",
-            "NADRA PAKISTAN — SMART NATIONAL IDENTITY CARD (DEMO)",
-            [
-                f"Name: {tenant['full_name']}",
-                f"Father Name: {tenant['father_or_husband_name']}",
-                f"Identity Number: {tenant['cnic']}",
-                "Date of Birth: 22-03-1993   |   Date of Expiry: 22-03-2033",
-                "Gender: F   |   Country of Stay: Pakistan",
-            ],
+            render_smart_id_front_png(
+                full_name=tenant["full_name"],
+                father_name=tenant["father_or_husband_name"],
+                cnic=tenant["cnic"],
+                dob="22-03-1993",
+                expiry="22-03-2033",
+                gender="F",
+            ),
         ),
         (
             "cnic_back",
-            "NADRA PAKISTAN — PERMANENT ADDRESS RECORD (DEMO)",
-            [
-                f"Identity Number: {tenant['cnic']}",
-                f"Permanent Address: {tenant['permanent_address']}",
-                "District: Rawalpindi   |   Tehsil: Rawalpindi",
-                "Issuing Authority: NADRA Registrar General",
-            ],
+            render_smart_id_back_png(
+                cnic=tenant["cnic"],
+                permanent_address=tenant["permanent_address"],
+                district="Rawalpindi",
+                tehsil="Rawalpindi",
+            ),
         ),
     ]:
-        png_bytes = _make_sample_document_png(headline, lines)
         storage_path = f"{tenant['id']}/{app_row['id']}/{doc_type}.png"
         _upload_storage_bytes(sb, "verification-docs", storage_path, png_bytes, "image/png")
         sb.table("tenant_verifications").insert(
@@ -1776,15 +1893,13 @@ def seed_showcase_tenancy(
         elif m_idx == 2:
             # Pending verification so Demo Landlord can verify live in 1 click!
             tx_ref = f"RAAST-SCB-{period_dt.year}{period_dt.month:02d}0388"
-            slip_png = _make_sample_document_png(
-                "RAAST INSTANT PAYMENT RECEIPT (DEMO)",
-                [
-                    f"Transaction Ref: {tx_ref}",
-                    f"From: {tenant['full_name']} (SCB Pakistan)",
-                    f"To: {landlord['full_name']} ({landlord['iban']})",
-                    f"Amount: PKR {int(monthly_rent):,}",
-                    f"Purpose: Monthly Rent — {period_label} (Sector F-10/3)",
-                ],
+            slip_png = render_raast_slip_png(
+                tx_ref=tx_ref,
+                from_label=f"{tenant['full_name']} (SCB Pakistan)",
+                to_name=landlord["full_name"],
+                to_iban=landlord["iban"],
+                amount_pkr=monthly_rent,
+                purpose=f"Monthly Rent — {period_label} (Sector F-10/3)",
             )
             slip_path = f"{lease_id}/slips/raast_{period_dt.year}_{period_dt.month:02d}.png"
             _upload_storage_bytes(sb, "vault", slip_path, slip_png, "image/png")
@@ -2642,15 +2757,13 @@ def seed_dual_role_lahore_tenancy(
             )
         else:
             tx_ref = f"RAAST-UBL-{period_dt.year}{period_dt.month:02d}0519"
-            slip_png = _make_sample_document_png(
-                "RAAST FINAL MONTH RENT SLIP (DEMO)",
-                [
-                    f"Transaction Ref: {tx_ref}",
-                    f"From: {tenant['full_name']} (UBL Lahore)",
-                    f"To: {landlord['full_name']} ({landlord['iban']})",
-                    f"Amount: PKR {int(monthly_rent):,}",
-                    f"Purpose: Final Month (11/11) Rent — {period_label}",
-                ],
+            slip_png = render_raast_slip_png(
+                tx_ref=tx_ref,
+                from_label=f"{tenant['full_name']} (UBL Lahore)",
+                to_name=landlord["full_name"],
+                to_iban=landlord["iban"],
+                amount_pkr=monthly_rent,
+                purpose=f"Final Month (11/11) Rent — {period_label}",
             )
             slip_path = f"{lease_id}/slips/raast_{period_dt.year}_{period_dt.month:02d}.png"
             _upload_storage_bytes(sb, "vault", slip_path, slip_png, "image/png")
@@ -2806,6 +2919,170 @@ def seed_dual_role_lahore_tenancy(
     )
 
 
+def seed_mismatch_applicant_on_female_only(
+    sb: Client,
+    users: dict[str, dict[str, Any]],
+    female_only_prop: dict[str, Any] | None,
+) -> None:
+    """Seed a Bachelor Male applicant on a Female-Only listing to showcase Option A hard-mismatch screening."""
+    if not female_only_prop:
+        return
+    applicant = users["bg_saad"]
+    guarantors = [
+        {
+            "name": "Asif Mahmood Butt",
+            "cnic": "37405-9182736-5",
+            "phone": "+923005441188",
+            "relation": "Elder Brother",
+        },
+        {
+            "name": "Kamran Yousaf",
+            "cnic": "37405-6654321-9",
+            "phone": "+923215887766",
+            "relation": "Colleague",
+        },
+    ]
+    score, breakdown = calculate_advisory_fit_score(
+        rent_amount=float(female_only_prop["rent_amount"]),
+        monthly_income=180000,
+        occupancy_preference=str(female_only_prop.get("occupancy_preference") or "female_only"),
+        occupancy_type="bachelors",
+        income_source="salaried",
+        employer_or_institution="Nayatel Private Limited",
+        guarantors=guarantors,
+        verifications=[],
+        applicant_gender="male",
+    )
+    sb.table("applications").insert(
+        {
+            "property_id": female_only_prop["id"],
+            "applicant_id": applicant["id"],
+            "status": "submitted",
+            "occupancy_type": "bachelors",
+            "applicant_gender": "male",
+            "household_size": 1,
+            "income_source": "salaried",
+            "occupation": "Network Operations Engineer",
+            "employer_or_institution": "Nayatel Private Limited",
+            "monthly_income": 180000,
+            "move_in_date": (date.today() + timedelta(days=7)).isoformat(),
+            "intended_months": 11,
+            "guarantors": guarantors,
+            "additional_notes": "Applying as a single working bachelor; hoping the landlord can consider a quiet executive tenant.",
+            "match_score": score,
+            "score_breakdown": breakdown.model_dump(),
+        }
+    ).execute()
+    print(
+        f"  [screening] Seeded Option A hard-mismatch applicant (Bachelor Male on Female-Only listing, score={score}/100)."
+    )
+
+
+def seed_demo_property_reviews(
+    sb: Client,
+    users: dict[str, dict[str, Any]],
+    pinned: dict[str, dict[str, Any]],
+) -> None:
+    """Seed realistic public property reviews (verified & post-visit accuracy feedback)."""
+    today = date.today()
+    review_specs: list[dict[str, Any]] = [
+        {
+            "property_id": pinned["cantt_app"]["id"],
+            "reviewer_id": users["dual"]["id"],
+            "rating": 5,
+            "title": "Accurate listing, separate meters verified in person",
+            "comment": (
+                "Visited the lower portion on Tulsa Road with my family. Separate IESCO and SNGPL "
+                "meters, lawn, and car porch matched the listing photos accurately."
+            ),
+            "condition_match": True,
+            "visited_at": (today - timedelta(days=5)).isoformat(),
+            "is_verified": True,
+            "verification_basis": "application",
+        },
+        {
+            "property_id": pinned["cantt_app"]["id"],
+            "reviewer_id": users["bg_saad"]["id"],
+            "rating": 3,
+            "title": "Spacious rooms, but kitchen cabinets are older than photos",
+            "comment": (
+                "Good location in Rawalpindi Cantt and landlord was responsive on WhatsApp, "
+                "however the kitchen woodwork and washroom tiles looked older in person than in the listing photos."
+            ),
+            "condition_match": False,
+            "visited_at": (today - timedelta(days=3)).isoformat(),
+            "is_verified": True,
+            "verification_basis": "application",
+        },
+        {
+            "property_id": pinned["dual_e11"]["id"],
+            "reviewer_id": users["bg_sadia"]["id"],
+            "rating": 5,
+            "title": "Great semi-furnished flat & accepts Federal Govt Hiring",
+            "comment": (
+                "Inspected the apartment in E-11/3. Semi-furnished with ACs and wardrobes, backup "
+                "generator works smoothly, and the landlord welcomed PIMS/AGPR Govt Hiring paperwork."
+            ),
+            "condition_match": True,
+            "visited_at": (today - timedelta(days=4)).isoformat(),
+            "is_verified": True,
+            "verification_basis": "application",
+        },
+        {
+            "property_id": pinned["dual_e11"]["id"],
+            "reviewer_id": users["tenant"]["id"],
+            "rating": 4,
+            "title": "Clean building with Margalla view, slight evening parking rush",
+            "comment": (
+                "Visited this E-11/3 flat last week. Everything matched the description and elevator "
+                "maintenance is good; visitor parking gets busy after 8 PM."
+            ),
+            "condition_match": True,
+            "visited_at": (today - timedelta(days=6)).isoformat(),
+            "is_verified": False,
+            "verification_basis": None,
+        },
+        {
+            "property_id": pinned["showcase"]["id"],
+            "reviewer_id": users["tenant"]["id"],
+            "rating": 5,
+            "title": "Well-maintained F-10/3 upper portion with transparent landlord",
+            "comment": (
+                "Living here under an ICT IRRO 2001 lease. Separate meters, clean water supply, "
+                "and prompt maintenance approvals through Rentillect."
+            ),
+            "condition_match": True,
+            "visited_at": (today - timedelta(days=65)).isoformat(),
+            "is_verified": True,
+            "verification_basis": "lease",
+        },
+    ]
+
+    if pinned.get("female_only_demo"):
+        review_specs.append(
+            {
+                "property_id": pinned["female_only_demo"]["id"],
+                "reviewer_id": users["bg_zainab"]["id"],
+                "rating": 2,
+                "title": "Room is older than advertised; paint needs refreshing",
+                "comment": (
+                    "Visited after contacting the landlord. Security is decent for female tenants, "
+                    "but the room furniture and bathroom fittings were much older than the listing photos suggested."
+                ),
+                "condition_match": False,
+                "visited_at": (today - timedelta(days=2)).isoformat(),
+                "is_verified": False,
+                "verification_basis": None,
+            }
+        )
+
+    sb.table("property_reviews").upsert(
+        review_specs,
+        on_conflict="property_id,reviewer_id",
+    ).execute()
+    print(f"  [reviews] Seeded {len(review_specs)} public property reviews (verified & post-visit feedback).")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Idempotently seed Rentillect demo accounts, multi-jurisdiction tenancies, and 50 Pakistani listings."
@@ -2849,10 +3126,12 @@ def main() -> None:
     photo_bank = ensure_cloudinary_photo_bank()
     pinned, total_seeded = seed_50_listings(sb, users, photo_bank)
     seed_pending_applicant_on_cantt(sb, users, pinned["cantt_app"])
+    seed_mismatch_applicant_on_female_only(sb, users, pinned.get("female_only_demo"))
     seed_dual_incoming_applicant(sb, users, pinned["dual_e11"])
     seed_showcase_tenancy(sb, users, pinned["showcase"])
     seed_flagged_cantt_draft_lease(sb, users, pinned["flagged_cantt"], admin_id)
     seed_dual_role_lahore_tenancy(sb, users, pinned["dual_lahore"], admin_id)
+    seed_demo_property_reviews(sb, users, pinned)
 
     # Final verification summary
     final_areas = sb.table("properties").select("area_id").in_("owner_id", all_seed_ids).execute().data or []

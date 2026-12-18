@@ -67,6 +67,12 @@ def test_area_listing_builder_produces_valid_pakistani_specs(
     assert listing["rent_amount"] >= 20000
     assert listing["area_size"] > 0
     assert listing["area_unit"] in {"marla", "kanal", "sq_yards", "sq_ft"}
+    assert listing["furnishing_status"] in {"unfurnished", "semi_furnished", "furnished"}
+    assert listing["is_furnished"] == (listing["furnishing_status"] == "furnished")
+    assert listing["govt_hiring_mode"] in {"not_eligible", "accepted", "only"}
+    assert listing["view_count"] > 0
+    if listing.get("govt_hiring_bps_min") is not None and listing.get("govt_hiring_bps_max") is not None:
+        assert 1 <= listing["govt_hiring_bps_min"] <= listing["govt_hiring_bps_max"] <= 22
     assert listing["property_type"] in {
         "upper_portion",
         "lower_portion",

@@ -47,8 +47,8 @@ export const DEMO_ACCOUNTS: readonly DemoAccountSpec[] = [
     roles: ["landlord"],
     defaultRoute: "/landlord",
     summary:
-      "Active Islamabad lease (92/100 AI), flagged Cantt draft (52/100 catching illegal clauses), 2 competing applicants & pending Raast slip.",
-    highlights: ["IRRO 92/100 AI", "Cantt Draft 52/100", "2 Applicants"],
+      "Active Islamabad lease (92/100 AI), flagged Cantt draft (52/100), Govt Hiring listings, public reviews & Option A mismatch screening.",
+    highlights: ["IRRO 92/100 AI", "Govt Hiring", "Mismatch Screening"],
   },
   {
     id: "tenant",
@@ -73,8 +73,8 @@ export const DEMO_ACCOUNTS: readonly DemoAccountSpec[] = [
     roles: ["landlord", "tenant"],
     defaultRoute: "/landlord",
     summary:
-      "Month-11 Lahore (PRPA) lease ready for Deposit Settlement/Renewal, incoming applicant & Tenant-side Cantt application.",
-    highlights: ["Switch Roles", "Month-11 Settlement", "PRPA 2009"],
+      "Month-11 Lahore (PRPA) lease ready for Deposit Settlement, incoming Govt Hiring (BPS-18) applicant & Tenant-side Cantt application.",
+    highlights: ["Switch Roles", "Govt Hiring BPS-18", "PRPA 2009"],
   },
 ] as const;
 
@@ -82,17 +82,17 @@ export const DEMO_REVIEWER_TOUR: readonly DemoTourStep[] = [
   {
     id: "map-atlas",
     personaId: "landlord",
-    title: "Explore 50 Listings & 6 Rent Laws on Map",
+    title: "Explore 50 Listings, Govt Hiring, Views & Reviews on Map",
     detail:
-      "Compare Provincial/ICT listings (Multani Cobalt) against Cantonment Boards (Burnished Brass) across 45 Pakistani sectors.",
+      "Filter by Semi-Furnished or Govt Hiring, inspect society popularity & view counts, read post-visit reviews, and chat on WhatsApp.",
     href: "/properties",
   },
   {
     id: "screening-drawer",
     personaId: "landlord",
-    title: "Compare Verified vs. Flagged CNIC Applicants",
+    title: "Compare Verified, Flagged & Hard-Mismatch Applicants",
     detail:
-      "Open the Rawalpindi Cantt applicants to see Advisory Fit ranking, OpenCV blur/glare warnings, and Zero-Gatekeeping.",
+      "Review Rawalpindi Cantt & Female-Only applicants to see Option A score capping (<=45), red mismatch warnings, and CNIC OCR checks.",
     href: "/landlord/applications",
   },
   {
