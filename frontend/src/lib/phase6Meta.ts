@@ -71,6 +71,12 @@ export const PAYMENT_METHOD_META: Record<
     refPlaceholder: "Optional receipt note",
     requiresRef: false,
   },
+  govt_treasury_direct: {
+    label: "Govt Treasury Direct (AGPR)",
+    shortLabel: "Govt Treasury",
+    refPlaceholder: "e.g. AGPR-BILL-2026-0419",
+    requiresRef: true,
+  },
 };
 
 export const PAYMENT_STATUS_META: Record<

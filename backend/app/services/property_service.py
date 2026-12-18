@@ -42,8 +42,12 @@ from app.models.property import (
     PropertyListResponse,
     PropertyMapPinOut,
     PropertyOwnerSummary,
+    PropertyReviewCreateRequest,
+    PropertyReviewOut,
+    PropertyReviewsResponse,
     PropertySummaryOut,
     PropertyUpdateRequest,
+    PropertyViewOut,
 )
 
 
@@ -193,11 +197,40 @@ def _lookup_maps(
     return city_map, area_map, images_map
 
 
+def _fetch_review_stats(
+    sb: Client,
+    property_ids: list[str],
+) -> dict[str, tuple[int, float | None]]:
+    """Batch-fetch `(review_count, average_rating)` for a set of properties."""
+    if not property_ids:
+        return {}
+    try:
+        rows = (
+            sb.table("property_reviews")
+            .select("property_id,rating")
+            .in_("property_id", property_ids)
+            .execute()
+        ).data or []
+    except Exception:
+        return {}
+    buckets: dict[str, list[int]] = {}
+    for row in rows:
+        pid = str(row.get("property_id") or "")
+        rating = row.get("rating")
+        if pid and rating is not None:
+            buckets.setdefault(pid, []).append(int(rating))
+    stats: dict[str, tuple[int, float | None]] = {}
+    for pid, ratings in buckets.items():
+        stats[pid] = (len(ratings), round(sum(ratings) / len(ratings), 1))
+    return stats
+
+
 def _hydrate_summary(
     row: dict[str, Any],
     city_map: dict[int, str],
     area_map: dict[int, str],
     images_map: dict[str, list[dict[str, Any]]],
+    review_stats: dict[str, tuple[int, float | None]] | None = None,
 ) -> PropertySummaryOut:
     """Combine a raw `properties` row with joined city/area names and cover photo."""
     pid = str(row["id"])
@@ -211,6 +244,7 @@ def _hydrate_summary(
         for k, v in row.items()
         if k not in ("cities", "areas", "property_images", "profiles")
     }
+    rev_count, avg_rating = (review_stats or {}).get(pid, (0, None))
     enriched = {
         **clean_row,
         "city_name": city_map.get(int(row["city_id"])),
@@ -218,6 +252,8 @@ def _hydrate_summary(
         "cover_image_url": cover,
         "images_count": len(imgs),
         "amenities": row.get("amenities") or [],
+        "review_count": rev_count,
+        "average_rating": avg_rating,
     }
     return PropertySummaryOut.model_validate(enriched)
 
@@ -235,6 +271,9 @@ def _apply_public_property_filters(
     max_rent: float | None = None,
     bedrooms: int | None = None,
     is_furnished: bool | None = None,
+    furnishing_status: str | None = None,
+    govt_hiring_eligible: bool | None = None,
+    govt_hiring_mode: str | None = None,
     search: str | None = None,
 ) -> Any:
     """Apply shared public discovery filters to a PostgREST query on `properties`."""
@@ -263,8 +302,16 @@ def _apply_public_property_filters(
         query = query.lte("rent_amount", max_rent)
     if bedrooms is not None:
         query = query.gte("bedrooms", bedrooms)
-    if is_furnished is not None:
+    if furnishing_status is not None:
+        query = query.eq("furnishing_status", furnishing_status)
+    elif is_furnished is not None:
         query = query.eq("is_furnished", is_furnished)
+    if govt_hiring_mode is not None:
+        query = query.eq("govt_hiring_mode", govt_hiring_mode)
+    elif govt_hiring_eligible is True:
+        query = query.in_("govt_hiring_mode", ["accepted", "only"])
+    elif govt_hiring_eligible is False:
+        query = query.eq("govt_hiring_mode", "not_eligible")
     return query
 
 
@@ -281,6 +328,9 @@ def search_properties(
     max_rent: float | None = None,
     bedrooms: int | None = None,
     is_furnished: bool | None = None,
+    furnishing_status: str | None = None,
+    govt_hiring_eligible: bool | None = None,
+    govt_hiring_mode: str | None = None,
     search: str | None = None,
     page: int = 1,
     page_size: int = 12,
@@ -300,6 +350,9 @@ def search_properties(
         max_rent=max_rent,
         bedrooms=bedrooms,
         is_furnished=is_furnished,
+        furnishing_status=furnishing_status,
+        govt_hiring_eligible=govt_hiring_eligible,
+        govt_hiring_mode=govt_hiring_mode,
         search=search,
     )
 
@@ -309,8 +362,12 @@ def search_properties(
 
     rows = res.data or []
     total = int(res.count if res.count is not None else len(rows))
-    city_map, area_map, images_map = _lookup_maps(sb, rows)
-    items = [_hydrate_summary(r, city_map, area_map, images_map) for r in rows]
+    prop_ids = [str(r["id"]) for r in rows if r.get("id")]
+    (city_map, area_map, images_map), review_stats = run_parallel(
+        lambda: _lookup_maps(sb, rows),
+        lambda: _fetch_review_stats(sb, prop_ids),
+    )
+    items = [_hydrate_summary(r, city_map, area_map, images_map, review_stats) for r in rows]
     total_pages = max(1, math.ceil(total / page_size)) if total > 0 else 1
 
     return PropertyListResponse(
@@ -335,6 +392,9 @@ def list_property_map_pins(
     max_rent: float | None = None,
     bedrooms: int | None = None,
     is_furnished: bool | None = None,
+    furnishing_status: str | None = None,
+    govt_hiring_eligible: bool | None = None,
+    govt_hiring_mode: str | None = None,
     search: str | None = None,
     min_lat: float | None = None,
     max_lat: float | None = None,
@@ -377,6 +437,9 @@ def list_property_map_pins(
             max_rent=max_rent,
             bedrooms=bedrooms,
             is_furnished=is_furnished,
+            furnishing_status=furnishing_status,
+            govt_hiring_eligible=govt_hiring_eligible,
+            govt_hiring_mode=govt_hiring_mode,
             search=search,
         )
         batch = (
@@ -487,30 +550,50 @@ def get_property_detail(
             detail="Property not found.",
         )
 
+    def _fetch_area_total_views() -> int:
+        try:
+            area_rows = (
+                sb.table("properties")
+                .select("view_count")
+                .eq("area_id", row["area_id"])
+                .eq("status", "active")
+                .execute()
+            ).data or []
+            return sum(int(r.get("view_count") or 0) for r in area_rows)
+        except Exception:
+            return int(row.get("view_count") or 0)
+
     embedded_owner = row.get("profiles")
     owner_summary: PropertyOwnerSummary | None = None
     if isinstance(embedded_owner, dict) and embedded_owner.get("id"):
         owner_summary = PropertyOwnerSummary.model_validate(embedded_owner)
-        city_map, area_map, images_map = _lookup_maps(sb, [row])
+        (city_map, area_map, images_map), review_stats, area_total_views = run_parallel(
+            lambda: _lookup_maps(sb, [row]),
+            lambda: _fetch_review_stats(sb, [str(row["id"])]),
+            _fetch_area_total_views,
+        )
     else:
-        (city_map, area_map, images_map), owner_res = run_parallel(
+        (city_map, area_map, images_map), owner_res, review_stats, area_total_views = run_parallel(
             lambda: _lookup_maps(sb, [row]),
             lambda: sb.table("profiles")
             .select("id,full_name,phone")
             .eq("id", row["owner_id"])
             .limit(1)
             .execute(),
+            lambda: _fetch_review_stats(sb, [str(row["id"])]),
+            _fetch_area_total_views,
         )
         if owner_res.data:
             owner_summary = PropertyOwnerSummary.model_validate(owner_res.data[0])
 
-    summary = _hydrate_summary(row, city_map, area_map, images_map)
+    summary = _hydrate_summary(row, city_map, area_map, images_map, review_stats)
     imgs = [PropertyImageOut.model_validate(i) for i in images_map.get(str(row["id"]), [])]
 
     return PropertyDetailOut(
         **summary.model_dump(),
         images=imgs,
         owner=owner_summary,
+        area_total_views=area_total_views,
     )
 
 
@@ -596,6 +679,15 @@ def update_property(
             expected_city_id=int(target_city_id),
         )
         update_data["jurisdiction"] = area["jurisdiction"]
+
+    if "furnishing_status" in update_data and update_data["furnishing_status"] is not None:
+        update_data["is_furnished"] = update_data["furnishing_status"] == "furnished"
+    elif "is_furnished" in update_data and update_data["is_furnished"] is not None:
+        update_data["furnishing_status"] = "furnished" if update_data["is_furnished"] else "unfurnished"
+
+    if update_data.get("govt_hiring_mode") == "not_eligible":
+        update_data["govt_hiring_bps_min"] = None
+        update_data["govt_hiring_bps_max"] = None
 
     sb.table("properties").update(update_data).eq("id", property_id).execute()
     return get_property_detail(sb, property_id, bypass_visibility=True)
@@ -828,3 +920,272 @@ def delete_property_image(
             sb.table("property_images").update({"is_cover": True}).eq("id", remaining[0]["id"]).execute()
 
     return {"deleted": True, "id": img_id}
+
+
+# ---------------------------------------------------------------------------
+# Property Views Counter & Public Reviews (Migration 004)
+# ---------------------------------------------------------------------------
+def record_property_view(
+    sb: Client,
+    property_id: str,
+    *,
+    current_user: AuthenticatedUser | None = None,
+) -> PropertyViewOut:
+    """Increment `properties.view_count` for active listings (skips self-views by owner)."""
+    prop_res = (
+        sb.table("properties")
+        .select("id,owner_id,status,view_count")
+        .eq("id", property_id)
+        .limit(1)
+        .execute()
+    )
+    if not prop_res.data:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Property not found.",
+        )
+    prop = prop_res.data[0]
+    current_views = int(prop.get("view_count") or 0)
+
+    if str(prop.get("status") or "") != "active":
+        return PropertyViewOut(property_id=property_id, view_count=current_views)
+    if current_user is not None and str(prop["owner_id"]) == str(current_user.id):
+        return PropertyViewOut(property_id=property_id, view_count=current_views)
+
+    new_count = current_views + 1
+    try:
+        rpc_res = sb.rpc("increment_property_view", {"target_property_id": property_id}).execute()
+        if isinstance(rpc_res.data, int):
+            new_count = rpc_res.data
+        elif isinstance(rpc_res.data, list) and rpc_res.data and isinstance(rpc_res.data[0], int):
+            new_count = rpc_res.data[0]
+        else:
+            sb.table("properties").update({"view_count": new_count}).eq("id", property_id).execute()
+    except Exception:
+        # Fallback for in-memory test fakes or environments without the RPC function
+        sb.table("properties").update({"view_count": new_count}).eq("id", property_id).execute()
+
+    return PropertyViewOut(property_id=property_id, view_count=new_count)
+
+
+def _detect_review_verification(
+    sb: Client,
+    property_id: str,
+    reviewer_id: str,
+) -> tuple[bool, str | None]:
+    """Determine if a reviewer has a verified interaction (lease > application > chat)."""
+    def _has_lease() -> bool:
+        try:
+            rows = (
+                sb.table("leases")
+                .select("id")
+                .eq("property_id", property_id)
+                .eq("tenant_id", reviewer_id)
+                .limit(1)
+                .execute()
+            ).data or []
+            return bool(rows)
+        except Exception:
+            return False
+
+    def _has_application() -> bool:
+        try:
+            rows = (
+                sb.table("applications")
+                .select("id")
+                .eq("property_id", property_id)
+                .eq("applicant_id", reviewer_id)
+                .limit(1)
+                .execute()
+            ).data or []
+            return bool(rows)
+        except Exception:
+            return False
+
+    def _has_chat() -> bool:
+        try:
+            rows = (
+                sb.table("chat_rooms")
+                .select("id")
+                .eq("property_id", property_id)
+                .eq("tenant_id", reviewer_id)
+                .limit(1)
+                .execute()
+            ).data or []
+            return bool(rows)
+        except Exception:
+            return False
+
+    has_lease, has_app, has_chat = run_parallel(_has_lease, _has_application, _has_chat)
+    if has_lease:
+        return True, "lease"
+    if has_app:
+        return True, "application"
+    if has_chat:
+        return True, "chat"
+    return False, None
+
+
+def list_property_reviews(sb: Client, property_id: str) -> PropertyReviewsResponse:
+    """Return all public reviews and summary stats for a property listing."""
+    prop_res = sb.table("properties").select("id").eq("id", property_id).limit(1).execute()
+    if not prop_res.data:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Property not found.",
+        )
+
+    rows = (
+        sb.table("property_reviews")
+        .select("*")
+        .eq("property_id", property_id)
+        .order("created_at", desc=True)
+        .execute()
+    ).data or []
+
+    reviewer_ids = sorted({str(r["reviewer_id"]) for r in rows if r.get("reviewer_id")})
+    names_map: dict[str, str] = {}
+    if reviewer_ids:
+        profiles = (
+            sb.table("profiles")
+            .select("id,full_name")
+            .in_("id", reviewer_ids)
+            .execute()
+        ).data or []
+        names_map = {str(p["id"]): str(p.get("full_name") or "Rentillect Member") for p in profiles}
+
+    reviews = [
+        PropertyReviewOut.model_validate(
+            {
+                **r,
+                "reviewer_name": names_map.get(str(r["reviewer_id"]), "Rentillect Member"),
+            }
+        )
+        for r in rows
+    ]
+    count = len(reviews)
+    avg = round(sum(r.rating for r in reviews) / count, 1) if count else None
+    verified_count = sum(1 for r in reviews if r.is_verified)
+    cond_match_pct = (
+        round(100 * sum(1 for r in reviews if r.condition_match) / count)
+        if count
+        else None
+    )
+
+    return PropertyReviewsResponse(
+        property_id=property_id,
+        reviews=reviews,
+        average_rating=avg,
+        review_count=count,
+        verified_count=verified_count,
+        condition_match_pct=cond_match_pct,
+    )
+
+
+def upsert_property_review(
+    sb: Client,
+    property_id: str,
+    reviewer_id: str,
+    payload: PropertyReviewCreateRequest,
+) -> PropertyReviewOut:
+    """Create or update a property review by any logged-in non-owner user."""
+    prop_res = (
+        sb.table("properties")
+        .select("id,owner_id")
+        .eq("id", property_id)
+        .limit(1)
+        .execute()
+    )
+    if not prop_res.data:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Property not found.",
+        )
+    if str(prop_res.data[0]["owner_id"]) == str(reviewer_id):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Property owners cannot review their own listing.",
+        )
+
+    is_verified, verification_basis = _detect_review_verification(sb, property_id, reviewer_id)
+    record = {
+        "property_id": property_id,
+        "reviewer_id": reviewer_id,
+        "rating": payload.rating,
+        "title": payload.title,
+        "comment": payload.comment,
+        "condition_match": payload.condition_match,
+        "visited_at": payload.visited_at.isoformat() if payload.visited_at else None,
+        "is_verified": is_verified,
+        "verification_basis": verification_basis,
+    }
+
+    existing = (
+        sb.table("property_reviews")
+        .select("id")
+        .eq("property_id", property_id)
+        .eq("reviewer_id", reviewer_id)
+        .limit(1)
+        .execute()
+    ).data or []
+
+    if existing:
+        res = (
+            sb.table("property_reviews")
+            .update(record)
+            .eq("id", existing[0]["id"])
+            .execute()
+        )
+    else:
+        res = sb.table("property_reviews").insert(record).execute()
+
+    if not res.data:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to save property review.",
+        )
+
+    saved = res.data[0]
+    prof_rows = (
+        sb.table("profiles")
+        .select("full_name")
+        .eq("id", reviewer_id)
+        .limit(1)
+        .execute()
+    ).data or []
+    reviewer_name = str(prof_rows[0].get("full_name") or "Rentillect Member") if prof_rows else "Rentillect Member"
+
+    return PropertyReviewOut.model_validate({**saved, "reviewer_name": reviewer_name})
+
+
+def delete_property_review(
+    sb: Client,
+    property_id: str,
+    review_id: str,
+    caller: AuthenticatedUser,
+) -> dict[str, Any]:
+    """Delete a review (allowed for the review author or a platform admin)."""
+    res = (
+        sb.table("property_reviews")
+        .select("id,reviewer_id,property_id")
+        .eq("id", review_id)
+        .eq("property_id", property_id)
+        .limit(1)
+        .execute()
+    )
+    if not res.data:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Review not found.",
+        )
+    row = res.data[0]
+    is_author = str(row["reviewer_id"]) == str(caller.id)
+    is_admin = "admin" in caller.roles
+    if not (is_author or is_admin):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only delete your own review.",
+        )
+
+    sb.table("property_reviews").delete().eq("id", review_id).eq("property_id", property_id).execute()
+    return {"deleted": True, "id": review_id}

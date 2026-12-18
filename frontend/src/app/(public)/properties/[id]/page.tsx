@@ -15,10 +15,14 @@ import { useParams } from "next/navigation";
 import {
   ArrowLeft,
   Check,
+  Eye,
   Flame,
+  Landmark,
   Loader2,
   MapPin,
+  MessageCircle,
   Phone,
+  TrendingUp,
   User,
   Zap,
 } from "lucide-react";
@@ -26,6 +30,7 @@ import {
 import { ApplicationModal } from "@/components/applications/ApplicationModal";
 import { JurisdictionSeal } from "@/components/properties/JurisdictionSeal";
 import { PropertyGalleryLightbox } from "@/components/properties/PropertyGalleryLightbox";
+import { PropertyReviewsPanel } from "@/components/properties/PropertyReviewsPanel";
 import { PublicHeader } from "@/components/shell/PublicHeader";
 
 const MapPinPicker = dynamic(
@@ -39,11 +44,19 @@ const MapPinPicker = dynamic(
     ),
   }
 );
-import { fetchMyProfile, fetchPropertyById, formatPKR } from "@/lib/api";
 import {
+  fetchMyProfile,
+  fetchPropertyById,
+  formatPKR,
+  recordPropertyView,
+} from "@/lib/api";
+import {
+  buildWhatsAppUrl,
   formatAreaSize,
   formatPropertyLocation,
   getAmenityLabel,
+  getFurnishingLabel,
+  getGovtHiringLabel,
   getMeterLabel,
   getOccupancyLabel,
   getPropertyTypeLabel,
@@ -80,6 +93,29 @@ export default function PropertyDetailPage() {
       }
       const data = await fetchPropertyById(propertyId, token);
       if (active) setProperty(data);
+
+      // Record one view per browser session per listing to track popularity
+      const storageKey = `rentillect_viewed_${propertyId}`;
+      try {
+        if (typeof window !== "undefined" && !window.sessionStorage.getItem(storageKey)) {
+          window.sessionStorage.setItem(storageKey, "1");
+          const viewRes = await recordPropertyView(propertyId, token);
+          if (active && viewRes.view_count >= (data.view_count ?? 0)) {
+            const delta = Math.max(0, viewRes.view_count - (data.view_count ?? 0));
+            setProperty((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    view_count: viewRes.view_count,
+                    area_total_views: (prev.area_total_views ?? 0) + delta,
+                  }
+                : prev
+            );
+          }
+        }
+      } catch {
+        // Non-blocking analytics increment
+      }
     })()
       .catch((err) => {
         if (active) {
@@ -196,28 +232,76 @@ export default function PropertyDetailPage() {
                       {getPropertyTypeLabel(property.property_type)}
                     </span>
                     <JurisdictionSeal jurisdiction={property.jurisdiction} />
+                    {property.govt_hiring_mode &&
+                      property.govt_hiring_mode !== "not_eligible" && (
+                        <span className="inline-flex items-center gap-1 rounded border border-[var(--jade)]/30 bg-[var(--jade-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--jade-ink)]">
+                          <Landmark className="h-3.5 w-3.5" aria-hidden="true" />
+                          {getGovtHiringLabel(property.govt_hiring_mode)}
+                          {property.govt_hiring_bps_min != null ||
+                          property.govt_hiring_bps_max != null
+                            ? ` (BPS ${property.govt_hiring_bps_min ?? 1}–${property.govt_hiring_bps_max ?? 22})`
+                            : ""}
+                        </span>
+                      )}
                   </div>
 
                   <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-foreground leading-tight">
                     {property.title}
                   </h1>
 
-                  <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                    <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                    <span>
-                      {formatPropertyLocation(
-                        property.street_address,
-                        property.area_name,
-                        property.city_name
-                      )}
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
+                    <p className="flex items-center gap-1.5">
+                      <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      <span>
+                        {formatPropertyLocation(
+                          property.street_address,
+                          property.area_name,
+                          property.city_name
+                        )}
+                      </span>
+                    </p>
+                    <span className="inline-flex items-center gap-1 text-xs tabular-nums text-muted-foreground">
+                      <Eye className="h-3.5 w-3.5 text-primary/80" aria-hidden="true" />
+                      {(property.view_count ?? 0).toLocaleString()} listing views
                     </span>
-                  </p>
+                    {property.area_name && (property.area_total_views ?? 0) > 0 && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium tabular-nums text-foreground/80">
+                        <TrendingUp className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                        {(property.area_total_views ?? 0).toLocaleString()} society views in {property.area_name}
+                      </span>
+                    )}
+                  </div>
                 </section>
 
                 <JurisdictionSeal
                   jurisdiction={property.jurisdiction}
                   variant="panel"
                 />
+
+                {property.govt_hiring_mode &&
+                  property.govt_hiring_mode !== "not_eligible" && (
+                    <section className="rounded-xl border border-[var(--jade)]/30 bg-[var(--jade-soft)]/50 p-4 space-y-1.5">
+                      <div className="flex items-center gap-2 text-sm font-semibold text-[var(--jade-ink)]">
+                        <Landmark className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>
+                          {property.govt_hiring_mode === "only"
+                            ? "Reserved for Government Hiring (AGPR / Treasury Direct Pay)"
+                            : "Eligible for Government Hiring (AGPR / Treasury Direct Pay)"}
+                        </span>
+                      </div>
+                      <p className="text-xs leading-relaxed text-[var(--jade-ink)]/90">
+                        Federal &amp; provincial government employees (e.g. teachers, doctors, civil servants) can apply with their BPS grade and rental ceiling for direct treasury rent credit to the landlord.
+                        {(property.govt_hiring_bps_min != null ||
+                          property.govt_hiring_bps_max != null) &&
+                          ` Preferred scale: BPS-${property.govt_hiring_bps_min ?? 1} to BPS-${property.govt_hiring_bps_max ?? 22}.`}
+                      </p>
+                      {property.govt_hiring_notes && (
+                        <p className="text-xs text-foreground/80 pt-0.5">
+                          Landlord note: {property.govt_hiring_notes}
+                        </p>
+                      )}
+                    </section>
+                  )}
 
                 {/* Core Pakistani Spec Grid */}
                 <section className="grid gap-px rounded-lg border border-border bg-border overflow-hidden sm:grid-cols-4">
@@ -242,7 +326,10 @@ export default function PropertyDetailPage() {
                   <div className="bg-card p-4 space-y-1">
                     <p className="text-xs text-muted-foreground">Furnishing</p>
                     <p className="font-heading text-base font-semibold text-foreground">
-                      {property.is_furnished ? "Furnished" : "Unfurnished"}
+                      {getFurnishingLabel(
+                        property.furnishing_status,
+                        property.is_furnished
+                      )}
                     </p>
                   </div>
                 </section>
@@ -323,6 +410,12 @@ export default function PropertyDetailPage() {
                     />
                   </section>
                 )}
+
+                {/* Public Visitor & Tenant Reviews */}
+                <PropertyReviewsPanel
+                  propertyId={property.id}
+                  ownerId={property.owner_id}
+                />
               </div>
 
               {/* Right Column: Sticky Financial Term Sheet */}
@@ -429,9 +522,29 @@ export default function PropertyDetailPage() {
                         <span>{property.owner.full_name}</span>
                       </div>
                       {property.owner.phone && (
-                        <div className="flex items-center gap-2 text-xs tabular-nums text-muted-foreground">
-                          <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>{property.owner.phone}</span>
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-2 text-xs tabular-nums text-muted-foreground">
+                            <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>{property.owner.phone}</span>
+                          </div>
+                          {(() => {
+                            const waUrl = buildWhatsAppUrl(
+                              property.owner?.phone,
+                              `Assalam-o-Alaikum, I saw your listing "${property.title}" on Rentillect and would like to inquire or schedule a visit.`
+                            );
+                            if (!waUrl) return null;
+                            return (
+                              <a
+                                href={waUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-emerald-600/30 bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700"
+                              >
+                                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                                Chat on WhatsApp
+                              </a>
+                            );
+                          })()}
                         </div>
                       )}
                     </div>

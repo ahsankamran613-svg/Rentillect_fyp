@@ -29,6 +29,8 @@ export type PropertyType =
 
 export type PropertyStatus = "draft" | "active" | "occupied" | "delisted";
 export type AreaUnit = "marla" | "kanal" | "sq_yards" | "sq_ft";
+export type FurnishingStatus = "unfurnished" | "semi_furnished" | "furnished";
+export type GovtHiringMode = "not_eligible" | "accepted" | "only";
 export type OccupancyPreference =
   | "any"
   | "family_only"
@@ -142,11 +144,20 @@ export interface PropertySummary {
   bedrooms: number;
   bathrooms: number;
   is_furnished: boolean;
+  furnishing_status?: FurnishingStatus;
+  govt_hiring_mode?: GovtHiringMode;
+  govt_hiring_bps_min?: number | null;
+  govt_hiring_bps_max?: number | null;
+  govt_hiring_notes?: string | null;
   occupancy_preference: OccupancyPreference;
   electricity_meter: ElectricityMeterType;
   gas_meter: MeterType;
   amenities: string[];
   available_from: string | null;
+
+  view_count?: number;
+  review_count?: number;
+  average_rating?: number | null;
 
   cover_image_url: string | null;
   images_count: number;
@@ -157,6 +168,45 @@ export interface PropertySummary {
 export interface PropertyDetail extends PropertySummary {
   images: PropertyImage[];
   owner: PropertyOwnerSummary | null;
+  area_total_views?: number;
+}
+
+export interface PropertyViewResponse {
+  property_id: string;
+  view_count: number;
+}
+
+export interface PropertyReview {
+  id: string;
+  property_id: string;
+  reviewer_id: string;
+  reviewer_name: string;
+  rating: number;
+  title: string | null;
+  comment: string;
+  condition_match: boolean;
+  visited_at: string | null;
+  is_verified: boolean;
+  verification_basis: "lease" | "application" | "chat" | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface PropertyReviewsResponse {
+  property_id: string;
+  reviews: PropertyReview[];
+  average_rating: number | null;
+  review_count: number;
+  verified_count: number;
+  condition_match_pct: number | null;
+}
+
+export interface PropertyReviewPayload {
+  rating: number;
+  title?: string | null;
+  comment: string;
+  condition_match?: boolean;
+  visited_at?: string | null;
 }
 
 export interface PropertyMapPin {
@@ -186,6 +236,9 @@ export interface PropertySearchFilters {
   max_rent?: number;
   bedrooms?: number;
   is_furnished?: boolean;
+  furnishing_status?: FurnishingStatus;
+  govt_hiring_eligible?: boolean;
+  govt_hiring_mode?: GovtHiringMode;
   page?: number;
   page_size?: number;
 }
@@ -212,6 +265,11 @@ export interface PropertyPayload {
   bedrooms: number;
   bathrooms: number;
   is_furnished: boolean;
+  furnishing_status?: FurnishingStatus;
+  govt_hiring_mode?: GovtHiringMode;
+  govt_hiring_bps_min?: number | null;
+  govt_hiring_bps_max?: number | null;
+  govt_hiring_notes?: string | null;
   occupancy_preference: OccupancyPreference;
   electricity_meter: ElectricityMeterType;
   gas_meter: MeterType;
@@ -239,6 +297,7 @@ export interface CloudinaryUploadSignature {
 // Phase 3: Applicant Screening & AI CNIC Verification (Modules 3 & 4)
 // ---------------------------------------------------------------------------
 export type OccupancyType = "family" | "bachelors" | "students" | "individual";
+export type ApplicantGender = "male" | "female" | "other";
 export type IncomeSource =
   | "salaried"
   | "business"
@@ -271,6 +330,9 @@ export interface ScoreBreakdown {
   refs_proof?: number;
   occupancy_fit?: number;
   occupancy_note?: string | null;
+  hard_mismatch?: boolean;
+  mismatch_reason?: string | null;
+  score_cap_applied?: number | null;
   match_tier?: MatchTier;
   advisory_notes?: string[];
 }
@@ -284,6 +346,7 @@ export interface ApplicationPropertySummary {
   area_name: string | null;
   jurisdiction: LegalJurisdiction | string;
   occupancy_preference: OccupancyPreference | string;
+  govt_hiring_mode?: GovtHiringMode | string;
   cover_image_url: string | null;
 }
 
@@ -353,6 +416,7 @@ export interface TenancyApplication {
   status: ApplicationStatus;
 
   occupancy_type: OccupancyType;
+  applicant_gender?: ApplicantGender | null;
   household_size: number;
   income_source: IncomeSource;
   occupation: string | null;
@@ -360,6 +424,10 @@ export interface TenancyApplication {
   monthly_income: number;
   move_in_date: string;
   intended_months: number;
+  is_govt_hiring?: boolean;
+  govt_bps_grade?: number | null;
+  govt_department?: string | null;
+  govt_entitlement_ceiling?: number | null;
 
   guarantors: Guarantor[];
   additional_notes: string | null;
@@ -381,6 +449,7 @@ export interface TenancyApplication {
 export interface ApplicationCreatePayload {
   property_id: string;
   occupancy_type: OccupancyType;
+  applicant_gender?: ApplicantGender | null;
   household_size: number;
   income_source: IncomeSource;
   occupation?: string | null;
@@ -390,11 +459,16 @@ export interface ApplicationCreatePayload {
   intended_months: number;
   guarantors: Guarantor[];
   additional_notes?: string | null;
+  is_govt_hiring?: boolean;
+  govt_bps_grade?: number | null;
+  govt_department?: string | null;
+  govt_entitlement_ceiling?: number | null;
 }
 
 export interface ApplicationStatusUpdatePayload {
   status: "shortlisted" | "accepted" | "rejected" | "withdrawn";
   review_notes?: string | null;
+  confirm_mismatch?: boolean;
 }
 
 export interface VerificationOverridePayload {
@@ -700,7 +774,8 @@ export type PaymentMethod =
   | "raast"
   | "easypaisa_jazzcash"
   | "crossed_cheque"
-  | "cash";
+  | "cash"
+  | "govt_treasury_direct";
 
 export type HandoverType = "move_in" | "move_out";
 export type SettlementStatus = "draft" | "proposed" | "accepted" | "settled";

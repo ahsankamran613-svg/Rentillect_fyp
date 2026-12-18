@@ -356,10 +356,10 @@ def submit_payment_proof(
 
     next_status = validate_payment_transition(str(payment["status"]), "submit_proof")
     clean_ref = (transaction_ref or "").strip() or None
-    if payment_method in ("ibft", "raast", "easypaisa_jazzcash", "crossed_cheque") and not clean_ref:
+    if payment_method in ("ibft", "raast", "easypaisa_jazzcash", "crossed_cheque", "govt_treasury_direct") and not clean_ref:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Transaction or cheque reference number is required for non-cash payments.",
+            detail="Transaction, cheque, or AGPR/Treasury voucher reference number is required for non-cash payments.",
         )
 
     storage_path = _upload_private_file(
@@ -996,6 +996,7 @@ def renew_lease(
         "annual_increment_pct": increment_pct,
         "payment_due_day": due_day,
         "notice_period_days": notice_days,
+        "is_govt_hiring": bool(old_lease.get("is_govt_hiring")),
     }
     inserted = sb.table("leases").insert(new_lease_record).execute()
     new_lease_row = (inserted.data or [{**new_lease_record, "id": str(uuid.uuid4())}])[0]
@@ -1022,6 +1023,7 @@ def renew_lease(
         lease_id=new_lease_id,
         jurisdiction=str(old_lease["jurisdiction"]),
         duration_months=duration_months,
+        is_govt_hiring=bool(old_lease.get("is_govt_hiring")),
     )
 
     ensure_lease_chat_room(

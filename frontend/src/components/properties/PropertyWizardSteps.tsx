@@ -29,6 +29,8 @@ import { formatPKR } from "@/lib/api";
 import {
   AREA_UNIT_OPTIONS,
   ELECTRICITY_METER_OPTIONS,
+  FURNISHING_OPTIONS,
+  GOVT_HIRING_OPTIONS,
   METER_OPTIONS,
   OCCUPANCY_OPTIONS,
   PAKISTANI_AMENITIES,
@@ -50,7 +52,8 @@ interface StepProps {
 }
 
 export function StepSpecs({ register, errors, watch, setValue }: StepProps) {
-  const isFurnished = watch("is_furnished");
+  const furnishingStatus = watch("furnishing_status") ?? "unfurnished";
+  const govtHiringMode = watch("govt_hiring_mode") ?? "not_eligible";
 
   return (
     <div className="space-y-6">
@@ -194,17 +197,120 @@ export function StepSpecs({ register, errors, watch, setValue }: StepProps) {
         </div>
       </div>
 
-      <label className="flex items-center gap-3 rounded-lg bg-muted/60 px-4 py-3 cursor-pointer">
-        <input
-          type="checkbox"
-          checked={isFurnished}
-          onChange={(e) => setValue("is_furnished", e.target.checked)}
-          className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
-        />
-        <span className="text-sm text-foreground">
-          Furnished unit (includes beds, lounge seating, or core appliances)
-        </span>
-      </label>
+      <div className="space-y-2">
+        <span className={LABEL_CLASS}>Furnishing status</span>
+        <div className="grid gap-2.5 sm:grid-cols-3">
+          {FURNISHING_OPTIONS.map((opt) => {
+            const active = furnishingStatus === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => {
+                  setValue("furnishing_status", opt.value, { shouldValidate: true });
+                  setValue("is_furnished", opt.value === "furnished");
+                }}
+                aria-pressed={active}
+                className={`rounded-lg border px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
+                  active
+                    ? "border-primary bg-[var(--primary-soft)] text-primary"
+                    : "border-border bg-card text-foreground hover:bg-muted/60"
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Government Hiring Eligibility (Pakistan AGPR / Treasury Direct Pay) */}
+      <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-3">
+        <div className="space-y-0.5">
+          <span className="block text-xs font-semibold text-foreground">
+            Government Hiring eligibility (AGPR / Accountant General direct pay)
+          </span>
+          <p className="text-xs text-muted-foreground">
+            Allow federal/provincial government employees (e.g. teachers, doctors, officers) whose rent is paid directly by the government treasury.
+          </p>
+        </div>
+
+        <div className="grid gap-2.5 sm:grid-cols-3">
+          {GOVT_HIRING_OPTIONS.map((opt) => {
+            const active = govtHiringMode === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() =>
+                  setValue("govt_hiring_mode", opt.value, { shouldValidate: true })
+                }
+                aria-pressed={active}
+                className={`rounded-lg border p-3 text-left transition-colors ${
+                  active
+                    ? "border-[var(--jade)] bg-[var(--jade-soft)] text-[var(--jade-ink)]"
+                    : "border-border bg-card text-foreground hover:bg-muted/60"
+                }`}
+              >
+                <p className="text-xs font-semibold">{opt.label}</p>
+                <p className="mt-0.5 text-[11px] opacity-80 leading-snug">
+                  {opt.description}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+
+        {govtHiringMode !== "not_eligible" && (
+          <div className="grid gap-3 sm:grid-cols-3 pt-1">
+            <div>
+              <label htmlFor="govt_hiring_bps_min" className={LABEL_CLASS}>
+                Min BPS grade (optional)
+              </label>
+              <input
+                id="govt_hiring_bps_min"
+                type="number"
+                min={1}
+                max={22}
+                placeholder="e.g. 14"
+                {...register("govt_hiring_bps_min")}
+                className={`${INPUT_CLASS} tabular-nums`}
+              />
+            </div>
+            <div>
+              <label htmlFor="govt_hiring_bps_max" className={LABEL_CLASS}>
+                Max BPS grade (optional)
+              </label>
+              <input
+                id="govt_hiring_bps_max"
+                type="number"
+                min={1}
+                max={22}
+                placeholder="e.g. 20"
+                {...register("govt_hiring_bps_max")}
+                className={`${INPUT_CLASS} tabular-nums`}
+              />
+              {errors.govt_hiring_bps_max && (
+                <p className="mt-1 text-xs text-[var(--destructive)]">
+                  {errors.govt_hiring_bps_max.message}
+                </p>
+              )}
+            </div>
+            <div>
+              <label htmlFor="govt_hiring_notes" className={LABEL_CLASS}>
+                Hiring notes (optional)
+              </label>
+              <input
+                id="govt_hiring_notes"
+                type="text"
+                placeholder="e.g. Assessment papers ready"
+                {...register("govt_hiring_notes")}
+                className={INPUT_CLASS}
+              />
+            </div>
+          </div>
+        )}
+      </div>
 
       <div>
         <label htmlFor="description" className={LABEL_CLASS}>

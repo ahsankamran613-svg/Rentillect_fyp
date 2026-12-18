@@ -159,6 +159,13 @@ function LoginFormContent() {
   };
 
   const isBusy = isSubmitting || activeDemoId !== null;
+  const requestedNextParam = searchParams.get("next");
+  const safeNext = isSafeInternalRedirectPath(requestedNextParam)
+    ? requestedNextParam
+    : null;
+  const signupHref = safeNext
+    ? `/signup?next=${encodeURIComponent(safeNext)}`
+    : "/signup";
 
   return (
     <div className="min-h-screen flex bg-background text-foreground">
@@ -181,6 +188,11 @@ function LoginFormContent() {
               Launch a 1-click live demo workspace immediately, or sign in with
               your email and password below.
             </p>
+            {safeNext && safeNext.startsWith("/properties") && (
+              <p className="rounded-lg bg-[var(--primary-soft)] px-3 py-2 text-xs font-medium text-primary">
+                After signing in, we&apos;ll bring you right back to the listing you were viewing.
+              </p>
+            )}
           </div>
 
           {serverError && (
@@ -357,7 +369,7 @@ function LoginFormContent() {
           <p className="text-sm text-muted-foreground">
             New to Rentillect?{" "}
             <Link
-              href="/signup"
+              href={signupHref}
               className="font-medium text-primary underline underline-offset-4 hover:text-[var(--primary-hover)]"
             >
               Create an account

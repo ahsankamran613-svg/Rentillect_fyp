@@ -784,6 +784,7 @@ PAYMENT_METHOD_LABELS: dict[str, str] = {
     "easypaisa_jazzcash": "EasyPaisa / JazzCash",
     "crossed_cheque": "Crossed Cheque",
     "cash": "Cash (Acknowledged)",
+    "govt_treasury_direct": "Govt Treasury Direct (AGPR / Accountant General)",
 }
 
 

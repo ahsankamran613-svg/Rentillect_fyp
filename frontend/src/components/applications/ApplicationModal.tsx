@@ -14,7 +14,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type Resolver } from "react-hook-form";
-import { CheckCircle2, Loader2, ShieldCheck, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Landmark, Loader2, ShieldCheck, X } from "lucide-react";
 
 import { VerificationUploader } from "@/components/verification/VerificationUploader";
 import {
@@ -77,6 +77,7 @@ export function ApplicationModal({
         property.occupancy_preference === "bachelors_only"
           ? "bachelors"
           : "family",
+      applicant_gender: undefined,
       household_size: 2,
       income_source: "salaried",
       occupation: "",
@@ -89,6 +90,10 @@ export function ApplicationModal({
         { name: "", cnic: "", phone: "", relation: "" },
       ],
       additional_notes: "",
+      is_govt_hiring: property.govt_hiring_mode === "only",
+      govt_bps_grade: null,
+      govt_department: "",
+      govt_entitlement_ceiling: null,
     },
   });
 
@@ -105,10 +110,17 @@ export function ApplicationModal({
 
   const watchedIncome = Number(watch("monthly_income") || 0);
   const watchedSource = watch("income_source");
+  const watchedOccupancy = watch("occupancy_type");
+  const watchedGender = watch("applicant_gender");
+  const watchedGovtHiring = Boolean(watch("is_govt_hiring"));
   const employerPlaceholder =
     INCOME_SOURCE_OPTIONS.find((item) => item.value === watchedSource)
       ?.placeholder ?? "Employer, business, or university";
   const rti = describeRentToIncome(property.rent_amount, watchedIncome);
+  const isHardMismatchPreview =
+    property.occupancy_preference === "female_only" &&
+    (watchedGender === "male" ||
+      (watchedOccupancy === "bachelors" && watchedGender !== "female"));
 
   async function handleEnableTenantRole() {
     setSubmitError(null);
@@ -150,6 +162,7 @@ export function ApplicationModal({
       const app = await submitApplication(session.access_token, {
         property_id: property.id,
         occupancy_type: values.occupancy_type,
+        applicant_gender: values.applicant_gender || null,
         household_size: values.household_size,
         income_source: values.income_source,
         occupation: values.occupation || null,
@@ -159,6 +172,12 @@ export function ApplicationModal({
         intended_months: values.intended_months,
         guarantors: values.guarantors,
         additional_notes: values.additional_notes || null,
+        is_govt_hiring: Boolean(values.is_govt_hiring),
+        govt_bps_grade: values.is_govt_hiring ? (values.govt_bps_grade ?? null) : null,
+        govt_department: values.is_govt_hiring ? (values.govt_department || null) : null,
+        govt_entitlement_ceiling: values.is_govt_hiring
+          ? (values.govt_entitlement_ceiling ?? null)
+          : null,
       });
       setCreatedApp(app);
     } catch (err) {
@@ -328,6 +347,21 @@ export function ApplicationModal({
                   </Field>
 
                   <Field
+                    label="Primary applicant gender"
+                    error={errors.applicant_gender?.message}
+                  >
+                    <select
+                      {...register("applicant_gender")}
+                      className={inputClass}
+                    >
+                      <option value="">Prefer not to specify</option>
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </Field>
+
+                  <Field
                     label="Household size (occupants)"
                     error={errors.household_size?.message}
                   >
@@ -363,6 +397,84 @@ export function ApplicationModal({
                       className={inputClass}
                     />
                   </Field>
+                </div>
+
+                {isHardMismatchPreview && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2.5 rounded-lg border border-[var(--destructive)]/40 bg-[var(--destructive-soft)] p-3.5 text-xs text-[var(--destructive-ink)]"
+                  >
+                    <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <div className="space-y-0.5">
+                      <p className="font-semibold">
+                        Listing preference mismatch (Female Only)
+                      </p>
+                      <p className="leading-relaxed">
+                        This property is listed strictly for Female tenants. You can still submit your application, but your smart screening score will be heavily penalized and capped at 45/100, and the landlord will be shown a red warning requiring explicit confirmation before accepting.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Government Hiring (AGPR / Accountant General Direct Pay) */}
+                <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-3">
+                  <label className="flex items-start gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      {...register("is_govt_hiring")}
+                      className="mt-0.5 h-4 w-4 rounded border-input text-primary focus:ring-primary"
+                    />
+                    <span className="space-y-0.5">
+                      <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                        <Landmark className="h-3.5 w-3.5 text-[var(--jade)]" aria-hidden="true" />
+                        Apply under Government Hiring (AGPR / Treasury Direct Payout)
+                      </span>
+                      <span className="block text-[11px] text-muted-foreground">
+                        For federal/provincial government employees (e.g. teachers, doctors, civil servants) whose rent is paid directly by the government treasury to the landlord.
+                      </span>
+                    </span>
+                  </label>
+
+                  {watchedGovtHiring && (
+                    <div className="grid gap-3 sm:grid-cols-3 pt-1">
+                      <Field
+                        label="BPS Grade (1–22)"
+                        error={errors.govt_bps_grade?.message}
+                      >
+                        <input
+                          type="number"
+                          min={1}
+                          max={22}
+                          placeholder="e.g. 17"
+                          {...register("govt_bps_grade")}
+                          className={`${inputClass} tabular-nums`}
+                        />
+                      </Field>
+                      <Field
+                        label="Government department"
+                        error={errors.govt_department?.message}
+                      >
+                        <input
+                          type="text"
+                          placeholder="e.g. Federal Directorate of Education"
+                          {...register("govt_department")}
+                          className={inputClass}
+                        />
+                      </Field>
+                      <Field
+                        label="Rental ceiling (PKR / mo)"
+                        error={errors.govt_entitlement_ceiling?.message}
+                      >
+                        <input
+                          type="number"
+                          min={0}
+                          placeholder="e.g. 55000"
+                          {...register("govt_entitlement_ceiling")}
+                          className={`${inputClass} tabular-nums`}
+                        />
+                      </Field>
+                    </div>
+                  )}
                 </div>
               </section>
 

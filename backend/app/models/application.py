@@ -18,6 +18,7 @@ from app.models.profile import CNIC_REGEX, PHONE_REGEX
 from app.models.verification import VerificationDocType, VerificationStatus
 
 OccupancyType = Literal["family", "bachelors", "students", "individual"]
+ApplicantGender = Literal["male", "female", "other"]
 IncomeSource = Literal["salaried", "business", "freelancer", "student_sponsored"]
 ApplicationStatus = Literal[
     "submitted",
@@ -76,6 +77,7 @@ class ApplicationCreateRequest(BaseModel):
 
     property_id: str = Field(..., min_length=1, max_length=100)
     occupancy_type: OccupancyType = "family"
+    applicant_gender: ApplicantGender | None = None
     household_size: int = Field(default=1, ge=1, le=30)
     income_source: IncomeSource
     occupation: str | None = Field(default=None, max_length=150)
@@ -85,8 +87,12 @@ class ApplicationCreateRequest(BaseModel):
     intended_months: int = Field(default=11, ge=1, le=60)
     guarantors: list[GuarantorInput] = Field(..., min_length=2, max_length=2)
     additional_notes: str | None = Field(default=None, max_length=1000)
+    is_govt_hiring: bool = False
+    govt_bps_grade: int | None = Field(default=None, ge=1, le=22)
+    govt_department: str | None = Field(default=None, max_length=180)
+    govt_entitlement_ceiling: float | None = Field(default=None, ge=0, le=10_000_000)
 
-    @field_validator("occupation", "employer_or_institution", "additional_notes", mode="before")
+    @field_validator("occupation", "employer_or_institution", "additional_notes", "govt_department", mode="before")
     @classmethod
     def strip_optional(cls, value: object) -> object:
         """Trim surrounding whitespace and convert blank strings to None."""
@@ -109,6 +115,7 @@ class ApplicationStatusUpdateRequest(BaseModel):
 
     status: Literal["shortlisted", "accepted", "rejected", "withdrawn"]
     review_notes: str | None = Field(default=None, max_length=1000)
+    confirm_mismatch: bool = False
 
     @field_validator("review_notes", mode="before")
     @classmethod
@@ -131,6 +138,9 @@ class ScoreBreakdown(BaseModel):
     refs_proof: int = Field(..., ge=0, le=20)
     occupancy_fit: int = Field(..., ge=0, le=20)
     occupancy_note: str | None = None
+    hard_mismatch: bool = False
+    mismatch_reason: str | None = None
+    score_cap_applied: int | None = None
     match_tier: MatchTier = "Good Match"
     advisory_notes: list[str] = Field(default_factory=list)
 
@@ -146,6 +156,7 @@ class ApplicationPropertySummary(BaseModel):
     area_name: str | None = None
     jurisdiction: str
     occupancy_preference: str = "any"
+    govt_hiring_mode: str = "not_eligible"
     cover_image_url: str | None = None
 
 
@@ -187,6 +198,7 @@ class ApplicationOut(BaseModel):
     status: ApplicationStatus
 
     occupancy_type: OccupancyType
+    applicant_gender: ApplicantGender | None = None
     household_size: int
     income_source: IncomeSource
     occupation: str | None = None
@@ -194,6 +206,10 @@ class ApplicationOut(BaseModel):
     monthly_income: float
     move_in_date: str
     intended_months: int = 11
+    is_govt_hiring: bool = False
+    govt_bps_grade: int | None = None
+    govt_department: str | None = None
+    govt_entitlement_ceiling: float | None = None
 
     guarantors: list[dict[str, Any]] = Field(default_factory=list)
     additional_notes: str | None = None

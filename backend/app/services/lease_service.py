@@ -693,6 +693,7 @@ def create_lease_from_application(
                 }
             ).eq("id", other["id"]).execute()
 
+    is_govt_hiring = bool(app_row.get("is_govt_hiring"))
     lease_record = {
         "property_id": str(prop["id"]),
         "application_id": payload.application_id,
@@ -708,6 +709,7 @@ def create_lease_from_application(
         "annual_increment_pct": payload.annual_increment_pct,
         "payment_due_day": payload.payment_due_day,
         "notice_period_days": notice_days,
+        "is_govt_hiring": is_govt_hiring,
     }
     inserted = sb.table("leases").insert(lease_record).execute()
     if not inserted.data:
@@ -718,12 +720,13 @@ def create_lease_from_application(
     lease_row = inserted.data[0]
     lease_id = str(lease_row["id"])
 
-    # Seed dynamic jurisdiction compliance checklist (+ Registration Act Sec. 17 if >= 12 months)
+    # Seed dynamic jurisdiction compliance checklist (+ Registration Act Sec. 17 if >= 12 months + Govt Hiring AGPR)
     seed_compliance_checklist(
         sb,
         lease_id=lease_id,
         jurisdiction=jurisdiction,
         duration_months=duration_months,
+        is_govt_hiring=is_govt_hiring,
     )
 
     # Create or link the Lease's chat room

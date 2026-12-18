@@ -157,7 +157,22 @@ export const propertyWizardSchema = z
     area_unit: z.enum(["marla", "kanal", "sq_yards", "sq_ft"]),
     bedrooms: z.coerce.number().int().min(0).max(30),
     bathrooms: z.coerce.number().int().min(0).max(30),
-    is_furnished: z.boolean(),
+    is_furnished: z.boolean().default(false),
+    furnishing_status: z
+      .enum(["unfurnished", "semi_furnished", "furnished"])
+      .default("unfurnished"),
+    govt_hiring_mode: z
+      .enum(["not_eligible", "accepted", "only"])
+      .default("not_eligible"),
+    govt_hiring_bps_min: z
+      .union([z.coerce.number().int().min(1).max(22), z.literal(""), z.null()])
+      .optional()
+      .transform((v) => (v === "" || v === undefined ? null : v)),
+    govt_hiring_bps_max: z
+      .union([z.coerce.number().int().min(1).max(22), z.literal(""), z.null()])
+      .optional()
+      .transform((v) => (v === "" || v === undefined ? null : v)),
+    govt_hiring_notes: optionalText(1000),
     occupancy_preference: z.enum([
       "any",
       "family_only",
@@ -200,6 +215,18 @@ export const propertyWizardSchema = z
         })
       );
     }
+    if (
+      val.govt_hiring_mode !== "not_eligible" &&
+      val.govt_hiring_bps_min != null &&
+      val.govt_hiring_bps_max != null &&
+      val.govt_hiring_bps_min > val.govt_hiring_bps_max
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["govt_hiring_bps_max"],
+        message: "Max BPS grade must be greater than or equal to Min BPS grade",
+      });
+    }
   });
 
 export type SignupFormValues = z.infer<typeof signupSchema>;
@@ -228,6 +255,11 @@ export const guarantorSchema = z.object({
 export const applicationFormSchema = z
   .object({
     occupancy_type: z.enum(["family", "bachelors", "students", "individual"]),
+    applicant_gender: z
+      .enum(["male", "female", "other"])
+      .optional()
+      .or(z.literal(""))
+      .transform((v) => (v === "" ? undefined : v)),
     household_size: z.coerce
       .number()
       .int("Enter a whole number")
@@ -262,6 +294,16 @@ export const applicationFormSchema = z
       .array(guarantorSchema)
       .length(2, "Two adult guarantors with valid CNICs are required"),
     additional_notes: optionalText(1000),
+    is_govt_hiring: z.boolean().default(false),
+    govt_bps_grade: z
+      .union([z.coerce.number().int().min(1).max(22), z.literal(""), z.null()])
+      .optional()
+      .transform((v) => (v === "" || v === undefined ? null : v)),
+    govt_department: optionalText(180),
+    govt_entitlement_ceiling: z
+      .union([z.coerce.number().min(0).max(10_000_000), z.literal(""), z.null()])
+      .optional()
+      .transform((v) => (v === "" || v === undefined ? null : v)),
   })
   .superRefine((val, ctx) => {
     if (

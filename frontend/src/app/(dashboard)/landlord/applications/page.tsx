@@ -21,6 +21,7 @@ import {
   CheckCircle2,
   Clock,
   FileSearch,
+  Landmark,
   Loader2,
   ShieldAlert,
   Users,
@@ -68,6 +69,8 @@ export default function LandlordApplicationsPage() {
   const [statusTab, setStatusTab] = useState<StatusTab>("all");
   const [inspectAppId, setInspectAppId] = useState<string | null>(null);
   const [draftApp, setDraftApp] = useState<TenancyApplication | null>(null);
+  const [confirmMismatchApp, setConfirmMismatchApp] =
+    useState<TenancyApplication | null>(null);
   const [statusBusyId, setStatusBusyId] = useState<string | null>(null);
 
   const {
@@ -134,8 +137,9 @@ export default function LandlordApplicationsPage() {
 
   async function handleStatusChange(
     app: TenancyApplication,
-    nextStatus: "shortlisted" | "accepted" | "rejected"
-  ) {
+    nextStatus: "shortlisted" | "accepted" | "rejected",
+    confirmMismatch = false
+  ): Promise<TenancyApplication | null> {
     setStatusBusyId(app.id);
     setMutationError(null);
     setActionBanner(null);
@@ -145,7 +149,7 @@ export default function LandlordApplicationsPage() {
       const updated = await updateApplicationStatus(
         token,
         app.id,
-        { status: nextStatus }
+        { status: nextStatus, confirm_mismatch: confirmMismatch }
       );
       queryClient.setQueryData<TenancyApplication[]>(
         queryKeys.landlordApplications,
@@ -172,15 +176,25 @@ export default function LandlordApplicationsPage() {
           `${app.applicant?.full_name || "Applicant"} application declined.`
         );
       }
+      return updated;
     } catch (err) {
       setMutationError(
         err instanceof ApiError || err instanceof Error
           ? err.message
           : "Could not update application status."
       );
+      return null;
     } finally {
       setStatusBusyId(null);
     }
+  }
+
+  function handleRequestAccept(app: TenancyApplication) {
+    if (app.score_breakdown?.hard_mismatch && app.status !== "accepted") {
+      setConfirmMismatchApp(app);
+      return;
+    }
+    setDraftApp(app);
   }
 
   return (
@@ -376,22 +390,80 @@ export default function LandlordApplicationsPage() {
                     )}
                     {app.match_score != null && (
                       <div
-                        className="rounded-lg bg-muted/60 px-3 py-1.5 text-right"
+                        className={`rounded-lg px-3 py-1.5 text-right ${
+                          breakdown.hard_mismatch
+                            ? "border border-[var(--destructive)]/40 bg-[var(--destructive-soft)]"
+                            : "bg-muted/60"
+                        }`}
                         title="Guide score only — you can approve or decline any applicant"
                       >
-                        <p className="text-[11px] text-muted-foreground">
-                          Tenant readiness score
+                        <p
+                          className={`text-[11px] ${
+                            breakdown.hard_mismatch
+                              ? "font-semibold text-[var(--destructive-ink)]"
+                              : "text-muted-foreground"
+                          }`}
+                        >
+                          {breakdown.hard_mismatch
+                            ? "Preference mismatch (capped)"
+                            : "Tenant readiness score"}
                         </p>
-                        <p className="text-xs font-medium tabular-nums text-muted-foreground">
+                        <p
+                          className={`text-xs font-medium tabular-nums ${
+                            breakdown.hard_mismatch
+                              ? "font-bold text-[var(--destructive-ink)]"
+                              : "text-muted-foreground"
+                          }`}
+                        >
                           {app.match_score}/100{" "}
-                          <span className="font-normal text-muted-foreground">
-                            (guide only)
+                          <span className="font-normal opacity-80">
+                            {breakdown.score_cap_applied
+                              ? `(cap ${breakdown.score_cap_applied})`
+                              : "(guide only)"}
                           </span>
                         </p>
                       </div>
                     )}
                   </div>
                 </div>
+
+                {/* Option A: Prominent Red Hard Mismatch Warning */}
+                {breakdown.hard_mismatch && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2.5 rounded-lg border border-[var(--destructive)]/40 bg-[var(--destructive-soft)] px-4 py-3 text-xs text-[var(--destructive-ink)]"
+                  >
+                    <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <div className="space-y-0.5">
+                      <p className="font-semibold">
+                        Hard occupancy / gender preference mismatch
+                      </p>
+                      <p className="leading-relaxed">
+                        {breakdown.mismatch_reason ||
+                          "Applicant profile conflicts with this listing's Female Only restriction. Score is penalized and capped at 45/100. Explicit confirmation is required if you still choose to accept."}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Government Hiring Badge & Treasury Ceiling Summary */}
+                {app.is_govt_hiring && (
+                  <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--jade)]/30 bg-[var(--jade-soft)]/60 px-3.5 py-2 text-xs text-[var(--jade-ink)]">
+                    <Landmark className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span className="font-semibold">Govt Hiring Application (AGPR / Treasury Direct Pay)</span>
+                    {app.govt_bps_grade != null && (
+                      <span className="rounded bg-card/80 px-2 py-0.5 font-medium tabular-nums">
+                        BPS-{app.govt_bps_grade}
+                      </span>
+                    )}
+                    {app.govt_department && <span>· {app.govt_department}</span>}
+                    {app.govt_entitlement_ceiling != null && (
+                      <span className="font-medium tabular-nums">
+                        · Ceiling: {formatPKR(app.govt_entitlement_ceiling)}/mo
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 {/* Primary Visual Priority: Factual Readiness Chips */}
                 <div className="grid gap-2.5 sm:grid-cols-3">
@@ -512,7 +584,7 @@ export default function LandlordApplicationsPage() {
                       <button
                         type="button"
                         disabled={busy || app.status === "withdrawn"}
-                        onClick={() => setDraftApp(app)}
+                        onClick={() => handleRequestAccept(app)}
                         className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] shadow-glow disabled:opacity-60"
                       >
                         {busy && (
@@ -541,11 +613,78 @@ export default function LandlordApplicationsPage() {
         onApplicationRefresh={() => void loadApplications()}
         onAcceptApplication={(app) => {
           setInspectAppId(null);
-          setDraftApp(app);
+          handleRequestAccept(app);
         }}
         onChangeStatus={(app, st) => void handleStatusChange(app, st)}
         statusBusyId={statusBusyId}
       />
+
+      {/* Explicit Landlord Confirmation Modal for Hard Preference Mismatch (Option A) */}
+      {confirmMismatchApp && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="confirm-mismatch-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--navy)]/60 p-4"
+        >
+          <div className="w-full max-w-md rounded-xl border border-[var(--destructive)]/40 bg-card p-6 shadow-xl space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--destructive-soft)] text-[var(--destructive-ink)]">
+                <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="space-y-1">
+                <h2
+                  id="confirm-mismatch-title"
+                  className="font-heading text-base font-semibold text-foreground"
+                >
+                  Confirm accepting mismatched applicant?
+                </h2>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {confirmMismatchApp.score_breakdown?.mismatch_reason ||
+                    "This applicant does not match the listing's Female Only occupancy restriction and has a penalized score capped at 45/100."}
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-lg bg-[var(--destructive-soft)] px-3.5 py-2.5 text-xs text-[var(--destructive-ink)]">
+              Applicant:{" "}
+              <strong>{confirmMismatchApp.applicant?.full_name || "Applicant"}</strong>{" "}
+              · Score:{" "}
+              <strong className="tabular-nums">
+                {confirmMismatchApp.match_score ?? 0}/100
+              </strong>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setConfirmMismatchApp(null)}
+                className="rounded-md border border-border bg-card px-3.5 py-2 text-xs font-medium text-foreground hover:bg-muted"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={statusBusyId === confirmMismatchApp.id}
+                onClick={async () => {
+                  const target = confirmMismatchApp;
+                  const updated = await handleStatusChange(target, "accepted", true);
+                  if (updated) {
+                    setConfirmMismatchApp(null);
+                    setDraftApp(updated);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-md bg-[var(--destructive)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
+              >
+                {statusBusyId === confirmMismatchApp.id && (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                )}
+                Confirm &amp; accept applicant
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Dynamic-Term Lease Draft Modal */}
       <DraftLeaseModal

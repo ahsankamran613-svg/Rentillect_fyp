@@ -8,6 +8,8 @@
 
 import type {
   AreaUnit,
+  FurnishingStatus,
+  GovtHiringMode,
   LegalJurisdiction,
   MeterType,
   OccupancyPreference,
@@ -94,6 +96,34 @@ export const OCCUPANCY_OPTIONS: { value: OccupancyPreference; label: string }[] 
   { value: "female_only", label: "Female only" },
 ];
 
+export const FURNISHING_OPTIONS: { value: FurnishingStatus; label: string }[] = [
+  { value: "unfurnished", label: "Unfurnished" },
+  { value: "semi_furnished", label: "Semi-furnished" },
+  { value: "furnished", label: "Furnished" },
+];
+
+export const GOVT_HIRING_OPTIONS: {
+  value: GovtHiringMode;
+  label: string;
+  description: string;
+}[] = [
+  {
+    value: "not_eligible",
+    label: "Not for Govt Hiring",
+    description: "Standard private tenancy only",
+  },
+  {
+    value: "accepted",
+    label: "Govt Hiring accepted",
+    description: "Open to both private tenants and AGPR / Treasury direct-pay govt employees",
+  },
+  {
+    value: "only",
+    label: "Govt Hiring only",
+    description: "Reserved for federal/provincial govt employees (direct treasury rent payout)",
+  },
+];
+
 export const ELECTRICITY_METER_OPTIONS: { value: Exclude<MeterType, "lpg_cylinder">; label: string }[] = [
   { value: "separate", label: "Separate meter" },
   { value: "shared", label: "Shared / Sub-meter" },
@@ -163,6 +193,58 @@ export function getAreaUnitLabel(unit: AreaUnit): string {
 
 export function getOccupancyLabel(pref: OccupancyPreference): string {
   return OCCUPANCY_OPTIONS.find((o) => o.value === pref)?.label ?? pref;
+}
+
+export function getFurnishingStatus(
+  status?: FurnishingStatus | null,
+  isFurnished?: boolean
+): FurnishingStatus {
+  if (status === "furnished" || status === "semi_furnished" || status === "unfurnished") {
+    return status;
+  }
+  return isFurnished ? "furnished" : "unfurnished";
+}
+
+export function getFurnishingLabel(
+  status?: FurnishingStatus | null,
+  isFurnished?: boolean
+): string {
+  const resolved = getFurnishingStatus(status, isFurnished);
+  return FURNISHING_OPTIONS.find((o) => o.value === resolved)?.label ?? "Unfurnished";
+}
+
+export function getGovtHiringLabel(mode?: GovtHiringMode | null): string {
+  if (mode === "only") return "Govt Hiring only";
+  if (mode === "accepted") return "Govt Hiring eligible";
+  return "Private tenancy";
+}
+
+/**
+ * Normalize a Pakistani phone number (03XX..., +923XX..., 00923XX...) and build
+ * a direct WhatsApp chat URL (`https://wa.me/...`).
+ */
+export function buildWhatsAppUrl(
+  phone: string | null | undefined,
+  message?: string
+): string | null {
+  if (!phone) return null;
+  const stripped = phone.replace(/[\s\-()]/g, "");
+  let digits = "";
+  if (stripped.startsWith("+")) {
+    digits = stripped.slice(1);
+  } else if (stripped.startsWith("0092")) {
+    digits = `92${stripped.slice(4)}`;
+  } else if (stripped.startsWith("03") && stripped.length === 11) {
+    digits = `92${stripped.slice(1)}`;
+  } else {
+    digits = stripped;
+  }
+  if (!/^\d{10,15}$/.test(digits)) return null;
+  const base = `https://wa.me/${digits}`;
+  if (message && message.trim()) {
+    return `${base}?text=${encodeURIComponent(message.trim())}`;
+  }
+  return base;
 }
 
 export function getMeterLabel(meter: MeterType): string {

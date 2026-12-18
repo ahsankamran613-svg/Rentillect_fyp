@@ -13,12 +13,14 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.db import get_supabase_admin
-from app.dependencies import get_optional_current_user, require_role
+from app.dependencies import get_current_user, get_optional_current_user, require_role
 from app.models.profile import AuthenticatedUser
 from app.models.property import (
     AreaOut,
     CityOut,
     CloudinaryUploadSignatureOut,
+    FurnishingStatus,
+    GovtHiringMode,
     LegalJurisdiction,
     MeterType,
     OccupancyPreference,
@@ -28,23 +30,31 @@ from app.models.property import (
     PropertyImageOut,
     PropertyListResponse,
     PropertyMapPinOut,
+    PropertyReviewCreateRequest,
+    PropertyReviewOut,
+    PropertyReviewsResponse,
     PropertySummaryOut,
     PropertyType,
     PropertyUpdateRequest,
+    PropertyViewOut,
 )
 from app.services.property_service import (
     add_property_image,
     create_cloudinary_upload_signature,
     create_property,
     delete_property_image,
+    delete_property_review,
     delist_property,
     get_property_detail,
     list_areas_by_city,
     list_cities,
     list_my_properties,
     list_property_map_pins,
+    list_property_reviews,
+    record_property_view,
     search_properties,
     update_property,
+    upsert_property_review,
 )
 
 locations_router = APIRouter(prefix="/locations", tags=["locations"])
@@ -92,6 +102,9 @@ def list_public_properties(
     max_rent: float | None = Query(default=None, ge=0),
     bedrooms: int | None = Query(default=None, ge=0),
     is_furnished: bool | None = Query(default=None),
+    furnishing_status: FurnishingStatus | None = Query(default=None),
+    govt_hiring_eligible: bool | None = Query(default=None),
+    govt_hiring_mode: GovtHiringMode | None = Query(default=None),
     search: str | None = Query(default=None, max_length=120),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=12, ge=1, le=50),
@@ -109,6 +122,9 @@ def list_public_properties(
         max_rent=max_rent,
         bedrooms=bedrooms,
         is_furnished=is_furnished,
+        furnishing_status=furnishing_status,
+        govt_hiring_eligible=govt_hiring_eligible,
+        govt_hiring_mode=govt_hiring_mode,
         search=search,
         page=page,
         page_size=page_size,
@@ -127,6 +143,9 @@ def get_public_property_map_pins(
     max_rent: float | None = Query(default=None, ge=0),
     bedrooms: int | None = Query(default=None, ge=0),
     is_furnished: bool | None = Query(default=None),
+    furnishing_status: FurnishingStatus | None = Query(default=None),
+    govt_hiring_eligible: bool | None = Query(default=None),
+    govt_hiring_mode: GovtHiringMode | None = Query(default=None),
     search: str | None = Query(default=None, max_length=120),
     min_lat: float | None = Query(default=None, ge=-90.0, le=90.0),
     max_lat: float | None = Query(default=None, ge=-90.0, le=90.0),
@@ -147,6 +166,9 @@ def get_public_property_map_pins(
         max_rent=max_rent,
         bedrooms=bedrooms,
         is_furnished=is_furnished,
+        furnishing_status=furnishing_status,
+        govt_hiring_eligible=govt_hiring_eligible,
+        govt_hiring_mode=govt_hiring_mode,
         search=search,
         min_lat=min_lat,
         max_lat=max_lat,
@@ -238,3 +260,45 @@ def remove_property_image(
 ) -> dict[str, Any]:
     """Delete a listing image from both Cloudinary storage and `property_images`."""
     return delete_property_image(_require_db(), property_id, img_id, current_user.id)
+
+
+# ---------------------------------------------------------------------------
+# Property Views Counter & Public Reviews
+# ---------------------------------------------------------------------------
+@router.post("/{property_id}/view", response_model=PropertyViewOut)
+def post_property_view(
+    property_id: str,
+    current_user: AuthenticatedUser | None = Depends(get_optional_current_user),
+) -> PropertyViewOut:
+    """Record a listing view for popularity tracking (ignores owner self-views)."""
+    return record_property_view(_require_db(), property_id, current_user=current_user)
+
+
+@router.get("/{property_id}/reviews", response_model=PropertyReviewsResponse)
+def get_property_reviews(property_id: str) -> PropertyReviewsResponse:
+    """List all public property reviews and aggregate rating stats."""
+    return list_property_reviews(_require_db(), property_id)
+
+
+@router.post(
+    "/{property_id}/reviews",
+    response_model=PropertyReviewOut,
+    status_code=status.HTTP_201_CREATED,
+)
+def post_property_review(
+    property_id: str,
+    payload: PropertyReviewCreateRequest,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+) -> PropertyReviewOut:
+    """Submit or update a review (open to any logged-in non-owner; auto-tags verified visitors)."""
+    return upsert_property_review(_require_db(), property_id, current_user.id, payload)
+
+
+@router.delete("/{property_id}/reviews/{review_id}")
+def remove_property_review(
+    property_id: str,
+    review_id: str,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+) -> dict[str, Any]:
+    """Delete a property review (author or admin only)."""
+    return delete_property_review(_require_db(), property_id, review_id, current_user)

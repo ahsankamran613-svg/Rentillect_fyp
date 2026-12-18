@@ -23,6 +23,7 @@ PaymentMethod = Literal[
     "easypaisa_jazzcash",
     "crossed_cheque",
     "cash",
+    "govt_treasury_direct",
 ]
 HandoverType = Literal["move_in", "move_out"]
 SettlementStatus = Literal["draft", "proposed", "accepted", "settled"]

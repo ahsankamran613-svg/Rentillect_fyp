@@ -10,13 +10,16 @@
 
 import { memo } from "react";
 import Link from "next/link";
-import { BedDouble, Building2, Flame, MapPin, Zap } from "lucide-react";
+import { BedDouble, Building2, Eye, Flame, Landmark, MapPin, Star, Zap } from "lucide-react";
 
 import { JurisdictionSeal } from "@/components/properties/JurisdictionSeal";
 import { formatPKR } from "@/lib/api";
 import { optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import {
   formatAreaSize,
+  getFurnishingLabel,
+  getFurnishingStatus,
+  getGovtHiringLabel,
   getMeterLabel,
   getOccupancyLabel,
   getPropertyTypeLabel,
@@ -76,13 +79,24 @@ export const PropertyDiscoveryCard = memo(function PropertyDiscoveryCard({
           <span className="absolute left-2.5 top-2.5 rounded-md bg-card/95 px-2 py-0.5 text-[11px] font-medium text-foreground border border-border shadow-xs">
             {getPropertyTypeLabel(property.property_type)}
           </span>
-          {(property.is_furnished ||
-            (property.electricity_meter === "separate" &&
-              property.gas_meter === "separate")) && (
-            <span className="absolute bottom-2 left-2.5 rounded bg-[var(--navy)]/85 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
-              {property.is_furnished ? "Furnished" : "Separate Meters"}
-            </span>
-          )}
+          {(() => {
+            const furnishing = getFurnishingStatus(
+              property.furnishing_status,
+              property.is_furnished
+            );
+            const showFurnishing = furnishing !== "unfurnished";
+            const showSeparateMeters =
+              property.electricity_meter === "separate" &&
+              property.gas_meter === "separate";
+            if (!showFurnishing && !showSeparateMeters) return null;
+            return (
+              <span className="absolute bottom-2 left-2.5 rounded bg-[var(--navy)]/85 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
+                {showFurnishing
+                  ? getFurnishingLabel(property.furnishing_status, property.is_furnished)
+                  : "Separate Meters"}
+              </span>
+            );
+          })()}
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col justify-between p-4 space-y-3">
@@ -92,7 +106,16 @@ export const PropertyDiscoveryCard = memo(function PropertyDiscoveryCard({
                 {formatPKR(property.rent_amount)}
                 <span className="text-xs font-normal text-muted-foreground"> / month</span>
               </p>
-              <JurisdictionSeal jurisdiction={property.jurisdiction} />
+              <div className="flex flex-wrap items-center gap-1.5">
+                {property.govt_hiring_mode &&
+                  property.govt_hiring_mode !== "not_eligible" && (
+                    <span className="inline-flex items-center gap-1 rounded border border-[var(--jade)]/30 bg-[var(--jade-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--jade-ink)]">
+                      <Landmark className="h-3 w-3" aria-hidden="true" />
+                      {getGovtHiringLabel(property.govt_hiring_mode)}
+                    </span>
+                  )}
+                <JurisdictionSeal jurisdiction={property.jurisdiction} />
+              </div>
             </div>
 
             <Link
@@ -128,6 +151,16 @@ export const PropertyDiscoveryCard = memo(function PropertyDiscoveryCard({
               Gas: {getMeterLabel(property.gas_meter)}
             </span>
             <span>{getOccupancyLabel(property.occupancy_preference)}</span>
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+              {(property.view_count ?? 0).toLocaleString()} views
+            </span>
+            {property.review_count != null && property.review_count > 0 && property.average_rating != null && (
+              <span className="inline-flex items-center gap-1 font-medium text-foreground tabular-nums">
+                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+                {property.average_rating.toFixed(1)} ({property.review_count})
+              </span>
+            )}
           </div>
         </div>
       </div>

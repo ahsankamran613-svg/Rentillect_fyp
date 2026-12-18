@@ -109,6 +109,7 @@ describe("Phase 6 Rent Ledger, Settlement & Maintenance helpers", () => {
       "easypaisa_jazzcash",
       "crossed_cheque",
       "cash",
+      "govt_treasury_direct",
     ]);
     expect(Object.keys(PAYMENT_STATUS_META)).toEqual([
       "paid",

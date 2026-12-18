@@ -58,6 +58,7 @@ export function PublicHeader() {
 
   const isListings =
     pathname === "/properties" || pathname.startsWith("/properties/");
+  const nextQuery = isListings ? `?next=${encodeURIComponent(pathname)}` : "";
 
   return (
     <header className="sticky top-0 z-30 border-b border-border/70 bg-background/80 backdrop-blur-md">
@@ -111,13 +112,13 @@ export function PublicHeader() {
           ) : (
             <>
               <Link
-                href="/login"
+                href={`/login${nextQuery}`}
                 className="rounded-lg px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-medium whitespace-nowrap text-foreground hover:bg-muted"
               >
                 Sign in
               </Link>
               <Link
-                href="/signup"
+                href={`/signup${nextQuery}`}
                 className="rounded-lg bg-primary px-2.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium whitespace-nowrap text-primary-foreground shadow-xs hover:bg-[var(--primary-hover)] shadow-glow"
               >
                 Create account

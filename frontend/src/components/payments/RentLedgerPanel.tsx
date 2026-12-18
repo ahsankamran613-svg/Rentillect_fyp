@@ -55,6 +55,7 @@ const PAYMENT_METHODS: PaymentMethod[] = [
   "raast",
   "easypaisa_jazzcash",
   "crossed_cheque",
+  "govt_treasury_direct",
   "cash",
 ];
 

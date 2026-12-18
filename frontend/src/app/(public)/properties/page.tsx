@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Columns2, LayoutGrid, Loader2, Map as MapIcon, RotateCcw, Scale, Search, X } from "lucide-react";
+import { Columns2, Landmark, LayoutGrid, Loader2, Map as MapIcon, RotateCcw, Scale, Search, X } from "lucide-react";
 
 import { PropertyDiscoveryCard } from "@/components/properties/PropertyDiscoveryCard";
 import { PublicHeader } from "@/components/shell/PublicHeader";
@@ -23,6 +23,7 @@ import {
 } from "@/lib/api";
 import {
   ELECTRICITY_METER_OPTIONS,
+  FURNISHING_OPTIONS,
   JURISDICTION_META,
   OCCUPANCY_OPTIONS,
   PROPERTY_TYPE_OPTIONS,
@@ -30,6 +31,7 @@ import {
 import { queryKeys } from "@/lib/queries";
 import type {
   ElectricityMeterType,
+  FurnishingStatus,
   LegalJurisdiction,
   OccupancyPreference,
   PropertySearchFilters,
@@ -125,6 +127,8 @@ export default function PropertiesDiscoveryPage() {
       max_rent: filters.max_rent,
       bedrooms: filters.bedrooms,
       is_furnished: filters.is_furnished,
+      furnishing_status: filters.furnishing_status,
+      govt_hiring_eligible: filters.govt_hiring_eligible,
     }),
     [
       filters.search,
@@ -138,6 +142,8 @@ export default function PropertiesDiscoveryPage() {
       filters.max_rent,
       filters.bedrooms,
       filters.is_furnished,
+      filters.furnishing_status,
+      filters.govt_hiring_eligible,
     ]
   );
 
@@ -474,19 +480,42 @@ export default function PropertiesDiscoveryPage() {
               />
             </div>
 
+            <select
+              aria-label="Filter by furnishing status"
+              value={filters.furnishing_status ?? ""}
+              onChange={(e) =>
+                updateFilter(
+                  "furnishing_status",
+                  (e.target.value || undefined) as FurnishingStatus | undefined
+                )
+              }
+              className={SELECT_CLASS}
+            >
+              <option value="">Any furnishing</option>
+              {FURNISHING_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+
             <button
               type="button"
-              aria-pressed={Boolean(filters.is_furnished)}
+              aria-pressed={Boolean(filters.govt_hiring_eligible)}
               onClick={() =>
-                updateFilter("is_furnished", filters.is_furnished ? undefined : true)
+                updateFilter(
+                  "govt_hiring_eligible",
+                  filters.govt_hiring_eligible ? undefined : true
+                )
               }
-              className={`rounded-md border px-2.5 py-2 text-xs font-medium transition-colors ${
-                filters.is_furnished
-                  ? "border-primary bg-primary text-white"
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-2 text-xs font-medium transition-colors ${
+                filters.govt_hiring_eligible
+                  ? "border-[var(--jade)] bg-[var(--jade-soft)] text-[var(--jade-ink)]"
                   : "border-input bg-card text-muted-foreground hover:bg-background"
               }`}
             >
-              Furnished
+              <Landmark className="h-3.5 w-3.5" aria-hidden="true" />
+              Govt Hiring
             </button>
 
             <button

@@ -209,6 +209,17 @@ SUB_REGISTRAR_STEP = ComplianceStepTemplate(
     is_mandatory=True,
 )
 
+GOVT_HIRING_AGPR_STEP = ComplianceStepTemplate(
+    step_key="govt_hiring_agpr_submission",
+    title="Submit Govt Hiring Assessment & AGPR/Treasury Direct-Credit Form",
+    legal_reference=(
+        "Estate Office / AGPR Hiring Rules — Attach BPS Entitlement Certificate, "
+        "Hiring Assessment & Landlord Bank IBAN for Direct Treasury Rent Payout"
+    ),
+    deadline_days=15,
+    is_mandatory=True,
+)
+
 # Canonical execution order across all 6 Pakistani jurisdictions so Postgres MVCC
 # updates never scramble the displayed compliance checklist sequence.
 STEP_EXECUTION_ORDER: dict[str, int] = {
@@ -229,23 +240,29 @@ STEP_EXECUTION_ORDER: dict[str, int] = {
     "police_verification": 3,
     "move_in_meters": 4,
     "sub_registrar_registration": 5,
+    "govt_hiring_agpr_submission": 6,
 }
 
 
 def build_compliance_steps(
     jurisdiction: str,
     duration_months: int,
+    *,
+    is_govt_hiring: bool = False,
 ) -> list[ComplianceStepTemplate]:
     """Return ordered statutory compliance steps for a jurisdiction and lease term.
 
     All provincial and cantonment registration rules apply even to short-term
     (< 11-month) leases. Terms >= 12 months automatically append the federal
-    Registration Act, 1908 Sec. 17 Sub-Registrar step.
+    Registration Act, 1908 Sec. 17 Sub-Registrar step. Government Hiring leases
+    append the AGPR/Treasury direct-credit documentation step.
     """
     key = (jurisdiction or "").strip().lower()
     base = list(JURISDICTION_CHECKLIST_MAP.get(key, JURISDICTION_CHECKLIST_MAP["islamabad"]))
     if duration_months >= 12:
         base.append(SUB_REGISTRAR_STEP)
+    if is_govt_hiring:
+        base.append(GOVT_HIRING_AGPR_STEP)
     return base
 
 
@@ -255,9 +272,14 @@ def seed_compliance_checklist(
     lease_id: str,
     jurisdiction: str,
     duration_months: int,
+    is_govt_hiring: bool = False,
 ) -> list[dict[str, Any]]:
     """Insert all statutory compliance checklist rows for a newly drafted lease."""
-    templates = build_compliance_steps(jurisdiction, duration_months)
+    templates = build_compliance_steps(
+        jurisdiction,
+        duration_months,
+        is_govt_hiring=is_govt_hiring,
+    )
     inserted_rows: list[dict[str, Any]] = []
 
     for tpl in templates:

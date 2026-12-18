@@ -7,9 +7,9 @@
  * then initializes the `profiles` and `user_roles` records through FastAPI.
  */
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, Building2, CheckCircle2, KeyRound, Loader2 } from "lucide-react";
@@ -19,17 +19,28 @@ import { RentillectLogo } from "@/components/shell/RentillectLogo";
 import { fetchMyProfile } from "@/lib/api";
 import { createClient } from "@/lib/supabase/client";
 import {
+  canAccessPath,
   getDefaultRouteForRoles,
+  isSafeInternalRedirectPath,
   signupSchema,
   type SignupFormValues,
 } from "@/lib/validators";
 import { useAuthStore } from "@/stores/useAuthStore";
 
-export default function SignupPage() {
+function SignupFormContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const hydrateFromMe = useAuthStore((s) => s.hydrateFromMe);
   const [serverError, setServerError] = useState<string | null>(null);
   const [pendingEmailConfirm, setPendingEmailConfirm] = useState(false);
+
+  const requestedNextParam = searchParams.get("next");
+  const safeNext = isSafeInternalRedirectPath(requestedNextParam)
+    ? requestedNextParam
+    : null;
+  const loginHref = safeNext
+    ? `/login?next=${encodeURIComponent(safeNext)}`
+    : "/login";
 
   const {
     register,
@@ -79,7 +90,11 @@ export default function SignupPage() {
       // Initialize profile and role via FastAPI immediately after signup
       const me = await fetchMyProfile(data.session.access_token);
       hydrateFromMe(me, values.role);
-      router.push(getDefaultRouteForRoles(me.roles));
+      const target =
+        safeNext && canAccessPath(safeNext, me.roles)
+          ? safeNext
+          : getDefaultRouteForRoles(me.roles);
+      router.push(target);
       router.refresh();
     } catch (err) {
       setServerError(
@@ -111,6 +126,11 @@ export default function SignupPage() {
               Start as a Landlord or Tenant. You can enable the second role
               anytime from your profile.
             </p>
+            {safeNext && safeNext.startsWith("/properties") && (
+              <p className="rounded-lg bg-[var(--primary-soft)] px-3 py-2 text-xs font-medium text-primary">
+                After creating your account, we&apos;ll return you directly to the listing you selected.
+              </p>
+            )}
           </div>
 
           {pendingEmailConfirm ? (
@@ -129,7 +149,7 @@ export default function SignupPage() {
                 </div>
               </div>
               <Link
-                href="/login"
+                href={loginHref}
                 className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs hover:bg-[var(--primary-hover)] shadow-glow"
               >
                 Go to sign in
@@ -293,7 +313,7 @@ export default function SignupPage() {
           <p className="text-sm text-muted-foreground">
             Already have an account?{" "}
             <Link
-              href="/login"
+              href={loginHref}
               className="font-medium text-primary underline underline-offset-4 hover:text-[var(--primary-hover)]"
             >
               Sign in
@@ -302,5 +322,19 @@ export default function SignupPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-background text-sm text-muted-foreground">
+          Loading sign-up form…
+        </div>
+      }
+    >
+      <SignupFormContent />
+    </Suspense>
   );
 }

@@ -361,7 +361,7 @@ def recalculate_application_after_verification(
 
     prop_row = (
         sb.table("properties")
-        .select("rent_amount,occupancy_preference")
+        .select("rent_amount,occupancy_preference,govt_hiring_mode,govt_hiring_bps_min,govt_hiring_bps_max")
         .eq("id", app_row["property_id"])
         .limit(1)
         .execute()
@@ -384,6 +384,17 @@ def recalculate_application_after_verification(
         employer_or_institution=app_row.get("employer_or_institution"),
         guarantors=app_row.get("guarantors") or [],
         verifications=verifications,
+        applicant_gender=app_row.get("applicant_gender"),
+        is_govt_hiring=bool(app_row.get("is_govt_hiring")),
+        govt_entitlement_ceiling=(
+            float(app_row["govt_entitlement_ceiling"])
+            if app_row.get("govt_entitlement_ceiling") is not None
+            else None
+        ),
+        govt_bps_grade=app_row.get("govt_bps_grade"),
+        govt_hiring_mode=str(prop_row.get("govt_hiring_mode") or "not_eligible"),
+        govt_hiring_bps_min=prop_row.get("govt_hiring_bps_min"),
+        govt_hiring_bps_max=prop_row.get("govt_hiring_bps_max"),
     )
 
     current_status = str(app_row.get("status") or "submitted")

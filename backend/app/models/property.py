@@ -9,9 +9,9 @@ filters, and Cloudinary property images.
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 LegalJurisdiction = Literal[
     "punjab",
@@ -35,6 +35,8 @@ PropertyType = Literal[
 
 PropertyStatus = Literal["draft", "active", "occupied", "delisted"]
 AreaUnit = Literal["marla", "kanal", "sq_yards", "sq_ft"]
+FurnishingStatus = Literal["unfurnished", "semi_furnished", "furnished"]
+GovtHiringMode = Literal["not_eligible", "accepted", "only"]
 OccupancyPreference = Literal["any", "family_only", "bachelors_only", "female_only"]
 ElectricityMeterType = Literal["separate", "shared", "none"]
 MeterType = Literal["separate", "shared", "lpg_cylinder", "none"]
@@ -146,12 +148,38 @@ class PropertyCreateRequest(BaseModel):
 
     bedrooms: int = Field(default=1, ge=0, le=30)
     bathrooms: int = Field(default=1, ge=0, le=30)
-    is_furnished: bool = False
+    is_furnished: bool | None = None
+    furnishing_status: FurnishingStatus | None = None
+    govt_hiring_mode: GovtHiringMode = "not_eligible"
+    govt_hiring_bps_min: int | None = Field(default=None, ge=1, le=22)
+    govt_hiring_bps_max: int | None = Field(default=None, ge=1, le=22)
+    govt_hiring_notes: str | None = Field(default=None, max_length=1000)
     occupancy_preference: OccupancyPreference = "any"
     electricity_meter: ElectricityMeterType = "separate"
     gas_meter: MeterType = "separate"
     amenities: list[str] = Field(default_factory=list)
     available_from: date | None = None
+
+    @model_validator(mode="after")
+    def sync_furnishing_and_govt_hiring(self) -> PropertyCreateRequest:
+        if self.furnishing_status is not None:
+            self.is_furnished = self.furnishing_status == "furnished"
+        elif self.is_furnished is not None:
+            self.furnishing_status = "furnished" if self.is_furnished else "unfurnished"
+        else:
+            self.furnishing_status = "unfurnished"
+            self.is_furnished = False
+
+        if self.govt_hiring_mode == "not_eligible":
+            self.govt_hiring_bps_min = None
+            self.govt_hiring_bps_max = None
+        elif (
+            self.govt_hiring_bps_min is not None
+            and self.govt_hiring_bps_max is not None
+            and self.govt_hiring_bps_min > self.govt_hiring_bps_max
+        ):
+            raise ValueError("govt_hiring_bps_min cannot be greater than govt_hiring_bps_max.")
+        return self
 
     @field_validator("title")
     @classmethod
@@ -204,11 +232,26 @@ class PropertyUpdateRequest(BaseModel):
     bedrooms: int | None = Field(default=None, ge=0, le=30)
     bathrooms: int | None = Field(default=None, ge=0, le=30)
     is_furnished: bool | None = None
+    furnishing_status: FurnishingStatus | None = None
+    govt_hiring_mode: GovtHiringMode | None = None
+    govt_hiring_bps_min: int | None = Field(default=None, ge=1, le=22)
+    govt_hiring_bps_max: int | None = Field(default=None, ge=1, le=22)
+    govt_hiring_notes: str | None = Field(default=None, max_length=1000)
     occupancy_preference: OccupancyPreference | None = None
     electricity_meter: ElectricityMeterType | None = None
     gas_meter: MeterType | None = None
     amenities: list[str] | None = None
     available_from: date | None = None
+
+    @model_validator(mode="after")
+    def validate_bps_range(self) -> PropertyUpdateRequest:
+        if (
+            self.govt_hiring_bps_min is not None
+            and self.govt_hiring_bps_max is not None
+            and self.govt_hiring_bps_min > self.govt_hiring_bps_max
+        ):
+            raise ValueError("govt_hiring_bps_min cannot be greater than govt_hiring_bps_max.")
+        return self
 
     @field_validator("title")
     @classmethod
@@ -273,17 +316,43 @@ class PropertySummaryOut(BaseModel):
 
     bedrooms: int
     bathrooms: int
-    is_furnished: bool
+    is_furnished: bool = False
+    furnishing_status: FurnishingStatus = "unfurnished"
+    govt_hiring_mode: GovtHiringMode = "not_eligible"
+    govt_hiring_bps_min: int | None = None
+    govt_hiring_bps_max: int | None = None
+    govt_hiring_notes: str | None = None
     occupancy_preference: OccupancyPreference
     electricity_meter: MeterType
     gas_meter: MeterType
     amenities: list[str] = Field(default_factory=list)
     available_from: date | None = None
 
+    view_count: int = 0
+    review_count: int = 0
+    average_rating: float | None = None
+
     cover_image_url: str | None = None
     images_count: int = 0
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def normalize_furnishing(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            row = dict(data)
+            fs = row.get("furnishing_status")
+            if not fs:
+                row["furnishing_status"] = "furnished" if row.get("is_furnished") else "unfurnished"
+            if row.get("is_furnished") is None:
+                row["is_furnished"] = row["furnishing_status"] == "furnished"
+            if not row.get("govt_hiring_mode"):
+                row["govt_hiring_mode"] = "not_eligible"
+            if row.get("view_count") is None:
+                row["view_count"] = 0
+            return row
+        return data
 
 
 class PropertyDetailOut(PropertySummaryOut):
@@ -291,6 +360,73 @@ class PropertyDetailOut(PropertySummaryOut):
 
     images: list[PropertyImageOut] = Field(default_factory=list)
     owner: PropertyOwnerSummary | None = None
+    area_total_views: int = 0
+
+
+class PropertyViewOut(BaseModel):
+    """Response returned after recording a listing view."""
+
+    property_id: str
+    view_count: int
+
+
+class PropertyReviewCreateRequest(BaseModel):
+    """Payload to submit or update a public review on a property listing."""
+
+    rating: int = Field(..., ge=1, le=5)
+    title: str | None = Field(default=None, max_length=150)
+    comment: str = Field(..., min_length=10, max_length=2000)
+    condition_match: bool = True
+    visited_at: date | None = None
+
+    @field_validator("title", mode="before")
+    @classmethod
+    def clean_title(cls, value: object) -> object:
+        if isinstance(value, str):
+            trimmed = value.strip()
+            return trimmed if trimmed else None
+        return value
+
+    @field_validator("comment", mode="before")
+    @classmethod
+    def clean_comment(cls, value: object) -> object:
+        if isinstance(value, str):
+            trimmed = value.strip()
+            if len(trimmed) < 10:
+                raise ValueError("Review comment must be at least 10 characters.")
+            return trimmed
+        return value
+
+
+class PropertyReviewOut(BaseModel):
+    """Public property review record visible to all listing visitors."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    property_id: str
+    reviewer_id: str
+    reviewer_name: str = "Rentillect Member"
+    rating: int
+    title: str | None = None
+    comment: str
+    condition_match: bool = True
+    visited_at: date | None = None
+    is_verified: bool = False
+    verification_basis: Literal["lease", "application", "chat"] | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+
+
+class PropertyReviewsResponse(BaseModel):
+    """Aggregated reviews payload for a property listing."""
+
+    property_id: str
+    reviews: list[PropertyReviewOut] = Field(default_factory=list)
+    average_rating: float | None = None
+    review_count: int = 0
+    verified_count: int = 0
+    condition_match_pct: int | None = None
 
 
 class PropertyMapPinOut(BaseModel):

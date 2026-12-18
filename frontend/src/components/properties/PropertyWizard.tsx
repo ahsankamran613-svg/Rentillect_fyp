@@ -31,6 +31,7 @@ import {
   updateProperty,
 } from "@/lib/api";
 import { createClient } from "@/lib/supabase/client";
+import { getFurnishingStatus } from "@/lib/propertyMeta";
 import {
   propertyWizardSchema,
   type PropertyWizardValues,
@@ -116,6 +117,14 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
           bedrooms: initialProperty.bedrooms,
           bathrooms: initialProperty.bathrooms,
           is_furnished: initialProperty.is_furnished,
+          furnishing_status: getFurnishingStatus(
+            initialProperty.furnishing_status,
+            initialProperty.is_furnished
+          ),
+          govt_hiring_mode: initialProperty.govt_hiring_mode ?? "not_eligible",
+          govt_hiring_bps_min: initialProperty.govt_hiring_bps_min ?? null,
+          govt_hiring_bps_max: initialProperty.govt_hiring_bps_max ?? null,
+          govt_hiring_notes: initialProperty.govt_hiring_notes ?? "",
           occupancy_preference: initialProperty.occupancy_preference,
           electricity_meter: initialProperty.electricity_meter,
           gas_meter: initialProperty.gas_meter,
@@ -141,6 +150,11 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
           bedrooms: 3,
           bathrooms: 3,
           is_furnished: false,
+          furnishing_status: "unfurnished",
+          govt_hiring_mode: "not_eligible",
+          govt_hiring_bps_min: null,
+          govt_hiring_bps_max: null,
+          govt_hiring_notes: "",
           occupancy_preference: "family_only",
           electricity_meter: "separate",
           gas_meter: "separate",
@@ -258,6 +272,19 @@ export function PropertyWizard({ initialProperty }: PropertyWizardProps) {
 
       const payload = {
         ...values,
+        is_furnished: values.furnishing_status === "furnished",
+        govt_hiring_bps_min:
+          values.govt_hiring_mode === "not_eligible"
+            ? null
+            : values.govt_hiring_bps_min ?? null,
+        govt_hiring_bps_max:
+          values.govt_hiring_mode === "not_eligible"
+            ? null
+            : values.govt_hiring_bps_max ?? null,
+        govt_hiring_notes:
+          values.govt_hiring_mode === "not_eligible"
+            ? null
+            : values.govt_hiring_notes || null,
         status: savedPropertyId ? values.status : ("draft" as const),
         description: values.description || null,
         street_address: values.street_address || null,

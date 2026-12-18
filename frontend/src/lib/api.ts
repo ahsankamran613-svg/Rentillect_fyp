@@ -60,8 +60,12 @@ import type {
   PropertyListResponse,
   PropertyMapPin,
   PropertyPayload,
+  PropertyReview,
+  PropertyReviewPayload,
+  PropertyReviewsResponse,
   PropertySearchFilters,
   PropertySummary,
+  PropertyViewResponse,
   RentPayment,
   SecuritySettlement,
   SettlementPreview,
@@ -375,6 +379,59 @@ export async function deletePropertyImage(
 ): Promise<{ deleted: boolean; id: string }> {
   return apiRequest<{ deleted: boolean; id: string }>(
     `/properties/${encodeURIComponent(propertyId)}/images/${encodeURIComponent(imgId)}`,
+    {
+      method: "DELETE",
+      token,
+    }
+  );
+}
+
+export async function recordPropertyView(
+  propertyId: string,
+  token?: string
+): Promise<PropertyViewResponse> {
+  return apiRequest<PropertyViewResponse>(
+    `/properties/${encodeURIComponent(propertyId)}/view`,
+    {
+      method: "POST",
+      token,
+    }
+  );
+}
+
+export async function fetchPropertyReviews(
+  propertyId: string
+): Promise<PropertyReviewsResponse> {
+  return apiRequest<PropertyReviewsResponse>(
+    `/properties/${encodeURIComponent(propertyId)}/reviews`,
+    {
+      method: "GET",
+    }
+  );
+}
+
+export async function submitPropertyReview(
+  token: string,
+  propertyId: string,
+  payload: PropertyReviewPayload
+): Promise<PropertyReview> {
+  return apiRequest<PropertyReview>(
+    `/properties/${encodeURIComponent(propertyId)}/reviews`,
+    {
+      method: "POST",
+      token,
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export async function deletePropertyReview(
+  token: string,
+  propertyId: string,
+  reviewId: string
+): Promise<{ deleted: boolean; id: string }> {
+  return apiRequest<{ deleted: boolean; id: string }>(
+    `/properties/${encodeURIComponent(propertyId)}/reviews/${encodeURIComponent(reviewId)}`,
     {
       method: "DELETE",
       token,

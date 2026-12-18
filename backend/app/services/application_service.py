@@ -34,6 +34,9 @@ OPEN_APPLICATION_STATUSES: frozenset[str] = frozenset(
 )
 
 
+HARD_MISMATCH_SCORE_CAP = 45
+
+
 def calculate_advisory_fit_score(
     *,
     rent_amount: float,
@@ -44,13 +47,24 @@ def calculate_advisory_fit_score(
     employer_or_institution: str | None,
     guarantors: list[dict[str, Any]] | None,
     verifications: list[dict[str, Any]] | None = None,
+    applicant_gender: str | None = None,
+    is_govt_hiring: bool = False,
+    govt_entitlement_ceiling: float | None = None,
+    govt_bps_grade: int | None = None,
+    govt_hiring_mode: str = "not_eligible",
+    govt_hiring_bps_min: int | None = None,
+    govt_hiring_bps_max: int | None = None,
 ) -> tuple[int, ScoreBreakdown]:
     """Compute the Advisory Low-Potency Pakistani Fit Score (0–100).
 
-    Design invariant (Zero Gatekeeping):
-      - Strictly advisory; never auto-rejects an applicant or blocks acceptance.
+    Design invariants:
       - Affordability calibrated to PBS HIES 2024–25 (~28.6% urban), UN-Habitat
         SDG 11.1.1 (30%/50%), and SBP DBR Regulations (40%/50%/65%).
+      - Government Hiring (AGPR/Treasury direct payout) adjusts affordability
+        using the applicant's BPS rental ceiling so out-of-pocket burden is scored fairly.
+      - Hard gender/occupancy mismatch (e.g. Male / Bachelor Male applying to a
+        Female-Only listing) applies Option A: 0/20 occupancy fit, score capped
+        at <= 45/100, and requires explicit landlord confirmation before accepting.
       - Identity verification starts at a neutral 12/25 before upload, rises to
         25/25 once both CNIC front & back verify, and drops to 0/25 only on a
         rejected or expired CNIC (required for Police Registration).
@@ -59,12 +73,48 @@ def calculate_advisory_fit_score(
 
     # 1. Affordability (35 pts max; soft floor of 12 pts)
     ratio: float | None = None
-    if monthly_income <= 0:
+    effective_rent = float(rent_amount)
+    govt_ceiling = float(govt_entitlement_ceiling) if govt_entitlement_ceiling is not None else None
+
+    if is_govt_hiring and govt_ceiling is not None and govt_ceiling > 0:
+        out_of_pocket = max(0.0, effective_rent - govt_ceiling)
+        if out_of_pocket <= 0:
+            affordability = 35
+            ratio = 0.0
+            affordability_context = (
+                f"Govt hiring ceiling (PKR {govt_ceiling:,.0f}) covers 100% of monthly rent via AGPR/Treasury direct credit"
+            )
+        elif monthly_income <= 0:
+            affordability = 18
+            affordability_context = (
+                f"Govt hiring covers PKR {govt_ceiling:,.0f}; confirm income for remaining PKR {out_of_pocket:,.0f}/mo gap"
+            )
+            advisory_notes.append(affordability_context)
+        else:
+            ratio = round(out_of_pocket / float(monthly_income), 4)
+            pct = round(ratio * 100)
+            if ratio <= 0.30:
+                affordability = 35
+                affordability_context = f"Govt ceiling covers PKR {govt_ceiling:,.0f}; out-of-pocket gap is {pct}% of income (comfortable)"
+            elif ratio <= 0.40:
+                affordability = 30
+                affordability_context = f"Govt ceiling covers PKR {govt_ceiling:,.0f}; out-of-pocket gap is {pct}% of income (safe)"
+            elif ratio <= 0.50:
+                affordability = 24
+                affordability_context = f"Govt ceiling covers PKR {govt_ceiling:,.0f}; out-of-pocket gap is {pct}% of income (moderate)"
+            elif ratio <= 0.65:
+                affordability = 18
+                affordability_context = f"Govt ceiling covers PKR {govt_ceiling:,.0f}; out-of-pocket gap is {pct}% of income (higher)"
+            else:
+                affordability = 12
+                affordability_context = f"Govt ceiling covers PKR {govt_ceiling:,.0f}; out-of-pocket gap exceeds 65% of stated income"
+                advisory_notes.append(affordability_context)
+    elif monthly_income <= 0:
         affordability = 12
         affordability_context = "Confirm household or sponsor income (stated income PKR 0)"
         advisory_notes.append(affordability_context)
     else:
-        ratio = round(float(rent_amount) / float(monthly_income), 4)
+        ratio = round(effective_rent / float(monthly_income), 4)
         if ratio <= 0.30:
             affordability = 35
             affordability_context = "Comfortable rent-to-income ratio (30% or less)"
@@ -81,6 +131,26 @@ def calculate_advisory_fit_score(
             affordability = 12
             affordability_context = "Rent is above 65% of monthly income; confirm household or sponsor support"
             advisory_notes.append(affordability_context)
+
+    # Government hiring eligibility alignment advisories
+    hiring_mode = (govt_hiring_mode or "not_eligible").strip().lower()
+    if is_govt_hiring and hiring_mode == "not_eligible":
+        advisory_notes.append(
+            "Applicant requested Govt Hiring (AGPR/Treasury direct payout), but this listing is not marked Govt Hiring eligible."
+        )
+    elif not is_govt_hiring and hiring_mode == "only":
+        advisory_notes.append(
+            "Listing is marked for Government Hiring only; confirm landlord accepts private tenancy."
+        )
+    if is_govt_hiring and govt_bps_grade is not None:
+        if govt_hiring_bps_min is not None and govt_bps_grade < govt_hiring_bps_min:
+            advisory_notes.append(
+                f"Applicant BPS-{govt_bps_grade} is below the listing's preferred BPS-{govt_hiring_bps_min} minimum."
+            )
+        if govt_hiring_bps_max is not None and govt_bps_grade > govt_hiring_bps_max:
+            advisory_notes.append(
+                f"Applicant BPS-{govt_bps_grade} is above the listing's listed BPS-{govt_hiring_bps_max} maximum."
+            )
 
     # 2. Identity Verification Readiness (25 pts max; live-updated by Module 4)
     cnic_docs = {
@@ -145,10 +215,14 @@ def calculate_advisory_fit_score(
 
     refs_proof = info_pts + guarantor_pts
 
-    # 4. Listing Occupancy Alignment (20 pts max; soft 10-pt fallback on mismatch)
+    # 4. Listing Occupancy Alignment (20 pts max; Option A hard mismatch penalty + cap <= 45)
     pref = (occupancy_preference or "any").strip().lower()
     occ = (occupancy_type or "family").strip().lower()
+    gender = (applicant_gender or "").strip().lower()
     occupancy_note: str | None = None
+    hard_mismatch = False
+    mismatch_reason: str | None = None
+    score_cap_applied: int | None = None
 
     if pref == "any":
         occupancy_fit = 20
@@ -156,9 +230,32 @@ def calculate_advisory_fit_score(
         occupancy_fit = 20
     elif pref == "bachelors_only" and occ in ("bachelors", "students", "individual"):
         occupancy_fit = 20
-    elif pref == "female_only" and occ in ("individual", "students"):
-        occupancy_fit = 20
-        occupancy_note = "Listing specifies Female Only; confirm eligibility directly."
+    elif pref == "female_only":
+        if gender == "male" or (occ == "bachelors" and gender != "female"):
+            occupancy_fit = 0
+            hard_mismatch = True
+            applicant_desc = (
+                f"{occ} ({gender})" if gender else occ
+            )
+            mismatch_reason = (
+                f"Hard preference mismatch: listing is strictly Female Only, "
+                f"but applicant applied as {applicant_desc}. Score capped at {HARD_MISMATCH_SCORE_CAP}/100."
+            )
+            occupancy_note = mismatch_reason
+            advisory_notes.append(mismatch_reason)
+        elif gender == "female":
+            occupancy_fit = 20
+            occupancy_note = "Applicant confirmed Female for Female Only listing."
+        elif occ in ("individual", "students"):
+            occupancy_fit = 20
+            occupancy_note = "Listing specifies Female Only; confirm eligibility directly."
+        else:
+            occupancy_fit = 10
+            occupancy_note = (
+                f"Soft preference note: listing prefers female only, "
+                f"applicant applied as {occ}."
+            )
+            advisory_notes.append(occupancy_note)
     else:
         occupancy_fit = 10
         occupancy_note = (
@@ -167,9 +264,17 @@ def calculate_advisory_fit_score(
         )
         advisory_notes.append(occupancy_note)
 
-    total = max(0, min(100, affordability + verification_pts + refs_proof + occupancy_fit))
+    raw_total = max(0, min(100, affordability + verification_pts + refs_proof + occupancy_fit))
+    if hard_mismatch:
+        total = min(raw_total, HARD_MISMATCH_SCORE_CAP)
+        score_cap_applied = HARD_MISMATCH_SCORE_CAP
+    else:
+        total = raw_total
+
     match_tier: MatchTier = (
-        "Strong Match" if total >= 80 else "Good Match" if total >= 60 else "Review Recommended"
+        "Review Recommended"
+        if hard_mismatch
+        else "Strong Match" if total >= 80 else "Good Match" if total >= 60 else "Review Recommended"
     )
 
     breakdown = ScoreBreakdown(
@@ -181,6 +286,9 @@ def calculate_advisory_fit_score(
         refs_proof=refs_proof,
         occupancy_fit=occupancy_fit,
         occupancy_note=occupancy_note,
+        hard_mismatch=hard_mismatch,
+        mismatch_reason=mismatch_reason,
+        score_cap_applied=score_cap_applied,
         match_tier=match_tier,
         advisory_notes=advisory_notes,
     )
@@ -237,7 +345,7 @@ def _hydrate_applications(
                     sb.table("properties")
                     .select(
                         "id,title,property_type,rent_amount,city_id,area_id,jurisdiction,"
-                        "occupancy_preference,cities(name),areas(name)"
+                        "occupancy_preference,govt_hiring_mode,cities(name),areas(name)"
                     )
                     .in_("id", prop_ids)
                     .execute()
@@ -337,6 +445,7 @@ def _hydrate_applications(
                 area_name=area_map.get(int(p["area_id"])) if p.get("area_id") is not None else None,
                 jurisdiction=str(p["jurisdiction"]),
                 occupancy_preference=str(p.get("occupancy_preference") or "any"),
+                govt_hiring_mode=str(p.get("govt_hiring_mode") or "not_eligible"),
                 cover_image_url=cover_map.get(pid),
             )
 
@@ -453,6 +562,13 @@ def create_application(
         employer_or_institution=payload.employer_or_institution,
         guarantors=guarantors_data,
         verifications=[],
+        applicant_gender=payload.applicant_gender,
+        is_govt_hiring=payload.is_govt_hiring,
+        govt_entitlement_ceiling=payload.govt_entitlement_ceiling,
+        govt_bps_grade=payload.govt_bps_grade,
+        govt_hiring_mode=str(prop.get("govt_hiring_mode") or "not_eligible"),
+        govt_hiring_bps_min=prop.get("govt_hiring_bps_min"),
+        govt_hiring_bps_max=prop.get("govt_hiring_bps_max"),
     )
 
     record = {
@@ -460,6 +576,7 @@ def create_application(
         "applicant_id": applicant_id,
         "status": "submitted",
         "occupancy_type": payload.occupancy_type,
+        "applicant_gender": payload.applicant_gender,
         "household_size": payload.household_size,
         "income_source": payload.income_source,
         "occupation": payload.occupation,
@@ -469,6 +586,12 @@ def create_application(
         "intended_months": payload.intended_months,
         "guarantors": guarantors_data,
         "additional_notes": payload.additional_notes,
+        "is_govt_hiring": payload.is_govt_hiring,
+        "govt_bps_grade": payload.govt_bps_grade if payload.is_govt_hiring else None,
+        "govt_department": payload.govt_department if payload.is_govt_hiring else None,
+        "govt_entitlement_ceiling": (
+            payload.govt_entitlement_ceiling if payload.is_govt_hiring else None
+        ),
         "match_score": score,
         "score_breakdown": breakdown.model_dump(),
     }
@@ -613,6 +736,16 @@ def update_application_status(
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
                     detail="Cannot revert an accepted application back to shortlisted.",
+                )
+        if payload.status == "accepted":
+            breakdown = app_row.get("score_breakdown") or {}
+            if isinstance(breakdown, dict) and breakdown.get("hard_mismatch") and not payload.confirm_mismatch:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=(
+                        "This applicant has a hard occupancy/gender preference mismatch. "
+                        "Explicit landlord confirmation (confirm_mismatch=true) is required to accept."
+                    ),
                 )
 
     update_fields: dict[str, Any] = {"status": payload.status}
